@@ -78,6 +78,8 @@ if has_file keycloak.dump; then restore keycloak-db keycloak.dump; fi
 if has_file pocket-id.zip; then
   # Needs the stopped service: import takes exclusive access to Pocket ID's database
   echo "Restoring Pocket ID"
+  # Pocket ID runs as its own user: on a new machine, its volume must be handed to it first
+  "${COMPOSE[@]}" run --rm -T --no-deps volume-init >/dev/null
   content pocket-id.zip | "${COMPOSE[@]}" run --rm -T --no-deps pocket-id /app/pocket-id import -p - -y
 fi
 

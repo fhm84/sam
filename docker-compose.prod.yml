@@ -1,11 +1,15 @@
 # Hardening shared by the services: no privilege gain through setuid binaries, no Linux
-# capabilities except the few a service adds below, and rotated logs (Docker keeps container
-# logs without a size limit otherwise). Each service also caps its number of processes/threads.
+# capabilities except the few a service adds below, a read-only root filesystem (a service
+# writes only to its volumes and tmpfs mounts), and rotated logs (Docker keeps container logs
+# without a size limit otherwise). Each service also caps its number of processes/threads and
+# runs as a user other than root (the image's own, or `user:` below); only the one-shot
+# volume-init and the backup helpers run as root.
 x-hardening: &hardening
   security_opt:
     - no-new-privileges:true
   cap_drop:
     - ALL
+  read_only: true
   logging:
     driver: json-file
     options:
@@ -42,6 +46,8 @@ services:
         aliases:
           - ${LOGIN_DOMAIN}
     depends_on:
+      volume-init:
+        condition: service_completed_successfully
       sam-server:
         condition: service_healthy
       pocket-id:
@@ -51,9 +57,10 @@ services:
         condition: service_started
         required: false
     <<: *hardening
-    # Caddy runs as root and binds ports 80 and 443
-    cap_add:
-      - NET_BIND_SERVICE
+    # Caddy runs as uid 1001 (see Dockerfile). Ports 80 and 443 count as unprivileged in the
+    # container's own network namespace, so it binds them without NET_BIND_SERVICE.
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
     pids_limit: 200
     mem_limit: 256m
     restart: unless-stopped
@@ -101,12 +108,14 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+    depends_on:
+      volume-init:
+        condition: service_completed_successfully
     <<: *hardening
-    # Its entrypoint starts as root, hands /app/data to its own user and switches to it
-    cap_add:
-      - CHOWN
-      - SETUID
-      - SETGID
+    # The image's default user (PUID/PGID), set here: started as root, its entrypoint would hand
+    # /app/data to that user and switch to it, which needs CHOWN, SETUID and SETGID. volume-init
+    # hands the volume over instead.
+    user: "1000:1000"
     pids_limit: 200
     mem_limit: 256m
     restart: unless-stopped
@@ -143,6 +152,10 @@ services:
           - oidc
       keycloak-db:
     <<: *hardening
+    # Runs as the image's user 1000, but on a writable root: `start` rebuilds the server into
+    # /opt/keycloak/lib when the build options differ from the image's. Read-only would need an
+    # image of our own, built with `kc.sh build` and started with --optimized.
+    read_only: false
     pids_limit: 1000
     mem_limit: 1280m
     depends_on:
@@ -177,22 +190,41 @@ services:
       timeout: 5s
       retries: 5
     <<: *hardening
-    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID] # see the database service
+    user: "999:999" # see the database service
+    tmpfs:
+      - /var/run/postgresql:uid=999,gid=999,mode=2775
+      - /tmp:uid=999,gid=999,mode=1777
     pids_limit: 200
     restart: unless-stopped
 
-  # One-shot: a new named volume's root belongs to root, but sam-server runs as uid 185 (the
-  # OpenJDK base image's user) and has to create files there. Runs on every `up`, so it also fixes
-  # existing volumes; files below the root are written by sam-server and owned by it already.
-  sam-data-init:
+  # One-shot, as root: hands the volumes to the users of the services that write to them. A new
+  # named volume's root belongs to root when the image has no such directory (sam-server's
+  # /data/sam and /tmp, Pocket ID's /app/data). Caddy's volumes were written by root before Caddy
+  # ran as uid 1001; their files are handed over too (DAC_READ_SEARCH: to enter Caddy's
+  # owner-only directories on the next runs). Runs on every `up`, so it also fixes existing
+  # volumes. Mounts pocket-id-data under the keycloak profile too (it then stays empty).
+  volume-init:
     image: alpine:3
-    command: ["chown", "185:0", "/data/sam"]
+    command:
+      - sh
+      - -c
+      - >-
+        chown 185:0 /volumes/sam-data /volumes/sam-tmp &&
+        chown 1000:1000 /volumes/pocket-id-data &&
+        find /volumes/caddy-data /volumes/caddy-config /volumes/caddy-logs
+        ! -user 1001 -exec chown 1001:1001 {} +
     volumes:
-      - sam-data:/data/sam
+      - sam-data:/volumes/sam-data
+      - sam-tmp:/volumes/sam-tmp
+      - pocket-id-data:/volumes/pocket-id-data
+      - caddy-data:/volumes/caddy-data
+      - caddy-config:/volumes/caddy-config
+      - caddy-logs:/volumes/caddy-logs
     network_mode: none
     <<: *hardening
     cap_add:
       - CHOWN
+      - DAC_READ_SEARCH
     pids_limit: 20
 
   # Quarkus backend: REST API + OIDC config endpoint
@@ -233,6 +265,9 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx1g -XX:+ExitOnOutOfMemoryError"
     volumes:
       - sam-data:/data/sam
+      # Temporary files: PDF merges and the upload buffer, which can reach the size of an upload.
+      # A volume on disk, not a tmpfs, which would count towards mem_limit.
+      - sam-tmp:/tmp
       # The band's logo files (SAM_BRANDING_LOGO=/branding/…); may stay empty
       - ./branding:/branding:ro
     # edge: the proxy, the login provider and the internet (AI provider); backend: the database
@@ -243,7 +278,7 @@ services:
     # A JVM: one process, but every thread counts towards the limit
     pids_limit: 1000
     depends_on:
-      sam-data-init:
+      volume-init:
         condition: service_completed_successfully
       database:
         condition: service_healthy
@@ -285,9 +320,14 @@ services:
       timeout: 5s
       retries: 5
     <<: *hardening
-    # The entrypoint starts as root, fixes the data directory's owner and mode and switches to
-    # the postgres user
-    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    # The image's postgres user. Started as root, the entrypoint would fix the data directory's
+    # owner and switch to that user, which needs five capabilities; as postgres it skips that.
+    # The image's /var/lib/postgresql belongs to postgres, and a new volume takes that owner.
+    user: "999:999"
+    tmpfs:
+      # Unix socket and lock file
+      - /var/run/postgresql:uid=999,gid=999,mode=2775
+      - /tmp:uid=999,gid=999,mode=1777
     # One process per connection (max_connections=50) plus the background workers
     pids_limit: 200
     restart: unless-stopped
@@ -345,6 +385,9 @@ services:
     depends_on:
       - prometheus
     <<: *hardening
+    tmpfs:
+      # Its plugin processes start from here
+      - /tmp:uid=472,gid=0,mode=1777
     pids_limit: 400
     mem_limit: 512m
     restart: unless-stopped
@@ -372,7 +415,8 @@ services:
 
   # Helpers for scripts/backup/{backup,restore}.sh — not started with the stack (profile "backup").
   # BACKUP_DIR is exported by those scripts. Short-lived, without network; they keep root's
-  # default capabilities, as tar reads and restores files of other users with their owners.
+  # default capabilities and run as root, as tar reads and restores files of other users with
+  # their owners. They write only to their mounts.
   backup-files:
     image: alpine:3
     profiles: ["backup"]
@@ -383,6 +427,7 @@ services:
     network_mode: none
     security_opt:
       - no-new-privileges:true
+    read_only: true
 
   restore-files:
     image: alpine:3
@@ -393,6 +438,7 @@ services:
     network_mode: none
     security_opt:
       - no-new-privileges:true
+    read_only: true
 
 # Who reaches whom. edge: the internet-facing proxy, the API and the login provider (and
 # Prometheus, which scrapes the first two). backend and keycloak-db: each database with its one
@@ -410,6 +456,7 @@ networks:
 volumes:
   postgres-data:
   sam-data:
+  sam-tmp:
   pocket-id-data:
   keycloak-db-data:
   caddy-data:

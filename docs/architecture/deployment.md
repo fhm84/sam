@@ -83,7 +83,18 @@ flowchart LR
     caddy -->|"Let's Encrypt"| internet
 ```
 
-The one-shot helpers (`sam-data-init`, the backup's `backup-files` and `restore-files`) run without a network. Every long-running service runs with `no-new-privileges`, drops all Linux capabilities except the few it needs (Caddy binds ports 80/443; Pocket ID's and Postgres' entrypoints switch from root to their own user; `sam-data-init` chowns), has a PID limit (a JVM's threads count) and rotates its logs (`json-file`, 3 × 10 MB). Root in a container therefore can't read other users' files: the backup exports Pocket ID's data as the owner of `/app/data`. Not done (yet): read-only root filesystems (`sam-server` writes large temp files when merging PDFs) and user namespaces (they change the ownership of every volume).
+The one-shot helpers (`volume-init`, the backup's `backup-files` and `restore-files`) run without a network. Every long-running service runs with `no-new-privileges`, without any Linux capability, on a read-only root filesystem, as a user other than root, with a PID limit (a JVM's threads count) and rotated logs (`json-file`, 3 × 10 MB):
+
+| Service | User | Writes to |
+|---|---|---|
+| `sam-ui` (Caddy) | 1001, set in the `Dockerfile` | volumes `caddy-data`, `caddy-config`, `caddy-logs` |
+| `sam-server` | 185, the base image's | volumes `sam-data` and `sam-tmp` (`/tmp`: PDF merges, uploads; on disk, as a tmpfs would count towards the memory limit) |
+| `pocket-id` | 1000 (`user:`) | volume `pocket-id-data` |
+| `database`, `keycloak-db` | 999 (`user:`) | their data volume, tmpfs for the socket and `/tmp` |
+| `prometheus`, `grafana`, `node-exporter` | the images' (nobody, 472, nobody) | their data volume; Grafana a tmpfs `/tmp` |
+| `keycloak` | 1000, the image's | its root filesystem, which stays writable: `start` rebuilds the server into `/opt/keycloak/lib` unless the image was built with `kc.sh build` |
+
+Caddy binds ports 80 and 443 without `NET_BIND_SERVICE`: the sysctl `net.ipv4.ip_unprivileged_port_start=0` applies in its own network namespace only. Pocket ID and Postgres, started as root, would switch to their user in the entrypoint (which needs CHOWN, SETUID and the like); started as that user they skip it. The one-shot `volume-init` (root, only `CHOWN` and `DAC_READ_SEARCH`) hands the volumes to these users on every `up`, before the services start: new volumes belong to root when the image has no such directory, and Caddy's volumes were written by root before Caddy ran as 1001. The backup helpers run as root with Docker's default capabilities, as tar reads and restores files of other users with their owners. `scripts/stack/test.sh` (CI workflow *Scripts*) starts the whole stack and checks all of this: no process as root, no capability, read-only root filesystems, and a working app. Not done (yet): user namespaces, which change the ownership of every volume.
 
 ## OIDC Config Endpoint
 
@@ -122,7 +133,7 @@ Copy `.env.example` → `.env` and fill in before running `docker compose -f doc
 
 ## Storage Volume
 
-Sheet music files are stored in a named Docker volume (`sam-data`) mounted at `/data/sam` inside the container. The path is configurable via `SAM_FILESYSTEM_BASE_PATH`. The server runs as uid 185, but a new volume belongs to root: the one-shot `sam-data-init` service hands the volume's root to uid 185 on every `up`, before the server starts. The production compose file runs Pocket ID (data in the `pocket-id-data` volume) or, with the `keycloak` profile, Keycloak with its own Postgres, which imports `keycloak/prod/sam-realm.json` on first boot — a realm without dev users or dev secrets. See [Production Setup](production-setup.md).
+Sheet music files are stored in a named Docker volume (`sam-data`) mounted at `/data/sam` inside the container. The path is configurable via `SAM_FILESYSTEM_BASE_PATH`. The server runs as uid 185, but a new volume belongs to root: the one-shot `volume-init` service hands the volume's root to uid 185 on every `up`, before the server starts. The production compose file runs Pocket ID (data in the `pocket-id-data` volume) or, with the `keycloak` profile, Keycloak with its own Postgres, which imports `keycloak/prod/sam-realm.json` on first boot — a realm without dev users or dev secrets. See [Production Setup](production-setup.md).
 
 ## Related
 
