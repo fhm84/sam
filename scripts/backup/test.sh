@@ -23,7 +23,7 @@ BACKUP=(bash "$ROOT/scripts/backup/backup.sh")
 RESTORE=(env RESTORE_START=no bash "$ROOT/scripts/backup/restore.sh")
 
 cleanup() {
-  "${COMPOSE[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
+  "${COMPOSE[@]}" --profile '*' down -v --remove-orphans >/dev/null 2>&1 || true
   rm -rf "$work"
 }
 trap cleanup EXIT
@@ -122,7 +122,8 @@ expect "restores" ok "${RESTORE[@]}" "$plain" --yes
 is "database and files are back" "$(markers)" "C C"
 
 echo "Restore onto new volumes, as on a new machine"
-"${COMPOSE[@]}" --profile backup down -v >"$log" 2>&1 || fail "removing the stack and its volumes"
+# Every profile: --profile replaces COMPOSE_PROFILES instead of adding to it
+"${COMPOSE[@]}" --profile '*' down -v >"$log" 2>&1 || fail "removing the stack and its volumes"
 is "no volume is left" \
   "$(docker volume ls -q --filter "label=com.docker.compose.project=sam-backup-test-$$" | wc -l)" 0
 expect "restores" ok "${RESTORE[@]}" "$plain" --yes
