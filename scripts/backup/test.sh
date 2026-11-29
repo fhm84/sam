@@ -121,6 +121,16 @@ set_markers D
 expect "restores" ok "${RESTORE[@]}" "$plain" --yes
 is "database and files are back" "$(markers)" "C C"
 
+echo "Restore onto new volumes, as on a new machine"
+"${COMPOSE[@]}" --profile backup down -v >"$log" 2>&1 || fail "removing the stack and its volumes"
+is "no volume is left" \
+  "$(docker volume ls -q --filter "label=com.docker.compose.project=sam-backup-test-$$" | wc -l)" 0
+expect "restores" ok "${RESTORE[@]}" "$plain" --yes
+is "database and files are back" "$(markers)" "C C"
+expect "the stack starts on the restored volumes" ok start
+is "Pocket ID's restored data belongs to its user" \
+  "$("${COMPOSE[@]}" exec -T pocket-id find /app/data ! -user 1000 2>&1 | wc -l)" 0
+
 echo "Pruning"
 start || fail "the stack starts again after a restore"
 expect "backup with BACKUP_KEEP=1" ok env BACKUP_KEEP=1 "${BACKUP[@]}"
