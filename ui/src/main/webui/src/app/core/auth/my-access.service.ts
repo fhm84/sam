@@ -1,0 +1,38 @@
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Observable, catchError, map, of, shareReplay, tap } from 'rxjs';
+import { MyAccess } from '../../model/datamodels';
+import { SKIP_ERROR_TOAST } from '../error.interceptor';
+
+/**
+ * What the logged-in user may read (ADR-0021), loaded once per page load from `/api/me/access`.
+ * The UI uses it to explain an empty archive instead of showing empty lists; the server enforces
+ * the access on every endpoint regardless, so a failed load just shows the full UI.
+ */
+@Injectable({ providedIn: 'root' })
+export class MyAccessService {
+  private readonly http = inject(HttpClient);
+
+  /** `null` until loaded, or when loading failed. */
+  readonly access = signal<MyAccess | null>(null);
+
+  /** Neither a seat nor the whole archive: nothing is released to the user, only their own data is there. */
+  readonly noMusic = computed(() => {
+    const access = this.access();
+    return access !== null && !access.wholeArchive && !access.activeSeat;
+  });
+
+  private loaded$?: Observable<MyAccess | null>;
+
+  load(): Observable<MyAccess | null> {
+    this.loaded$ ??= this.http
+      .get<MyAccess>('/api/me/access', { context: new HttpContext().set(SKIP_ERROR_TOAST, true) })
+      .pipe(
+        tap((access) => this.access.set(access)),
+        map((access): MyAccess | null => access),
+        catchError(() => of(null)),
+        shareReplay(1),
+      );
+    return this.loaded$;
+  }
+}

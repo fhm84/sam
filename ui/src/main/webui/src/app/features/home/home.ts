@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { AREA_ROLES } from '../../core/auth/roles';
+import { MyAccessService } from '../../core/auth/my-access.service';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 type Area = keyof typeof AREA_ROLES;
@@ -15,6 +16,10 @@ type Area = keyof typeof AREA_ROLES;
 })
 export class Home {
   private readonly auth = inject(AuthService);
+  private readonly myAccess = inject(MyAccessService);
+
+  /** No seat and not the whole archive: explain that instead of offering an empty archive. */
+  protected readonly noMusic = this.myAccess.noMusic;
 
   protected mayOpen(area: Area): boolean {
     return this.auth.hasAnyRole(AREA_ROLES[area]);

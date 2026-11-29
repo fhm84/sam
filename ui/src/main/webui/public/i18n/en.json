@@ -68,7 +68,12 @@
       "shares": "Shared links to sheets, parts, and collections"
     },
     "adminTitle": "Administration",
-    "disclaimer": "SAM is intended solely for archiving and managing sheet music within your legal environment. Reproducing or distributing copyrighted music is only permitted if you hold the appropriate rights or licenses."
+    "disclaimer": "SAM is intended solely for archiving and managing sheet music within your legal environment. Reproducing or distributing copyrighted music is only permitted if you hold the appropriate rights or licenses.",
+    "noMusic": {
+      "title": "No sheet music released to you yet",
+      "text": "Your login isn’t assigned to an ensemble yet, so there is no sheet music for you here. Please contact the music librarian: once you have a seat in an ensemble, you’ll see the sheet music released to it.",
+      "myData": "View my data"
+    }
   },
   "sheets": {
     "title": "Sheets",

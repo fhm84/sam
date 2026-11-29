@@ -68,7 +68,12 @@
       "shares": "Geteilte Links zu Noten, Stimmen und Sammlungen"
     },
     "adminTitle": "Verwaltung",
-    "disclaimer": "SAM dient ausschließlich der Archivierung und Verwaltung von Noten im Rahmen Ihrer rechtlichen Rahmenbedingungen. Die Vervielfältigung oder Weitergabe urheberrechtlich geschützter Noten ist nur mit den entsprechenden Rechten oder Lizenzen gestattet."
+    "disclaimer": "SAM dient ausschließlich der Archivierung und Verwaltung von Noten im Rahmen Ihrer rechtlichen Rahmenbedingungen. Die Vervielfältigung oder Weitergabe urheberrechtlich geschützter Noten ist nur mit den entsprechenden Rechten oder Lizenzen gestattet.",
+    "noMusic": {
+      "title": "Noch keine Noten freigegeben",
+      "text": "Dein Login ist noch keinem Ensemble zugeordnet, deshalb siehst du hier noch keine Noten. Bitte wende dich an den Notenwart: Sobald du einen Platz in einem Ensemble hast, siehst du die Noten, die für dein Ensemble freigegeben sind.",
+      "myData": "Meine Daten ansehen"
+    }
   },
   "sheets": {
     "title": "Noten",

@@ -5,7 +5,9 @@ describe('withRoles', () => {
     {
       label: 'Main',
       items: [
-        { label: 'Sheets', routerLink: ['/sheets'] },
+        { label: 'Sheets', routerLink: ['/sheets'], music: true },
+        { label: 'My data', routerLink: ['/user/my-data'] },
+        { label: 'Activity', routerLink: ['/user/my-activity'], music: false },
         { label: 'Uploads', routerLink: ['/uploads'], roles: ['music_librarian', 'admin'] },
       ],
     },
@@ -22,22 +24,28 @@ describe('withRoles', () => {
       group.visible === false ? [] : [group.label, ...(group.items ?? []).filter((i) => i.visible !== false).map((i) => i.label)],
     );
 
+  it('hides the music items from a user without music access', () => {
+    const items = withRoles(menu, () => false, true);
+
+    expect(visibleLabels(items)).toEqual(['Main', 'My data', 'Activity']);
+  });
+
   it('shows only unrestricted items, and hides empty groups, for a user without roles', () => {
-    expect(visibleLabels(as())).toEqual(['Main', 'Sheets']);
+    expect(visibleLabels(as())).toEqual(['Main', 'Sheets', 'My data']);
   });
 
   it('shows the librarian the write areas but not admin-only items', () => {
-    expect(visibleLabels(as('music_librarian'))).toEqual(['Main', 'Sheets', 'Uploads']);
+    expect(visibleLabels(as('music_librarian'))).toEqual(['Main', 'Sheets', 'My data', 'Uploads']);
   });
 
   it('shows the admin everything', () => {
-    expect(visibleLabels(as('admin'))).toEqual(['Main', 'Sheets', 'Uploads', 'Administration', 'Event log']);
+    expect(visibleLabels(as('admin'))).toEqual(['Main', 'Sheets', 'My data', 'Uploads', 'Administration', 'Event log']);
   });
 
   it('drops hidden items instead of marking them invisible', () => {
     const main = as()[0];
 
-    expect(main.items?.map((i) => i.label)).toEqual(['Sheets']);
+    expect(main.items?.map((i) => i.label)).toEqual(['Sheets', 'My data']);
     expect(as()).toHaveLength(1);
   });
 

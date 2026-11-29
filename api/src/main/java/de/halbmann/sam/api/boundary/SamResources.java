@@ -58,6 +58,9 @@ public interface SamResources {
     @Path("me/member")
     MyMemberResource myMember();
 
+    @Path("me/access")
+    MyAccessResource myAccess();
+
     /** {@return the sub-resource with the calling user's own event-log entries} */
     @Path("me/event-logs")
     MyEventLogResource myEventLogs();

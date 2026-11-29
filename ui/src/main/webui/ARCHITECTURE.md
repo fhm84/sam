@@ -107,6 +107,12 @@ silent refresh, without a reload.
 - Actions: inject `AuthService` as `protected readonly auth` and wrap create/edit/delete,
   upload, share, AI and reorder controls in `@if (auth.canWrite())` (`isAdmin()` for
   admin-only). Reading, downloading, favourites and own shares stay visible to everyone.
+- Music access (ADR-0021): `MyAccessService` loads `/api/me/access` once per page load.
+  Without a seat and without the whole archive (`noMusic()`), `musicGuard` (`canMatch` on the
+  music routes) sends the user home, where `Home` explains why instead of offering the cards,
+  and the menu drops its `music: true` items and shows the `music: false` ones (own data). A
+  failed load shows the full UI; the server returns nothing to them anyway. Specs stub it with
+  `{ provide: MyAccessService, useValue: { noMusic: signal(false) } }`.
 - Specs of components that inject `AuthService`: add `provideAuthStub()` from
   `core/auth/auth.testing.ts` (a music librarian), `provideAuthStub([])` for a plain
   musician, or `provideAuthStub([Roles.ADMIN])`. `home.spec.ts` renders the page per role.
