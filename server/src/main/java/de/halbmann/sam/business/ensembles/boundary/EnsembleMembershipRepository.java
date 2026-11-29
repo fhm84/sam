@@ -27,18 +27,18 @@ public class EnsembleMembershipRepository implements PanacheRepositoryBase<Ensem
     }
 
     /**
-     * The seats of the member linked to this login, unless that member has left the band ({@link
-     * MembershipStatus#FORMER}).
+     * The seats of the member linked to this login, if that member is {@link MembershipStatus#ACTIVE}:
+     * paused and former members have no active seats.
      */
     public List<Seat> activeSeatsOf(final String userId) {
         return getEntityManager()
                 .createQuery(
                         "select new de.halbmann.sam.security.Seat(em.ensemble.id, em.role, i.id)"
                                 + " from EnsembleMembershipEntity em left join em.instrument i"
-                                + " where em.member.userId = :userId and em.member.membershipStatus <> :former",
+                                + " where em.member.userId = :userId and em.member.membershipStatus = :active",
                         Seat.class)
                 .setParameter("userId", userId)
-                .setParameter("former", MembershipStatus.FORMER)
+                .setParameter("active", MembershipStatus.ACTIVE)
                 .getResultList();
     }
 }
