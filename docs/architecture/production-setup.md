@@ -37,6 +37,7 @@ stay untouched. If the zone has CAA records, they must allow `letsencrypt.org`.
 - Enable automatic security updates.
 - Add a 2 GB swapfile as an OOM safety net.
 - Install Docker from Docker's own apt repository (includes the Compose plugin).
+- Before the stack's first start, turn on user namespaces: `"userns-remap": "default"` in `/etc/docker/daemon.json`, then restart Docker. Root in a container is then no root on the host ([Deployment](deployment.md#networks-and-container-hardening)); switching later means moving the data.
 
 ## 3. Deploy the stack
 
