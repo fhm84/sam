@@ -2,6 +2,7 @@ package de.halbmann.sam.security;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.halbmann.sam.api.boundary.ObjectMother;
@@ -31,6 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -223,6 +225,21 @@ class SheetAccessPolicyTest {
 
         assertTrue(access.seats().isEmpty());
         assertFalse(readable(released, releasedOnly().reader()));
+    }
+
+    @Test
+    void outsideARequest_failsInsteadOfReadingEverything() throws Exception {
+        SheetAccessPolicy switchedOn = releasedOnly();
+        // A thread of its own has no request context, like a background job
+        var outcome = CompletableFuture.supplyAsync(() -> {
+                    try {
+                        return switchedOn.reader();
+                    } catch (IllegalStateException e) {
+                        return null;
+                    }
+                })
+                .get();
+        assertNull(outcome);
     }
 
     @Test
