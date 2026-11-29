@@ -116,6 +116,9 @@ services:
     # /app/data to that user and switch to it, which needs CHOWN, SETUID and SETGID. volume-init
     # hands the volume over instead.
     user: "1000:1000"
+    tmpfs:
+      # `pocket-id import -p -` (restore.sh) buffers the ZIP from stdin here
+      - /tmp:uid=1000,gid=1000,mode=1777
     pids_limit: 200
     mem_limit: 256m
     restart: unless-stopped
