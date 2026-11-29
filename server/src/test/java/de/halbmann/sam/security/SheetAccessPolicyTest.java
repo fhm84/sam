@@ -65,6 +65,9 @@ class SheetAccessPolicyTest {
     SheetCollectionService collectionService;
 
     @Inject
+    de.halbmann.sam.business.collections.boundary.SheetCollectionRepository collectionRepository;
+
+    @Inject
     EnsembleService ensembleService;
 
     @Inject
@@ -176,7 +179,7 @@ class SheetAccessPolicyTest {
         assertEquals(List.of(new Seat(ownEnsemble, EnsembleRole.MEMBER, null)), access.seats());
         assertFalse(access.readsWholeArchive());
         SheetReader reader = releasedOnly().reader();
-        assertEquals(SheetReader.releasedTo(Set.of(ownEnsemble)), reader);
+        assertEquals(SheetReader.releasedTo(Set.of(ownEnsemble), LocalDate.now()), reader);
         assertTrue(readable(released, reader));
         for (UUID hidden : List.of(notReleased, librariansOnly, draft, otherBand, inNoCollection)) {
             assertFalse(readable(hidden, reader), "hidden sheet readable");
@@ -288,7 +291,9 @@ class SheetAccessPolicyTest {
         grantFullArchive();
 
         assertFalse(access.hasFullArchiveAccess());
-        assertEquals(SheetReader.releasedTo(Set.of()), releasedOnly().reader());
+        assertEquals(
+                SheetReader.releasedTo(Set.of(), LocalDate.now()),
+                releasedOnly().reader());
     }
 
     @Test
@@ -312,5 +317,33 @@ class SheetAccessPolicyTest {
             roles = {"music_librarian"})
     void librarian_readsTheWholeArchive_withoutASeat() {
         assertEquals(SheetReader.WHOLE_ARCHIVE, releasedOnly().reader());
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER_SUB))
+    void member_readsAReleasedSheet_onlyWithinTheCollectionsWindow() {
+        seat(ownEnsemble, EnsembleRole.MEMBER);
+        UUID current = sheetIn(ownEnsemble, CollectionVisibility.WHOLE_ENSEMBLE);
+        UUID over = sheetIn(ownEnsemble, CollectionVisibility.WHOLE_ENSEMBLE);
+        LocalDate today = LocalDate.now();
+        windowOfLastCollection(null, today.minusDays(1));
+        SheetReader reader = releasedOnly().reader();
+
+        assertTrue(readable(current, reader));
+        assertFalse(readable(over, reader));
+        assertFalse(readable(over, SheetReader.releasedTo(Set.of(ownEnsemble), today)));
+        assertTrue(readable(over, SheetReader.releasedTo(Set.of(ownEnsemble), today.minusDays(1))));
+    }
+
+    private void windowOfLastCollection(LocalDate from, LocalDate until) {
+        String id = collections.get(collections.size() - 1);
+        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() -> {
+            var collection = collectionRepository.findById(UUID.fromString(id));
+            collection.setVisibleFrom(from);
+            collection.setVisibleUntil(until);
+        });
     }
 }

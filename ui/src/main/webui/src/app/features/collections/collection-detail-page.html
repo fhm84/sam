@@ -51,6 +51,11 @@
             data-testid="collection-visibility"
           />
         }
+        @if (auth.canWrite() && windowLabel(col); as window) {
+          <span class="flex items-center gap-1.5 text-[0.8rem] text-[var(--sam-text-secondary)]" data-testid="collection-window">
+            <i class="pi pi-calendar-clock text-[0.8rem]"></i> {{ window }}
+          </span>
+        }
       </div>
       @if (col.description) {
         <p class="m-0 text-[var(--sam-text-secondary)] text-[0.95rem]">{{ col.description }}</p>

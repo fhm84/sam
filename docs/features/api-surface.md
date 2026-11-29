@@ -75,7 +75,7 @@ Endpoints not listed (writes) keep their `@RolesAllowed` as today. `ReadAccessTe
 | `/ensembles/{id}/members` | any | any; the nested `member` stripped as above | done |
 | `/instruments`, `/instruments/{id}` | any | any | |
 | `/ensembles`, `/ensembles/{id}`, `/voices`, `/voices/{vid}/options`, `/coverage/status` | any | any | |
-| `/sheet-collections`, `/{id}`, `/{id}/items`, `/{id}/toc`, `/{id}/export` | any | any, filtered by `visibility`: `WHOLE_ENSEMBLE` (released) any, or with released-only reading on the members of its ensemble plus librarian, admin, conductors and full archive access; `ADMINS_ONLY` (not released) librarian + admin + conductors of its ensemble; `PRIVATE` creator + admin (+ librarians if no creator is recorded); a hidden one answers 404, also to writes; also filters a sheet's `/collections` | done |
+| `/sheet-collections`, `/{id}`, `/{id}/items`, `/{id}/toc`, `/{id}/export` | any | any, filtered by `visibility`: `WHOLE_ENSEMBLE` (released) any, or with released-only reading on the members of its ensemble (within its visibility window, if set) plus librarian, admin, conductors and full archive access; `ADMINS_ONLY` (not released) librarian + admin + conductors of its ensemble; `PRIVATE` creator + admin (+ librarians if no creator is recorded); a hidden one answers 404, also to writes; also filters a sheet's `/collections` | done |
 | `/sheet-collections/{id}/gema-setlist` (GEMA report) | librarian + admin | librarian + admin | done |
 | `/shares` | own shares | own shares | |
 | `/shares/all`; `DELETE /shares/{id}` of someone else's link | admin | admin | done |

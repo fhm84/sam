@@ -1,4 +1,5 @@
 import { saveDownload } from '../../shared/utils/download.utils';
+import { fromLocalDateString } from '../../shared/utils/date.utils';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -150,6 +151,16 @@ export class CollectionDetailPage implements OnInit {
       });
   }
 
+  /** The visibility window for the badge, e.g. "01.12.2026 – 20.12.2026"; empty without one. */
+  protected windowLabel(col: SheetCollection): string {
+    const from = col.visibleFrom ? this.formatDate(col.visibleFrom) : null;
+    const until = col.visibleUntil ? this.formatDate(col.visibleUntil) : null;
+    if (from && until) return this.t.t('collections.release.window').replace('{from}', from).replace('{until}', until);
+    if (from) return this.t.t('collections.release.windowFrom').replace('{from}', from);
+    if (until) return this.t.t('collections.release.windowUntil').replace('{until}', until);
+    return '';
+  }
+
   protected get isSetlist(): boolean {
     return this.collection()?.type === 'SETLIST';
   }
@@ -181,8 +192,7 @@ export class CollectionDetailPage implements OnInit {
   }
 
   protected formatDate(date?: Date): string {
-    if (!date) return '';
-    return new Date(date).toLocaleDateString();
+    return fromLocalDateString(date)?.toLocaleDateString() ?? '';
   }
 
   protected exportCollection(format: 'ZIP' | 'JSON' | 'CSV', includeTextAttachments = false): void {

@@ -40,6 +40,7 @@ import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.NoSuchAlgorithmException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -104,7 +105,8 @@ public class SheetCollectionService {
                 // collections are open to every login anyway
                 releasedOnly && access.readsWholeArchive(),
                 releasedOnly ? access.ensembleIds() : Set.of(),
-                access.conductorOf());
+                access.conductorOf(),
+                LocalDate.now());
     }
 
     /**
@@ -114,6 +116,11 @@ public class SheetCollectionService {
     private void checkVisibility(final SheetCollectionEntity entity) {
         if (entity.getVisibility() == CollectionVisibility.WHOLE_ENSEMBLE && entity.getEnsembleId() == null) {
             throw new ValidationException("A collection released to the ensemble needs an ensemble");
+        }
+        if (entity.getVisibleFrom() != null
+                && entity.getVisibleUntil() != null
+                && entity.getVisibleUntil().isBefore(entity.getVisibleFrom())) {
+            throw new ValidationException("The visibility window ends before it starts");
         }
     }
 

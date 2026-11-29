@@ -53,6 +53,13 @@ for a released collection it shows visibility and ensemble locked, so the audien
 by an edit. The page shows a "Freigegeben für …" / "Nicht freigegeben" / draft badge. Deleting
 an ensemble withdraws the release of its collections, which stay without an ensemble.
 
+**Visibility window** (optional, `visibleFrom` / `visibleUntil`, both days count): with
+`SAM_ACCESS_RELEASED_ONLY` on, the ensemble's members see a released collection, and the pieces
+it releases, only within it, e.g. a setlist from four weeks before the concert until shortly
+after. Librarian, admin, conductors and members with full archive access always see it; share
+links keep their own expiry. The form rejects a window that ends before it starts (400 on the
+server); the page shows the window next to the badge.
+
 Migration `V1.1.12` turned unset visibilities into released ones (they were open to every
 login); released collections without an ensemble got the only ensemble when there was exactly
 one, otherwise they became not released for the librarian to release to the right one.

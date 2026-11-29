@@ -104,6 +104,42 @@
     ></i>
   </div>
 
+  <!-- Visibility window (members see a released collection only within it) -->
+  <div class="grid items-center gap-2 [grid-template-columns:1fr_1fr_2rem]">
+    <p-floatlabel variant="on" class="block">
+      <p-datepicker
+        inputId="collection-visible-from"
+        formControlName="visibleFrom"
+        [showIcon]="true"
+        [showButtonBar]="true"
+        dateFormat="dd.mm.yy"
+        styleClass="w-full"
+        appendTo="body"
+      />
+      <label for="collection-visible-from">{{ 'collections.form.visibleFrom' | translate }}</label>
+    </p-floatlabel>
+    <p-floatlabel variant="on" class="block">
+      <p-datepicker
+        inputId="collection-visible-until"
+        formControlName="visibleUntil"
+        [showIcon]="true"
+        [showButtonBar]="true"
+        dateFormat="dd.mm.yy"
+        styleClass="w-full"
+        appendTo="body"
+      />
+      <label for="collection-visible-until">{{ 'collections.form.visibleUntil' | translate }}</label>
+    </p-floatlabel>
+    <i
+      class="pi pi-info-circle justify-self-center text-sm text-[var(--sam-text-muted)] cursor-help transition-colors hover:text-[var(--sam-text-secondary)]"
+      [pTooltip]="t.t('collections.form.visibleWindowTooltip')"
+      tooltipPosition="right"
+    ></i>
+  </div>
+  @if (windowEndsBeforeStart()) {
+    <small class="-mt-2 text-[var(--p-red-500)]" data-testid="collection-window-error">{{ 'collections.form.visibleWindowError' | translate }}</small>
+  }
+
   <!-- Cover color swatches -->
   <div class="flex flex-col gap-2">
     <span class="text-xs font-semibold tracking-[0.07em] uppercase text-[var(--sam-text-muted)]">

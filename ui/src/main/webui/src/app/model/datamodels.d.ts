@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 4.2.1 on 2026-11-29 22:27:47.
+// Generated using typescript-generator version 4.2.1 on 2026-11-29 23:12:50.
 
 export interface SheetEnrichment {
     suggestedAdditionalNotes?: string;
@@ -160,6 +160,8 @@ export interface SheetCollection {
     name: string;
     type?: CollectionType;
     visibility?: CollectionVisibility;
+    visibleFrom?: Date;
+    visibleUntil?: Date;
 }
 
 export interface SheetCollectionFilterRequest extends PaginationRequest {

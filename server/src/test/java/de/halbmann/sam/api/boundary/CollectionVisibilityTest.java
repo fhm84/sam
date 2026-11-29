@@ -310,4 +310,24 @@ class CollectionVisibilityTest {
             collectionService.delete(released);
         }
     }
+
+    @Test
+    @TestSecurity(
+            user = "librarian1",
+            roles = {"music_librarian"})
+    void visibilityWindow_mustNotEndBeforeItStarts() {
+        given().contentType(ContentType.JSON)
+                .body("{\"name\":\"" + tag
+                        + " window\",\"visibleFrom\":\"2026-12-20\",\"visibleUntil\":\"2026-12-01\"}")
+                .post("/api/sheet-collections")
+                .then()
+                .statusCode(400);
+        given().contentType(ContentType.JSON)
+                .body("{\"name\":\"" + tag
+                        + " window\",\"visibleFrom\":\"2026-12-01\",\"visibleUntil\":\"2026-12-01\"}")
+                .post("/api/sheet-collections")
+                .then()
+                .statusCode(200)
+                .body("visibleUntil", equalTo("2026-12-01"));
+    }
 }

@@ -481,7 +481,11 @@
       "coverColorClear": "Farbe entfernen",
       "ensemble": "Ensemble",
       "ensembleTooltip": "Verknüpft diese Sammlung mit einem Ensemble — Voraussetzung für den KI-Setlist-Assistenten und besetzungsabhängige Vorschläge.",
-      "releasedHint": "Freigegeben für die Mitglieder des Ensembles. Um Sichtbarkeit oder Ensemble zu ändern, erst die Freigabe zurückziehen (auf der Seite der Sammlung)."
+      "releasedHint": "Freigegeben für die Mitglieder des Ensembles. Um Sichtbarkeit oder Ensemble zu ändern, erst die Freigabe zurückziehen (auf der Seite der Sammlung).",
+      "visibleFrom": "Sichtbar ab (optional)",
+      "visibleUntil": "Sichtbar bis (optional)",
+      "visibleWindowTooltip": "Nur für freigegebene Sammlungen: Die Mitglieder des Ensembles sehen sie nur in diesem Zeitraum, z. B. eine Setlist ab vier Wochen vor dem Konzert bis kurz danach. Beide Tage zählen mit. Notenwart und Dirigenten sehen sie immer.",
+      "visibleWindowError": "„Sichtbar bis“ liegt vor „Sichtbar ab“."
     },
     "types": {
       "FOLDER": "Ordner",
@@ -607,7 +611,10 @@
       "withdrawConfirm": "Freigabe zurückziehen? Die Mitglieder von „{ensemble}“ sehen die Sammlung dann nicht mehr, und ihre Stücke nur noch, wenn sie in einer anderen freigegebenen Sammlung sind. Notenwart und Dirigenten sehen sie weiterhin.",
       "released": "Sammlung freigegeben",
       "withdrawn": "Freigabe zurückgezogen",
-      "error": "Das hat nicht geklappt"
+      "error": "Das hat nicht geklappt",
+      "window": "{from} – {until}",
+      "windowFrom": "ab {from}",
+      "windowUntil": "bis {until}"
     }
   },
   "uploads": {

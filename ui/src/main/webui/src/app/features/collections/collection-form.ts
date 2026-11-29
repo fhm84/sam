@@ -1,5 +1,5 @@
 import { Component, computed, inject, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Textarea } from '@openng/optimus-ui/textarea';
@@ -19,6 +19,13 @@ import { TranslationService } from '../../core/translation.service';
 
 /** What the form offers; releasing to the ensemble is its own, confirmed step on the collection's page. */
 const VISIBILITIES: CollectionVisibility[] = ['ADMINS_ONLY', 'PRIVATE'];
+
+/** The visibility window may not end before it starts (both days count, so one day is fine). */
+function windowOrder(group: AbstractControl): ValidationErrors | null {
+  const from = group.get('visibleFrom')?.value as Date | null;
+  const until = group.get('visibleUntil')?.value as Date | null;
+  return from && until && toLocalDateString(until) < toLocalDateString(from) ? { windowOrder: true } : null;
+}
 
 export const COVER_COLORS = [
   '#ef4444', '#f97316', '#eab308', '#22c55e',
@@ -67,7 +74,13 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
     visibility: new FormControl<CollectionVisibility>('ADMINS_ONLY', { nonNullable: true }),
     coverColor: new FormControl<string | null>(null),
     ensembleId: new FormControl<string | null>(null),
-  });
+    visibleFrom: new FormControl<Date | null>(null),
+    visibleUntil: new FormControl<Date | null>(null),
+  }, { validators: windowOrder });
+
+  protected windowEndsBeforeStart(): boolean {
+    return this.form.hasError('windowOrder');
+  }
 
   protected get isSetlist(): boolean {
     return this.form.controls.type.value === 'SETLIST';
@@ -98,6 +111,8 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
       visibility: c.visibility ?? 'ADMINS_ONLY',
       coverColor: c.coverColor ?? null,
       ensembleId: c.ensembleId ?? null,
+      visibleFrom: fromLocalDateString(c.visibleFrom),
+      visibleUntil: fromLocalDateString(c.visibleUntil),
     });
     this.released.set(c.visibility === 'WHOLE_ENSEMBLE');
     for (const control of [this.form.controls.visibility, this.form.controls.ensembleId]) {
@@ -125,6 +140,8 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
       visibility: raw.visibility,
       coverColor: raw.coverColor ?? undefined,
       ensembleId: raw.ensembleId ?? undefined,
+      visibleFrom: raw.visibleFrom ? toLocalDateString(raw.visibleFrom) : undefined,
+      visibleUntil: raw.visibleUntil ? toLocalDateString(raw.visibleUntil) : undefined,
     }) as SheetCollection;
 
     return this.isEdit

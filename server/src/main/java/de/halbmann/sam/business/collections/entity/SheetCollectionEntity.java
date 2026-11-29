@@ -47,6 +47,12 @@ public class SheetCollectionEntity extends AbstractEntity {
      */
     UUID ensembleId;
 
+    /** First day a released collection is visible to the ensemble's members; {@code null}: from the release. */
+    LocalDate visibleFrom;
+
+    /** Last day (inclusive) it is visible to them; {@code null}: until the release is withdrawn. */
+    LocalDate visibleUntil;
+
     /**
      * OIDC subject of the login that created the collection, so a {@code PRIVATE} collection can
      * be its creator's draft. {@code null} for collections created before it was recorded.

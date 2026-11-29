@@ -185,4 +185,24 @@ describe('CollectionForm', () => {
     expect(component.form.controls.visibility.enabled).toBe(true);
     expect(component.form.controls.ensembleId.enabled).toBe(true);
   });
+
+  // ── visibility window ──────────────────────────────────
+
+  it('sends the visibility window as LocalDate strings', () => {
+    component.form.patchValue({ name: 'Concert', visibleFrom: new Date(2026, 11, 1), visibleUntil: new Date(2026, 11, 20) });
+
+    component.buildSaveRequest().subscribe();
+
+    expect(collectionsApi.create).toHaveBeenCalledWith(
+      expect.objectContaining({ visibleFrom: '2026-12-01', visibleUntil: '2026-12-20' }),
+    );
+  });
+
+  it('is invalid when the window ends before it starts, valid for a single day', () => {
+    component.form.patchValue({ name: 'Concert', visibleFrom: new Date(2026, 11, 20), visibleUntil: new Date(2026, 11, 1) });
+    expect(component.form.hasError('windowOrder')).toBe(true);
+
+    component.form.patchValue({ visibleUntil: new Date(2026, 11, 20) });
+    expect(component.form.hasError('windowOrder')).toBe(false);
+  });
 });

@@ -481,7 +481,11 @@
       "coverColorClear": "Clear color",
       "ensemble": "Ensemble",
       "ensembleTooltip": "Links this collection to an ensemble — required for the AI setlist assistant and coverage-aware suggestions.",
-      "releasedHint": "Released to the ensemble’s members. To change the visibility or the ensemble, withdraw the release first (on the collection’s page)."
+      "releasedHint": "Released to the ensemble’s members. To change the visibility or the ensemble, withdraw the release first (on the collection’s page).",
+      "visibleFrom": "Visible from (optional)",
+      "visibleUntil": "Visible until (optional)",
+      "visibleWindowTooltip": "Only for released collections: the ensemble’s members see it only within this period, e.g. a setlist from four weeks before the concert until shortly after. Both days count. The music librarian and conductors always see it.",
+      "visibleWindowError": "“Visible until” is before “Visible from”."
     },
     "types": {
       "FOLDER": "Folder",
@@ -607,7 +611,10 @@
       "withdrawConfirm": "Withdraw the release? The members of “{ensemble}” no longer see the collection, and its pieces only if another released collection contains them. The music librarian and conductors still see it.",
       "released": "Collection released",
       "withdrawn": "Release withdrawn",
-      "error": "That didn’t work"
+      "error": "That didn’t work",
+      "window": "{from} – {until}",
+      "windowFrom": "from {from}",
+      "windowUntil": "until {until}"
     }
   },
   "uploads": {
