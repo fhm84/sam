@@ -1,6 +1,7 @@
 package de.halbmann.sam.business.collections.boundary;
 
 import de.halbmann.sam.api.entity.collections.CollectionType;
+import de.halbmann.sam.api.entity.collections.CollectionVisibility;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import de.halbmann.sam.core.controller.LikePatterns;
@@ -91,5 +92,10 @@ public class SheetCollectionRepository implements PanacheRepositoryBase<SheetCol
                         SheetCollectionEntity.class)
                 .setParameter("attachmentId", attachmentId)
                 .getResultList();
+    }
+
+    /** The collections released (visibility {@code WHOLE_ENSEMBLE}) to this ensemble. */
+    public List<SheetCollectionEntity> findReleasedTo(final UUID ensembleId) {
+        return list("ensembleId = ?1 and visibility = ?2", ensembleId, CollectionVisibility.WHOLE_ENSEMBLE);
     }
 }

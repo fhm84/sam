@@ -3,8 +3,11 @@ package de.halbmann.sam.business.sheets.boundary;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
@@ -16,5 +19,17 @@ public class InstrumentationRepository implements PanacheRepositoryBase<Instrume
                         Map.of("id", attachment.getId()))
                 .list()
                 .forEach(i -> i.getAttachments().remove(attachment));
+    }
+
+    /** The sheet's instrumentations, by instrument name and part label. */
+    public List<InstrumentationEntity> findBySheet(final UUID sheetId) {
+        return find("sheet.id = ?1", Sort.ascending("instrument.name", "partLabel"), sheetId)
+                .list();
+    }
+
+    /** The instrumentation this attachment is linked to, if any. */
+    public Optional<InstrumentationEntity> findByAttachment(final UUID attachmentId) {
+        return find("select i from InstrumentationEntity i join i.attachments a where a.id = ?1", attachmentId)
+                .firstResultOptional();
     }
 }

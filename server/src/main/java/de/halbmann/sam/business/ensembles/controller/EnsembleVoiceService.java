@@ -7,12 +7,10 @@ import de.halbmann.sam.business.ensembles.boundary.EnsembleVoiceRepository;
 import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.business.ensembles.entity.EnsembleVoiceEntity;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
-import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @ApplicationScoped
@@ -29,11 +27,7 @@ public class EnsembleVoiceService {
     EnsembleRepository ensembleRepository;
 
     public List<EnsembleVoice> getVoices(final String ensembleId) {
-        Sort sort = Sort.ascending("label");
-        return ensembleVoiceRepository
-                .find("ensemble.id = :ensembleId", sort, Map.of("ensembleId", UUID.fromString(ensembleId)))
-                .list()
-                .stream()
+        return ensembleVoiceRepository.findByEnsemble(UUID.fromString(ensembleId)).stream()
                 .map(ensembleVoiceMapper::toDto)
                 .toList();
     }

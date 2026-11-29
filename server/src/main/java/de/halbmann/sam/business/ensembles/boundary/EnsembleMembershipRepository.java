@@ -5,6 +5,7 @@ import de.halbmann.sam.business.ensembles.entity.EnsembleMembershipEntity;
 import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.security.Seat;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.LocalDate;
 import java.util.List;
@@ -44,5 +45,25 @@ public class EnsembleMembershipRepository implements PanacheRepositoryBase<Ensem
                 .setParameter("active", MembershipStatus.ACTIVE)
                 .setParameter("today", today)
                 .getResultList();
+    }
+
+    /** All seats of the member, in every ensemble. */
+    public List<EnsembleMembershipEntity> findByMember(final MemberEntity member) {
+        return list("member", member);
+    }
+
+    /** The ensemble's seats, by member name. */
+    public List<EnsembleMembershipEntity> findByEnsemble(final UUID ensembleId) {
+        return find("ensemble.id = ?1", Sort.ascending("member.person.name"), ensembleId)
+                .list();
+    }
+
+    /** The member's other voice seats in the seat's ensemble (not the seat itself, not voiceless ones). */
+    public List<EnsembleMembershipEntity> findOtherVoiceSeats(final EnsembleMembershipEntity seat) {
+        return list(
+                "member = ?1 and ensemble = ?2 and voice is not null and id != ?3",
+                seat.getMember(),
+                seat.getEnsemble(),
+                seat.getId());
     }
 }

@@ -14,12 +14,10 @@ import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
-import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -46,13 +44,7 @@ public class EnsembleMembershipService {
     InstrumentRepository instrumentRepository;
 
     public List<EnsembleMembership> getMembers(final String ensembleId) {
-        return membershipRepository
-                .find(
-                        "ensemble.id = :ensembleId",
-                        Sort.ascending("member.person.name"),
-                        Map.of("ensembleId", UUID.fromString(ensembleId)))
-                .list()
-                .stream()
+        return membershipRepository.findByEnsemble(UUID.fromString(ensembleId)).stream()
                 .map(membershipMapper::toDto)
                 .toList();
     }
@@ -128,11 +120,7 @@ public class EnsembleMembershipService {
      * the seat without a voice (e.g. the conductor's) keeps its own.
      */
     private List<EnsembleMembershipEntity> otherVoiceSeats(final EnsembleMembershipEntity seat) {
-        return membershipRepository.list(
-                "member = ?1 and ensemble = ?2 and voice is not null and id != ?3",
-                seat.getMember(),
-                seat.getEnsemble(),
-                seat.getId());
+        return membershipRepository.findOtherVoiceSeats(seat);
     }
 
     /** The role the member's other voice seats share, if the seat is a voice seat and has siblings. */

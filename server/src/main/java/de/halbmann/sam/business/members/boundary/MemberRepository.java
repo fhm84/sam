@@ -1,6 +1,7 @@
 package de.halbmann.sam.business.members.boundary;
 
 import de.halbmann.sam.api.entity.members.MemberFilterRequest;
+import de.halbmann.sam.api.entity.members.MembershipStatus;
 import de.halbmann.sam.api.entity.shared.SortOrder;
 import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.business.persons.boundary.PersonRepository;
@@ -12,6 +13,7 @@ import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.Query;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -94,5 +96,10 @@ public class MemberRepository implements PanacheRepositoryBase<MemberEntity, UUI
             query.setParameter("status", filter.getStatus().name());
         }
         return query;
+    }
+
+    /** Former members who left before {@code cutoff}: their retention period is over. */
+    public List<MemberEntity> findFormerLeftBefore(final LocalDate cutoff) {
+        return list("membershipStatus = ?1 and leftAt < ?2", MembershipStatus.FORMER, cutoff);
     }
 }

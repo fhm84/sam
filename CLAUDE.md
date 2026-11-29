@@ -61,6 +61,7 @@ Seven Maven modules under parent `de.halbmann:sam`:
 ## Key Patterns
 
 - **API-first design**: REST interfaces are defined in the `api` module with `@RegisterRestClient`. The `server` module provides `*Impl` classes. The `cli` module consumes the same interfaces as a REST client.
+- **Queries only in repositories**: every JPQL/SQL query (EntityManager or Panache query string) lives in a named method of a `business/*/boundary/` repository, never in a service or resource; `ArchitectureTest.queriesOnlyInRepositories` enforces it. Reads of sheets and collections apply `SheetReader` / `CollectionReader` there (ADR-0021).
 - **Entity mapping**: MapStruct mappers in `server/src/.../business/controller/` convert between API DTOs and Hibernate/Panache entities.
 - **Annotation processors**: Lombok + MapStruct are configured together in the parent POM's compiler plugin. Both must be on the annotation processor path.
 - **Audit trail**: Hibernate Envers (`_AUD` tables) tracks all entity changes with `ValidityAuditStrategy`.
