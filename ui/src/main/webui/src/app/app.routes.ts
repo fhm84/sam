@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { AppLayout } from './layout/component/app-layout';
 import { authGuard } from './core/auth/auth.guard';
 import { roleGuard } from './core/auth/role.guard';
+import { musicGuard } from './core/auth/music.guard';
 import { AREA_ROLES } from './core/auth/roles';
 
 export const routes: Routes = [
@@ -17,11 +18,13 @@ export const routes: Routes = [
     children: [
       {
         path: 'sheets',
+        canMatch: [musicGuard],
         loadChildren: () =>
           import('./features/sheets/sheets.routes').then((m) => m.SHEETS_ROUTES),
       },
       {
         path: 'collections',
+        canMatch: [musicGuard],
         loadChildren: () =>
           import('./features/collections/collections.routes').then((m) => m.COLLECTIONS_ROUTES),
       },
@@ -33,21 +36,25 @@ export const routes: Routes = [
       },
       {
         path: 'shares',
+        canMatch: [musicGuard],
         loadChildren: () =>
           import('./features/shares/shares.routes').then((m) => m.SHARES_ROUTES),
       },
       {
         path: 'my-parts',
+        canMatch: [musicGuard],
         loadChildren: () =>
           import('./features/my-parts/my-parts.routes').then((m) => m.MY_PARTS_ROUTES),
       },
       {
         path: 'members',
+        canMatch: [musicGuard],
         loadChildren: () =>
           import('./features/members/members.routes').then((m) => m.MEMBERS_ROUTES),
       },
       {
         path: 'persons',
+        canMatch: [musicGuard],
         loadChildren: () =>
           import('./features/persons/persons.routes').then((m) => m.PERSONS_ROUTES),
       },

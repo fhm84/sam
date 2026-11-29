@@ -1,7 +1,9 @@
-import { Component, computed, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, DestroyRef, inject, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MenuItem } from '@openng/optimus-ui/api';
 import { AuthService } from '../../core/auth/auth.service';
 import { AREA_ROLES } from '../../core/auth/roles';
+import { MyAccessService } from '../../core/auth/my-access.service';
 import { TranslationService } from '../../core/translation.service';
 import { AppMenuitem } from './app-menuitem';
 
@@ -24,6 +26,11 @@ import { AppMenuitem } from './app-menuitem';
 export class AppMenu {
   private readonly i18n = inject(TranslationService);
   private readonly auth = inject(AuthService);
+  private readonly myAccess = inject(MyAccessService);
+
+  constructor() {
+    this.myAccess.load().pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe();
+  }
 
   protected readonly model = computed<MenuItem[]>(() => {
     // Depend on translation version so model rebuilds on locale change
@@ -32,11 +39,12 @@ export class AppMenu {
       {
         label: this.i18n.t('nav.main'),
         items: [
-          { label: this.i18n.t('nav.sheets'), icon: 'pi pi-file', routerLink: ['/sheets'] },
+          { label: this.i18n.t('nav.sheets'), icon: 'pi pi-file', routerLink: ['/sheets'], music: true },
           {
             label: this.i18n.t('nav.collections'),
             icon: 'pi pi-folder',
             routerLink: ['/collections'],
+            music: true,
           },
           {
             label: this.i18n.t('nav.uploads'),
@@ -44,13 +52,22 @@ export class AppMenu {
             routerLink: ['/uploads'],
             roles: AREA_ROLES.uploads,
           },
-          { label: this.i18n.t('nav.members'), icon: 'pi pi-users', routerLink: ['/members'] },
-          { label: this.i18n.t('nav.persons'), icon: 'pi pi-user', routerLink: ['/persons'] },
-          { label: this.i18n.t('nav.shares'), icon: 'pi pi-share-alt', routerLink: ['/shares'] },
+          { label: this.i18n.t('nav.members'), icon: 'pi pi-users', routerLink: ['/members'], music: true },
+          { label: this.i18n.t('nav.persons'), icon: 'pi pi-user', routerLink: ['/persons'], music: true },
+          { label: this.i18n.t('nav.shares'), icon: 'pi pi-share-alt', routerLink: ['/shares'], music: true },
           {
             label: this.i18n.t('nav.myParts'),
             icon: 'pi pi-book',
             routerLink: ['/my-parts'],
+            music: true,
+          },
+          // Without music access the music items are gone: offer what is theirs instead
+          { label: this.i18n.t('nav.myData'), icon: 'pi pi-id-card', routerLink: ['/user/my-data'], music: false },
+          {
+            label: this.i18n.t('nav.myActivity'),
+            icon: 'pi pi-history',
+            routerLink: ['/user/my-activity'],
+            music: false,
           },
         ],
       },
@@ -83,30 +100,37 @@ export class AppMenu {
           },
         ],
       },
-    ], (roles) => this.auth.hasAnyRole(roles));
+    ], (roles) => this.auth.hasAnyRole(roles), this.myAccess.noMusic());
   });
 }
 
-/** A menu item that only users holding one of `roles` see; without `roles` everyone sees it. */
-export type RoleMenuItem = MenuItem & { roles?: readonly string[]; items?: RoleMenuItem[] };
+/**
+ * A menu item that only users holding one of `roles` see; without `roles` everyone sees it. A
+ * `music: true` item leads to the archive, which users without any music access (no seat) can't
+ * use; a `music: false` item is shown only to them, in its place (for everyone else it is in the
+ * user menu). Without `music`, the item doesn't depend on it.
+ */
+export type RoleMenuItem = MenuItem & { roles?: readonly string[]; music?: boolean; items?: RoleMenuItem[] };
 
 /**
- * Drops items whose `roles` the user doesn't hold, and groups left without an item. Dropped,
- * not marked invisible, so no empty list item is rendered. The roles come from `AREA_ROLES`,
- * like the route guard's; the server enforces the roles themselves.
+ * Drops items whose `roles` the user doesn't hold, `music` items that don't fit the user's music
+ * access, and groups left without an item. Dropped, not marked invisible, so no empty list item
+ * is rendered. The roles come from `AREA_ROLES`, like the route guard's; the server enforces the
+ * roles themselves.
  */
 export function withRoles(
   items: RoleMenuItem[],
   hasAnyRole: (roles: readonly string[]) => boolean,
+  noMusic = false,
 ): MenuItem[] {
-  return items.flatMap(({ roles, items: children, ...item }) => {
-    if (roles !== undefined && !hasAnyRole(roles)) {
+  return items.flatMap(({ roles, music, items: children, ...item }) => {
+    if ((roles !== undefined && !hasAnyRole(roles)) || (music !== undefined && music === noMusic)) {
       return [];
     }
     if (!children) {
       return [item];
     }
-    const kept = withRoles(children, hasAnyRole);
+    const kept = withRoles(children, hasAnyRole, noMusic);
     return kept.length > 0 ? [{ ...item, items: kept }] : [];
   });
 }

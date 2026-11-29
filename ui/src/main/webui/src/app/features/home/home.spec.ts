@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MyAccessService } from '../../core/auth/my-access.service';
 import { provideRouter } from '@angular/router';
 import { provideAuthStub } from '../../core/auth/auth.testing';
 import { Roles } from '../../core/auth/roles';
@@ -6,12 +8,13 @@ import { TranslationService } from '../../core/translation.service';
 import { Home } from './home';
 
 describe('Home (rendered per role)', () => {
-  function linksFor(roles: string[]): string[] {
+  function linksFor(roles: string[], noMusic = false): string[] {
     TestBed.configureTestingModule({
       imports: [Home],
       providers: [
         provideRouter([]),
         provideAuthStub(roles),
+        { provide: MyAccessService, useValue: { noMusic: signal(noMusic) } },
         { provide: TranslationService, useValue: { t: (k: string) => k } },
       ],
     });
@@ -25,6 +28,12 @@ describe('Home (rendered per role)', () => {
     const links = linksFor([]);
 
     expect(links).toEqual(['/sheets', '/collections', '/members', '/shares']);
+  });
+
+  it('shows a login without a seat only the way to their own data', () => {
+    const links = linksFor([], true);
+
+    expect(links).toEqual(['/user/my-data']);
   });
 
   it('shows the music librarian the upload and management areas, not the admin pages', () => {

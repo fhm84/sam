@@ -12,6 +12,18 @@
       <p class="text-[0.9375rem] text-[var(--sam-text-secondary)] m-0 max-w-[34rem] leading-[1.6]">{{ 'home.subtitle' | translate }}</p>
     </header>
 
+    @if (noMusic()) {
+      <!-- No seat yet: nothing is released to this login -->
+      <section class="flex flex-col items-center gap-3 w-full max-w-[34rem] p-6 bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[14px] text-center" role="status">
+        <span class="flex items-center justify-center w-10 h-10 rounded-[10px] bg-[var(--sam-active-bg)]"><i class="pi pi-lock text-[1.125rem] text-[var(--sam-accent)]"></i></span>
+        <h2 class="text-[1.0625rem] font-semibold text-[var(--sam-text)] m-0">{{ 'home.noMusic.title' | translate }}</h2>
+        <p class="text-[0.875rem] text-[var(--sam-text-secondary)] m-0 leading-[1.6]">{{ 'home.noMusic.text' | translate }}</p>
+        <a class="inline-flex items-center gap-2 py-[0.4375rem] px-[0.875rem] border border-[var(--sam-border)] rounded-lg no-underline text-[0.8125rem] font-medium text-[var(--sam-text-secondary)] transition-[border-color,color] duration-150 hover:border-[var(--sam-accent)] hover:text-[var(--sam-accent)]" routerLink="/user/my-data">
+          <i class="pi pi-id-card text-[0.8125rem]"></i>
+          <span>{{ 'home.noMusic.myData' | translate }}</span>
+        </a>
+      </section>
+    } @else {
     <!-- Main navigation cards -->
     <nav class="grid grid-cols-2 xs:grid-cols-1 gap-[0.875rem] w-full">
       <a class="group relative overflow-hidden flex flex-col gap-[0.875rem] p-6 bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[14px] no-underline text-inherit transition-[border-color,box-shadow,transform] duration-200 hover:border-[var(--sam-accent)] hover:shadow-[0_6px_28px_rgba(0,0,0,0.07)] hover:-translate-y-0.5" routerLink="/sheets">
@@ -52,6 +64,7 @@
         <span class="block text-[0.8125rem] text-[var(--sam-text-muted)] leading-[1.55]">{{ 'home.cards.shares' | translate }}</span>
       </a>
     </nav>
+    }
 
     <!-- Admin section -->
     @if (showAdminLinks()) {
