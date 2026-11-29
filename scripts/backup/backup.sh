@@ -16,7 +16,7 @@ set -euo pipefail
 
 # ROOT, ENV_FILE and setting()
 . "$(dirname "${BASH_SOURCE[0]}")/../alerts/lib.sh"
-export BACKUP_DIR="${BACKUP_DIR:-/var/backups/sam}"
+BACKUP_DIR="${BACKUP_DIR:-/var/backups/sam}"
 KEEP="${BACKUP_KEEP:-7}"
 COMPOSE=(docker compose -f "$ROOT/docker-compose.prod.yml" --env-file "$ENV_FILE")
 
@@ -66,7 +66,7 @@ if grep -qx pocket-id <<<"$services"; then
 fi
 
 echo "Archiving sheet music files"
-"${COMPOSE[@]}" run --rm -T --no-deps backup-files czf "/out/.tmp-$stamp/sam-data.tar.gz" -C /data .
+"${COMPOSE[@]}" run --rm -T --no-deps backup-files czf - -C /data . >"$tmp/sam-data.tar.gz"
 
 # .env holds the secrets needed to bring the stack back up
 install -m 600 "$ENV_FILE" "$tmp/env"

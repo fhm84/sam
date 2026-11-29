@@ -3,8 +3,9 @@
 # and monitoring, under its own project name and with its own volumes: every service starts, none
 # runs a process as root or keeps a capability, every root filesystem is read-only, and the stack
 # still works (the SPA and the API through Caddy, the login host, Grafana, Prometheus' targets).
-# Also checks that volume-init hands volumes written by root to their service. Everything is
-# removed afterwards. Run by CI (.github/workflows/scripts.yml).
+# Also checks that volume-init hands volumes written by root to their service. With user
+# namespaces (dockerd's userns-remap; EXPECT_USERNS=yes requires them), "root" is the namespace's
+# root. Everything is removed afterwards. Run by CI (.github/workflows/scripts.yml).
 #
 #   scripts/stack/test.sh
 #
@@ -101,6 +102,17 @@ if ! "${COMPOSE[@]}" up -d --wait --wait-timeout 300 >"$log" 2>&1; then
   exit 1
 fi
 
+# With user namespaces (dockerd's userns-remap), docker top shows host uids: a container's root is
+# the first uid of the range in /etc/subuid, and its uid u is that plus u
+root_uid=0
+if docker info --format '{{json .SecurityOptions}}' | grep -q 'name=userns'; then
+  root_uid="$(awk -F: '$1 == "dockremap" { print $2; exit }' /etc/subuid)"
+  echo "User namespaces: a container's root is uid $root_uid on the host"
+fi
+if [ "${EXPECT_USERNS:-no}" = yes ]; then
+  is "Docker runs with user namespaces" "$([ "$root_uid" -gt 0 ] && echo yes || echo no)" yes
+fi
+
 echo "Every service"
 running="$("${COMPOSE[@]}" ps --status running --services | sort | tr '\n' ' ')"
 is "all run" "$running" "database grafana node-exporter pocket-id prometheus sam-server sam-ui "
@@ -112,7 +124,11 @@ for s in $running; do
   is "$s: all capabilities dropped, none added" \
     "$(docker inspect -f '{{json .HostConfig.CapDrop}} {{len .HostConfig.CapAdd}}' "$id")" '["ALL"] 0'
   is "$s: no process runs as root" \
-    "$(docker top "$id" -eo pid,uid | awk 'NR > 1 && $2 == 0' | wc -l)" 0
+    "$(docker top "$id" -eo pid,uid | awk -v root="$root_uid" 'NR > 1 && ($2 == root || $2 == 0)' | wc -l)" 0
+  if [ "$root_uid" -gt 0 ]; then
+    is "$s: every process in the user namespace's range" \
+      "$(docker top "$id" -eo pid,uid | awk -v root="$root_uid" 'NR > 1 && $2 < root' | wc -l)" 0
+  fi
 done
 
 echo "Writes go to volumes and tmpfs only"
