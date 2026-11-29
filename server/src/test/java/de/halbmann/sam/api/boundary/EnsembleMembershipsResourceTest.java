@@ -108,6 +108,26 @@ class EnsembleMembershipsResourceTest {
     }
 
     @Test
+    void seatEndDate_isStored_andCleared() throws Exception {
+        CreateEnsembleMembership substitute = seat(null, EnsembleRole.SUBSTITUTE);
+        substitute.setActiveUntil(java.time.LocalDate.of(2027, 3, 31));
+        String seatId = addSeat(substitute);
+        given().get("/api/ensembles/{id}/members", ensembleId)
+                .then()
+                .statusCode(200)
+                .body("[0].activeUntil", equalTo("2027-03-31"));
+
+        EnsembleMembership update = new EnsembleMembership();
+        update.setRole(EnsembleRole.SUBSTITUTE);
+        given().contentType(ContentType.JSON)
+                .body(toJson(update))
+                .put("/api/ensembles/{ensembleId}/members/{seatId}", ensembleId, seatId)
+                .then()
+                .statusCode(200)
+                .body("activeUntil", nullValue());
+    }
+
+    @Test
     void updateMember_changesRole() throws Exception {
         String seatId = addSeat(seat(null, EnsembleRole.MEMBER));
 

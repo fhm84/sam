@@ -26,6 +26,11 @@ public class MemberRepository implements PanacheRepositoryBase<MemberEntity, UUI
     /** Members are sorted by the person's name only. */
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("name");
 
+    /** Whether the member linked to this login may read the whole archive; {@code false} without one. */
+    public boolean hasFullArchiveAccess(final String userId) {
+        return count("userId = :userId and fullArchiveAccess = true", Map.of("userId", userId)) > 0;
+    }
+
     public Optional<MemberEntity> findByUserId(String userId) {
         return find("userId = :userId", Map.of("userId", userId)).firstResultOptional();
     }

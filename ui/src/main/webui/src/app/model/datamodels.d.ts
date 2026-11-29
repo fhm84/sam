@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 4.2.1 on 2026-11-07 23:35:34.
+// Generated using typescript-generator version 4.2.1 on 2026-11-29 18:20:02.
 
 export interface SheetEnrichment {
     suggestedAdditionalNotes?: string;
@@ -231,6 +231,7 @@ export interface CreateEnsemble {
 }
 
 export interface CreateEnsembleMembership {
+    activeUntil?: Date;
     instrumentId?: string;
     memberId: string;
     role?: EnsembleRole;
@@ -263,6 +264,7 @@ export interface EnsembleFilterRequest extends PaginationRequest {
 }
 
 export interface EnsembleMembership {
+    activeUntil?: Date;
     id?: string;
     instrumentId?: string;
     instrumentName?: string;
@@ -368,6 +370,7 @@ export interface VoiceOption {
 
 export interface Member {
     contact?: MemberContact;
+    fullArchiveAccess?: boolean;
     id?: string;
     instruments?: MemberInstrument[];
     lastInviteSentAt?: Date;

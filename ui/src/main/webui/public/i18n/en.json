@@ -699,7 +699,9 @@
       "linkError": "Failed to link user account",
       "unlinkError": "Failed to unlink user account",
       "duplicateHint": "\"{name}\" is already in the people catalogue (e.g. credited on sheets). Is it the same person?",
-      "useExistingPerson": "Use this person"
+      "useExistingPerson": "Use this person",
+      "fullArchiveAccess": "Sees whole archive",
+      "fullArchiveAccessTooltip": "Sees all sheet music, not only what is released to their ensemble (e.g. board, section leaders). Applies only together with an active seat in an ensemble."
     },
     "status": {
       "ACTIVE": "Active",
@@ -914,7 +916,9 @@
         "noResults": "No members found",
         "voice": "Voice",
         "instrument": "Instrument",
-        "role": "Role"
+        "role": "Role",
+        "activeUntil": "Until (optional)",
+        "activeUntilTooltip": "Last day the seat counts, e.g. for a substitute. After that, this seat no longer gives the member access to the music."
       },
       "role": {
         "MEMBER": "Member",
@@ -937,7 +941,9 @@
         "existingPersons": "Already in the people catalogue:",
         "makeMember": "Make \"{name}\" a member"
       },
-      "empty": "No members yet"
+      "empty": "No members yet",
+      "until": "until {date}",
+      "ended": "ended {date}"
     }
   },
   "instruments": {

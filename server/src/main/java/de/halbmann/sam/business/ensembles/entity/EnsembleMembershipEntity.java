@@ -5,6 +5,7 @@ import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.business.shared.entity.AbstractEntity;
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
@@ -32,4 +33,7 @@ public class EnsembleMembershipEntity extends AbstractEntity {
 
     @Enumerated(EnumType.STRING)
     EnsembleRole role = EnsembleRole.MEMBER;
+
+    /** Last day the seat counts (inclusive), e.g. a substitute's; {@code null}: open-ended. */
+    LocalDate activeUntil;
 }

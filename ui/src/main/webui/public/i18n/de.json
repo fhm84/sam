@@ -699,7 +699,9 @@
       "linkError": "Verknüpfung fehlgeschlagen",
       "unlinkError": "Aufheben der Verknüpfung fehlgeschlagen",
       "duplicateHint": "„{name}“ ist schon als Person erfasst (z. B. aus Noten). Ist es dieselbe Person?",
-      "useExistingPerson": "Diese Person verwenden"
+      "useExistingPerson": "Diese Person verwenden",
+      "fullArchiveAccess": "Ganzes Archiv sehen",
+      "fullArchiveAccessTooltip": "Sieht alle Noten, nicht nur die für das eigene Ensemble freigegebenen (z. B. Vorstand, Registerführung). Gilt nur zusammen mit einem aktiven Platz in einem Ensemble."
     },
     "status": {
       "ACTIVE": "Aktiv",
@@ -914,7 +916,9 @@
         "noResults": "Keine Mitglieder gefunden",
         "voice": "Stimme",
         "instrument": "Instrument",
-        "role": "Rolle"
+        "role": "Rolle",
+        "activeUntil": "Bis (optional)",
+        "activeUntilTooltip": "Letzter Tag, an dem der Platz zählt, z. B. bei einer Aushilfe. Danach bekommt das Mitglied über diesen Platz keine Noten mehr zu sehen."
       },
       "role": {
         "MEMBER": "Mitglied",
@@ -937,7 +941,9 @@
         "existingPersons": "Bereits als Person erfasst:",
         "makeMember": "„{name}“ als Mitglied aufnehmen"
       },
-      "empty": "Noch keine Mitglieder"
+      "empty": "Noch keine Mitglieder",
+      "until": "bis {date}",
+      "ended": "beendet {date}"
     }
   },
   "instruments": {

@@ -28,6 +28,7 @@ import io.quarkus.test.security.TestSecurity;
 import io.quarkus.test.security.oidc.Claim;
 import io.quarkus.test.security.oidc.OidcSecurity;
 import jakarta.inject.Inject;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -105,10 +106,21 @@ class SheetAccessPolicyTest {
     }
 
     private void seat(UUID ensemble, EnsembleRole role) {
+        seat(ensemble, role, null);
+    }
+
+    private void seat(UUID ensemble, EnsembleRole role, LocalDate activeUntil) {
         CreateEnsembleMembership seat = new CreateEnsembleMembership();
         seat.setMemberId(UUID.fromString(memberId));
         seat.setRole(role);
+        seat.setActiveUntil(activeUntil);
         membershipService.addMember(ensemble.toString(), seat);
+    }
+
+    private void grantFullArchive() {
+        Member member = memberService.getMember(memberId);
+        member.setFullArchiveAccess(true);
+        memberService.updateMember(memberId, member);
     }
 
     private UUID sheet() {
@@ -241,6 +253,44 @@ class SheetAccessPolicyTest {
 
         assertTrue(access.seats().isEmpty());
         assertFalse(readable(released, releasedOnly().reader()));
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER_SUB))
+    void seatEndingToday_counts_seatEndedYesterday_doesNot() {
+        seat(ownEnsemble, EnsembleRole.SUBSTITUTE, LocalDate.now());
+        seat(otherEnsemble, EnsembleRole.SUBSTITUTE, LocalDate.now().minusDays(1));
+
+        assertEquals(Set.of(ownEnsemble), access.ensembleIds());
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER_SUB))
+    void fullArchiveAccess_readsTheWholeArchive() {
+        seat(ownEnsemble, EnsembleRole.MEMBER);
+        grantFullArchive();
+
+        assertTrue(access.hasFullArchiveAccess());
+        assertEquals(SheetReader.WHOLE_ARCHIVE, releasedOnly().reader());
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER_SUB))
+    void fullArchiveAccess_withoutAnActiveSeat_readsNothing() {
+        seat(ownEnsemble, EnsembleRole.MEMBER, LocalDate.now().minusDays(1));
+        grantFullArchive();
+
+        assertFalse(access.hasFullArchiveAccess());
+        assertEquals(SheetReader.releasedTo(Set.of()), releasedOnly().reader());
     }
 
     @Test

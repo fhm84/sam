@@ -22,6 +22,7 @@ import { IconField } from '@openng/optimus-ui/iconfield';
 import { InputIcon } from '@openng/optimus-ui/inputicon';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
+import { DatePicker } from '@openng/optimus-ui/datepicker';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { EnsemblesApiService, InstrumentsApiService, MembersApiService, PersonsApiService } from '../../core/api';
@@ -30,6 +31,7 @@ import { CreateEnsembleMembership, EnsembleMembership, EnsembleRole, EnsembleVoi
 const ROLES: EnsembleRole[] = ['MEMBER', 'GUEST', 'SUBSTITUTE', 'CONDUCTOR'];
 import { FETCH_ALL_SIZE } from '../../shared/constants';
 import { instrumentLabel } from '../../shared/utils/format.utils';
+import { fromLocalDateString, toLocalDateString, todayLocalDateString } from '../../shared/utils/date.utils';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -49,6 +51,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     InputIcon,
     InputText,
     FloatLabel,
+    DatePicker,
     TranslatePipe,
   ],
   providers: [ConfirmationService],
@@ -94,6 +97,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
     voiceId: new FormControl<string | null>(null),
     instrumentId: new FormControl<string | null>(null),
     role: new FormControl<EnsembleRole>('MEMBER', { nonNullable: true }),
+    activeUntil: new FormControl<Date | null>(null),
   });
 
   // ── Edit dialog ───────────────────────────────────────
@@ -104,6 +108,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
     voiceId: new FormControl<string | null>(null),
     instrumentId: new FormControl<string | null>(null),
     role: new FormControl<EnsembleRole>('MEMBER', { nonNullable: true }),
+    activeUntil: new FormControl<Date | null>(null),
   });
 
   ngOnInit(): void {
@@ -216,7 +221,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
     this.filteredMembers.set(this.allMembers());
     this.memberFilterQuery.set('');
     this.personCandidates.set([]);
-    this.addForm.reset({ voiceId: null, instrumentId: null, role: 'MEMBER' });
+    this.addForm.reset({ voiceId: null, instrumentId: null, role: 'MEMBER', activeUntil: null });
     this.addDialogVisible = true;
   }
 
@@ -228,6 +233,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
       voiceId: raw.voiceId ?? undefined,
       instrumentId: raw.instrumentId ?? undefined,
       role: raw.role,
+      activeUntil: this.untilPayload(raw.activeUntil),
     };
     this.saving = true;
     this.api.addMember(this.ensembleId, payload)
@@ -255,6 +261,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
       voiceId: member.voiceId ?? null,
       instrumentId: member.instrumentId ?? null,
       role: member.role ?? 'MEMBER',
+      activeUntil: fromLocalDateString(member.activeUntil),
     });
     this.editDialogVisible = true;
   }
@@ -267,6 +274,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
       voiceId: raw.voiceId ?? undefined,
       instrumentId: raw.instrumentId ?? undefined,
       role: raw.role,
+      activeUntil: this.untilPayload(raw.activeUntil),
     };
     this.saving = true;
     this.api.updateMember(this.ensembleId, this.editingMember.id!, payload)
@@ -321,6 +329,23 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   }
 
   // ── Helpers ───────────────────────────────────────────
+  /** The model types `LocalDate` as `Date`; on the wire it is the `2027-03-31` string. */
+  private untilPayload(date: Date | null): Date | undefined {
+    return date ? (toLocalDateString(date) as unknown as Date) : undefined;
+  }
+
+  /** "until 31.03.2027", or "ended 31.03.2027" once the seat no longer counts; empty when open-ended. */
+  protected untilLabel(member: EnsembleMembership): string | null {
+    const until = fromLocalDateString(member.activeUntil);
+    if (!until) return null;
+    const formatted = until.toLocaleDateString(this.t.locale() === 'de' ? 'de-DE' : 'en-GB');
+    return this.t.t(this.hasEnded(member) ? 'ensembles.members.ended' : 'ensembles.members.until').replace('{date}', formatted);
+  }
+
+  protected hasEnded(member: EnsembleMembership): boolean {
+    const until = fromLocalDateString(member.activeUntil);
+    return until !== null && toLocalDateString(until) < todayLocalDateString();
+  }
   protected instrumentName(id: string | undefined): string {
     if (!id) return '—';
     return this.instrumentOptions().find((o) => o.value === id)?.label ?? id;
