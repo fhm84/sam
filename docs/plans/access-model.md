@@ -47,6 +47,9 @@ count as theirs.
   releasing it to the ensemble is its own, confirmed action that says how many sheets the
   ensemble's members will see. Visibility stays the one place that records it (no separate
   "released" flag that could disagree with it).
+- "Not released" (`ADMINS_ONLY`) is visible to librarians, the admin and the conductors of
+  the collection's ensemble, so a conductor sees and edits their ensemble's setlists before
+  they are released (2026-11-29).
 - Collection visibility keeps its values; `WHOLE_ENSEMBLE` now means what its name says:
   active seats in the collection's ensemble, so it requires the collection to have an
   ensemble set.
@@ -87,7 +90,7 @@ count as theirs.
 
 | # | Task | Status |
 |---|------|--------|
-| 6 | `WHOLE_ENSEMBLE` collections visible to active seats of the collection's ensemble only (`CollectionReader`); conductors and full-archive members see all except `PRIVATE` / `ADMINS_ONLY`. The form requires an ensemble for that visibility; a migration gives existing ones without an ensemble the only ensemble if there is exactly one, else makes them `ADMINS_ONLY` for the librarian to sort out. Also make `visibility` required: today an unset one counts as released. New collections default to not released, in the form and on the server when `visibility` is omitted; releasing is a separate, confirmed action ("Release to <ensemble>: N sheets") with a released / not released badge on the collection. | [#347](https://github.com/fhm84/sam/issues/347) |
+| 6 | `WHOLE_ENSEMBLE` collections visible to active seats of the collection's ensemble only (`CollectionReader`); full-archive members see all except `PRIVATE` / `ADMINS_ONLY`; `ADMINS_ONLY` ("not released") also for conductors of the collection's ensemble. The form requires an ensemble for that visibility; a migration gives existing ones without an ensemble the only ensemble if there is exactly one, else makes them `ADMINS_ONLY` for the librarian to sort out. Also make `visibility` required: today an unset one counts as released. New collections default to not released, in the form and on the server when `visibility` is omitted; releasing is a separate, confirmed action ("Release to <ensemble>: N sheets") with a released / not released badge on the collection. | [#347](https://github.com/fhm84/sam/issues/347) |
 | 7 | Optional visibility window on collections (`visibleFrom` / `visibleUntil`) + migration, applied to members and substitutes. | [#348](https://github.com/fhm84/sam/issues/348) |
 | 8 | Plain members' sheet reads through `SheetAccessPolicy`: list, search, explore and surprise, detail, instrumentations, documents (also `/documents/batch`), exports, coverage, a sheet's `/collections`, My Parts; hidden answers 404. Notes from the groundwork review: search, its count and the random pick are native SQL, so `SheetReader` needs an SQL form of the same rule; a document is checked against its own sheet, not the one in the path, and before the ETag answers 304; data-level tests per endpoint (`ReadAccessTest` only checks the role gate); an index on `collection_items.sheet_id` (measured: 0.5 ms → 0.2 ms per check at 10,000 items, lists 9 ms without it). | [#349](https://github.com/fhm84/sam/issues/349) |
 | 9 | Member list limited to the caller's own ensembles for plain members and substitutes. | [#350](https://github.com/fhm84/sam/issues/350) |
