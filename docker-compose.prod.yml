@@ -419,16 +419,16 @@ services:
     restart: unless-stopped
 
   # Helpers for scripts/backup/{backup,restore}.sh — not started with the stack (profile "backup").
-  # BACKUP_DIR is exported by those scripts. Short-lived, without network; they keep root's
-  # default capabilities and run as root, as tar reads and restores files of other users with
-  # their owners. They write only to their mounts.
+  # Short-lived, without network; they keep root's default capabilities and run as root, as tar
+  # reads and restores files of other users with their owners. The archive passes through stdin
+  # and stdout, not a mount of the host's backup directory: with user namespaces, root in a
+  # container could not write there.
   backup-files:
     image: alpine:3
     profiles: ["backup"]
     entrypoint: ["tar"]
     volumes:
       - sam-data:/data:ro
-      - ${BACKUP_DIR:-./backups}:/out
     network_mode: none
     security_opt:
       - no-new-privileges:true
@@ -439,7 +439,6 @@ services:
     profiles: ["backup"]
     volumes:
       - sam-data:/data
-      - ${BACKUP_DIR:-./backups}:/in:ro
     network_mode: none
     security_opt:
       - no-new-privileges:true

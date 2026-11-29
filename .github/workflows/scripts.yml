@@ -28,17 +28,29 @@ on:
 permissions:
   contents: read
 
+# Both tests run twice: on the runner's Docker as it comes, and with user namespaces
+# (userns-remap), where root in a container is an unprivileged uid on the host, as on a hardened
+# server (docs/architecture/deployment.md).
 jobs:
   scripts:
-    name: Scripts
+    name: ${{ matrix.userns && 'Scripts, user namespaces' || 'Scripts' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        userns: [false, true]
 
     steps:
       - uses: actions/checkout@v7
 
       - name: ShellCheck
+        if: ${{ !matrix.userns }}
         run: shellcheck --severity=warning --external-sources --source-path=SCRIPTDIR $(git ls-files 'scripts/*.sh' 'scripts/**/*.sh')
+
+      - name: Docker with user namespaces
+        if: matrix.userns
+        run: .github/workflows/scripts/docker-userns.sh
 
       - name: Install age
         run: sudo apt-get update -qq && sudo apt-get install -y -qq age
@@ -47,13 +59,23 @@ jobs:
         run: scripts/backup/test.sh
 
   stack:
-    name: Stack hardening
+    name: ${{ matrix.userns && 'Stack hardening, user namespaces' || 'Stack hardening' }}
     runs-on: ubuntu-latest
     # Includes building the sam-ui image (Angular) and sam-server's start with its migrations
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        userns: [false, true]
 
     steps:
       - uses: actions/checkout@v7
 
+      - name: Docker with user namespaces
+        if: matrix.userns
+        run: .github/workflows/scripts/docker-userns.sh
+
       - name: Stack hardening test
         run: scripts/stack/test.sh
+        env:
+          EXPECT_USERNS: ${{ matrix.userns && 'yes' || 'no' }}

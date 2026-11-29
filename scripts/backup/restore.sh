@@ -19,8 +19,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SRC="${1:?usage: restore.sh <backup-dir> --yes}"
 [ "${2:-}" = "--yes" ] || { echo "Refusing to overwrite data without --yes" >&2; exit 1; }
-BACKUP_DIR="$(cd "$SRC/.." && pwd)"
-export BACKUP_DIR
 ENV_FILE="${ENV_FILE:-$ROOT/.env}"
 COMPOSE=(docker compose -f "$ROOT/docker-compose.prod.yml" --env-file "$ENV_FILE")
 
