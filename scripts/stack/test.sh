@@ -33,7 +33,8 @@ if [ ! -e "$ROOT/branding" ]; then
 fi
 
 cleanup() {
-  "${COMPOSE[@]}" --profile backup down -v --remove-orphans >/dev/null 2>&1 || true
+  # Every profile: --profile replaces COMPOSE_PROFILES instead of adding to it
+  "${COMPOSE[@]}" --profile '*' down -v --remove-orphans >/dev/null 2>&1 || true
   docker image rm "$ui_image" >/dev/null 2>&1 || true
   if [ "$made_branding" = yes ]; then rmdir "$ROOT/branding" 2>/dev/null || true; fi
   rm -rf "$work"
