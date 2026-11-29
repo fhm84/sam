@@ -2,8 +2,16 @@ package de.halbmann.sam.business.sheets.boundary;
 
 import de.halbmann.sam.business.sheets.entity.VoiceOptionEntity;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
+import java.util.List;
 import java.util.UUID;
 
 @ApplicationScoped
-public class VoiceOptionRepository implements PanacheRepositoryBase<VoiceOptionEntity, UUID> {}
+public class VoiceOptionRepository implements PanacheRepositoryBase<VoiceOptionEntity, UUID> {
+
+    /** The voice's instrument options, by instrument name. */
+    public List<VoiceOptionEntity> findByVoice(final UUID voiceId) {
+        return find("voice.id = ?1", Sort.ascending("instrument.name"), voiceId).list();
+    }
+}

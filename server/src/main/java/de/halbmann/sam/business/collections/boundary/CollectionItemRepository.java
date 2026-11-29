@@ -21,4 +21,18 @@ public class CollectionItemRepository implements PanacheRepositoryBase<Collectio
                 .getResultStream()
                 .findFirst();
     }
+
+    /**
+     * Moves an item to a position in its collection with native SQL, bypassing Envers (the audit
+     * history doesn't record a reorder).
+     */
+    public void setPosition(final UUID collectionId, final UUID itemId, final int position) {
+        getEntityManager()
+                .createNativeQuery("UPDATE sheet_collections_items SET items_order = :ord"
+                        + " WHERE sheet_collections_id = :collId AND items_id = :itemId")
+                .setParameter("ord", position)
+                .setParameter("collId", collectionId)
+                .setParameter("itemId", itemId)
+                .executeUpdate();
+    }
 }

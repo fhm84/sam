@@ -132,7 +132,7 @@ public class PersonService {
             survivor.setDeathYear(keep.getDeathYear());
             survivor.setIpi(keep.getIpi());
         }
-        sheetRepository.list("composer = ?1 or arranger = ?1", removed).forEach(sheet -> {
+        sheetRepository.findCrediting(removed).forEach(sheet -> {
             if (isPerson(sheet.getComposer(), removed)) {
                 sheet.setComposer(survivor);
             }
@@ -147,7 +147,7 @@ public class PersonService {
     /** The sheets that credit the person, one entry per credit, sorted by title. */
     public List<PersonCredit> getCredits(final String personId) {
         final PersonEntity person = find(personId);
-        return sheetRepository.list("composer = ?1 or arranger = ?1 order by title", person).stream()
+        return sheetRepository.findCrediting(person).stream()
                 .flatMap(sheet -> Stream.of(
                                 isPerson(sheet.getComposer(), person) ? credit(sheet, CreditRole.COMPOSER) : null,
                                 isPerson(sheet.getArranger(), person) ? credit(sheet, CreditRole.ARRANGER) : null)
@@ -170,7 +170,7 @@ public class PersonService {
 
     /** Number of sheets that credit the person as composer or arranger. */
     public long countCredits(final PersonEntity person) {
-        return sheetRepository.count("composer = ?1 or arranger = ?1", person);
+        return sheetRepository.countCrediting(person);
     }
 
     private static String requireName(final Person person) {

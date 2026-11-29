@@ -3,9 +3,14 @@ package de.halbmann.sam;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import jakarta.persistence.EntityManager;
+import java.util.Set;
 
 @AnalyzeClasses(packages = "de.halbmann.sam")
 class ArchitectureTest {
@@ -78,4 +83,40 @@ class ArchitectureTest {
             .dependOnClassesThat()
             .resideInAPackage("jakarta.ws.rs..")
             .because("service/controller classes must not depend on JAX-RS");
+
+    private static final Set<String> PANACHE_QUERY_METHODS =
+            Set.of("find", "list", "stream", "count", "delete", "update", "findAll", "listAll", "streamAll");
+
+    private static final Set<String> ENTITY_MANAGER_QUERY_METHODS =
+            Set.of("createQuery", "createNativeQuery", "createNamedQuery");
+
+    /** A query: an EntityManager query, or a Panache repository method taking a query string. */
+    private static final DescribedPredicate<JavaMethodCall> QUERY =
+            DescribedPredicate.describe("a query (EntityManager query or Panache query string)", call -> {
+                var target = call.getTarget();
+                if (target.getOwner().isAssignableTo(EntityManager.class)) {
+                    return ENTITY_MANAGER_QUERY_METHODS.contains(target.getName());
+                }
+                return target.getOwner().isAssignableTo(PanacheRepositoryBase.class)
+                        && PANACHE_QUERY_METHODS.contains(target.getName())
+                        && !target.getRawParameterTypes().isEmpty()
+                        && target.getRawParameterTypes().get(0).isEquivalentTo(String.class);
+            });
+
+    /**
+     * Queries live in repositories ({@code boundary} packages), behind named methods. A query in a
+     * service is where the access rule (ADR-0021: {@code SheetReader}, {@code CollectionReader})
+     * gets forgotten, and it can't be found when a rule changes.
+     */
+    @ArchTest
+    static final ArchRule queriesOnlyInRepositories = noClasses()
+            .that()
+            .resideInAPackage("de.halbmann.sam..")
+            .and()
+            .resideOutsideOfPackage("de.halbmann.sam.business..boundary..")
+            .and()
+            .haveSimpleNameNotEndingWith("Test")
+            .should()
+            .callMethodWhere(QUERY)
+            .because("queries belong in repository methods, where the access rules are applied");
 }

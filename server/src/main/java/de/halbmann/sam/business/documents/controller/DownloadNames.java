@@ -51,15 +51,12 @@ public class DownloadNames {
 
     /** The download name of an attachment, wherever it is linked; the file name if nowhere. */
     public String forAttachment(AttachmentEntity attachment, Locale locale) {
-        Optional<InstrumentationEntity> instrumentation = instrumentationRepository
-                .find("select i from InstrumentationEntity i join i.attachments a where a.id = ?1", attachment.getId())
-                .firstResultOptional();
+        Optional<InstrumentationEntity> instrumentation =
+                instrumentationRepository.findByAttachment(attachment.getId());
         if (instrumentation.isPresent() && instrumentation.get().getSheet() != null) {
             return forInstrumentation(instrumentation.get().getSheet(), instrumentation.get(), attachment, locale);
         }
-        Optional<SheetMusicEntity> sheet = sheetRepository
-                .find("select s from SheetMusicEntity s join s.attachments a where a.id = ?1", attachment.getId())
-                .firstResultOptional();
+        Optional<SheetMusicEntity> sheet = sheetRepository.findByAttachment(attachment.getId());
         if (sheet.isPresent()) {
             return forSheet(sheet.get(), attachment, locale);
         }

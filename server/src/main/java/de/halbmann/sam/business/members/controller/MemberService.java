@@ -81,7 +81,7 @@ public class MemberService {
                 .orElseThrow(() -> new EntityNotFoundException("Member linked to the login", String.valueOf(userId)));
         final OwnMemberData data = new OwnMemberData();
         data.setMember(memberMapper.toUnredactedDto(entity));
-        data.setSeats(membershipRepository.list("member", entity).stream()
+        data.setSeats(membershipRepository.findByMember(entity).stream()
                 .map(seat -> {
                     final OwnSeat own = new OwnSeat();
                     own.setEnsembleId(seat.getEnsemble().getId());
@@ -160,7 +160,7 @@ public class MemberService {
         final MemberEntity entity = find(memberId);
         final PersonEntity person = entity.getPerson();
         endLogin(entity);
-        membershipRepository.list("member", entity).forEach(membershipRepository::delete);
+        membershipRepository.findByMember(entity).forEach(membershipRepository::delete);
         memberRepository.delete(entity);
         final boolean deletePerson = personService.countCredits(person) == 0;
         if (deletePerson) {

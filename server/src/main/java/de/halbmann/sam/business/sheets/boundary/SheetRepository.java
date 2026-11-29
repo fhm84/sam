@@ -7,6 +7,7 @@ import de.halbmann.sam.api.entity.shared.SortOrder;
 import de.halbmann.sam.api.entity.sheets.Genre;
 import de.halbmann.sam.api.entity.sheets.TagCount;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
+import de.halbmann.sam.business.persons.entity.PersonEntity;
 import de.halbmann.sam.business.sheets.entity.PartCountFilter;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.core.controller.LikePatterns;
@@ -492,5 +493,21 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
         find("SELECT s FROM SheetMusicEntity s JOIN s.attachments a WHERE a.id = :id", Map.of("id", attachment.getId()))
                 .list()
                 .forEach(s -> s.getAttachments().remove(attachment));
+    }
+
+    /** The sheet this attachment is linked to directly (not through a part), if any. */
+    public Optional<SheetMusicEntity> findByAttachment(final UUID attachmentId) {
+        return find("select s from SheetMusicEntity s join s.attachments a where a.id = ?1", attachmentId)
+                .firstResultOptional();
+    }
+
+    /** The sheets crediting the person as composer or arranger, by title. */
+    public List<SheetMusicEntity> findCrediting(final PersonEntity person) {
+        return list("composer = ?1 or arranger = ?1 order by title", person);
+    }
+
+    /** Number of sheets crediting the person as composer or arranger. */
+    public long countCrediting(final PersonEntity person) {
+        return count("composer = ?1 or arranger = ?1", person);
     }
 }

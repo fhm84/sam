@@ -11,14 +11,12 @@ import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
-import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -45,11 +43,7 @@ public class InstrumentationService {
     Event<ResourcesDeleted> resourcesDeleted;
 
     public List<Instrumentation> getInstrumentations(final String sheetId) {
-        Sort sort = Sort.ascending("instrument.name", "partLabel");
-        return instrumentationRepository
-                .find("sheet.id = :sheet_id", sort, Map.of("sheet_id", UUID.fromString(sheetId)))
-                .list()
-                .stream()
+        return instrumentationRepository.findBySheet(UUID.fromString(sheetId)).stream()
                 .map(instrumentationMapper::toDto)
                 .toList();
     }
