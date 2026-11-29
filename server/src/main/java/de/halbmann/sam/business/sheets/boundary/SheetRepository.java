@@ -201,6 +201,14 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
         return conditions;
     }
 
+    /** Whether {@code reader} may read the sheet; {@code false} also when it doesn't exist. */
+    public boolean isReadable(final UUID sheetId, final SheetReader reader) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("sheetId", sheetId);
+        String readable = reader.condition("", params);
+        return count("id = :sheetId" + (readable == null ? "" : " and " + readable), params) > 0;
+    }
+
     public Optional<SheetMusicEntity> findByTitle(String title) {
         return find("lower(title) = lower(:title)", Map.of("title", title)).firstResultOptional();
     }

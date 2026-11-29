@@ -1,7 +1,9 @@
 package de.halbmann.sam.business.ensembles.boundary;
 
+import de.halbmann.sam.api.entity.members.MembershipStatus;
 import de.halbmann.sam.business.ensembles.entity.EnsembleMembershipEntity;
 import de.halbmann.sam.business.members.entity.MemberEntity;
+import de.halbmann.sam.security.Seat;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.List;
@@ -21,6 +23,22 @@ public class EnsembleMembershipRepository implements PanacheRepositoryBase<Ensem
                                 + " where em.member = :member and em.instrument is not null",
                         String.class)
                 .setParameter("member", member)
+                .getResultList();
+    }
+
+    /**
+     * The seats of the member linked to this login, unless that member has left the band ({@link
+     * MembershipStatus#FORMER}).
+     */
+    public List<Seat> activeSeatsOf(final String userId) {
+        return getEntityManager()
+                .createQuery(
+                        "select new de.halbmann.sam.security.Seat(em.ensemble.id, em.role, i.id)"
+                                + " from EnsembleMembershipEntity em left join em.instrument i"
+                                + " where em.member.userId = :userId and em.member.membershipStatus <> :former",
+                        Seat.class)
+                .setParameter("userId", userId)
+                .setParameter("former", MembershipStatus.FORMER)
                 .getResultList();
     }
 }

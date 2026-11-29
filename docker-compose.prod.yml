@@ -222,6 +222,8 @@ services:
       # Agentic classification (extra LLM pass with tool calls); opt-in, off unless set to true
       SAM_CLASSIFICATION_AGENTIC: ${SAM_CLASSIFICATION_AGENTIC:-false}
       SAM_MEMBERS_RETENTION_MONTHS: ${SAM_MEMBERS_RETENTION_MONTHS:-12}
+      # Members read only the collections released to their ensembles (ADR-0021); off until set
+      SAM_ACCESS_RELEASED_ONLY: ${SAM_ACCESS_RELEASED_ONLY:-false}
       # Storage: local filesystem path inside the container
       SAM_FILESYSTEM_BASE_PATH: /data/sam
       # Band branding (optional): name, and logo files from ./branding (paths inside the container)
