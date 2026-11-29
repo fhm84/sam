@@ -103,10 +103,15 @@ if ! "${COMPOSE[@]}" up -d --wait --wait-timeout 300 >"$log" 2>&1; then
 fi
 
 # With user namespaces (dockerd's userns-remap), docker top shows host uids: a container's root is
-# the first uid of the range in /etc/subuid, and its uid u is that plus u
+# the first uid of dockremap's range in /etc/subuid, and its uid u is that plus u. Only the
+# "default" mapping (user dockremap) is supported here.
 root_uid=0
 if docker info --format '{{json .SecurityOptions}}' | grep -q 'name=userns'; then
   root_uid="$(awk -F: '$1 == "dockremap" { print $2; exit }' /etc/subuid)"
+  [[ "$root_uid" =~ ^[1-9][0-9]*$ ]] || {
+    echo "User namespaces are on, but /etc/subuid has no range for dockremap (userns-remap \"default\")" >&2
+    exit 2
+  }
   echo "User namespaces: a container's root is uid $root_uid on the host"
 fi
 if [ "${EXPECT_USERNS:-no}" = yes ]; then
