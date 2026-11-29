@@ -1,0 +1,119 @@
+# Plan: Access Model
+
+Roadmap: [Full role-based access control (RBAC)](../roadmap.md#full-role-based-access-control-rbac--in-progress)
+· Decision: [ADR-0021](../architecture/decisions/adr-0021-access-model.md)
+· Tracking issue: [#341](https://github.com/fhm84/sam/issues/341) (milestone [Go-live](https://github.com/fhm84/sam/milestone/1))
+
+**Why:** today every login reads the whole archive. Members should see only what has been
+released to them, and access should end when someone leaves the band, not when an admin
+remembers to remove them from a login group.
+
+## Target model
+
+| Tier | Defined by | Reads | Writes |
+|---|---|---|---|
+| Admin | provider group `sam-admin` | everything, incl. accounts, event log, others' drafts | everything |
+| Librarian | provider group `sam-music-librarian` | full archive, personal data, upload inbox | archive, collections, members, ensembles, shares |
+| Conductor | `CONDUCTOR` seat in ensemble X | full archive, coverage | X's collections, their share links, AI assistant, X's coverage |
+| Member with full archive access | flag on the member profile + active seat | full archive (music only) | personal favourites, own data |
+| Member | active `MEMBER` seat in X | collections released to X, their sheets with all parts; own instruments highlighted | personal favourites, own data |
+| Substitute with a login | `SUBSTITUTE` / `GUEST` seat with an end date | released collections, own instrument's parts only | — |
+| Login without an active seat | `sam-member` only | own data; an empty page pointing to the librarian | — |
+| Guest | share link | the one shared resource | download |
+
+**Readable sheet:** the caller is admin, librarian, conductor or has full archive access,
+or the sheet is in a collection visible to them. Members see all parts of a readable sheet:
+musicians cover for each other, switch instruments between pieces or read a related part, and
+each of those would otherwise need the librarian first.
+
+**Own instruments** are every instrument of the member's seats (doubling included), as in
+[My Parts](../features/my-parts.md): a trumpet player's 1st, 2nd and 3rd trumpet parts all
+count as theirs.
+
+## Decisions
+
+- Regular members see released collections only (2026-11-29).
+- "Extended" access means reading the whole archive, nothing more; it is a flag on the member
+  profile, since the archive isn't per ensemble.
+- Substitutes get an instrument-limited collection share link by default; a login with an
+  expiring seat only for long-term substitutes.
+- Trying out new sheets: a standing collection per ensemble ("Zum Anspielen"), not a
+  per-sheet flag. Removing a sheet from it ends the access, unless another released
+  collection contains it.
+- The shared favourite flag becomes a "Repertoire" collection; favourites become personal.
+- Collection visibility keeps its values; `WHOLE_ENSEMBLE` now means what its name says:
+  active seats in the collection's ensemble, so it requires the collection to have an
+  ensemble set.
+- Collections get an optional visibility window (`visibleFrom` / `visibleUntil`), e.g. a
+  setlist from four weeks before the concert until shortly after. Outside it, members and
+  substitutes don't see the collection; librarian, conductor and full-archive members do.
+  Share links keep their own expiry.
+- Parts that can stand in for the member's own get a weaker highlight: the alternate and
+  fallback instrument options of the voices of their seats (e.g. the baritone part for a
+  tenor horn player).
+- On the roadmap's Now list (2026-11-29): without it, every login reads the whole archive
+  at go-live.
+
+## Open questions
+
+- Long-term substitutes with a login: own instrument only, or also the stand-in parts their
+  voice allows?
+
+## Groundwork (no change in behaviour)
+
+| # | Task | Status |
+|---|------|--------|
+| 1 | Request-scoped `AccessContext`: system roles, active seats (ensemble, role, instruments, end date), full archive flag; resolved once per request from `CurrentUserService` and the linked member. | [#342](https://github.com/fhm84/sam/issues/342) |
+| 2 | `SheetAccessPolicy`: one JPQL condition "sheet readable by caller", like `CollectionReader`'s; returns "everything" for today's roles so nothing changes yet. | [#343](https://github.com/fhm84/sam/issues/343) |
+| 3 | Extend `RoleEnforcementTest` into a list of every read endpoint with the expected result per tier, so a new endpoint without the policy fails the test. | [#344](https://github.com/fhm84/sam/issues/344) |
+
+## Seats and sign-in
+
+| # | Task | Status |
+|---|------|--------|
+| 4 | Optional end date on `EnsembleMembershipEntity` + migration; a seat past its end date counts as inactive. Full archive flag on the member profile + migration; both editable by the librarian. | [#345](https://github.com/fhm84/sam/issues/345) |
+| 5 | Logins without an active seat (and without a provider role) see their own data only: empty states in the UI with a hint to the librarian. | [#346](https://github.com/fhm84/sam/issues/346) |
+
+## Releasing music
+
+| # | Task | Status |
+|---|------|--------|
+| 6 | `WHOLE_ENSEMBLE` collections visible to active seats of the collection's ensemble only (`CollectionReader`); conductors and full-archive members see all except `PRIVATE` / `ADMINS_ONLY`. The form requires an ensemble for that visibility; a migration gives existing ones without an ensemble the only ensemble if there is exactly one, else makes them `ADMINS_ONLY` for the librarian to sort out. | [#347](https://github.com/fhm84/sam/issues/347) |
+| 7 | Optional visibility window on collections (`visibleFrom` / `visibleUntil`) + migration, applied to members and substitutes. | [#348](https://github.com/fhm84/sam/issues/348) |
+| 8 | Plain members' sheet reads through `SheetAccessPolicy`: list, search, explore and surprise, detail, instrumentations, documents (also `/documents/batch`), exports, coverage, a sheet's `/collections`, My Parts; hidden answers 404. | [#349](https://github.com/fhm84/sam/issues/349) |
+| 9 | Member list limited to the caller's own ensembles for plain members and substitutes. | [#350](https://github.com/fhm84/sam/issues/350) |
+| 10 | Trial collection: "add to Zum Anspielen" on the sheet page for librarian and conductor, a "new" badge for members. | [#351](https://github.com/fhm84/sam/issues/351) |
+| 11 | Personal favourites (`user_favorites`); migration moves today's favourite flags into a "Repertoire" collection and drops the column. | [#352](https://github.com/fhm84/sam/issues/352) |
+
+## Conductors
+
+| # | Task | Status |
+|---|------|--------|
+| 12 | Derived `conductor` role in `RoleGroupsAugmentor` for users with an active `CONDUCTOR` seat; `@RolesAllowed` on collection, collection item, share and coverage-compute writes accepts it. | [#353](https://github.com/fhm84/sam/issues/353) |
+| 13 | Services check the ensemble: conductors write, share and use the AI assistant only for their ensembles' collections (ensemble taken from the collection, ADR-0008). | [#354](https://github.com/fhm84/sam/issues/354) |
+
+## Substitutes
+
+| # | Task | Status |
+|---|------|--------|
+| 14 | [Instrument-limited setlist sharing](../roadmap.md#instrument-limited-setlist-sharing--idea): a collection share link limited to one instrument. | [#355](https://github.com/fhm84/sam/issues/355) |
+| 15 | `SUBSTITUTE` / `GUEST` seats: parts of released sheets limited to the seat's instruments. | [#356](https://github.com/fhm84/sam/issues/356) |
+
+## UI
+
+| # | Task | Status |
+|---|------|--------|
+| 16 | Own instruments highlighted wherever parts are listed (sheet detail, collection view), stand-in parts more weakly; an "only mine" toggle, and "download my parts" for a collection. | [#357](https://github.com/fhm84/sam/issues/357) |
+| 17 | Member home: my collections, My Parts, Zum Anspielen; the archive browser and Shares hidden for members who can't use them. | [#358](https://github.com/fhm84/sam/issues/358) |
+| 18 | Docs: [stakeholders §6](../stakeholders.md#6-access-control-model) "today" tables, [API surface](../features/api-surface.md#read-access-by-role), [collections](../features/collections.md), [My Parts](../features/my-parts.md), [shares](../features/shares.md). | [#359](https://github.com/fhm84/sam/issues/359) |
+
+Tasks 6, 8 and 9 change what members see and should ship together, after the librarian has
+set up the repertoire and trial collections; until then members would see almost nothing.
+
+## Key files
+
+- `server/.../security/CurrentUserService.java`, `RoleGroupsAugmentor.java`, `PersonalDataAccess.java`
+- `server/.../business/collections/boundary/CollectionReader.java`
+- `server/.../business/sheets/boundary/SheetRepository.java`, `business/myparts/MyPartsService.java`
+- `server/.../business/ensembles/entity/EnsembleMembershipEntity.java`
+- `ui/.../core/auth/` (role guard, `AuthService.canWrite()`)

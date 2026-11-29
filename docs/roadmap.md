@@ -32,6 +32,9 @@ unprioritised backlog.
 2. [Pocket ID as default OIDC provider](#pocket-id-as-default-oidc-provider--in-progress):
    lighter login stack with passkeys, Keycloak stays optional
    → [plan](plans/pocket-id-provider.md) · [#210](https://github.com/fhm84/sam/issues/210)
+3. [Access model](#full-role-based-access-control-rbac--in-progress): members see only the
+   collections released to their ensemble, access ends with their seat
+   → [plan](plans/access-model.md) · [#341](https://github.com/fhm84/sam/issues/341)
 
 **Next: everyday use for the music librarian**
 
@@ -704,16 +707,13 @@ used to be only in edit dialogs (#251). Phase 4 is complete (tracking issue
 [#129](https://github.com/fhm84/sam/issues/129)); who may read what is in
 [API surface](features/api-surface.md#read-access-by-role).
 
-**Remaining (Phase 4+):**
-- **No frontend ensemble/context service** — "ensemble" only exists as a local filter
-  dropdown inside the sheets list (`sheets.ts`); there is no shared context (selected
-  ensemble/sheet) that other features (menu, dashboards, forms) could read from. This is
-  the natural foundation for use-case-tailored UI below.
-- **Use-case-tailored UI** — no differentiation in what's shown/available between
-  Musiker, music librarian (Notenwart), Dirigent, and Guest beyond raw role checks; e.g.
-  no simplified/guest-appropriate views distinct from the full librarian UI.
-- Conductor role surfaced in the UI (currently stored in data model, not yet used for
-  access control)
+**Remaining (Phase 5, access model):** members see only the collections released to their
+ensemble, a flag on the member profile opens the whole archive, conductors write and share
+their ensemble's collections, substitutes get their own instrument's parts, logins without an
+active seat see only their own data, favourites become personal. Decided in
+[ADR-0021](architecture/decisions/adr-0021-access-model.md) → [plan](plans/access-model.md) · [#341](https://github.com/fhm84/sam/issues/341).
+Also open, not part of that plan: a shared frontend ensemble context (today "ensemble" is
+only a filter in the sheets list), which a use-case-tailored UI would build on.
 
 **Stakeholders:** All
 **Effort:** High
@@ -771,6 +771,8 @@ existing `COLLECTION` share row and enforced in `ShareService`/`PublicShareResou
 
 **Stakeholders:** S1 (music librarian), S3b (Guest musician)
 **Effort:** Low–Medium
+Part of the [access model](plans/access-model.md) (task 14, [#355](https://github.com/fhm84/sam/issues/355)): the default way to give substitutes their parts.
+
 **Depends on:** Shared document links (already done)
 
 ---
@@ -1545,7 +1547,7 @@ answered before the relevant implementation work begins.
 |---|----------|---------|--------|
 | 1 | Should a `Musician` user account link to the existing `Musician` entity, or be a separate `User` entity? | Auth, musician–instrument assignment, "my parts" view | **Resolved:** `userId` (OIDC subject) added to `Musician` — no separate User entity. External/historical musicians have `userId = null`. |
 | 2 | How is "selected content" for guests scoped — per-sheet flag, collection-based sharing, or ensemble-based? | Guest access, setlist public page | **Resolved:** Resource-scoped share tokens implemented (one token = one sheet instrumentation or collection). Public setlist/sheet pages live at `/share/{token}`. Open-URL anonymous access (no link) intentionally deferred. |
-| 3 | Should document-level visibility be independently configurable, or always inherited from the sheet/instrumentation? | Shared document links, guest access | Open |
+| 3 | Should document-level visibility be independently configurable, or always inherited from the sheet/instrumentation? | Shared document links, guest access | **Resolved:** inherited. A file is readable when its sheet is; collections are the only release unit ([ADR-0021](architecture/decisions/adr-0021-access-model.md)). |
 | 4 | Is anonymous guest access (no link, open public URL) ever desirable? | Guest access scope | Open |
 | 5 | Should coverage snapshots be invalidated automatically, or remain manual? | Coverage accuracy, performance | Open: **blocks a Next item.** Proposed: automatic per-sheet recompute, async full recompute on voice changes ([plan](plans/coverage-snapshot-invalidation.md)) |
 | 6 | Should lending / checkout be tracked per instrumentation or per physical copy? (Relevant if multiple copies per instrumentation are ever supported) | Lending, physical archive | Open |
