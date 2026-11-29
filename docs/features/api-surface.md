@@ -13,7 +13,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | Instrumentation documents | `/api/sheets/{sid}/instrumentations/{iid}/documents` | Sub-resource |
 | Global documents | `/api/documents` | Unlinked pool (`/unlinked`), `/batch` download by attachment IDs (ZIP or merged PDF), `/{id}/link`, `/{id}/classify`, `/{id}/apply` |
 | People | `/api/persons` | Name, years, IPI; writes for `music_librarian` / `admin`; a credited person or a member can't be deleted (409); `/{id}/credits` lists the sheets crediting the person; `POST /{id}/merge-into/{targetId}` merges a duplicate (librarian / admin) |
-| Members | `/api/members` | Contact details, linked login, last invite time and onboarding state only for `music_librarian` / `admin`; `DELETE` erases the profile, seats and their audit history |
+| Members | `/api/members` | Contact details, linked login, last invite time, onboarding state and full archive access only for `music_librarian` / `admin`; `DELETE` erases the profile, seats and their audit history |
 | Instruments | `/api/instruments` | |
 | Sheet collections | `/api/sheet-collections` | Including `/items` sub-resource, `/{id}/toc` (PDF), `/{id}/gema-setlist` (xlsx), `/{id}/export`, and `/{id}/ai/suggest-items` (AI setlist assistant) |
 | Collection items | `/api/sheet-collections/{id}/items` | Sub-resource; including `/{itemId}/ai/draft-text` (AI programme-text drafting) |
@@ -70,7 +70,7 @@ Endpoints not listed (writes) keep their `@RolesAllowed` as today. `ReadAccessTe
 | Sheet and instrumentation `…/documents`, `/documents/{id}`, `/documents/batch` (GET and POST by IDs) | any | any — musicians need their parts; a collection text item's attachment only for who may see the collection (404, left out of a batch); `/documents/{id}` with a bare document ID (the upload inbox's preview) librarian + admin | done |
 | `/documents` without sheet context (always empty) | any | any | |
 | `/documents/unlinked` (upload inbox, not yet reviewed) | librarian + admin | librarian + admin | done |
-| `/members`, `/members/{id}` | any | any; `contact` (email, mobile, notes), `lastInviteSentAt`, `onboarding` and `userId` only for librarian + admin (sheets' `composer` / `arranger` are persons and carry no personal data) | done |
+| `/members`, `/members/{id}` | any | any; `contact` (email, mobile, notes), `lastInviteSentAt`, `onboarding`, `userId` and `fullArchiveAccess` only for librarian + admin (sheets' `composer` / `arranger` are persons and carry no personal data) | done |
 | `/ensembles/{id}/members` | any | any; the nested `member` stripped as above | done |
 | `/instruments`, `/instruments/{id}` | any | any | |
 | `/ensembles`, `/ensembles/{id}`, `/voices`, `/voices/{vid}/options`, `/coverage/status` | any | any | |

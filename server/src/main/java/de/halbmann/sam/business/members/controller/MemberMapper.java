@@ -29,6 +29,7 @@ public abstract class MemberMapper {
             member.setUserId(null);
             member.setLastInviteSentAt(null);
             member.setOnboarding(null);
+            member.setFullArchiveAccess(null);
             // When someone left starts the retention period of their data: not for everyone
             member.setLeftAt(null);
         }

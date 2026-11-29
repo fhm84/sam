@@ -57,6 +57,9 @@ public class MemberEntity extends AbstractBaseEntity {
     @Column(unique = true)
     String userId;
 
+    /** Reads the whole archive, not only what is released to their ensembles (ADR-0021). */
+    boolean fullArchiveAccess;
+
     /** Makes this the profile of {@code person}, which must already have its ID. */
     public void setPerson(final PersonEntity person) {
         this.person = person;

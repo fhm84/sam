@@ -128,18 +128,6 @@ describe('CollectionForm', () => {
     expect(component.form.controls.date.value).not.toBeNull();
   });
 
-  // ── toLocalDateString ──────────────────────────────────
-
-  it('toLocalDateString formats a date as yyyy-MM-dd', () => {
-    const date = new Date(2026, 3, 29); // April 29, 2026 local time
-    expect((component as any).toLocalDateString(date)).toBe('2026-04-29');
-  });
-
-  it('toLocalDateString zero-pads month and day', () => {
-    const date = new Date(2024, 0, 5); // January 5
-    expect((component as any).toLocalDateString(date)).toBe('2024-01-05');
-  });
-
   // ── buildSaveRequest — date serialization ──────────────
 
   it('buildSaveRequest passes date as yyyy-MM-dd string, not a Date object', () => {

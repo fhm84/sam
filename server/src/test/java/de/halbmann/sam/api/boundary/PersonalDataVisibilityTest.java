@@ -92,7 +92,8 @@ class PersonalDataVisibilityTest {
                 .body("name", startsWith("Contact Test"))
                 .body("status", equalTo("ACTIVE"))
                 .body("contact", nullValue())
-                .body("onboarding", nullValue());
+                .body("onboarding", nullValue())
+                .body("fullArchiveAccess", nullValue());
     }
 
     @Test
@@ -153,7 +154,8 @@ class PersonalDataVisibilityTest {
                 .statusCode(200)
                 .body("contact.email", equalTo("player@example.org"))
                 .body("contact.notes", equalTo("prefers 2nd part"))
-                .body("onboarding", equalTo("NONE"));
+                .body("onboarding", equalTo("NONE"))
+                .body("fullArchiveAccess", equalTo(false));
     }
 
     @Test

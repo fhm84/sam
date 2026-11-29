@@ -5,6 +5,7 @@ import { InputText } from '@openng/optimus-ui/inputtext';
 import { Textarea } from '@openng/optimus-ui/textarea';
 import { Select } from '@openng/optimus-ui/select';
 import { DatePicker } from '@openng/optimus-ui/datepicker';
+import { fromLocalDateString, toLocalDateString } from '../../shared/utils/date.utils';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
@@ -87,7 +88,7 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
       name: c.name,
       description: c.description ?? '',
       type: c.type ?? null,
-      date: c.date ? new Date(c.date) : null,
+      date: fromLocalDateString(c.date),
       visibility: c.visibility ?? null,
       coverColor: c.coverColor ?? null,
       ensembleId: c.ensembleId ?? null,
@@ -99,12 +100,6 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
     this.form.controls.coverColor.setValue(current === color ? null : color);
   }
 
-  private toLocalDateString(date: Date): string {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
 
   buildSaveRequest(): Observable<void> {
     const raw = this.form.getRawValue();
@@ -112,7 +107,7 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
       name: raw.name,
       description: raw.description,
       type: raw.type ?? undefined,
-      date: raw.date ? this.toLocalDateString(raw.date) : undefined,
+      date: raw.date ? toLocalDateString(raw.date) : undefined,
       visibility: raw.visibility ?? undefined,
       coverColor: raw.coverColor ?? undefined,
       ensembleId: raw.ensembleId ?? undefined,

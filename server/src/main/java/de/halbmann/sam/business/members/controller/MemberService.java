@@ -183,6 +183,9 @@ public class MemberService {
         if (member.getStatus() != null) {
             entity.setMembershipStatus(member.getStatus());
         }
+        if (member.getFullArchiveAccess() != null) {
+            entity.setFullArchiveAccess(member.getFullArchiveAccess());
+        }
         if (entity.getMembershipStatus() == MembershipStatus.FORMER) {
             // Leaving starts the retention clock and ends access at once
             if (member.getLeftAt() != null) {

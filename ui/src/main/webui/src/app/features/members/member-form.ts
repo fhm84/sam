@@ -8,6 +8,7 @@ import { AutoComplete, AutoCompleteCompleteEvent } from '@openng/optimus-ui/auto
 import { Textarea } from '@openng/optimus-ui/textarea';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { MessageService } from '@openng/optimus-ui/api';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { AdminUsersApiService, InstrumentsApiService, MembersApiService, PersonsApiService } from '../../core/api';
@@ -21,7 +22,7 @@ const STATUSES: MembershipStatus[] = ['ACTIVE', 'PAUSED', 'FORMER'];
 
 @Component({
   selector: 'app-member-form',
-  imports: [ReactiveFormsModule, FormsModule, FloatLabel, InputText, Select, AutoComplete, Textarea, Button, Tooltip, TranslatePipe],
+  imports: [ReactiveFormsModule, FormsModule, FloatLabel, InputText, Select, AutoComplete, Textarea, Button, Tooltip, Checkbox, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './member-form.html',
 })
@@ -46,6 +47,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
     notes: new FormControl('', { nonNullable: true }),
     status: new FormControl<MembershipStatus>('ACTIVE', { nonNullable: true }),
     instruments: new FormControl<MemberInstrument[]>([], { nonNullable: true }),
+    fullArchiveAccess: new FormControl(false, { nonNullable: true }),
   });
 
   readonly linkedUser = signal<UserInfo | null>(null);
@@ -111,6 +113,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
       notes: m.contact?.notes ?? '',
       status: m.status ?? 'ACTIVE',
       instruments: m.instruments ?? [],
+      fullArchiveAccess: m.fullArchiveAccess ?? false,
     });
     this.linkedUser.set(null);
     this.userSearchModel = null;
@@ -143,6 +146,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
       name: raw['name'] as string,
       status: raw['status'] as MembershipStatus,
       instruments: raw['instruments'] as MemberInstrument[],
+      fullArchiveAccess: raw['fullArchiveAccess'] as boolean,
       contact: Object.values(contact).some((v) => v != null) ? contact : undefined,
     };
 

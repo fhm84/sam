@@ -32,6 +32,14 @@
           } @else if (member.role && member.role !== 'MEMBER') {
             <p-tag severity="secondary" [value]="t.t('ensembles.members.role.' + member.role)" />
           }
+          @if (untilLabel(member); as until) {
+            <p-tag
+              [severity]="hasEnded(member) ? 'danger' : 'warn'"
+              [value]="until"
+              icon="pi pi-calendar"
+              styleClass="ml-1"
+            />
+          }
         </td>
         <td pFrozenColumn alignFrozen="right">
           <app-row-actions [items]="rowMenuItems(member)" size="small">
@@ -133,6 +141,26 @@
               />
               <label for="add-role">{{ 'ensembles.members.form.role' | translate }}</label>
             </p-floatlabel>
+
+            <div class="flex items-center gap-2 flex-1 min-w-40">
+              <p-floatlabel variant="on" class="flex-1 block">
+                <p-datepicker
+                  inputId="add-active-until"
+                  formControlName="activeUntil"
+                  [showIcon]="true"
+                  [showButtonBar]="true"
+                  dateFormat="dd.mm.yy"
+                  styleClass="w-full"
+                  appendTo="body"
+                />
+                <label for="add-active-until">{{ 'ensembles.members.form.activeUntil' | translate }}</label>
+              </p-floatlabel>
+              <i
+                class="pi pi-info-circle text-xs text-[var(--sam-text-muted)] cursor-help shrink-0 transition-colors hover:text-[var(--sam-text-secondary)]"
+                [pTooltip]="t.t('ensembles.members.form.activeUntilTooltip')"
+                tooltipPosition="top"
+              ></i>
+            </div>
           </div>
         </div>
       }
@@ -279,6 +307,26 @@
         />
         <label for="edit-role">{{ 'ensembles.members.form.role' | translate }}</label>
       </p-floatlabel>
+
+      <div class="flex items-center gap-2">
+        <p-floatlabel variant="on" class="flex-1 block">
+          <p-datepicker
+            inputId="edit-active-until"
+            formControlName="activeUntil"
+            [showIcon]="true"
+            [showButtonBar]="true"
+            dateFormat="dd.mm.yy"
+            styleClass="w-full"
+            appendTo="body"
+          />
+          <label for="edit-active-until">{{ 'ensembles.members.form.activeUntil' | translate }}</label>
+        </p-floatlabel>
+        <i
+          class="pi pi-info-circle text-xs text-[var(--sam-text-muted)] cursor-help shrink-0 transition-colors hover:text-[var(--sam-text-secondary)]"
+          [pTooltip]="t.t('ensembles.members.form.activeUntilTooltip')"
+          tooltipPosition="top"
+        ></i>
+      </div>
     </form>
   }
 

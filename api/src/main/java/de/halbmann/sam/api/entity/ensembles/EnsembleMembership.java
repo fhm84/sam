@@ -2,6 +2,7 @@ package de.halbmann.sam.api.entity.ensembles;
 
 import de.halbmann.sam.api.entity.members.Member;
 import jakarta.validation.constraints.NotNull;
+import java.time.LocalDate;
 import java.util.UUID;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -35,4 +36,7 @@ public class EnsembleMembership {
 
     /** The member's role in this ensemble; {@code MEMBER} when omitted. */
     EnsembleRole role;
+
+    /** Last day the seat counts (inclusive), e.g. a substitute's; {@code null}: open-ended. */
+    LocalDate activeUntil;
 }

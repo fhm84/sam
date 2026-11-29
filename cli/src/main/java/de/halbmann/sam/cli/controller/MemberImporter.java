@@ -63,8 +63,8 @@ public class MemberImporter extends AbstractImporter<Member, Member> {
     }
 
     /**
-     * The profile's own fields. Not the login link, invite and onboarding state: they belong to
-     * one environment (see {@link #create}).
+     * The profile's own fields. Not the login link, invite and onboarding state, nor the archive
+     * access: they belong to one environment (see {@link #create}).
      */
     @Override
     protected List<String> comparedFields() {
@@ -83,6 +83,8 @@ public class MemberImporter extends AbstractImporter<Member, Member> {
         member.setUserId(null);
         member.setLastInviteSentAt(null);
         member.setOnboarding(null);
+        // an import never grants access: the target's librarian decides that
+        member.setFullArchiveAccess(null);
         member.setId(existingPersonId(member.getName().trim()).orElse(null));
         Member created = client.members().add(member);
         System.out.println("  ✓ Created: " + created.getName() + " (ID: " + created.getId() + ")");

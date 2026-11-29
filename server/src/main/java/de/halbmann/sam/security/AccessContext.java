@@ -2,8 +2,10 @@ package de.halbmann.sam.security;
 
 import de.halbmann.sam.api.entity.ensembles.EnsembleRole;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleMembershipRepository;
+import de.halbmann.sam.business.members.boundary.MemberRepository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -14,8 +16,9 @@ import java.util.stream.Collectors;
  * who administers SAM, plus the active seats of the member profile linked to the login, which
  * decide what the band's members see. Seats are read once per request, on first use.
  *
- * <p>A seat is active while its member is {@code ACTIVE}: paused and former members read nothing,
- * and setting a member active again restores their access, since the seats stay.
+ * <p>A seat is active while its member is {@code ACTIVE} and it hasn't ended ({@code activeUntil}):
+ * paused and former members read nothing, and setting a member active again restores their
+ * access, since the seats stay. The full archive flag counts only together with an active seat.
  */
 @RequestScoped
 public class AccessContext {
@@ -26,7 +29,12 @@ public class AccessContext {
     @Inject
     EnsembleMembershipRepository membershipRepository;
 
+    @Inject
+    MemberRepository memberRepository;
+
     private List<Seat> seats;
+
+    private Boolean fullArchiveAccess;
 
     public boolean isAdmin() {
         return currentUserService.hasRole(Roles.ADMIN);
@@ -45,7 +53,7 @@ public class AccessContext {
     public List<Seat> seats() {
         if (seats == null) {
             String userId = userId();
-            seats = userId == null ? List.of() : membershipRepository.activeSeatsOf(userId);
+            seats = userId == null ? List.of() : membershipRepository.activeSeatsOf(userId, LocalDate.now());
         }
         return seats;
     }
@@ -63,8 +71,19 @@ public class AccessContext {
         return seats().stream().anyMatch(seat -> seat.role() == EnsembleRole.CONDUCTOR);
     }
 
-    /** Admin, librarian and conductors read every sheet; everyone else what is released to them. */
+    /** A member with an active seat whom the librarian gave the whole archive. */
+    public boolean hasFullArchiveAccess() {
+        if (fullArchiveAccess == null) {
+            fullArchiveAccess = hasActiveSeat() && memberRepository.hasFullArchiveAccess(userId());
+        }
+        return fullArchiveAccess;
+    }
+
+    /**
+     * Admin, librarian, conductors and members with full archive access read every sheet; everyone
+     * else what is released to them.
+     */
     public boolean readsWholeArchive() {
-        return isAdmin() || isLibrarian() || isConductor();
+        return isAdmin() || isLibrarian() || isConductor() || hasFullArchiveAccess();
     }
 }

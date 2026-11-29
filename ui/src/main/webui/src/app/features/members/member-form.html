@@ -71,6 +71,16 @@
       </p-floatlabel>
     </div>
 
+    <div class="flex items-center gap-2 flex-1 min-w-0">
+      <p-checkbox inputId="member-full-archive" formControlName="fullArchiveAccess" [binary]="true" />
+      <label for="member-full-archive">{{ 'members.form.fullArchiveAccess' | translate }}</label>
+      <i
+        class="pi pi-info-circle text-xs text-[var(--sam-text-muted)] cursor-help shrink-0 transition-colors hover:text-[var(--sam-text-secondary)]"
+        [pTooltip]="t.t('members.form.fullArchiveAccessTooltip')"
+        tooltipPosition="right"
+      ></i>
+    </div>
+
   </div>
 
   <!-- Email / Mobile -->

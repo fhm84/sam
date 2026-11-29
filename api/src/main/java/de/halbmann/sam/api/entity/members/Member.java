@@ -12,8 +12,8 @@ import lombok.EqualsAndHashCode;
 /**
  * The profile of a person who belongs to the band. It shares its ID with the
  * {@link de.halbmann.sam.api.entity.persons.Person} it belongs to, so a member who arranges is
- * credited on sheets under the same ID. Contact details, the linked login, the invite time and the
- * onboarding state are returned only to the music librarian and the admin.
+ * credited on sheets under the same ID. Contact details, the linked login, the invite time, the
+ * onboarding state and the archive access are returned only to the music librarian and the admin.
  */
 @Data
 @EqualsAndHashCode
@@ -50,4 +50,10 @@ public class Member {
      * link endpoints.
      */
     String userId;
+
+    /**
+     * Reads the whole archive, not only what is released to their ensembles (needs an active seat
+     * too). {@code null} on update leaves it unchanged.
+     */
+    Boolean fullArchiveAccess;
 }
