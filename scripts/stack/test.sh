@@ -120,13 +120,13 @@ expect "sam-server can't write to its root filesystem" fail \
   "${COMPOSE[@]}" exec -T sam-server sh -c 'touch /home/jboss/x'
 expect "sam-server writes temporary files" ok \
   "${COMPOSE[@]}" exec -T sam-server sh -c 'f=$(mktemp) && rm "$f"'
-expect "Caddy writes its access log" ok "${COMPOSE[@]}" exec -T sam-ui test -s /var/log/caddy/access.log
 
 echo "The stack works"
 expect "the SPA through Caddy" ok returns "<app-root" edge sam.localhost /
 expect "the API through Caddy" ok returns '"clientId":"sam-ui"' edge sam.localhost /oidc-config.json
 expect "the login host (Pocket ID)" ok returns '"issuer":"https://login.localhost"' \
   edge login.localhost /.well-known/openid-configuration
+expect "Caddy logs these requests" ok "${COMPOSE[@]}" exec -T sam-ui test -s /var/log/caddy/access.log
 expect "Grafana" ok returns '"database": "ok"' curl -fsS --max-time 10 http://127.0.0.1:3000/api/health
 # Prometheus scrapes every 15 seconds; its first round may still be running
 for _ in $(seq 1 12); do targets_up && break; sleep 5; done

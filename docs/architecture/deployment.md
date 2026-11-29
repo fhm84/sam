@@ -89,7 +89,7 @@ The one-shot helpers (`volume-init`, the backup's `backup-files` and `restore-fi
 |---|---|---|
 | `sam-ui` (Caddy) | 1001, set in the `Dockerfile` | volumes `caddy-data`, `caddy-config`, `caddy-logs` |
 | `sam-server` | 185, the base image's | volumes `sam-data` and `sam-tmp` (`/tmp`: PDF merges, uploads; on disk, as a tmpfs would count towards the memory limit) |
-| `pocket-id` | 1000 (`user:`) | volume `pocket-id-data` |
+| `pocket-id` | 1000 (`user:`) | volume `pocket-id-data`, tmpfs `/tmp` (the restore's import buffers its ZIP there) |
 | `database`, `keycloak-db` | 999 (`user:`) | their data volume, tmpfs for the socket and `/tmp` |
 | `prometheus`, `grafana`, `node-exporter` | the images' (nobody, 472, nobody) | their data volume; Grafana a tmpfs `/tmp` |
 | `keycloak` | 1000, the image's | its root filesystem, which stays writable: `start` rebuilds the server into `/opt/keycloak/lib` unless the image was built with `kc.sh build` |
