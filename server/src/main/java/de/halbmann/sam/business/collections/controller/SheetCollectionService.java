@@ -2,6 +2,7 @@ package de.halbmann.sam.business.collections.controller;
 
 import de.halbmann.sam.api.entity.collections.CollectionItem;
 import de.halbmann.sam.api.entity.collections.CollectionItemType;
+import de.halbmann.sam.api.entity.collections.CollectionVisibility;
 import de.halbmann.sam.api.entity.collections.CreateCollectionItem;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.collections.SheetCollectionFilterRequest;
@@ -29,8 +30,9 @@ import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.core.entity.PaginatedEntities;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
 import de.halbmann.sam.core.exception.ValidationException;
+import de.halbmann.sam.security.AccessContext;
 import de.halbmann.sam.security.CurrentUserService;
-import de.halbmann.sam.security.Roles;
+import de.halbmann.sam.security.SheetAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -84,12 +86,35 @@ public class SheetCollectionService {
     @Inject
     CurrentUserService currentUserService;
 
+    @Inject
+    AccessContext access;
+
+    @Inject
+    SheetAccessPolicy sheetAccessPolicy;
+
     /** The calling user, for {@link CollectionReader}'s visibility rule. */
     private CollectionReader reader() {
+        boolean releasedOnly = sheetAccessPolicy.releasedOnly();
         return new CollectionReader(
-                currentUserService.hasRole(Roles.ADMIN),
-                currentUserService.hasRole(Roles.MUSIC_LIBRARIAN),
-                currentUserService.getUserId());
+                access.isAdmin(),
+                access.isLibrarian(),
+                access.userId(),
+                releasedOnly,
+                // Seats are read only when they matter: with released-only reading off, released
+                // collections are open to every login anyway
+                releasedOnly && access.readsWholeArchive(),
+                releasedOnly ? access.ensembleIds() : Set.of(),
+                access.conductorOf());
+    }
+
+    /**
+     * New collections are not released (ADR-0021): releasing to the ensemble is its own step. A
+     * released collection needs its ensemble, whose members are the ones who see it.
+     */
+    private void checkVisibility(final SheetCollectionEntity entity) {
+        if (entity.getVisibility() == CollectionVisibility.WHOLE_ENSEMBLE && entity.getEnsembleId() == null) {
+            throw new ValidationException("A collection released to the ensemble needs an ensemble");
+        }
     }
 
     /**
@@ -128,6 +153,10 @@ public class SheetCollectionService {
 
     public SheetCollection add(final SheetCollection dto) {
         SheetCollectionEntity entity = mapper.fromDto(dto);
+        if (entity.getVisibility() == null) {
+            entity.setVisibility(CollectionVisibility.ADMINS_ONLY);
+        }
+        checkVisibility(entity);
         entity.setCreatedBy(currentUserService.getUserId());
         repository.persistAndFlush(entity);
         return mapper.toDto(entity);
@@ -144,7 +173,22 @@ public class SheetCollectionService {
         SheetCollectionEntity entity = repository
                 .findByIdOptional(UUID.fromString(id))
                 .orElseThrow(() -> new EntityNotFoundException("SheetCollection", id));
+        CollectionVisibility previous = entity.getVisibility();
         mapper.update(entity, dto);
+        if (entity.getVisibility() == null) {
+            entity.setVisibility(previous);
+        }
+        checkVisibility(entity);
+    }
+
+    /**
+     * Before an ensemble is deleted: its released collections are no longer released, since nobody
+     * would be left to see them (the collections themselves stay, without the ensemble).
+     */
+    public void withdrawReleases(final UUID ensembleId) {
+        repository
+                .list("ensembleId = ?1 and visibility = ?2", ensembleId, CollectionVisibility.WHOLE_ENSEMBLE)
+                .forEach(collection -> collection.setVisibility(CollectionVisibility.ADMINS_ONLY));
     }
 
     public void delete(final String id) {

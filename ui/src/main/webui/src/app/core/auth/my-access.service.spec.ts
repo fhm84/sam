@@ -50,4 +50,10 @@ describe('MyAccessService', () => {
     service.load().subscribe();
     http.expectNone('/api/me/access');
   });
+
+  it('asks again after a failed load (the route guards run before the login)', () => {
+    loadWith(null, true);
+    loadWith({ wholeArchive: false, activeSeat: false });
+    expect(service.noMusic()).toBe(true);
+  });
 });

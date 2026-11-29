@@ -476,20 +476,21 @@
       "typePlaceholder": "Select type",
       "date": "Date",
       "visibility": "Visibility",
-      "visibilityTooltip": "Who can see this collection. Whole ensemble: everyone with a login. Librarians & admins: music librarians and admins. Private (draft): only whoever created it, and the admin.",
+      "visibilityTooltip": "Who sees this collection. Not released: the music librarian, the admin and the ensemble’s conductors. Draft: only you (and the admin). To release it to the members: “Release” on the collection’s page.",
       "coverColor": "Cover Color",
       "coverColorClear": "Clear color",
       "ensemble": "Ensemble",
-      "ensembleTooltip": "Links this collection to an ensemble — required for the AI setlist assistant and coverage-aware suggestions."
+      "ensembleTooltip": "Links this collection to an ensemble — required for the AI setlist assistant and coverage-aware suggestions.",
+      "releasedHint": "Released to the ensemble’s members. To change the visibility or the ensemble, withdraw the release first (on the collection’s page)."
     },
     "types": {
       "FOLDER": "Folder",
       "SETLIST": "Setlist"
     },
     "visibility": {
-      "WHOLE_ENSEMBLE": "Whole Ensemble",
-      "ADMINS_ONLY": "Librarians & Admins",
-      "PRIVATE": "Private (Draft)"
+      "WHOLE_ENSEMBLE": "Released",
+      "ADMINS_ONLY": "Not released",
+      "PRIVATE": "Draft (only me)"
     },
     "delete": {
       "confirm": "Are you sure you want to delete the collection \"{name}\"?",
@@ -594,6 +595,19 @@
       "save": "Save",
       "cancel": "Cancel",
       "createAnother": "Add another"
+    },
+    "release": {
+      "action": "Release",
+      "withdraw": "Withdraw release",
+      "needsEnsemble": "Assign an ensemble first (Edit) to release it.",
+      "badge": "Released to {ensemble}",
+      "confirmHeader": "Release collection",
+      "confirm": "Release to “{ensemble}”? {count} pieces become visible to the ensemble’s members.",
+      "withdrawHeader": "Withdraw release",
+      "withdrawConfirm": "Withdraw the release? The members of “{ensemble}” no longer see the collection, and its pieces only if another released collection contains them. The music librarian and conductors still see it.",
+      "released": "Collection released",
+      "withdrawn": "Release withdrawn",
+      "error": "That didn’t work"
     }
   },
   "uploads": {

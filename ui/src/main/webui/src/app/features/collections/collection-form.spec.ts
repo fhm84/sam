@@ -40,7 +40,7 @@ describe('CollectionForm', () => {
           { provide: CollectionsApiService, useValue: collectionsApi },
           {
             provide: TranslationService,
-            useValue: { t: (k: string) => k, version: { subscribe: () => {} } },
+            useValue: { t: (k: string) => k, version: Object.assign(() => 0, { subscribe: () => {} }) },
           },
         ],
       })
@@ -151,5 +151,38 @@ describe('CollectionForm', () => {
 
     const payload = collectionsApi.create.mock.calls[0][0];
     expect(payload.date).toBeUndefined();
+  });
+
+  // ── release ────────────────────────────────────────────
+
+  it('starts a new collection not released, offering only "not released" and draft', () => {
+    expect(component.form.controls.visibility.value).toBe('ADMINS_ONLY');
+    expect((component as any).visibilityOptions().map((o: { value: string }) => o.value)).toEqual([
+      'ADMINS_ONLY',
+      'PRIVATE',
+    ]);
+  });
+
+  it("keeps a released collection's visibility and ensemble: they change only by withdrawing the release", () => {
+    component.collection = makeCollection({ visibility: 'WHOLE_ENSEMBLE', ensembleId: 'ens-1' as any });
+    component.patchFormValues(component.collection);
+
+    expect(component.form.controls.visibility.disabled).toBe(true);
+    expect(component.form.controls.ensembleId.disabled).toBe(true);
+    expect((component as any).visibilityOptions().map((o: { value: string }) => o.value)).toEqual(['WHOLE_ENSEMBLE']);
+
+    component.buildSaveRequest().subscribe();
+    expect(collectionsApi.update).toHaveBeenCalledWith(
+      '1',
+      expect.objectContaining({ visibility: 'WHOLE_ENSEMBLE', ensembleId: 'ens-1' }),
+    );
+  });
+
+  it('enables visibility and ensemble again for a collection that is not released', () => {
+    component.patchFormValues(makeCollection({ visibility: 'WHOLE_ENSEMBLE', ensembleId: 'ens-1' as any }));
+    component.patchFormValues(makeCollection({ visibility: 'ADMINS_ONLY' }));
+
+    expect(component.form.controls.visibility.enabled).toBe(true);
+    expect(component.form.controls.ensembleId.enabled).toBe(true);
   });
 });

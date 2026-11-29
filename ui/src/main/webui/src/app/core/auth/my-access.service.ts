@@ -30,7 +30,11 @@ export class MyAccessService {
       .pipe(
         tap((access) => this.access.set(access)),
         map((access): MyAccess | null => access),
-        catchError(() => of(null)),
+        catchError(() => {
+          // Not kept: the route guards run before the login, so the next call asks again
+          this.loaded$ = undefined;
+          return of(null);
+        }),
         shareReplay(1),
       );
     return this.loaded$;

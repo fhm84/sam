@@ -5,6 +5,7 @@ import de.halbmann.sam.api.entity.ensembles.Ensemble;
 import de.halbmann.sam.api.entity.ensembles.EnsembleFilterRequest;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
+import de.halbmann.sam.business.collections.controller.SheetCollectionService;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
 import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.core.entity.PaginatedEntities;
@@ -19,6 +20,9 @@ import java.util.UUID;
 @ApplicationScoped
 @Transactional
 public class EnsembleService {
+
+    @Inject
+    SheetCollectionService collectionService;
 
     @Inject
     EnsembleRepository ensembleRepository;
@@ -73,6 +77,8 @@ public class EnsembleService {
         final EnsembleEntity entity = ensembleRepository
                 .findByIdOptional(UUID.fromString(ensembleId))
                 .orElseThrow(() -> new EntityNotFoundException("Ensemble", ensembleId));
+        // Its collections stay without the ensemble: released ones can't stay released
+        collectionService.withdrawReleases(entity.getId());
         ensembleRepository.delete(entity);
     }
 }

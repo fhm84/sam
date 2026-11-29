@@ -8,11 +8,13 @@ import de.halbmann.sam.api.entity.collections.CollectionItemType;
 import de.halbmann.sam.api.entity.collections.CollectionVisibility;
 import de.halbmann.sam.api.entity.collections.CreateCollectionItem;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
+import de.halbmann.sam.api.entity.ensembles.CreateEnsemble;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.business.collections.boundary.CollectionItemRepository;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
 import de.halbmann.sam.business.collections.entity.TextCollectionItemEntity;
+import de.halbmann.sam.business.ensembles.controller.EnsembleService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
@@ -48,6 +50,12 @@ class CollectionItemOwnershipTest {
     SheetCollectionRepository collectionRepository;
 
     @Inject
+    EnsembleService ensembleService;
+
+    /** A released collection needs its ensemble. */
+    private UUID ensemble;
+
+    @Inject
     CollectionItemRepository itemRepository;
 
     private String open;
@@ -58,6 +66,9 @@ class CollectionItemOwnershipTest {
 
     @BeforeEach
     void createCollections() throws Exception {
+        CreateEnsemble newEnsemble = new CreateEnsemble();
+        newEnsemble.setName("Visibility ensemble " + UUID.randomUUID());
+        ensemble = ensembleService.addEnsemble(newEnsemble).getId();
         open = createCollection("open", CollectionVisibility.WHOLE_ENSEMBLE, null);
         openItem = addTextItem(open, "open text");
         draft = createCollection("draft", CollectionVisibility.PRIVATE, "sub-librarian-a");
@@ -75,12 +86,16 @@ class CollectionItemOwnershipTest {
     void deleteCollections() {
         collectionService.delete(open);
         collectionService.delete(draft);
+        ensembleService.deleteEnsemble(ensemble.toString());
     }
 
     private String createCollection(String name, CollectionVisibility visibility, String createdBy) {
         SheetCollection collection = new SheetCollection();
         collection.setName("Item ownership " + name + " " + UUID.randomUUID());
         collection.setVisibility(visibility);
+        if (visibility == CollectionVisibility.WHOLE_ENSEMBLE) {
+            collection.setEnsembleId(ensemble);
+        }
         String id = collectionService.add(collection).getId().toString();
         QuarkusTransaction.requiringNew()
                 .run(() -> collectionRepository.findById(UUID.fromString(id)).setCreatedBy(createdBy));

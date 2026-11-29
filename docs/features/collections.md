@@ -19,7 +19,7 @@ The two-value enum is a deliberate decision — see [ADR-0006](../architecture/d
 | Description | String | |
 | Type | `FOLDER` or `SETLIST` | |
 | Date | Date | For setlists (performance date) |
-| Visibility | `WHOLE_ENSEMBLE` / `ADMINS_ONLY` / `PRIVATE` | Who sees the collection: `WHOLE_ENSEMBLE` (or unset) every login, `ADMINS_ONLY` `music_librarian` and `admin`, `PRIVATE` its creator and `admin` (librarians too while no creator is recorded, i.e. collections from before `createdBy`). `PRIVATE` is a librarian's draft, e.g. a setlist that isn't ready yet. Hidden collections are left out of lists (also a sheet's collections) and answer 404, for reads and writes. A share link still opens the collection it names |
+| Visibility | `WHOLE_ENSEMBLE` (released) / `ADMINS_ONLY` (not released) / `PRIVATE` (draft), required | Who sees the collection ([ADR-0021](../architecture/decisions/adr-0021-access-model.md)). Released: the members of its ensemble (with `SAM_ACCESS_RELEASED_ONLY` off: every login), plus librarian, admin, conductors and members with full archive access; it needs an ensemble (400 otherwise). Not released: `music_librarian`, `admin` and the conductors of its ensemble; the default for new collections. Draft: its creator and `admin` (librarians too while no creator is recorded, i.e. collections from before `createdBy`). Hidden collections are left out of lists (also a sheet's collections) and answer 404, for reads and writes. A share link still opens the collection it names |
 | Cover color | Hex string | Cover background in the collections overview |
 | Cover image | FK → documents | Optional cover image |
 | Ensemble | FK → ensembles (nullable) | Which ensemble the setlist belongs to; scopes coverage evaluation and the [AI setlist assistant](ai-setlist-assistant.md). Shown under the title on the detail page, with a lock tag when the visibility is restricted |
@@ -42,6 +42,20 @@ Order is persisted server-side (a JPA-managed position, not just array order) an
 - **Table of contents:** Generate a PDF TOC from a collection/setlist (via `CollectionTocService`)
 - **GEMA setlist:** Generate the GEMA reporting workbook (xlsx) for a setlist (via `GemaSetlistService`)
 - **AI assistance:** Suggest repertoire pieces for a setlist goal and draft programme text — see [AI Setlist Assistant](ai-setlist-assistant.md)
+
+## Releasing
+
+Releasing a collection to its ensemble is its own step, not a field in the form: *Freigeben*
+on the collection's page (librarian, admin) asks for confirmation, naming the ensemble and how
+many pieces its members will see, and sets the visibility to `WHOLE_ENSEMBLE`. *Freigabe
+zurückziehen* sets it back to `ADMINS_ONLY`. The form offers only "not released" and "draft";
+for a released collection it shows visibility and ensemble locked, so the audience can't change
+by an edit. The page shows a "Freigegeben für …" / "Nicht freigegeben" / draft badge. Deleting
+an ensemble withdraws the release of its collections, which stay without an ensemble.
+
+Migration `V1.1.12` turned unset visibilities into released ones (they were open to every
+login); released collections without an ensemble got the only ensemble when there was exactly
+one, otherwise they became not released for the librarian to release to the right one.
 
 ## Related
 

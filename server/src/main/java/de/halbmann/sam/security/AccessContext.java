@@ -67,6 +67,14 @@ public class AccessContext {
         return seats().stream().map(Seat::ensembleId).collect(Collectors.toUnmodifiableSet());
     }
 
+    /** The ensembles the caller conducts (an active {@code CONDUCTOR} seat). */
+    public Set<UUID> conductorOf() {
+        return seats().stream()
+                .filter(seat -> seat.role() == EnsembleRole.CONDUCTOR)
+                .map(Seat::ensembleId)
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
     public boolean isConductor() {
         return seats().stream().anyMatch(seat -> seat.role() == EnsembleRole.CONDUCTOR);
     }
