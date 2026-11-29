@@ -4,6 +4,10 @@
 # records resolve to this host and ports 80/443 are reachable.
 {
 	email {$ACME_EMAIL}
+	# Caddy's local CA (localhost names, an internal phase with local_certs) is never added to
+	# the container's own trust store: Caddy runs without root on a read-only filesystem, and no
+	# client inside the container needs that trust
+	skip_install_trust
 	# Request metrics per site, served below on the internal network
 	metrics {
 		per_host

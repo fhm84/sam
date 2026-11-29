@@ -30,8 +30,8 @@ process exits.
 - The edge only starts once the server can serve requests; an update with a broken volume or
   database fails at `docker compose up -d` instead of after the first upload.
 - The healthcheck made a real defect visible: a new `sam-data` volume belongs to root, while
-  the server runs as uid 185. The one-shot `sam-data-init` service now hands the volume's root
-  to uid 185 before the server starts.
+  the server runs as uid 185. The one-shot `sam-data-init` service (since renamed `volume-init`)
+  now hands the volume's root to uid 185 before the server starts.
 - The healthcheck only gates startup. A server that becomes unhealthy later is marked
   unhealthy in `docker ps` but keeps running and keeps receiving traffic. Alerts for that
   belong to outside-in monitoring (uptime check on the public URL, a dead-man's switch for the

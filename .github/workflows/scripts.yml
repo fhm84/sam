@@ -1,19 +1,28 @@
 name: Scripts
 
-# The operations scripts: ShellCheck over all of them, and the backup and restore test on a
-# throwaway stack (scripts/backup/test.sh). Only when something they depend on changes.
+# The operations scripts: ShellCheck over all of them, the backup and restore test
+# (scripts/backup/test.sh) and the hardening test of the whole production stack
+# (scripts/stack/test.sh), each on a throwaway stack. Only when something they depend on changes.
 on:
   push:
     branches: [ "main" ]
     paths:
       - "scripts/**"
       - "docker-compose.prod.yml"
+      - "Dockerfile"
+      - "docker/**"
+      - "monitoring/prometheus.prod.yml"
+      - "monitoring/grafana/**"
       - ".github/workflows/scripts.yml"
   pull_request:
     branches: [ "main" ]
     paths:
       - "scripts/**"
       - "docker-compose.prod.yml"
+      - "Dockerfile"
+      - "docker/**"
+      - "monitoring/prometheus.prod.yml"
+      - "monitoring/grafana/**"
       - ".github/workflows/scripts.yml"
 
 permissions:
@@ -36,3 +45,15 @@ jobs:
 
       - name: Backup and restore test
         run: scripts/backup/test.sh
+
+  stack:
+    name: Stack hardening
+    runs-on: ubuntu-latest
+    # Includes building the sam-ui image (Angular) and sam-server's start with its migrations
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Stack hardening test
+        run: scripts/stack/test.sh
