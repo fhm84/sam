@@ -385,7 +385,7 @@ accordingly.
 
 **Note:** creating/editing a collection currently requires the `music_librarian` or
 `admin` role — a Conductor without one of those roles cannot perform this use case today.
-See the `CONDUCTOR` composite-role discussion in [Section 6.2.2](#622-target--composite-roles-mapped-to-use-cases).
+The target model lets a `CONDUCTOR` seat do it for that ensemble, see [Section 6.2.2](#622-target--access-model-adr-0021).
 
 ---
 
@@ -708,12 +708,10 @@ UI follows the same roles: `roleGuard` sends users without the role away from
 `uploads`, `admin/*` and the sheet forms, the menu hides those entries, and write actions
 are hidden unless `AuthService.canWrite()`; the server still answers 403 on its own.
 
-One finding worth flagging explicitly (surfaced while writing this section, not
-yet decided on):
-- **No `CONDUCTOR` write tier exists.** The originally planned model gave the Conductor
-  write access to collections/setlists only. In the current code, `SheetCollectionsResourceImpl`
-  and `CollectionItemsResourceImpl` require the same `music_librarian`/`admin` roles as
-  everything else — a Conductor who isn't also a librarian cannot create a setlist today.
+Known gap, closed by the [target model](#622-target--access-model-adr-0021): a Conductor who
+isn't also a librarian cannot create a setlist today, since `SheetCollectionsResourceImpl` and
+`CollectionItemsResourceImpl` require `music_librarian`/`admin`; the `CONDUCTOR` seat role is
+stored but decides nothing.
 
 ---
 
@@ -749,14 +747,30 @@ differentiators are (a) the two write roles, both equally powerful except for us
 linking and the event log, (b) a few librarian reads (other people's personal data, the
 upload inbox, the GEMA setlist), and (c) the unauthenticated, token-scoped guest path.
 
-#### 6.2.2 Target — composite roles mapped to use cases
+#### 6.2.2 Target — access model (ADR-0021)
 
-This reframes the same capabilities as named composite roles, so each persona maps to
-one role instead of a list of individual checks. None of this requires a rewrite — it's
-additive on top of 6.2.1.
+Decided 2026-11-29 in [ADR-0021](architecture/decisions/adr-0021-access-model.md); the task
+breakdown is the [access model plan](plans/access-model.md). The login provider keeps only
+the two administrative roles; everything about the band comes from the member profile linked
+to the login and its ensemble seats, which the music librarian manages in SAM. Collections
+are the only way to release music to members.
 
-| Composite role | Maps to | Built from | New work required |
-|---|---|---|---|
+| Tier | Maps to | Defined by | Reads | Writes |
+|---|---|---|---|---|
+| Admin | S4 | `admin` | everything | everything |
+| Librarian | S1 | `music_librarian` | full archive, personal data, upload inbox | archive, collections, members, ensembles, shares |
+| Conductor | S2 | `CONDUCTOR` seat in ensemble X | full archive, coverage | X's collections and their share links, AI assistant, X's coverage |
+| Member with full archive access | S3a (board, section leaders) | flag on the member profile + active seat | full archive (music only) | personal favourites |
+| Member | S3a | active `MEMBER` seat in X | collections released to X, their sheets with all parts; own instruments highlighted | personal favourites |
+| Substitute with a login | S3a/S3b | `SUBSTITUTE` / `GUEST` seat with an end date | released collections, own instrument's parts | — |
+| Login without an active seat | — | provider login only | own data | — |
+| Guest | S5, S3b | share link (instrument-limited for substitutes) | the shared resource | — |
+
+New sheets that the whole ensemble should try out go into a standing collection per
+ensemble ("Zum Anspielen"); the band's repertoire is a collection too. Favourites become
+personal bookmarks without any effect on access.
+
+---|---|---|---|
 | `ARCHIVE_ADMIN` | S4 Administrator | Everything `music_librarian` has, plus user/account linking | None — already `admin` today |
 | `ARCHIVE_MANAGER` | S1 Music librarian | Write: sheets, instrumentations, documents, classification, musicians, instruments, ensembles/voices/members. Read: everything | None — already `music_librarian` today |
 | `CONDUCTOR` | S2 Conductor | Read: everything. Write: collections/setlist items + trigger coverage compute only | New 3rd role (Keycloak realm role; Pocket ID group mapped through `sam.oidc.role-groups`); narrow `@RolesAllowed` on `SheetCollectionsResourceImpl`, `CollectionItemsResourceImpl`, and the ensemble coverage-compute endpoint to accept it alongside `music_librarian`/`admin` |
@@ -798,8 +812,8 @@ restriction; partially realized as a different, additive feature)*. The plan was
 *restrict* a `MUSICIAN` role to their ensemble's repertoire. What exists instead is **My
 Parts** (UC-M5): an *instrument-based*, *additive* personal view layered on top of
 unrestricted read access — it doesn't gate what a musician *can* see, only what's
-highlighted for them. Genuine ensemble-scoped read restriction is still open; the
-database's ensemble memberships (see 6.1) are the foundation for it.
+highlighted for them. Ensemble-scoped read restriction is decided as the target, through
+collections released to the ensemble rather than a per-sheet scope (see 6.2.2).
 
 ---
 
@@ -821,14 +835,11 @@ and the provider's claims), so switching provider or issuer needs no UI rebuild.
 Most of the original open questions here are now resolved — see
 [roadmap Section 8](roadmap.md#8-open-questions) for the authoritative, up-to-date list (it already tracks resolution status and
 is updated alongside feature work, so this doc intentionally doesn't duplicate it).
-Genuinely new questions surfaced while writing this section:
-
-- Should `CONDUCTOR` be added as a real role (6.2.2), or is routing conductors
-  through `music_librarian` an acceptable permanent simplification for ensembles this
-  size?
-- Now that ensemble memberships are in the database, is
-  there an actual demand for restricting general archive *read* access per ensemble
-  (true Option C), or does "read everything, personalize via My Parts" remain sufficient?
+The two questions raised here (a real `CONDUCTOR` role; restricting read access per
+ensemble) are answered by [ADR-0021](architecture/decisions/adr-0021-access-model.md):
+conductors come from their ensemble seat, not a provider role, and members read only what
+is released to their ensemble. What's still open is listed in the
+[access model plan](plans/access-model.md#open-questions).
 
 ---
 
@@ -858,4 +869,4 @@ Genuinely new questions surfaced while writing this section:
 | Share token / share link | Freigabe-Link | Resource-scoped, optionally time-limited token granting unauthenticated read access to exactly one sheet instrumentation or collection |
 | My Parts | Meine Stimmen | Personalised, read-only view for an authenticated musician showing only sheets containing an instrumentation for an instrument they play |
 | Event log | Zugriffsprotokoll | Write-once log of read events (downloads, exports, classification) not captured by the Envers audit trail |
-| Composite role | — | A proposed bundle of capabilities mapped to a persona (e.g. `CONDUCTOR`), as distinct from the roles actually enforced today (`admin`, `music_librarian`; Keycloak realm roles or Pocket ID groups `sam-admin` / `sam-music-librarian`) |
+| Released collection | Freigegebene Sammlung | A collection visible to an ensemble's members; in the [target access model](#622-target--access-model-adr-0021) the only way members get to see a sheet |

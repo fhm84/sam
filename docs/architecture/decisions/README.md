@@ -28,6 +28,7 @@ previously recorded in the roadmap's open-questions table and plan notes.
 | [0018](adr-0018-alerts-dead-mans-switch.md) | Alerts via an outside dead man's switch (Healthchecks): host health check every 5 minutes, backup reports | accepted |
 | [0019](adr-0019-cli-import-additive-sync.md) | `cli` import compares with the target: adds missing records and child records, reports differing fields (`--update` writes them), never deletes; dry run reads the target | accepted |
 | [0020](adr-0020-eupl-license.md) | SAM is licensed under the EUPL-1.2 (network copyleft, official in all EU languages) | accepted |
+| [0021](adr-0021-access-model.md) | Login provider roles only for administration; access to the music from ensemble seats in the database; collections are the only release unit | accepted |
 
 New decisions: add the next number, keep it short (context, decision,
 consequences — a screen or less), and link it from this table.
