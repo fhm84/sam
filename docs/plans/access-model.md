@@ -53,6 +53,9 @@ count as theirs.
   tenor horn player).
 - On the roadmap's Now list (2026-11-29): without it, every login reads the whole archive
   at go-live.
+- Released-only reading is behind a switch, `sam.access.released-only`
+  (`SAM_ACCESS_RELEASED_ONLY`, off by default): the code can ship task by task, and the
+  switch goes on once the repertoire and trial collections are set up.
 
 ## Open questions
 
@@ -65,7 +68,7 @@ count as theirs.
 |---|------|--------|
 | 1 | Request-scoped `AccessContext`: system roles, active seats (ensemble, role, instruments, end date), full archive flag; resolved once per request from `CurrentUserService` and the linked member. | [#342](https://github.com/fhm84/sam/issues/342) |
 | 2 | `SheetAccessPolicy`: one JPQL condition "sheet readable by caller", like `CollectionReader`'s; returns "everything" for today's roles so nothing changes yet. | [#343](https://github.com/fhm84/sam/issues/343) |
-| 3 | Extend `RoleEnforcementTest` into a list of every read endpoint with the expected result per tier, so a new endpoint without the policy fails the test. | [#344](https://github.com/fhm84/sam/issues/344) |
+| 3 | `ReadAccessTest`: every read endpoint, found by reflection, with the expected result per tier, so a new endpoint without an entry fails the test. | [#344](https://github.com/fhm84/sam/issues/344) |
 
 ## Seats and sign-in
 
@@ -107,8 +110,9 @@ count as theirs.
 | 17 | Member home: my collections, My Parts, Zum Anspielen; the archive browser and Shares hidden for members who can't use them. | [#358](https://github.com/fhm84/sam/issues/358) |
 | 18 | Docs: [stakeholders §6](../stakeholders.md#6-access-control-model) "today" tables, [API surface](../features/api-surface.md#read-access-by-role), [collections](../features/collections.md), [My Parts](../features/my-parts.md), [shares](../features/shares.md). | [#359](https://github.com/fhm84/sam/issues/359) |
 
-Tasks 6, 8 and 9 change what members see and should ship together, after the librarian has
-set up the repertoire and trial collections; until then members would see almost nothing.
+Tasks 6, 8 and 9 change what members see; they ship behind `sam.access.released-only`,
+which goes on after the librarian has set up the repertoire and trial collections (until
+then members would see almost nothing).
 
 ## Key files
 
