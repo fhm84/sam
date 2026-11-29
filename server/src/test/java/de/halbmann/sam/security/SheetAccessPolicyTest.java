@@ -216,6 +216,22 @@ class SheetAccessPolicyTest {
 
     @Test
     @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER_SUB))
+    void pausedMember_hasNoActiveSeats_untilActiveAgain() {
+        seat(ownEnsemble, EnsembleRole.MEMBER);
+        Member member = memberService.getMember(memberId);
+        member.setStatus(MembershipStatus.PAUSED);
+        memberService.updateMember(memberId, member);
+        UUID released = sheetIn(ownEnsemble, CollectionVisibility.WHOLE_ENSEMBLE);
+
+        assertFalse(access.hasActiveSeat());
+        assertFalse(readable(released, releasedOnly().reader()));
+    }
+
+    @Test
+    @TestSecurity(
             user = "musician2",
             roles = {})
     @OidcSecurity(claims = @Claim(key = "sub", value = "sub-access-unlinked"))

@@ -14,8 +14,8 @@ import java.util.stream.Collectors;
  * who administers SAM, plus the active seats of the member profile linked to the login, which
  * decide what the band's members see. Seats are read once per request, on first use.
  *
- * <p>A seat is active unless its member has left the band ({@code FORMER}); paused members keep
- * theirs.
+ * <p>A seat is active while its member is {@code ACTIVE}: paused and former members read nothing,
+ * and setting a member active again restores their access, since the seats stay.
  */
 @RequestScoped
 public class AccessContext {
