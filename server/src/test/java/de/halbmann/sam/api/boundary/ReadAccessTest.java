@@ -36,7 +36,8 @@ import org.junit.jupiter.params.provider.MethodSource;
  * and if it returns sheets, parts or their files, read them through {@code SheetAccessPolicy}.
  *
  * <p>"Passes" means the call gets past the access check (whatever the random IDs then cause: 404
- * or 400, never 401, 403 or 500). Keep the table in sync with the "Read access by role" table in
+ * or 400, never 401, 403 or 500); "refused" means 403, since the role check comes before any
+ * lookup. Which rows a passing call returns is up to the endpoint's own tests. Keep the table in sync with the "Read access by role" table in
  * {@code docs/features/api-surface.md}; writes are checked by {@link RoleEnforcementTest}.
  */
 @QuarkusTest
@@ -255,8 +256,8 @@ class ReadAccessTest {
     }
 
     private static void isRefused(String endpoint) {
-        // A hidden working area may answer 404, as if it didn't exist
-        call(endpoint).then().statusCode(oneOf(403, 404));
+        // The role check answers before any lookup: a 404 here could hide a missing check
+        call(endpoint).then().statusCode(403);
     }
 
     private static void check(Entry<String, Access> read, Access tier) {

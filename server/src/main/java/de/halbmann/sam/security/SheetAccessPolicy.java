@@ -12,7 +12,8 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
  *
  * <p>Until {@code sam.access.released-only} is switched on, every caller reads the whole archive,
  * as before: the switch waits until the music librarian has released the band's repertoire in
- * collections. Share links don't come through here; their token names what they may read.
+ * collections. Share links don't come through here; their token names what they may read (an
+ * anonymous caller gets a reader that reads nothing).
  */
 @ApplicationScoped
 public class SheetAccessPolicy {
@@ -23,10 +24,20 @@ public class SheetAccessPolicy {
     @ConfigProperty(name = "sam.access.released-only", defaultValue = "false")
     boolean releasedOnly;
 
+    /**
+     * The caller's reader. Outside a request there is no caller, and this fails rather than
+     * guessing: a background job that needs every sheet says so with {@link
+     * SheetReader#WHOLE_ARCHIVE}.
+     *
+     * @throws IllegalStateException outside a request, while {@code sam.access.released-only} is on
+     */
     public SheetReader reader() {
-        if (!releasedOnly || !Arc.container().requestContext().isActive()) {
-            // Startup and background jobs return nothing to a user
+        if (!releasedOnly) {
             return SheetReader.WHOLE_ARCHIVE;
+        }
+        if (!Arc.container().requestContext().isActive()) {
+            throw new IllegalStateException(
+                    "No request, so no caller to limit sheets to; pass SheetReader.WHOLE_ARCHIVE in background jobs");
         }
         if (access.readsWholeArchive()) {
             return SheetReader.WHOLE_ARCHIVE;
