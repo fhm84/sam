@@ -24,6 +24,11 @@ public class SheetAccessPolicy {
     @ConfigProperty(name = "sam.access.released-only", defaultValue = "false")
     boolean releasedOnly;
 
+    /** Whether members read only what is released to their ensembles ({@code sam.access.released-only}). */
+    public boolean releasedOnly() {
+        return releasedOnly;
+    }
+
     /**
      * The caller's reader. Outside a request there is no caller, and this fails rather than
      * guessing: a background job that needs every sheet says so with {@link

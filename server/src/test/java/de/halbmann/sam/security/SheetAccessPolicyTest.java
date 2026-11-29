@@ -167,11 +167,10 @@ class SheetAccessPolicyTest {
     void member_readsOnlyWhatIsReleasedToTheirEnsemble() {
         seat(ownEnsemble, EnsembleRole.MEMBER);
         UUID released = sheetIn(ownEnsemble, CollectionVisibility.WHOLE_ENSEMBLE);
-        UUID releasedUnset = sheetIn(ownEnsemble, null);
+        UUID notReleased = sheetIn(ownEnsemble, null);
         UUID librariansOnly = sheetIn(ownEnsemble, CollectionVisibility.ADMINS_ONLY);
         UUID draft = sheetIn(ownEnsemble, CollectionVisibility.PRIVATE);
         UUID otherBand = sheetIn(otherEnsemble, CollectionVisibility.WHOLE_ENSEMBLE);
-        UUID noEnsemble = sheetIn(null, CollectionVisibility.WHOLE_ENSEMBLE);
         UUID inNoCollection = sheet();
 
         assertEquals(List.of(new Seat(ownEnsemble, EnsembleRole.MEMBER, null)), access.seats());
@@ -179,8 +178,7 @@ class SheetAccessPolicyTest {
         SheetReader reader = releasedOnly().reader();
         assertEquals(SheetReader.releasedTo(Set.of(ownEnsemble)), reader);
         assertTrue(readable(released, reader));
-        assertTrue(readable(releasedUnset, reader));
-        for (UUID hidden : List.of(librariansOnly, draft, otherBand, noEnsemble, inNoCollection)) {
+        for (UUID hidden : List.of(notReleased, librariansOnly, draft, otherBand, inNoCollection)) {
             assertFalse(readable(hidden, reader), "hidden sheet readable");
         }
     }

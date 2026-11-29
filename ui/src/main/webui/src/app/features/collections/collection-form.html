@@ -64,7 +64,6 @@
         [options]="visibilityOptions()"
         optionLabel="label"
         optionValue="value"
-        [showClear]="true"
         styleClass="w-full"
         appendTo="body"
       />
@@ -76,6 +75,12 @@
       tooltipPosition="right"
     ></i>
   </div>
+
+  @if (released()) {
+    <p class="m-0 -mt-2 text-xs text-[var(--sam-text-muted)]" data-testid="collection-released-hint">
+      {{ 'collections.form.releasedHint' | translate }}
+    </p>
+  }
 
   <!-- Ensemble -->
   <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">

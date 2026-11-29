@@ -31,8 +31,10 @@ public class SheetCollectionEntity extends AbstractEntity {
 
     LocalDate date;
 
+    /** Not released until the librarian releases it to the ensemble (ADR-0021). */
     @Enumerated(EnumType.STRING)
-    CollectionVisibility visibility;
+    @Column(nullable = false)
+    CollectionVisibility visibility = CollectionVisibility.ADMINS_ONLY;
 
     String coverColor;
 

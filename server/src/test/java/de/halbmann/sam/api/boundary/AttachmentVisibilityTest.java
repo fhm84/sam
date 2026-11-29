@@ -8,11 +8,13 @@ import de.halbmann.sam.api.entity.collections.CollectionVisibility;
 import de.halbmann.sam.api.entity.collections.CreateCollectionItem;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.documents.AttachmentType;
+import de.halbmann.sam.api.entity.ensembles.CreateEnsemble;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
+import de.halbmann.sam.business.ensembles.controller.EnsembleService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
@@ -46,6 +48,12 @@ class AttachmentVisibilityTest {
     SheetCollectionRepository collectionRepository;
 
     @Inject
+    EnsembleService ensembleService;
+
+    /** A released collection needs its ensemble. */
+    private UUID ensemble;
+
+    @Inject
     DocumentStore documentStore;
 
     @Inject
@@ -60,6 +68,9 @@ class AttachmentVisibilityTest {
 
     @BeforeEach
     void createData() throws Exception {
+        CreateEnsemble newEnsemble = new CreateEnsemble();
+        newEnsemble.setName("Visibility ensemble " + UUID.randomUUID());
+        ensemble = ensembleService.addEnsemble(newEnsemble).getId();
         open = createCollection("open", CollectionVisibility.WHOLE_ENSEMBLE, null);
         openAttachment = addTextItemWithAttachment(open);
         draft = createCollection("draft", CollectionVisibility.PRIVATE, CREATOR);
@@ -79,6 +90,7 @@ class AttachmentVisibilityTest {
         collectionService.delete(draft);
         attachmentLinkService.deleteAttachment(otherAttachment);
         documentStore.deleteIfUnlinked(bareDocument);
+        ensembleService.deleteEnsemble(ensemble.toString());
     }
 
     private static ByteArrayInputStream content() {
@@ -89,6 +101,9 @@ class AttachmentVisibilityTest {
         SheetCollection collection = new SheetCollection();
         collection.setName("Attachment visibility " + name + " " + UUID.randomUUID());
         collection.setVisibility(visibility);
+        if (visibility == CollectionVisibility.WHOLE_ENSEMBLE) {
+            collection.setEnsembleId(ensemble);
+        }
         String id = collectionService.add(collection).getId().toString();
         QuarkusTransaction.requiringNew()
                 .run(() -> collectionRepository.findById(UUID.fromString(id)).setCreatedBy(createdBy));

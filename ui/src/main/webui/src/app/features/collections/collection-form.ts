@@ -17,7 +17,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BaseForm } from '../../shared/base/base-form';
 import { TranslationService } from '../../core/translation.service';
 
-const VISIBILITIES: CollectionVisibility[] = ['WHOLE_ENSEMBLE', 'ADMINS_ONLY', 'PRIVATE'];
+/** What the form offers; releasing to the ensemble is its own, confirmed step on the collection's page. */
+const VISIBILITIES: CollectionVisibility[] = ['ADMINS_ONLY', 'PRIVATE'];
 
 export const COVER_COLORS = [
   '#ef4444', '#f97316', '#eab308', '#22c55e',
@@ -49,16 +50,21 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
     ];
   });
 
-  protected readonly visibilityOptions = computed(() =>
-    VISIBILITIES.map((v) => ({ label: this.i18n.t(`collections.visibility.${v}`), value: v })),
-  );
+  /** A released collection keeps its visibility and ensemble here; the release is withdrawn on its page. */
+  protected readonly released = signal(false);
+
+  protected readonly visibilityOptions = computed(() => {
+    void this.i18n.version();
+    const offered: CollectionVisibility[] = this.released() ? ['WHOLE_ENSEMBLE'] : VISIBILITIES;
+    return offered.map((v) => ({ label: this.i18n.t(`collections.visibility.${v}`), value: v }));
+  });
 
   readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     description: new FormControl('', { nonNullable: true }),
     type: new FormControl<CollectionType | null>(null),
     date: new FormControl<Date | null>(null),
-    visibility: new FormControl<CollectionVisibility | null>(null),
+    visibility: new FormControl<CollectionVisibility>('ADMINS_ONLY', { nonNullable: true }),
     coverColor: new FormControl<string | null>(null),
     ensembleId: new FormControl<string | null>(null),
   });
@@ -89,10 +95,18 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
       description: c.description ?? '',
       type: c.type ?? null,
       date: fromLocalDateString(c.date),
-      visibility: c.visibility ?? null,
+      visibility: c.visibility ?? 'ADMINS_ONLY',
       coverColor: c.coverColor ?? null,
       ensembleId: c.ensembleId ?? null,
     });
+    this.released.set(c.visibility === 'WHOLE_ENSEMBLE');
+    for (const control of [this.form.controls.visibility, this.form.controls.ensembleId]) {
+      if (this.released()) {
+        control.disable();
+      } else {
+        control.enable();
+      }
+    }
   }
 
   selectCoverColor(color: string): void {
@@ -108,7 +122,7 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
       description: raw.description,
       type: raw.type ?? undefined,
       date: raw.date ? toLocalDateString(raw.date) : undefined,
-      visibility: raw.visibility ?? undefined,
+      visibility: raw.visibility,
       coverColor: raw.coverColor ?? undefined,
       ensembleId: raw.ensembleId ?? undefined,
     }) as SheetCollection;

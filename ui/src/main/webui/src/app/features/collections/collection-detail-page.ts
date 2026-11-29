@@ -9,7 +9,9 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse, HttpResponse } from '@angular/common/http';
-import { MessageService } from '@openng/optimus-ui/api';
+import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
+import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { Button } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { SplitButton } from '@openng/optimus-ui/splitbutton';
@@ -18,7 +20,7 @@ import { Toolbar } from '@openng/optimus-ui/toolbar';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { CollectionsApiService, EnsemblesApiService } from '../../core/api';
-import { SheetCollection } from '../../model/datamodels';
+import { CollectionVisibility, SheetCollection } from '../../model/datamodels';
 import { CollectionForm } from './collection-form';
 import { CollectionSheets } from './collection-sheets';
 import { ShareDialogComponent } from '../../shared/share-dialog/share-dialog';
@@ -27,7 +29,8 @@ import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-collection-detail-page',
-  imports: [TranslatePipe, Button, SplitButton, Dialog, Tag, CollectionForm, CollectionSheets, Toolbar, ShareDialogComponent],
+  imports: [TranslatePipe, Button, SplitButton, Dialog, Tag, Tooltip, ConfirmDialog, CollectionForm, CollectionSheets, Toolbar, ShareDialogComponent],
+  providers: [ConfirmationService],
   templateUrl: './collection-detail-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -41,6 +44,7 @@ export class CollectionDetailPage implements OnInit {
   private readonly api = inject(CollectionsApiService);
   private readonly ensemblesApi = inject(EnsemblesApiService);
   private readonly messageService = inject(MessageService);
+  private readonly confirmationService = inject(ConfirmationService);
 
   protected readonly collectionId = signal('');
   protected readonly collection = signal<SheetCollection | null>(null);
@@ -95,6 +99,55 @@ export class CollectionDetailPage implements OnInit {
       summary: this.t.t('collections.messages.updated'),
     });
     this.loadCollection(this.collectionId());
+  }
+
+  /**
+   * Releasing to the ensemble is its own, confirmed step (ADR-0021): the dialog says who gets to
+   * see it and how many pieces that is.
+   */
+  protected confirmRelease(): void {
+    const col = this.collection();
+    if (!col?.ensembleId) return;
+    const pieces = (col.items ?? []).filter((item) => item.type === 'SHEET').length;
+    this.confirmationService.confirm({
+      header: this.t.t('collections.release.confirmHeader'),
+      message: this.t
+        .t('collections.release.confirm')
+        .replace('{ensemble}', this.ensembleName() ?? '')
+        .replace('{count}', String(pieces)),
+      icon: 'pi pi-users',
+      acceptLabel: this.t.t('collections.release.action'),
+      rejectLabel: this.t.t('common.cancel'),
+      rejectButtonProps: { severity: 'secondary', text: true },
+      accept: () => this.setVisibility('WHOLE_ENSEMBLE', 'collections.release.released'),
+    });
+  }
+
+  protected confirmWithdraw(): void {
+    this.confirmationService.confirm({
+      header: this.t.t('collections.release.withdrawHeader'),
+      message: this.t.t('collections.release.withdrawConfirm').replace('{ensemble}', this.ensembleName() ?? ''),
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: this.t.t('collections.release.withdraw'),
+      rejectLabel: this.t.t('common.cancel'),
+      rejectButtonProps: { severity: 'secondary', text: true },
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => this.setVisibility('ADMINS_ONLY', 'collections.release.withdrawn'),
+    });
+  }
+
+  private setVisibility(visibility: CollectionVisibility, successKey: string): void {
+    const { items: _items, ...collection } = this.collection()!;
+    this.api
+      .update(this.collectionId(), { ...collection, visibility })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.messageService.add({ severity: 'success', summary: this.t.t(successKey) });
+          this.loadCollection(this.collectionId());
+        },
+        error: () => this.messageService.add({ severity: 'error', summary: this.t.t('collections.release.error') }),
+      });
   }
 
   protected get isSetlist(): boolean {

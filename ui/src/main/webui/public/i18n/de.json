@@ -476,20 +476,21 @@
       "typePlaceholder": "Typ auswählen",
       "date": "Datum",
       "visibility": "Sichtbarkeit",
-      "visibilityTooltip": "Wer diese Sammlung sieht. Ganzes Ensemble: alle mit Login. Notenwarte & Admins: Notenwarte und Admins. Privat (Entwurf): nur wer sie angelegt hat, und der Admin.",
+      "visibilityTooltip": "Wer diese Sammlung sieht. Nicht freigegeben: Notenwart, Admin und die Dirigenten des Ensembles. Entwurf: nur du (und der Admin). Für die Mitglieder freigeben: „Freigeben“ auf der Seite der Sammlung.",
       "coverColor": "Deckfarbe",
       "coverColorClear": "Farbe entfernen",
       "ensemble": "Ensemble",
-      "ensembleTooltip": "Verknüpft diese Sammlung mit einem Ensemble — Voraussetzung für den KI-Setlist-Assistenten und besetzungsabhängige Vorschläge."
+      "ensembleTooltip": "Verknüpft diese Sammlung mit einem Ensemble — Voraussetzung für den KI-Setlist-Assistenten und besetzungsabhängige Vorschläge.",
+      "releasedHint": "Freigegeben für die Mitglieder des Ensembles. Um Sichtbarkeit oder Ensemble zu ändern, erst die Freigabe zurückziehen (auf der Seite der Sammlung)."
     },
     "types": {
       "FOLDER": "Ordner",
       "SETLIST": "Setliste"
     },
     "visibility": {
-      "WHOLE_ENSEMBLE": "Ganzes Ensemble",
-      "ADMINS_ONLY": "Notenwarte & Admins",
-      "PRIVATE": "Privat (Entwurf)"
+      "WHOLE_ENSEMBLE": "Freigegeben",
+      "ADMINS_ONLY": "Nicht freigegeben",
+      "PRIVATE": "Entwurf (nur ich)"
     },
     "delete": {
       "confirm": "Möchten Sie die Sammlung \"{name}\" wirklich löschen?",
@@ -594,6 +595,19 @@
       "save": "Speichern",
       "cancel": "Abbrechen",
       "createAnother": "Weiteres hinzufügen"
+    },
+    "release": {
+      "action": "Freigeben",
+      "withdraw": "Freigabe zurückziehen",
+      "needsEnsemble": "Zum Freigeben erst ein Ensemble zuordnen (Bearbeiten).",
+      "badge": "Freigegeben für {ensemble}",
+      "confirmHeader": "Sammlung freigeben",
+      "confirm": "Für „{ensemble}“ freigeben? {count} Stücke werden für die Mitglieder des Ensembles sichtbar.",
+      "withdrawHeader": "Freigabe zurückziehen",
+      "withdrawConfirm": "Freigabe zurückziehen? Die Mitglieder von „{ensemble}“ sehen die Sammlung dann nicht mehr, und ihre Stücke nur noch, wenn sie in einer anderen freigegebenen Sammlung sind. Notenwart und Dirigenten sehen sie weiterhin.",
+      "released": "Sammlung freigegeben",
+      "withdrawn": "Freigabe zurückgezogen",
+      "error": "Das hat nicht geklappt"
     }
   },
   "uploads": {

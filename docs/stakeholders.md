@@ -722,7 +722,7 @@ stored but decides nothing.
 | Capability | `admin` | `music_librarian` | authenticated, no special role | unauthenticated + valid share token |
 |---|---|---|---|---|
 | Browse/search/read archive (sheets, collections, instrumentations, coverage) | ✅ | ✅ | ✅ | ➖ (only the one shared resource) |
-| See `ADMINS_ONLY` collections (also their text items' attachments, read by ID) | ✅ | ✅ | ❌ (404) | ➖ (only through a share link to it) |
+| See `ADMINS_ONLY` (not released) collections (also their text items' attachments, read by ID) | ✅ | ✅ | ❌ (404; ✅ for the conductors of its ensemble) | ➖ (only through a share link to it) |
 | See someone else's `PRIVATE` collection (draft), its items and its text items' attachments (read by ID) | ✅ | ❌ (404; ✅ if no creator recorded) | ❌ (404) | ➖ (only through a share link to it) |
 | Create/edit/delete sheets, instrumentations, documents; run AI classify/apply/enrich | ✅ | ✅ | ❌ | ❌ |
 | Create/edit/delete collections & setlist items; use the AI setlist assistant (suggest items, draft text) | ✅ | ✅ | ❌ | ❌ |
@@ -793,11 +793,13 @@ musicians. Status, updated against what shipped:
 **Option A — Per-collection visibility flag** — *(implemented, by role)*.
 `SheetCollection.visibility` (`WHOLE_ENSEMBLE` / `ADMINS_ONLY` / `PRIVATE`) is editable in
 the collection form (see the [roadmap](roadmap.md#5-access-control--sharing), "Collection
-visibility & cover") and enforced (#243): `ADMINS_ONLY` collections are seen only by the
-music librarian and the admin; `PRIVATE` ones only by their creator (`createdBy`) and the
-admin, as a draft until the setlist is ready (librarians too for collections from before the
-creator was recorded). Hidden collections answer 404, also to writes. `WHOLE_ENSEMBLE` is
-open to every login, not only that ensemble's members (that would be Option C).
+visibility & cover") and enforced (#243): `ADMINS_ONLY` (not released, the default) collections
+are seen only by the music librarian, the admin and the conductors of their ensemble; `PRIVATE`
+ones only by their creator (`createdBy`) and the admin, as a draft until the setlist is ready
+(librarians too for collections from before the creator was recorded). Hidden collections
+answer 404, also to writes. `WHOLE_ENSEMBLE` (released, an explicit step that needs the
+collection's ensemble) is open to every login, or with released-only reading on to that
+ensemble's members (Option C, see 6.2.2).
 No equivalent field exists on `SheetMusicEntity`.
 
 **Option B — Collection-based / resource-scoped sharing** — *(implemented, in a
