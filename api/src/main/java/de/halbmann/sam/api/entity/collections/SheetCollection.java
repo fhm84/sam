@@ -48,6 +48,15 @@ public class SheetCollection {
     UUID ensembleId;
 
     /**
+     * First day a released collection is visible to the ensemble's members (with released-only
+     * reading on); {@code null}: from the release. The music librarian and conductors always see it.
+     */
+    LocalDate visibleFrom;
+
+    /** Last day (inclusive) it is visible to them; {@code null}: until the release is withdrawn. */
+    LocalDate visibleUntil;
+
+    /**
      * The ordered list of items in the collection (sheet references and/or free-text blocks).
      */
     List<@Valid CollectionItem> items = new ArrayList<>();

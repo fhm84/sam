@@ -12,6 +12,7 @@ import de.halbmann.sam.business.ensembles.controller.EnsembleService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,7 @@ import org.junit.jupiter.api.Test;
 class CollectionReaderTest {
 
     private static final String READER = "sub-collection-reader";
+    private static final LocalDate TODAY = LocalDate.of(2026, 12, 1);
 
     @Inject
     SheetCollectionRepository repository;
@@ -93,7 +95,7 @@ class CollectionReaderTest {
 
     private static CollectionReader reader(
             boolean librarian, boolean wholeArchive, Set<UUID> ensembles, Set<UUID> conductorOf) {
-        return new CollectionReader(false, librarian, READER, true, wholeArchive, ensembles, conductorOf);
+        return new CollectionReader(false, librarian, READER, true, wholeArchive, ensembles, conductorOf, TODAY);
     }
 
     /** The test's collections the reader sees, by the query and by {@code maySee} (must agree). */
@@ -159,5 +161,36 @@ class CollectionReaderTest {
         Set<String> both = new TreeSet<>(a);
         both.retainAll(b);
         return both;
+    }
+
+    private void window(String id, LocalDate from, LocalDate until) {
+        QuarkusTransaction.requiringNew().run(() -> {
+            SheetCollectionEntity collection = repository.findById(UUID.fromString(id));
+            collection.setVisibleFrom(from);
+            collection.setVisibleUntil(until);
+        });
+    }
+
+    @Test
+    void member_seesARelease_onlyWithinItsWindow() {
+        String current = createCollection("current", CollectionVisibility.WHOLE_ENSEMBLE, own, null);
+        String upcoming = createCollection("upcoming", CollectionVisibility.WHOLE_ENSEMBLE, own, null);
+        String over = createCollection("over", CollectionVisibility.WHOLE_ENSEMBLE, own, null);
+        String lastDay = createCollection("last day", CollectionVisibility.WHOLE_ENSEMBLE, own, null);
+        window(current, TODAY.minusWeeks(4), TODAY.plusDays(3));
+        window(upcoming, TODAY.plusDays(1), null);
+        window(over, null, TODAY.minusDays(1));
+        window(lastDay, TODAY.minusDays(7), TODAY);
+
+        assertEquals(setOf(ownReleased, current, lastDay, myDraft), seen(reader(false, false, Set.of(own), Set.of())));
+    }
+
+    @Test
+    void conductorAndFullArchive_seeReleasesOutsideTheirWindow() {
+        String over = createCollection("over", CollectionVisibility.WHOLE_ENSEMBLE, own, null);
+        window(over, null, TODAY.minusDays(1));
+
+        assertEquals(true, seen(reader(false, true, Set.of(own), Set.of())).contains(over));
+        assertEquals(true, seen(reader(false, true, Set.of(), Set.of(own))).contains(over));
     }
 }

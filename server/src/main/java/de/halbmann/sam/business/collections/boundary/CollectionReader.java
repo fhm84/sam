@@ -2,6 +2,7 @@ package de.halbmann.sam.business.collections.boundary;
 
 import de.halbmann.sam.api.entity.collections.CollectionVisibility;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,7 +15,8 @@ import java.util.UUID;
  * <ul>
  *   <li>{@code WHOLE_ENSEMBLE} (released) or unset: with released-only reading off, every login;
  *       with it on, the music librarian, everyone who reads the whole archive (conductors,
- *       members with full archive access), and active seats in the collection's ensemble
+ *       members with full archive access), and active seats in the collection's ensemble while
+ *       {@code today} is within the collection's visibility window (if it has one)
  *   <li>{@code ADMINS_ONLY} (not released): the music librarian, and the conductors of the
  *       collection's ensemble
  *   <li>{@code PRIVATE}: the creator; without a recorded creator (collections from before it was
@@ -29,6 +31,7 @@ import java.util.UUID;
  * @param wholeArchive whether the caller reads the whole archive (conductor, full archive access)
  * @param ensembleIds the ensembles of the caller's active seats
  * @param conductorOf the ensembles the caller conducts
+ * @param today the day visibility windows are checked against
  */
 public record CollectionReader(
         boolean admin,
@@ -37,7 +40,8 @@ public record CollectionReader(
         boolean releasedOnly,
         boolean wholeArchive,
         Set<UUID> ensembleIds,
-        Set<UUID> conductorOf) {
+        Set<UUID> conductorOf,
+        LocalDate today) {
 
     public CollectionReader {
         ensembleIds = Set.copyOf(ensembleIds);
@@ -51,13 +55,22 @@ public record CollectionReader(
         UUID ensemble = collection.getEnsembleId();
         CollectionVisibility visibility = collection.getVisibility();
         if (visibility == null || visibility == CollectionVisibility.WHOLE_ENSEMBLE) {
-            return !releasedOnly || librarian || wholeArchive || (ensemble != null && ensembleIds.contains(ensemble));
+            return !releasedOnly
+                    || librarian
+                    || wholeArchive
+                    || (ensemble != null && ensembleIds.contains(ensemble) && withinWindow(collection));
         }
         if (visibility == CollectionVisibility.ADMINS_ONLY) {
             return librarian || (ensemble != null && conductorOf.contains(ensemble));
         }
         String creator = collection.getCreatedBy();
         return (creator != null && creator.equals(userId)) || (creator == null && librarian);
+    }
+
+    private boolean withinWindow(final SheetCollectionEntity collection) {
+        LocalDate from = collection.getVisibleFrom();
+        LocalDate until = collection.getVisibleUntil();
+        return (from == null || !from.isAfter(today)) && (until == null || !until.isBefore(today));
     }
 
     /**
@@ -81,7 +94,10 @@ public record CollectionReader(
         } else if (!ensembleIds.isEmpty()) {
             params.put("released", CollectionVisibility.WHOLE_ENSEMBLE);
             params.put("readerEnsembles", ensembleIds);
-            visible.add("(" + released + " and " + ensemble + " in :readerEnsembles)");
+            params.put("readerToday", today);
+            visible.add("(" + released + " and " + ensemble + " in :readerEnsembles"
+                    + " and (" + path + "visibleFrom is null or " + path + "visibleFrom <= :readerToday)"
+                    + " and (" + path + "visibleUntil is null or " + path + "visibleUntil >= :readerToday))");
         }
 
         if (librarian || !conductorOf.isEmpty()) {

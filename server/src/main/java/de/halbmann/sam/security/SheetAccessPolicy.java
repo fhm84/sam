@@ -4,6 +4,7 @@ import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import io.quarkus.arc.Arc;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.time.LocalDate;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -47,6 +48,6 @@ public class SheetAccessPolicy {
         if (access.readsWholeArchive()) {
             return SheetReader.WHOLE_ARCHIVE;
         }
-        return SheetReader.releasedTo(access.ensembleIds());
+        return SheetReader.releasedTo(access.ensembleIds(), LocalDate.now());
     }
 }
