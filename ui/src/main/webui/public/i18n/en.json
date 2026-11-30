@@ -455,6 +455,11 @@
         "scrollPrev": "Scroll shelf left",
         "scrollNext": "Scroll shelf right"
       }
+    },
+    "trial": {
+      "add": "Add to try out ({ensemble})",
+      "added": "Added to {ensemble}’s collection for trying out",
+      "error": "Adding didn’t work"
     }
   },
   "collections": {
@@ -598,7 +603,8 @@
       "preview": "View sheet details",
       "save": "Save",
       "cancel": "Cancel",
-      "createAnother": "Add another"
+      "createAnother": "Add another",
+      "new": "new"
     },
     "release": {
       "action": "Release",
@@ -834,7 +840,9 @@
     },
     "form": {
       "name": "Name",
-      "description": "Description"
+      "description": "Description",
+      "trialCollection": "Collection for trying out pieces (optional)",
+      "trialCollectionTooltip": "A collection of this ensemble that new pieces go into for trying them out. One click on a piece’s page adds it. Release it like any collection so the members see it."
     },
     "delete": {
       "confirm": "Are you sure you want to delete the ensemble \"{name}\"?",

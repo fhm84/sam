@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
@@ -22,6 +23,9 @@ public class EnsembleEntity extends AbstractEntity {
 
     @Column(columnDefinition = "text")
     String description;
+
+    /** The ensemble's collection for trying out new pieces; one of its own collections. */
+    UUID trialCollectionId;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "ensemble", orphanRemoval = true)
     List<EnsembleVoiceEntity> voices = new ArrayList<>();

@@ -60,6 +60,14 @@ after. Librarian, admin, conductors and members with full archive access always 
 links keep their own expiry. The form rejects a window that ends before it starts (400 on the
 server); the page shows the window next to the badge.
 
+**Trying out pieces**: an ensemble names one of its collections as its collection for trying out
+pieces ("Sammlung zum Anspielen" in the ensemble form, `Ensemble.trialCollectionId`, migration
+`V1.1.14`; 400 for another ensemble's collection, cleared when the collection is deleted). On a
+sheet's page, the librarian and the ensemble's conductors add the sheet to it with one click
+(play icon). Release it like any collection so the members see it; taking a piece out of it
+ends their access, unless another released collection contains it. Pieces added to any
+collection within the last 14 days carry a "neu" badge (`CollectionItem.addedAt`).
+
 Migration `V1.1.12` turned unset visibilities into released ones (they were open to every
 login); released collections without an ensemble got the only ensemble when there was exactly
 one, otherwise they became not released for the librarian to release to the right one.

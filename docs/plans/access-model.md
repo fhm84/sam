@@ -41,6 +41,11 @@ count as theirs.
   per-sheet flag. Removing a sheet from it ends the access, unless another released
   collection contains it.
 - The shared favourite flag becomes a "Repertoire" collection; favourites become personal.
+- The trial collection ("Zum Anspielen") is a setting on the ensemble: the librarian picks one of
+  its own collections; a "neu" badge marks pieces added to any collection within 14 days
+  (2026-11-30).
+- The shared favourite flag becomes a "Repertoire" collection that the migration does **not**
+  release; the librarian releases it like any collection (2026-11-30).
 - Only `ACTIVE` members' seats count: paused and former members read nothing; setting a
   member active again restores access (2026-11-29).
 - Releasing is an explicit decision (2026-11-29): a new collection starts unreleased, and

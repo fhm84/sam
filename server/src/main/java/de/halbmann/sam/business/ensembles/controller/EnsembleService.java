@@ -10,6 +10,7 @@ import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
 import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.core.entity.PaginatedEntities;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
+import de.halbmann.sam.core.exception.ValidationException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -71,6 +72,15 @@ public class EnsembleService {
                 .findByIdOptional(UUID.fromString(ensembleId))
                 .orElseThrow(() -> new EntityNotFoundException("Ensemble", ensembleId));
         ensembleMapper.update(entity, ensemble);
+        checkTrialCollection(entity);
+    }
+
+    /** The trial collection must be one of the ensemble's own collections. */
+    private void checkTrialCollection(final EnsembleEntity entity) {
+        UUID trial = entity.getTrialCollectionId();
+        if (trial != null && !collectionService.belongsTo(trial, entity.getId())) {
+            throw new ValidationException("The collection for trying out pieces must belong to this ensemble");
+        }
     }
 
     public void deleteEnsemble(final String ensembleId) {

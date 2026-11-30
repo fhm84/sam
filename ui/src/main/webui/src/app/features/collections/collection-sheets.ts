@@ -75,6 +75,13 @@ export class CollectionSheets implements OnInit, OnChanges {
   /** Whether the user may change this collection's items (the detail page decides, ADR-0021). */
   @Input() editable = false;
 
+  /** Pieces added within the last 14 days are new to the members (ADR-0021). */
+  protected isNew(item: CollectionItem): boolean {
+    if (!item.addedAt) return false;
+    const added = new Date(item.addedAt as unknown as string).getTime();
+    return Date.now() - added < 14 * 24 * 60 * 60 * 1000;
+  }
+
   // ── Items table ────────────────────────────────────────
   protected readonly items = signal<CollectionItem[]>([]);
   protected readonly totalRecords = signal(0);

@@ -346,4 +346,12 @@ describe('SheetDetail', () => {
     (component as any).onToggleDoc({ instrId: 'i1', docId: 'd1', selected: false });
     expect((component as any).selectedDocMap().get('i1')?.has('d1')).toBe(false);
   });
+
+  it('offers "add to try out" for ensembles with a trial collection (librarian: all of them)', () => {
+    (component as any).ensembles.set([
+      { id: 'e1', name: 'Band', trialCollectionId: 'c1' },
+      { id: 'e2', name: 'Youth', trialCollectionId: undefined },
+    ]);
+    expect((component as any).trialTargets().map((e: { id: string }) => e.id)).toEqual(['e1']);
+  });
 });
