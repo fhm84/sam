@@ -35,4 +35,10 @@ public class Ensemble {
      * The voices (instrument slots) that make up this ensemble.
      */
     List<EnsembleVoice> voices;
+
+    /**
+     * The ensemble's collection for trying out new pieces ("Zum Anspielen"), one of its own
+     * collections; {@code null}: none. Sheets get added to it with one click from their page.
+     */
+    UUID trialCollectionId;
 }

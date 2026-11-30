@@ -23,6 +23,7 @@ import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleMembershipRepository;
+import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
@@ -90,6 +91,9 @@ public class SheetCollectionService {
 
     @Inject
     AccessContext access;
+
+    @Inject
+    EnsembleRepository ensembleRepository;
 
     @Inject
     SheetAccessPolicy sheetAccessPolicy;
@@ -245,6 +249,14 @@ public class SheetCollectionService {
      * Before an ensemble is deleted: its released collections are no longer released, since nobody
      * would be left to see them (the collections themselves stay, without the ensemble).
      */
+    /** Whether the collection exists and belongs to the ensemble. */
+    public boolean belongsTo(final UUID collectionId, final UUID ensembleId) {
+        return repository
+                .findByIdOptional(collectionId)
+                .map(collection -> ensembleId.equals(collection.getEnsembleId()))
+                .orElse(false);
+    }
+
     public void withdrawReleases(final UUID ensembleId) {
         repository
                 .findReleasedTo(ensembleId)
@@ -265,6 +277,10 @@ public class SheetCollectionService {
             collectionItemRepository.delete(item);
         }
         resourcesDeleted.fire(new ResourcesDeleted(Set.of(entity.getId())));
+        // Through the entities, not only the foreign key: ensembles are in the second-level cache
+        ensembleRepository
+                .findByTrialCollection(entity.getId())
+                .forEach(ensemble -> ensemble.setTrialCollectionId(null));
         repository.delete(entity);
     }
 

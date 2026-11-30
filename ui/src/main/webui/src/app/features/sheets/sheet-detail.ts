@@ -1,4 +1,7 @@
 import { saveDownload } from '../../shared/utils/download.utils';
+import { CreateCollectionItem, Ensemble } from '../../model/datamodels';
+import { MyAccessService } from '../../core/auth/my-access.service';
+import { EnsemblesApiService, CollectionsApiService } from '../../core/api';
 import { Component, computed, EventEmitter, HostBinding, inject, Input, OnChanges, Output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { TableModule } from '@openng/optimus-ui/table';
@@ -73,6 +76,22 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
   }
   private readonly sheetsApi = inject(SheetsApiService);
   private readonly instrumentationsApi = inject(InstrumentationsApiService);
+  private readonly ensemblesApi = inject(EnsemblesApiService);
+  private readonly collectionsApi = inject(CollectionsApiService);
+  private readonly myAccess = inject(MyAccessService);
+  private readonly ensembles = signal<Ensemble[]>([]);
+
+  /**
+   * The ensembles whose collection for trying out pieces ("Zum Anspielen") the user may add to:
+   * every one for the librarian and the admin, the ensembles they conduct for a conductor.
+   */
+  protected readonly trialTargets = computed(() =>
+    this.ensembles().filter(
+      (e) =>
+        !!e.trialCollectionId
+        && (this.auth.canWrite() || this.myAccess.conductorOf().has(e.id as unknown as string)),
+    ),
+  );
 
   @Input({ required: true }) sheetId!: string;
   @Input() autoEnrich = false;
@@ -169,10 +188,37 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
 
   ngOnChanges(): void {
     if (this.sheetId) {
+      this.loadTrialTargets();
       this.loadSheet();
       this.loadInstrumentations();
       this.loadDocuments();
     }
+  }
+
+  private loadTrialTargets(): void {
+    if (this.ensembles().length > 0 || !(this.auth.canWrite() || this.myAccess.isConductor())) return;
+    this.ensemblesApi
+      .find({ size: 200 })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => this.ensembles.set(res.data ?? []));
+  }
+
+  /** Adds this sheet to the ensemble's collection for trying out pieces. */
+  protected addToTrial(ensemble: Ensemble): void {
+    this.collectionsApi
+      .addItem(ensemble.trialCollectionId as unknown as string, {
+        type: 'SHEET',
+        sheetId: this.sheetId as unknown as CreateCollectionItem['sheetId'],
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () =>
+          this.messageService.add({
+            severity: 'success',
+            summary: this.t.t('sheets.trial.added').replace('{ensemble}', ensemble.name),
+          }),
+        error: () => this.messageService.add({ severity: 'error', summary: this.t.t('sheets.trial.error') }),
+      });
   }
 
   protected openEnrichDialog(): void {

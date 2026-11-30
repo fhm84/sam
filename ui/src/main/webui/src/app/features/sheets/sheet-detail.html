@@ -79,6 +79,18 @@
       }
     </div>
     <div class="sheet-title-actions">
+      @for (target of trialTargets(); track target.id) {
+        <p-button
+          icon="pi pi-play-circle"
+          [rounded]="true"
+          [text]="true"
+          size="small"
+          [pTooltip]="t.t('sheets.trial.add').replace('{ensemble}', target.name)"
+          tooltipPosition="top"
+          [attr.data-testid]="'add-to-trial-' + target.id"
+          (onClick)="addToTrial(target)"
+        />
+      }
       @if (mode === 'compact') {
         <a [href]="'/sheets/' + sheetId" target="_blank" rel="noopener" class="no-underline leading-none">
           <p-button

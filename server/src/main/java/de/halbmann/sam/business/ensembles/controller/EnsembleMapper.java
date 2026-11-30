@@ -18,6 +18,7 @@ public interface EnsembleMapper {
     @Mapping(target = "created", ignore = true)
     @Mapping(target = "lastUpdate", ignore = true)
     @Mapping(target = "voices", ignore = true)
+    @Mapping(target = "trialCollectionId", ignore = true)
     EnsembleEntity fromDto(CreateEnsemble dto);
 
     @Mapping(target = "id", ignore = true)

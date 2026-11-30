@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 4.2.1 on 2026-11-30 22:04:04.
+// Generated using typescript-generator version 4.2.1 on 2026-11-30 22:26:24.
 
 export interface SheetEnrichment {
     suggestedAdditionalNotes?: string;
@@ -112,6 +112,7 @@ export interface SheetClassification {
 }
 
 export interface CollectionItem {
+    addedAt?: Date;
     attachment?: Attachment;
     duration?: long;
     genre?: Genre;
@@ -253,6 +254,7 @@ export interface Ensemble {
     description?: string;
     id?: string;
     name: string;
+    trialCollectionId?: string;
     voices?: EnsembleVoice[];
 }
 

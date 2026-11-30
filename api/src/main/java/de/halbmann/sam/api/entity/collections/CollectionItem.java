@@ -8,6 +8,7 @@ import jakarta.json.bind.annotation.JsonbTypeAdapter;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -20,6 +21,9 @@ import lombok.EqualsAndHashCode;
 public class CollectionItem {
 
     UUID id;
+
+    /** Read-only: when the item was added to the collection, for the members' "new" badge. */
+    LocalDateTime addedAt;
 
     @NotNull
     CollectionItemType type;

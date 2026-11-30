@@ -57,4 +57,9 @@ public class EnsembleRepository implements PanacheRepositoryBase<EnsembleEntity,
         }
         return Sort.ascending("name");
     }
+
+    /** The ensembles that use this collection for trying out pieces. */
+    public List<EnsembleEntity> findByTrialCollection(final UUID collectionId) {
+        return list("trialCollectionId", collectionId);
+    }
 }

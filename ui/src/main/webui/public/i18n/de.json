@@ -455,6 +455,11 @@
         "scrollPrev": "Regal nach links scrollen",
         "scrollNext": "Regal nach rechts scrollen"
       }
+    },
+    "trial": {
+      "add": "Zum Anspielen hinzufügen ({ensemble})",
+      "added": "Zu „Zum Anspielen“ von {ensemble} hinzugefügt",
+      "error": "Hinzufügen hat nicht geklappt"
     }
   },
   "collections": {
@@ -598,7 +603,8 @@
       "preview": "Notendetails anzeigen",
       "save": "Speichern",
       "cancel": "Abbrechen",
-      "createAnother": "Weiteres hinzufügen"
+      "createAnother": "Weiteres hinzufügen",
+      "new": "neu"
     },
     "release": {
       "action": "Freigeben",
@@ -834,7 +840,9 @@
     },
     "form": {
       "name": "Name",
-      "description": "Beschreibung"
+      "description": "Beschreibung",
+      "trialCollection": "Sammlung zum Anspielen (optional)",
+      "trialCollectionTooltip": "Eine Sammlung dieses Ensembles, in die neue Stücke zum Ausprobieren kommen. Auf der Seite eines Stücks fügt ein Klick es hinzu. Freigeben wie jede Sammlung, damit die Mitglieder sie sehen."
     },
     "delete": {
       "confirm": "Möchten Sie das Ensemble \"{name}\" wirklich löschen?",

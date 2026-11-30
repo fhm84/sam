@@ -21,6 +21,29 @@
     </p-floatlabel>
   </div>
 
+  @if (isEdit) {
+    <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
+      <p-floatlabel variant="on" class="block">
+        <p-select
+          inputId="ensemble-trial-collection"
+          formControlName="trialCollectionId"
+          [options]="ownCollections()"
+          optionLabel="name"
+          optionValue="id"
+          [showClear]="true"
+          styleClass="w-full"
+          appendTo="body"
+        />
+        <label for="ensemble-trial-collection">{{ 'ensembles.form.trialCollection' | translate }}</label>
+      </p-floatlabel>
+      <i
+        class="pi pi-info-circle justify-self-center text-sm text-[var(--sam-text-muted)] cursor-help transition-colors hover:text-[var(--sam-text-secondary)]"
+        [pTooltip]="t.t('ensembles.form.trialCollectionTooltip')"
+        tooltipPosition="right"
+      ></i>
+    </div>
+  }
+
   <div class="flex justify-end gap-2 pt-2">
     <p-button
       [label]="t.t('ensembles.cancel')"
