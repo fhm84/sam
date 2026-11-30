@@ -13,14 +13,17 @@ import de.halbmann.sam.business.ensembles.boundary.EnsembleMembershipRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.members.entity.MemberEntity;
+import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.controller.InstrumentationMapper;
 import de.halbmann.sam.business.sheets.controller.SheetMusicMapper;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.core.entity.PaginatedEntities;
+import de.halbmann.sam.security.SheetAccessPolicy;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -45,8 +48,16 @@ class MyPartsServiceTest {
     @Mock
     InstrumentationMapper instrumentationMapper;
 
+    @Mock
+    SheetAccessPolicy sheetAccessPolicy;
+
     @InjectMocks
     MyPartsService service;
+
+    @BeforeEach
+    void wholeArchive() {
+        org.mockito.Mockito.lenient().when(sheetAccessPolicy.reader()).thenReturn(SheetReader.WHOLE_ARCHIVE);
+    }
 
     // ── null userId ────────────────────────────────────────────────────────
 
@@ -114,7 +125,7 @@ class MyPartsServiceTest {
         sheet.getInstrumentations().add(nonMatchingPart);
 
         PaginationRequest filter = new PaginationRequest();
-        when(sheetRepository.findSheetsForInstruments(List.of("trumpet-bb"), 0, 10))
+        when(sheetRepository.findSheetsForInstruments(List.of("trumpet-bb"), SheetReader.WHOLE_ARCHIVE, 0, 10))
                 .thenReturn(new PaginatedEntities<>(List.of(sheet), 1L));
 
         SheetMusic sheetDto = new SheetMusic();
@@ -158,6 +169,7 @@ class MyPartsServiceTest {
         PaginationRequest filter = new PaginationRequest();
         when(sheetRepository.findSheetsForInstruments(
                         argThat(ids -> ids.size() == 2 && ids.contains("trumpet-bb") && ids.contains("flugelhorn")),
+                        eq(SheetReader.WHOLE_ARCHIVE),
                         eq(0),
                         eq(10)))
                 .thenReturn(new PaginatedEntities<>(List.of(sheet), 1L));

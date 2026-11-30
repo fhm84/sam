@@ -55,6 +55,21 @@ public class InstrumentationService {
         return instrumentationMapper.toDto(entity);
     }
 
+    /**
+     * Fails with 404 when the instrumentation doesn't belong to the sheet named in the path: a part
+     * is reached only through its own sheet, whose readability the sheet's endpoints check.
+     */
+    public void requireOnSheet(final String sheetId, final String instrumentationId) {
+        boolean onSheet = instrumentationRepository
+                .findByIdOptional(UUID.fromString(instrumentationId))
+                .filter(instrumentation -> instrumentation.getSheet() != null
+                        && instrumentation.getSheet().getId().equals(UUID.fromString(sheetId)))
+                .isPresent();
+        if (!onSheet) {
+            throw new EntityNotFoundException("Instrumentation", instrumentationId);
+        }
+    }
+
     public Instrumentation addInstrumentation(final String sheetId, final CreateInstrumentation instrumentation) {
         final SheetMusicEntity sheet = sheetRepository
                 .findByIdOptional(UUID.fromString(sheetId))

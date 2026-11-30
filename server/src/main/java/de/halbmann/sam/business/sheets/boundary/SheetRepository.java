@@ -114,7 +114,7 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
 
     @SuppressWarnings("unchecked")
     public List<Object[]> searchSheets(
-            final String query, final SearchFilters filters, final int page, final int size) {
+            final String query, final SearchFilters filters, final SheetReader reader, final int page, final int size) {
         Map<String, Object> params = new HashMap<>();
         String sql = SEARCH_CTE
                 + """
@@ -128,7 +128,7 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
                 """
                 + SEARCH_RANK + " AS final_rank\n"
                 + "FROM sheets s, q\n"
-                + searchWhere(filters, params)
+                + searchWhere(filters, reader, params)
                 + "\nORDER BY " + SEARCH_RANK + " DESC, s.title, s.id";
 
         var nativeQuery = getEntityManager()
@@ -141,16 +141,17 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
     }
 
     /** Total number of matches for {@link #searchSheets} with the same query and filters. */
-    public long countSearchResults(final String query, final SearchFilters filters) {
+    public long countSearchResults(final String query, final SearchFilters filters, final SheetReader reader) {
         Map<String, Object> params = new HashMap<>();
-        String sql = SEARCH_CTE + "SELECT count(*) FROM sheets s, q\n" + searchWhere(filters, params);
+        String sql = SEARCH_CTE + "SELECT count(*) FROM sheets s, q\n" + searchWhere(filters, reader, params);
         var nativeQuery = getEntityManager().createNativeQuery(sql).setParameter("query", query);
         params.forEach(nativeQuery::setParameter);
         return ((Number) nativeQuery.getSingleResult()).longValue();
     }
 
     /** Builds the WHERE clause from fixed SQL fragments; every value goes in as a bound parameter. */
-    private static String searchWhere(final SearchFilters filters, final Map<String, Object> params) {
+    private static String searchWhere(
+            final SearchFilters filters, final SheetReader reader, final Map<String, Object> params) {
         List<String> conditions = new ArrayList<>();
         conditions.add(SEARCH_MATCH);
         if (filters.genre() != null) {
@@ -178,6 +179,10 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
             params.put("composer", filters.composer());
         }
         conditions.addAll(partCountConditions(filters.partCounts(), PART_COUNT_SQL, params));
+        String readable = reader.sqlCondition("s.id", params);
+        if (readable != null) {
+            conditions.add(readable);
+        }
         return "WHERE " + String.join("\n  AND ", conditions);
     }
 
@@ -231,14 +236,21 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
                 .getResultList();
     }
 
-    public List<String> listAvailableFirstLetters(Genre genre) {
-        String jpql = genre != null
-                ? "SELECT DISTINCT UPPER(SUBSTRING(s.title, 1, 1)) FROM SheetMusicEntity s WHERE s.genre = :genre"
-                : "SELECT DISTINCT UPPER(SUBSTRING(s.title, 1, 1)) FROM SheetMusicEntity s";
-        var query = getEntityManager().createQuery(jpql, String.class);
+    public List<String> listAvailableFirstLetters(final Genre genre, final SheetReader reader) {
+        List<String> where = new ArrayList<>();
+        Map<String, Object> params = new HashMap<>();
         if (genre != null) {
-            query.setParameter("genre", genre);
+            where.add("s.genre = :genre");
+            params.put("genre", genre);
         }
+        String readable = reader.condition("s.", params);
+        if (readable != null) {
+            where.add(readable);
+        }
+        String jpql = "SELECT DISTINCT UPPER(SUBSTRING(s.title, 1, 1)) FROM SheetMusicEntity s"
+                + (where.isEmpty() ? "" : " WHERE " + String.join(" AND ", where));
+        var query = getEntityManager().createQuery(jpql, String.class);
+        params.forEach(query::setParameter);
         return query.getResultList().stream().sorted().toList();
     }
 
@@ -256,7 +268,8 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
             final Map<String, Object> fieldValues,
             final String titleStartsWith,
             final String tag,
-            final List<PartCountFilter> partCounts) {
+            final List<PartCountFilter> partCounts,
+            final SheetReader reader) {
         List<String> where = new ArrayList<>();
         Map<String, Object> params = new HashMap<>();
 
@@ -279,6 +292,10 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
         }
         if (partCounts != null) {
             where.addAll(partCountConditions(partCounts, PART_COUNT_JPQL, params));
+        }
+        String readable = reader.condition("s.", params);
+        if (readable != null) {
+            where.add(readable);
         }
 
         String jpql = where.isEmpty()
@@ -314,27 +331,46 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
     /**
      * Sheets short enough to use as warm-ups, encores, or to fit one more piece into a program.
      */
-    public List<SheetMusicEntity> findQuickFillers(int limit) {
-        return find("duration is not null and duration < ?1 order by duration", QUICK_FILLER_MAX_DURATION)
-                .page(0, limit)
-                .list();
+    public List<SheetMusicEntity> findQuickFillers(final int limit, final SheetReader reader) {
+        return shelf(
+                "duration is not null and duration < :maxDuration",
+                "duration",
+                Map.of("maxDuration", QUICK_FILLER_MAX_DURATION),
+                limit,
+                reader);
     }
 
     /**
      * Sheets long enough to serve as closers, overtures, or medleys.
      */
-    public List<SheetMusicEntity> findBigFinishes(int limit) {
-        return find("duration is not null and duration >= ?1 order by duration desc", BIG_FINISH_MIN_DURATION)
-                .page(0, limit)
-                .list();
+    public List<SheetMusicEntity> findBigFinishes(final int limit, final SheetReader reader) {
+        return shelf(
+                "duration is not null and duration >= :minDuration",
+                "duration desc",
+                Map.of("minDuration", BIG_FINISH_MIN_DURATION),
+                limit,
+                reader);
     }
 
     /**
      * Sheets added within the last {@value #RECENTLY_ADDED_WINDOW_DAYS} days.
      */
-    public List<SheetMusicEntity> findRecentlyAdded(int limit) {
+    public List<SheetMusicEntity> findRecentlyAdded(final int limit, final SheetReader reader) {
         LocalDateTime since = LocalDateTime.now(ZoneOffset.UTC).minusDays(RECENTLY_ADDED_WINDOW_DAYS);
-        return find("created >= ?1 order by created desc", since).page(0, limit).list();
+        return shelf("created >= :since", "created desc", Map.of("since", since), limit, reader);
+    }
+
+    /** Up to {@code limit} sheets matching {@code where} that {@code reader} may read, in {@code orderBy}. */
+    private List<SheetMusicEntity> shelf(
+            final String where,
+            final String orderBy,
+            final Map<String, Object> whereParams,
+            final int limit,
+            final SheetReader reader) {
+        Map<String, Object> params = new HashMap<>(whereParams);
+        String readable = reader.condition("", params);
+        String query = where + (readable == null ? "" : " and " + readable) + " order by " + orderBy;
+        return find(query, params).page(0, limit).list();
     }
 
     /**
@@ -342,41 +378,45 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
      * {@value #CROWD_PLEASER_WINDOW_MONTHS} months (rolling). Only collections of type
      * {@link CollectionType#SETLIST} with a date count as a "pull"; folders don't.
      */
-    public List<SheetMusicEntity> findCrowdPleasers(int limit) {
+    public List<SheetMusicEntity> findCrowdPleasers(final int limit, final SheetReader reader) {
         LocalDate since = LocalDate.now(ZoneOffset.UTC).minusMonths(CROWD_PLEASER_WINDOW_MONTHS);
-        List<UUID> sheetIds = getEntityManager()
-                .createQuery("""
-                        SELECT i.sheet.id FROM SheetCollectionEntity c
-                        JOIN TREAT(c.items AS SheetCollectionItemEntity) i
-                        WHERE c.type = :type AND c.date >= :since
-                        GROUP BY i.sheet.id
-                        ORDER BY COUNT(c.id) DESC
-                        """, UUID.class)
-                .setParameter("type", CollectionType.SETLIST)
-                .setParameter("since", since)
-                .setMaxResults(limit)
-                .getResultList();
-        return findInOrder(sheetIds);
+        Map<String, Object> params = new HashMap<>();
+        params.put("type", CollectionType.SETLIST);
+        params.put("since", since);
+        String readable = reader.condition("i.sheet.", params);
+        var query = getEntityManager()
+                .createQuery(
+                        "SELECT i.sheet.id FROM SheetCollectionEntity c"
+                                + " JOIN TREAT(c.items AS SheetCollectionItemEntity) i"
+                                + " WHERE c.type = :type AND c.date >= :since"
+                                + (readable == null ? "" : " AND " + readable)
+                                + " GROUP BY i.sheet.id ORDER BY COUNT(c.id) DESC",
+                        UUID.class)
+                .setMaxResults(limit);
+        params.forEach(query::setParameter);
+        return findInOrder(query.getResultList());
     }
 
     /**
      * Sheets that have never appeared in any setlist, longest-neglected (oldest {@code created})
      * first.
      */
-    public List<SheetMusicEntity> findHiddenGems(int limit) {
-        return getEntityManager()
-                .createQuery("""
-                        SELECT s FROM SheetMusicEntity s
-                        WHERE NOT EXISTS (
-                            SELECT 1 FROM SheetCollectionEntity c
-                            JOIN TREAT(c.items AS SheetCollectionItemEntity) i
-                            WHERE i.sheet = s AND c.type = :type
-                        )
-                        ORDER BY s.created
-                        """, SheetMusicEntity.class)
-                .setParameter("type", CollectionType.SETLIST)
-                .setMaxResults(limit)
-                .getResultList();
+    public List<SheetMusicEntity> findHiddenGems(final int limit, final SheetReader reader) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("type", CollectionType.SETLIST);
+        String readable = reader.condition("s.", params);
+        var query = getEntityManager()
+                .createQuery(
+                        "SELECT s FROM SheetMusicEntity s WHERE NOT EXISTS ("
+                                + " SELECT 1 FROM SheetCollectionEntity c"
+                                + " JOIN TREAT(c.items AS SheetCollectionItemEntity) i"
+                                + " WHERE i.sheet = s AND c.type = :type)"
+                                + (readable == null ? "" : " AND " + readable)
+                                + " ORDER BY s.created",
+                        SheetMusicEntity.class)
+                .setMaxResults(limit);
+        params.forEach(query::setParameter);
+        return query.getResultList();
     }
 
     /** Fetches the given sheets, preserving the order of {@code sheetIds}. */
@@ -393,12 +433,16 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
      * The most frequently used tags across all sheets, for the Explore view's tag cloud.
      */
     @SuppressWarnings("unchecked")
-    public List<TagCount> findTopTags(int limit) {
-        List<Object[]> rows = getEntityManager()
-                .createNativeQuery(
-                        "select tag, count(*) as cnt from sheet_music_tags group by tag order by cnt desc limit :limit")
-                .setParameter("limit", limit)
-                .getResultList();
+    public List<TagCount> findTopTags(final int limit, final SheetReader reader) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("limit", limit);
+        String readable = reader.sqlCondition("t.sheetMusicEntity_id", params);
+        var query = getEntityManager()
+                .createNativeQuery("select t.tag, count(*) as cnt from sheet_music_tags t"
+                        + (readable == null ? "" : " where " + readable)
+                        + " group by t.tag order by cnt desc limit :limit");
+        params.forEach(query::setParameter);
+        List<Object[]> rows = query.getResultList();
         return rows.stream()
                 .map(row -> new TagCount((String) row[0], ((Number) row[1]).longValue()))
                 .toList();
@@ -407,10 +451,18 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
     /**
      * A single random sheet, for the Explore view's "surprise pick".
      */
-    public Optional<SheetMusicEntity> findRandomSheet() {
-        List<UUID> ids = getEntityManager()
-                .createNativeQuery("select id from sheets order by random() limit 1", UUID.class)
-                .getResultList();
+    @SuppressWarnings("unchecked")
+    public Optional<SheetMusicEntity> findRandomSheet(final SheetReader reader) {
+        Map<String, Object> params = new HashMap<>();
+        String readable = reader.sqlCondition("s.id", params);
+        var query = getEntityManager()
+                .createNativeQuery(
+                        "select s.id from sheets s"
+                                + (readable == null ? "" : " where " + readable)
+                                + " order by random() limit 1",
+                        UUID.class);
+        params.forEach(query::setParameter);
+        List<UUID> ids = query.getResultList();
         return ids.isEmpty() ? Optional.empty() : findByIdOptional(ids.get(0));
     }
 
@@ -420,28 +472,27 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
      * approach to avoid Hibernate's HHH90003004 warning about DISTINCT + JOIN FETCH pagination.
      */
     public PaginatedEntities<SheetMusicEntity> findSheetsForInstruments(
-            List<String> instrumentIds, int page, int size) {
+            final List<String> instrumentIds, final SheetReader reader, final int page, final int size) {
         if (instrumentIds.isEmpty()) {
             return new PaginatedEntities<>(List.of(), 0);
         }
 
-        String existsClause =
-                "EXISTS (SELECT 1 FROM InstrumentationEntity i WHERE i.sheet = s AND i.instrument.id IN :ids)";
+        Map<String, Object> params = new HashMap<>();
+        params.put("ids", instrumentIds);
+        String readable = reader.condition("s.", params);
+        String where = "EXISTS (SELECT 1 FROM InstrumentationEntity i WHERE i.sheet = s AND i.instrument.id IN :ids)"
+                + (readable == null ? "" : " AND " + readable);
 
-        long count = ((Number) getEntityManager()
-                        .createQuery("SELECT COUNT(s) FROM SheetMusicEntity s WHERE " + existsClause)
-                        .setParameter("ids", instrumentIds)
-                        .getSingleResult())
-                .longValue();
+        var countQuery = getEntityManager().createQuery("SELECT COUNT(s) FROM SheetMusicEntity s WHERE " + where);
+        params.forEach(countQuery::setParameter);
+        long count = ((Number) countQuery.getSingleResult()).longValue();
 
-        List<UUID> sheetIds = getEntityManager()
-                .createQuery(
-                        "SELECT s.id FROM SheetMusicEntity s WHERE " + existsClause + " ORDER BY s.title ASC",
-                        UUID.class)
-                .setParameter("ids", instrumentIds)
+        var idQuery = getEntityManager()
+                .createQuery("SELECT s.id FROM SheetMusicEntity s WHERE " + where + " ORDER BY s.title ASC", UUID.class)
                 .setFirstResult(page * size)
-                .setMaxResults(size)
-                .getResultList();
+                .setMaxResults(size);
+        params.forEach(idQuery::setParameter);
+        List<UUID> sheetIds = idQuery.getResultList();
 
         if (sheetIds.isEmpty()) {
             return new PaginatedEntities<>(List.of(), count);
@@ -504,6 +555,35 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
     /** The sheets crediting the person as composer or arranger, by title. */
     public List<SheetMusicEntity> findCrediting(final PersonEntity person) {
         return list("composer = ?1 or arranger = ?1 order by title", person);
+    }
+
+    /** The sheets crediting the person that {@code reader} may read, by title. */
+    public List<SheetMusicEntity> findCrediting(final PersonEntity person, final SheetReader reader) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("person", person);
+        String readable = reader.condition("", params);
+        return list(
+                "(composer = :person or arranger = :person)"
+                        + (readable == null ? "" : " and " + readable)
+                        + " order by title",
+                params);
+    }
+
+    /** Which of the given sheets {@code reader} may read. */
+    public Set<UUID> readableIds(final Collection<UUID> sheetIds, final SheetReader reader) {
+        if (sheetIds.isEmpty()) {
+            return Set.of();
+        }
+        Map<String, Object> params = new HashMap<>();
+        params.put("sheetIds", sheetIds);
+        String readable = reader.condition("s.", params);
+        var query = getEntityManager()
+                .createQuery(
+                        "SELECT s.id FROM SheetMusicEntity s WHERE s.id IN :sheetIds"
+                                + (readable == null ? "" : " AND " + readable),
+                        UUID.class);
+        params.forEach(query::setParameter);
+        return Set.copyOf(query.getResultList());
     }
 
     /** Number of sheets crediting the person as composer or arranger. */

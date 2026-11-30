@@ -21,6 +21,8 @@ import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
+import de.halbmann.sam.business.sheets.controller.InstrumentationService;
+import de.halbmann.sam.business.sheets.controller.SheetService;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.classification.controller.DocumentClassificationService;
@@ -82,6 +84,12 @@ public class DocumentsResourceImpl implements DocumentsResource {
     SheetCollectionService collectionService;
 
     @Inject
+    SheetService sheetService;
+
+    @Inject
+    InstrumentationService instrumentationService;
+
+    @Inject
     CurrentUserService currentUserService;
 
     @Context
@@ -93,8 +101,19 @@ public class DocumentsResourceImpl implements DocumentsResource {
     @PathParam("sheetId")
     String sheetId;
 
+    /**
+     * Under {@code /sheets/{sheetId}/instrumentations/{instrumentationId}/documents}, the part must
+     * belong to that sheet: the sheet's locator checked the sheet, not the part (ADR-0021).
+     */
+    private void requirePartOnSheet() {
+        if (instrumentationId != null && sheetId != null) {
+            instrumentationService.requireOnSheet(sheetId, instrumentationId);
+        }
+    }
+
     @Override
     public PaginatedResponse<Attachment> list(DocumentFilterRequest filterRequest) {
+        requirePartOnSheet();
         List<Attachment> attachments;
         if (instrumentationId != null) {
             attachments = attachmentLinkService.loadAttachmentsByInstrumentation(instrumentationId);
@@ -129,6 +148,7 @@ public class DocumentsResourceImpl implements DocumentsResource {
 
     @Override
     public Response downloadBatch(AttachmentType type, boolean includeInstrumentations, DownloadFormat format) {
+        requirePartOnSheet();
         List<MergedPdfEntry> entries;
         String zipName;
 
@@ -168,7 +188,9 @@ public class DocumentsResourceImpl implements DocumentsResource {
         // Attachments the caller may not read are left out, like unknown IDs
         List<MergedPdfEntry> entries = documentBundleService.buildMergeEntriesById(request.getIds()).stream()
                 .filter(entry ->
-                        collectionService.mayReadAttachment(entry.attachment().getId()))
+                        collectionService.mayReadAttachment(entry.attachment().getId())
+                                && sheetService.mayReadSheetAttachment(
+                                        entry.attachment().getId()))
                 .toList();
         if (entries.isEmpty()) {
             return Response.noContent().build();
@@ -219,6 +241,7 @@ public class DocumentsResourceImpl implements DocumentsResource {
 
     @Override
     public Response load(String docIdentifier, String ifNoneMatch) {
+        requirePartOnSheet();
         DocumentDownload attachment;
         if (instrumentationId != null) {
             attachment = attachmentLinkService.loadAttachmentByInstrumentation(instrumentationId, docIdentifier);

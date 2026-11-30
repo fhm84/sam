@@ -179,7 +179,9 @@ class SheetsExploreResourceTest {
 
         // The REST shelf is capped, so assert against the repository with an uncapped limit:
         // a setlist appearance at any point in time disqualifies, absence qualifies.
-        var hiddenGemTitles = sheetRepository.findHiddenGems(Integer.MAX_VALUE).stream()
+        var hiddenGemTitles = sheetRepository
+                .findHiddenGems(Integer.MAX_VALUE, de.halbmann.sam.business.sheets.boundary.SheetReader.WHOLE_ARCHIVE)
+                .stream()
                 .map(SheetMusicEntity::getTitle)
                 .toList();
         assertTrue(hiddenGemTitles.contains(neverPulledTitle));

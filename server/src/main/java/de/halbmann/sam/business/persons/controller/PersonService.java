@@ -14,6 +14,7 @@ import de.halbmann.sam.core.entity.PaginatedEntities;
 import de.halbmann.sam.core.exception.ConflictException;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
 import de.halbmann.sam.core.exception.ValidationException;
+import de.halbmann.sam.security.SheetAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -26,6 +27,9 @@ import java.util.stream.Stream;
 @ApplicationScoped
 @Transactional
 public class PersonService {
+
+    @Inject
+    SheetAccessPolicy sheetAccessPolicy;
 
     @Inject
     PersonRepository personRepository;
@@ -147,7 +151,7 @@ public class PersonService {
     /** The sheets that credit the person, one entry per credit, sorted by title. */
     public List<PersonCredit> getCredits(final String personId) {
         final PersonEntity person = find(personId);
-        return sheetRepository.findCrediting(person).stream()
+        return sheetRepository.findCrediting(person, sheetAccessPolicy.reader()).stream()
                 .flatMap(sheet -> Stream.of(
                                 isPerson(sheet.getComposer(), person) ? credit(sheet, CreditRole.COMPOSER) : null,
                                 isPerson(sheet.getArranger(), person) ? credit(sheet, CreditRole.ARRANGER) : null)
