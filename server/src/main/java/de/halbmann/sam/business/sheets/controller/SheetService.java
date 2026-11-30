@@ -297,20 +297,24 @@ public class SheetService {
     }
 
     /**
-     * Whether the caller may read this attachment as far as sheets go (ADR-0021): when it belongs to
-     * a sheet or one of its parts, that sheet must be readable. An attachment of neither (e.g. a
-     * collection text item's) passes here; the collection's visibility decides it.
+     * Whether the caller may read this attachment as far as sheets go (ADR-0021): empty when it
+     * belongs to no sheet or part, otherwise whether that sheet is readable.
      */
-    public boolean mayReadSheetAttachment(final UUID attachmentId) {
-        SheetReader reader = sheetAccessPolicy.reader();
-        if (reader.wholeArchive()) {
-            return true;
-        }
+    public Optional<Boolean> mayReadSheetAttachment(final UUID attachmentId) {
         Optional<UUID> sheet = instrumentationRepository
                 .findByAttachment(attachmentId)
                 .map(instrumentation -> instrumentation.getSheet().getId())
                 .or(() -> sheetRepository.findByAttachment(attachmentId).map(SheetMusicEntity::getId));
-        return sheet.map(id -> sheetRepository.isReadable(id, reader)).orElse(true);
+        if (sheet.isEmpty()) {
+            return Optional.empty();
+        }
+        SheetReader reader = sheetAccessPolicy.reader();
+        return Optional.of(reader.wholeArchive() || sheetRepository.isReadable(sheet.get(), reader));
+    }
+
+    /** Whether the caller reads the whole archive (everyone, while released-only reading is off). */
+    public boolean callerReadsWholeArchive() {
+        return sheetAccessPolicy.reader().wholeArchive();
     }
 
     public SheetMusic getSheet(final String sheetId) {

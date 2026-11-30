@@ -272,6 +272,35 @@ class ReleasedOnlyReadTest {
             user = "musician1",
             roles = {})
     @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
+    void member_getsNotFound_forAHiddenFile_byItsIdAlone() throws Exception {
+        given().get("/api/documents/" + hiddenAttachment).then().statusCode(404);
+        given().get("/api/documents/" + releasedAttachment).then().statusCode(200);
+        // An attachment linked to nothing: only for whole-archive readers
+        String orphan = documentStore
+                .save(
+                        "orphan-" + UUID.randomUUID() + ".txt",
+                        new ByteArrayInputStream(("orphan " + UUID.randomUUID()).getBytes(StandardCharsets.UTF_8)),
+                        AttachmentType.OTHER)
+                .attachment()
+                .getId()
+                .toString();
+        try {
+            given().get("/api/documents/" + orphan).then().statusCode(404);
+            given().contentType(ContentType.JSON)
+                    .body("{\"ids\":[\"" + orphan + "\"]}")
+                    .post("/api/documents/batch")
+                    .then()
+                    .statusCode(204);
+        } finally {
+            attachmentLinkService.deleteAttachment(orphan);
+        }
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
     void member_batchDownload_leavesTheHiddenSheetsFilesOut() {
         given().contentType(ContentType.JSON)
                 .body("{\"ids\":[\"" + hiddenAttachment + "\"]}")

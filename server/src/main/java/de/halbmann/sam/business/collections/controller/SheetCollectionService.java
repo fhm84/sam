@@ -199,6 +199,11 @@ public class SheetCollectionService {
         return visibility == CollectionVisibility.PRIVATE && createdBy != null && createdBy.equals(access.userId());
     }
 
+    /** Whether the attachment belongs to a text item of a collection. */
+    public boolean isTextItemAttachment(final UUID attachmentId) {
+        return !repository.findByTextItemAttachment(attachmentId).isEmpty();
+    }
+
     public boolean mayReadAttachment(final UUID attachmentId) {
         CollectionReader reader = reader();
         return repository.findByTextItemAttachment(attachmentId).stream().allMatch(reader::maySee);
@@ -245,10 +250,6 @@ public class SheetCollectionService {
         checkVisibility(entity);
     }
 
-    /**
-     * Before an ensemble is deleted: its released collections are no longer released, since nobody
-     * would be left to see them (the collections themselves stay, without the ensemble).
-     */
     /** Whether the collection exists and belongs to the ensemble. */
     public boolean belongsTo(final UUID collectionId, final UUID ensembleId) {
         return repository
@@ -257,6 +258,10 @@ public class SheetCollectionService {
                 .orElse(false);
     }
 
+    /**
+     * Before an ensemble is deleted: its released collections are no longer released, since nobody
+     * would be left to see them (the collections themselves stay, without the ensemble).
+     */
     public void withdrawReleases(final UUID ensembleId) {
         repository
                 .findReleasedTo(ensembleId)

@@ -45,6 +45,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
+import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.event.Level;
 
@@ -187,10 +188,7 @@ public class DocumentsResourceImpl implements DocumentsResource {
 
         // Attachments the caller may not read are left out, like unknown IDs
         List<MergedPdfEntry> entries = documentBundleService.buildMergeEntriesById(request.getIds()).stream()
-                .filter(entry ->
-                        collectionService.mayReadAttachment(entry.attachment().getId())
-                                && sheetService.mayReadSheetAttachment(
-                                        entry.attachment().getId()))
+                .filter(entry -> mayReadAttachment(entry.attachment().getId()))
                 .toList();
         if (entries.isEmpty()) {
             return Response.noContent().build();
@@ -392,12 +390,28 @@ public class DocumentsResourceImpl implements DocumentsResource {
      */
     private DocumentDownload loadTopLevel(UUID id) {
         if (attachmentRepository.findByIdOptional(id).isPresent()) {
-            return collectionService.mayReadAttachment(id) ? documentStore.loadAttachment(id.toString()) : null;
+            return mayReadAttachment(id) ? documentStore.loadAttachment(id.toString()) : null;
         }
         if (!currentUserService.hasRole(Roles.MUSIC_LIBRARIAN) && !currentUserService.hasRole(Roles.ADMIN)) {
             return null;
         }
         return documentStore.load(id);
+    }
+
+    /**
+     * Whether the caller may read an attachment named only by its ID (ADR-0021): one of a sheet or
+     * part when they read that sheet, a collection text item's when they see the collection, and
+     * one linked to neither only with the whole archive.
+     */
+    private boolean mayReadAttachment(UUID attachmentId) {
+        Optional<Boolean> bySheet = sheetService.mayReadSheetAttachment(attachmentId);
+        if (bySheet.isPresent()) {
+            return bySheet.get();
+        }
+        if (collectionService.isTextItemAttachment(attachmentId)) {
+            return collectionService.mayReadAttachment(attachmentId);
+        }
+        return sheetService.callerReadsWholeArchive();
     }
 
     private static void closeUnsent(DocumentDownload download) {
