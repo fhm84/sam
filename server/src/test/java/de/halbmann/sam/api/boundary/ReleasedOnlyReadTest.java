@@ -303,4 +303,70 @@ class ReleasedOnlyReadTest {
                 .then()
                 .statusCode(200);
     }
+
+    /** A member of another ensemble, for the member list tests; deleted again by the caller. */
+    private String[] otherEnsembleWithMember() {
+        CreateEnsemble other = new CreateEnsemble();
+        other.setName(tag + " other");
+        String otherEnsemble = ensembleService.addEnsemble(other).getId().toString();
+        Member stranger = new Member();
+        stranger.setName(tag + " stranger");
+        String strangerId = memberService.addMember(stranger).getId().toString();
+        CreateEnsembleMembership seat = new CreateEnsembleMembership();
+        seat.setMemberId(UUID.fromString(strangerId));
+        membershipService.addMember(otherEnsemble, seat);
+        return new String[] {otherEnsemble, strangerId};
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
+    void member_seesOnlyTheMembersOfTheirOwnEnsembles() {
+        String[] other = otherEnsembleWithMember();
+        try {
+            given().queryParam("size", 200)
+                    .get("/api/members")
+                    .then()
+                    .statusCode(200)
+                    .body("data.id", hasItem(memberId))
+                    .body("data.id", not(hasItem(other[1])));
+            // The name search is native SQL: same rule
+            given().queryParam("name", tag)
+                    .get("/api/members")
+                    .then()
+                    .statusCode(200)
+                    .body("data.id", hasItem(memberId))
+                    .body("data.id", not(hasItem(other[1])));
+            given().get("/api/members/" + memberId).then().statusCode(200);
+            given().get("/api/members/" + other[1]).then().statusCode(404);
+            given().get("/api/ensembles/" + ensembleId + "/members").then().statusCode(200);
+            given().get("/api/ensembles/" + other[0] + "/members").then().statusCode(404);
+        } finally {
+            memberService.deleteMember(other[1]);
+            ensembleService.deleteEnsemble(other[0]);
+        }
+    }
+
+    @Test
+    @TestSecurity(
+            user = "librarian1",
+            roles = {"music_librarian"})
+    void librarian_seesEveryMember() {
+        String[] other = otherEnsembleWithMember();
+        try {
+            given().queryParam("name", tag)
+                    .get("/api/members")
+                    .then()
+                    .statusCode(200)
+                    .body("data.id", hasItem(memberId))
+                    .body("data.id", hasItem(other[1]));
+            given().get("/api/members/" + other[1]).then().statusCode(200);
+            given().get("/api/ensembles/" + other[0] + "/members").then().statusCode(200);
+        } finally {
+            memberService.deleteMember(other[1]);
+            ensembleService.deleteEnsemble(other[0]);
+        }
+    }
 }

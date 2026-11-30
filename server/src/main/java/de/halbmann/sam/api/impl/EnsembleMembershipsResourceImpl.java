@@ -24,6 +24,7 @@ public class EnsembleMembershipsResourceImpl implements EnsembleMembershipsResou
 
     @Override
     public List<EnsembleMembership> list() {
+        membershipService.requireRosterVisible(ensembleId);
         return membershipService.getMembers(ensembleId);
     }
 

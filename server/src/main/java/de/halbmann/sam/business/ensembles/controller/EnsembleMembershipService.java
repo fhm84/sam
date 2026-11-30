@@ -14,6 +14,7 @@ import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
+import de.halbmann.sam.security.MemberAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -24,6 +25,9 @@ import java.util.UUID;
 @ApplicationScoped
 @Transactional
 public class EnsembleMembershipService {
+
+    @Inject
+    MemberAccessPolicy memberAccessPolicy;
 
     @Inject
     EnsembleMembershipRepository membershipRepository;
@@ -42,6 +46,16 @@ public class EnsembleMembershipService {
 
     @Inject
     InstrumentRepository instrumentRepository;
+
+    /**
+     * Fails with 404 when the caller may not see this ensemble's roster (ADR-0021: with
+     * released-only reading on, only the rosters of the caller's own ensembles).
+     */
+    public void requireRosterVisible(final String ensembleId) {
+        if (!memberAccessPolicy.reader().seesEnsemble(UUID.fromString(ensembleId))) {
+            throw new EntityNotFoundException("Ensemble", ensembleId);
+        }
+    }
 
     public List<EnsembleMembership> getMembers(final String ensembleId) {
         return membershipRepository.findByEnsemble(UUID.fromString(ensembleId)).stream()

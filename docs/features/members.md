@@ -17,6 +17,7 @@ person's ID, so a member who writes arrangements is credited on sheets under the
 | Onboarding | Enum, derived | `NONE` · `INVITED` (invite sent, no login yet) · `LINKED` (login linked) |
 | Last invite sent | Timestamp | Tracks self-service onboarding invites |
 | Instruments | List | Instruments the member *can* play (`member_instruments`, one marked primary), distinct from the instrument of an ensemble seat |
+| *Who sees whom* | | With `SAM_ACCESS_RELEASED_ONLY` on, everyone but the music librarian and the admin sees only the members of their own ensembles, in the list, by ID and in rosters ([ADR-0021](../architecture/decisions/adr-0021-access-model.md)) |
 | Full archive access | Boolean | "Ganzes Archiv sehen": reads the whole archive, not only what is released to their ensembles (e.g. board, section leaders); counts only together with an active seat ([ADR-0021](../architecture/decisions/adr-0021-access-model.md)). Set by `music_librarian` / `admin`, returned only to them; a `cli` import never sets it |
 
 The role in an ensemble (member, guest, substitute, conductor) is per seat, see
