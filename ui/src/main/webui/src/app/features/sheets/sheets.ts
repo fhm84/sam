@@ -32,7 +32,7 @@ import {
   SheetMusic,
   SheetMusicSearchResult,
 } from '../../model/datamodels';
-import { FETCH_ALL_SIZE, GENRES, STYLES } from '../../shared/constants';
+import { GENRES, PAGE_SIZE_LIMIT, STYLES } from '../../shared/constants';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { SheetDetail } from './sheet-detail';
 import { SheetCollections } from './sheet-collections';
@@ -206,7 +206,8 @@ export class Sheets implements OnInit {
     if (this.instrumentsFetch !== 'none') return;
     this.instrumentsFetch = 'pending';
     this.instrumentsApi
-      .find({ size: FETCH_ALL_SIZE })
+      // Members filter by part count too: no larger than their limit
+      .find({ size: PAGE_SIZE_LIMIT })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => {

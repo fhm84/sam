@@ -10,14 +10,17 @@ import de.halbmann.sam.api.entity.ensembles.EnsembleFilterRequest;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
 import de.halbmann.sam.business.ensembles.controller.CoverageSnapshotService;
 import de.halbmann.sam.business.ensembles.controller.EnsembleService;
+import de.halbmann.sam.security.AccessContext;
 import de.halbmann.sam.security.Roles;
 import io.quarkus.security.Authenticated;
+import io.quarkus.security.ForbiddenException;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.container.ResourceContext;
 import jakarta.ws.rs.core.Context;
+import java.util.UUID;
 
 @Authenticated
 @RequestScoped
@@ -25,6 +28,9 @@ public class EnsemblesResourceImpl implements EnsemblesResource {
 
     @Context
     ResourceContext resourceContext;
+
+    @Inject
+    AccessContext access;
 
     @Inject
     EnsembleService ensembleService;
@@ -71,8 +77,11 @@ public class EnsemblesResourceImpl implements EnsemblesResource {
     }
 
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
     public EnsembleCoverageStatus computeCoverage(final String ensembleId) {
+        if (!access.managesEnsemble(UUID.fromString(ensembleId))) {
+            throw new ForbiddenException("Only ensembles you conduct");
+        }
         return coverageSnapshotService.compute(ensembleId);
     }
 

@@ -62,7 +62,7 @@ gets HTTP 400 (`PageSizeLimitFilter`), so one request can't make the server load
 The rule of thumb: every login reads the music (sheets, parts, collections, ensembles, its
 own data); the music librarian also sees the working areas and other people's personal
 data; only the admin sees accounts and the event log. "Any" means any authenticated user.
-Endpoints not listed (writes) keep their `@RolesAllowed` as today. `ReadAccessTest` pins the read rows: it finds every GET endpoint by reflection and fails for one without an entry.
+Endpoints not listed (writes) keep their `@RolesAllowed` as today. The collection, collection item, share and coverage-compute writes also admit the derived role `conductor`, limited to the conductor's ensembles (403 otherwise). `ReadAccessTest` pins the read rows: it finds every GET endpoint by reflection and fails for one without an entry.
 
 | Endpoint (GET unless noted) | Today | Decided | Follow-up |
 |---|---|---|---|

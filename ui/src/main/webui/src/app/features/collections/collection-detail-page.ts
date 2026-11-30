@@ -3,6 +3,7 @@ import { fromLocalDateString } from '../../shared/utils/date.utils';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   OnInit,
   signal,
@@ -27,6 +28,9 @@ import { CollectionSheets } from './collection-sheets';
 import { ShareDialogComponent } from '../../shared/share-dialog/share-dialog';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/auth/auth.service';
+import { MyAccessService } from '../../core/auth/my-access.service';
+import { mayEditCollection } from './collection-access';
+
 
 @Component({
   selector: 'app-collection-detail-page',
@@ -40,6 +44,7 @@ export class CollectionDetailPage implements OnInit {
 
   protected readonly t = inject(TranslationService);
   protected readonly auth = inject(AuthService);
+  private readonly myAccess = inject(MyAccessService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(CollectionsApiService);
@@ -53,6 +58,10 @@ export class CollectionDetailPage implements OnInit {
   protected readonly notFound = signal(false);
   /** Name of the collection's ensemble, shown under the title; the collection only carries the ID. */
   protected readonly ensembleName = signal<string | null>(null);
+  /** Librarian, admin, or a conductor of the collection's ensemble (or of their own draft). */
+  protected readonly canEdit = computed(() =>
+    mayEditCollection(this.collection(), this.auth.canWrite(), this.myAccess.conductorOf()),
+  );
   protected editDialogVisible = false;
   protected shareDialogVisible = false;
 

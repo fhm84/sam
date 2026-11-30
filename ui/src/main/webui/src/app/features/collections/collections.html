@@ -27,7 +27,7 @@
           <i [class]="item.icon"></i>
         </ng-template>
       </p-selectbutton>
-      @if (auth.canWrite()) {
+      @if (canCreate()) {
         <p-button
           [label]="t.t('collections.new')"
           icon="pi pi-plus"
@@ -84,7 +84,7 @@
           <th>{{ 'collections.columns.type' | translate }}</th>
           <th>{{ 'collections.columns.date' | translate }}</th>
           <th>{{ 'collections.columns.sheets' | translate }}</th>
-          @if (auth.canWrite()) {
+          @if (canCreate()) {
             <th pFrozenColumn alignFrozen="right">{{ 'collections.columns.actions' | translate }}</th>
           }
         </tr>
@@ -108,28 +108,30 @@
           </td>
           <td>{{ formatDate(collection.date) }}</td>
           <td>{{ collection.sheets?.length ?? 0 }}</td>
-          @if (auth.canWrite()) {
+          @if (canCreate()) {
             <td pFrozenColumn alignFrozen="right">
-              <app-row-actions [items]="rowMenuItems(collection)">
-                <p-button
-                  icon="pi pi-pencil"
-                  [rounded]="true"
-                  [text]="true"
-                  styleClass="row-action"
-                  [pTooltip]="'collections.edit' | translate"
-                  tooltipPosition="top"
-                  (onClick)="openEdit(collection)"
-                />
-                <p-button
-                  icon="pi pi-trash"
-                  [rounded]="true"
-                  [text]="true"
-                  styleClass="row-action row-action-danger"
-                  [pTooltip]="'common.delete' | translate"
-                  tooltipPosition="top"
-                  (onClick)="confirmDelete(collection)"
-                />
-              </app-row-actions>
+              @if (canEdit(collection)) {
+                <app-row-actions [items]="rowMenuItems(collection)">
+                  <p-button
+                    icon="pi pi-pencil"
+                    [rounded]="true"
+                    [text]="true"
+                    styleClass="row-action"
+                    [pTooltip]="'collections.edit' | translate"
+                    tooltipPosition="top"
+                    (onClick)="openEdit(collection)"
+                  />
+                  <p-button
+                    icon="pi pi-trash"
+                    [rounded]="true"
+                    [text]="true"
+                    styleClass="row-action row-action-danger"
+                    [pTooltip]="'common.delete' | translate"
+                    tooltipPosition="top"
+                    (onClick)="confirmDelete(collection)"
+                  />
+                </app-row-actions>
+              }
             </td>
           }
         </tr>
@@ -152,7 +154,7 @@
       <div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
         @for (collection of items(); track collection.id) {
           <div class="relative flex flex-col gap-3 p-5 bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[var(--p-border-radius)] transition-shadow duration-200 group hover:shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
-            @if (auth.canWrite()) {
+            @if (canEdit(collection)) {
               <div class="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                 <p-button
                   icon="pi pi-pencil"

@@ -61,8 +61,9 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
     }
 
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
     public SheetCollection add(final SheetCollection sheetCollection) {
+        service.requireMayStore(sheetCollection, null);
         return service.add(sheetCollection);
     }
 
@@ -73,16 +74,17 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
     }
 
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
     public void update(final String collectionId, final SheetCollection sheetCollection) {
-        service.requireVisible(collectionId);
+        service.requireWritable(collectionId);
+        service.requireMayStore(sheetCollection, collectionId);
         service.update(collectionId, sheetCollection);
     }
 
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
     public void delete(final String collectionId) {
-        service.requireVisible(collectionId);
+        service.requireWritable(collectionId);
         service.delete(collectionId);
     }
 
@@ -144,17 +146,16 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
     }
 
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
     public SetlistSuggestions suggestItems(final String collectionId, final SuggestSetlistItemsRequest request) {
-        service.requireVisible(collectionId);
+        service.requireWritable(collectionId);
         SheetCollection collection = service.load(collectionId);
         if (collection.getEnsembleId() == null) {
             throw new ValidationException(
                     "This collection has no ensemble set; assign one before using the assistant.");
         }
-        // No per-ensemble check here: the roles allowed on this method may access every ensemble.
-        // If @RolesAllowed is ever widened, ensemble scoping (EnsembleMembershipEntity) must be
-        // enforced here.
+        // requireWritable limited conductors to collections of ensembles they conduct; the
+        // assistant's tools take the ensemble from the collection, never from the model (ADR-0008)
 
         SetlistAssistantService.SuggestionOutcome outcome =
                 setlistAssistantService.suggestItems(collectionId, collection.getEnsembleId(), request.getGoal());

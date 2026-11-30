@@ -18,7 +18,7 @@
       }
     </ng-template>
     <ng-template #end>
-      @if (collection() && auth.canWrite()) {
+      @if (collection() && canEdit()) {
         <p-button
           icon="pi pi-pencil"
           [label]="t.t('collections.edit')"
@@ -43,7 +43,7 @@
             severity="warn"
             data-testid="collection-visibility"
           />
-        } @else if (col.visibility === 'WHOLE_ENSEMBLE' && auth.canWrite()) {
+        } @else if (col.visibility === 'WHOLE_ENSEMBLE' && canEdit()) {
           <p-tag
             icon="pi pi-check-circle"
             [value]="t.t('collections.release.badge').replace('{ensemble}', ensembleName() ?? '')"
@@ -51,7 +51,7 @@
             data-testid="collection-visibility"
           />
         }
-        @if (auth.canWrite() && windowLabel(col); as window) {
+        @if (canEdit() && windowLabel(col); as window) {
           <span class="flex items-center gap-1.5 text-[0.8rem] text-[var(--sam-text-secondary)]" data-testid="collection-window">
             <i class="pi pi-calendar-clock text-[0.8rem]"></i> {{ window }}
           </span>
@@ -110,7 +110,7 @@
         size="small"
         (onClick)="exportCollection('ZIP')"
       />
-      @if (auth.canWrite()) {
+      @if (canEdit()) {
         @if (col.visibility === 'WHOLE_ENSEMBLE') {
           <p-button
             icon="pi pi-eye-slash"
@@ -144,7 +144,7 @@
       }
     </div>
 
-    <app-collection-sheets [collectionId]="collectionId()" [ensembleId]="col.ensembleId" />
+    <app-collection-sheets [collectionId]="collectionId()" [ensembleId]="col.ensembleId" [editable]="canEdit()" />
   } @else if (notFound()) {
     <p class="m-0 p-8 text-center text-[var(--sam-text-muted)]" data-testid="collection-not-found">
       {{ 'collections.detail.notFound' | translate }}

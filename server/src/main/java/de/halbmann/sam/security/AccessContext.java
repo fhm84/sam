@@ -75,6 +75,16 @@ public class AccessContext {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
+    /** Writes everything: the music librarian and the admin. */
+    public boolean writesEverything() {
+        return isAdmin() || isLibrarian();
+    }
+
+    /** The librarian, the admin, or a conductor of this ensemble. */
+    public boolean managesEnsemble(final UUID ensembleId) {
+        return writesEverything() || (ensembleId != null && conductorOf().contains(ensembleId));
+    }
+
     public boolean isConductor() {
         return seats().stream().anyMatch(seat -> seat.role() == EnsembleRole.CONDUCTOR);
     }

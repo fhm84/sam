@@ -14,7 +14,7 @@
         tooltipPosition="top"
         (onClick)="toggleMyPartsOnly()"
       />
-      @if (auth.canWrite()) {
+      @if (editable) {
         <p-button
           data-testid="btn-add-sheet"
           icon="pi pi-music"
@@ -55,14 +55,14 @@
   >
     <ng-template #header>
       <tr>
-        @if (auth.canWrite()) {
+        @if (editable) {
           <th class="w-8"></th>
         }
         <th class="w-12 text-right tabular-nums">{{ 'collections.items.columns.nr' | translate }}</th>
         <th>{{ 'collections.items.columns.title' | translate }}</th>
         <th class="w-28">{{ 'collections.items.columns.type' | translate }}</th>
         <th class="w-32">{{ 'collections.items.columns.genre' | translate }}</th>
-        @if (auth.canWrite()) {
+        @if (editable) {
           <th class="w-32" pFrozenColumn alignFrozen="right">{{ 'collections.items.columns.actions' | translate }}</th>
         }
       </tr>
@@ -70,7 +70,7 @@
 
     <ng-template #body let-item let-i="rowIndex">
       <tr [pReorderableRow]="i" [attr.data-testid]="'collection-item-row-' + item.id">
-        @if (auth.canWrite()) {
+        @if (editable) {
           <td class="cursor-grab text-[var(--sam-text-muted)]">
             <i class="pi pi-bars" pReorderableRowHandle></i>
           </td>
@@ -133,7 +133,7 @@
             —
           }
         </td>
-        @if (auth.canWrite()) {
+        @if (editable) {
           <td pFrozenColumn alignFrozen="right">
             <app-row-actions [items]="rowMenuItems(item)" size="small">
               <p-button

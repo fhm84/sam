@@ -55,30 +55,30 @@ public class CollectionItemsResourceImpl implements CollectionItemsResource {
     }
 
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
     public void addItem(final CreateCollectionItem createCollectionItem) {
-        service.requireVisible(collectionId);
+        service.requireWritable(collectionId);
         service.addItem(collectionId, createCollectionItem);
     }
 
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
     public void updateItem(final String itemId, final CollectionItem collectionItem) {
-        service.requireVisible(collectionId);
+        service.requireWritable(collectionId);
         service.updateItem(collectionId, itemId, collectionItem);
     }
 
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
     public void removeItem(final String itemId) {
-        service.requireVisible(collectionId);
+        service.requireWritable(collectionId);
         service.removeItem(collectionId, itemId);
     }
 
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
     public Attachment uploadAttachment(final String itemId, final FileUploadRequest request) {
-        service.requireVisible(collectionId);
+        service.requireWritable(collectionId);
         try {
             return service.attachDocument(
                     collectionId,
@@ -91,23 +91,23 @@ public class CollectionItemsResourceImpl implements CollectionItemsResource {
     }
 
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
     public void removeAttachment(final String itemId) {
-        service.requireVisible(collectionId);
+        service.requireWritable(collectionId);
         service.removeAttachment(collectionId, itemId);
     }
 
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
     public void reorderItems(final List<String> orderedIds) {
-        service.requireVisible(collectionId);
+        service.requireWritable(collectionId);
         service.reorderItems(collectionId, orderedIds);
     }
 
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
     public DraftTextResult draftText(final String itemId, final String language) {
-        service.requireVisible(collectionId);
+        service.requireWritable(collectionId);
         ProgrammeTextDraftService.DraftOutcome outcome =
                 programmeTextDraftService.draft(collectionId, itemId, language);
 

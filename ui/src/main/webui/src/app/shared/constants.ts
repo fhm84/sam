@@ -6,8 +6,14 @@ export const DIFFICULTY_LEVELS = [
 ] as const;
 export type DifficultyLevelKey = (typeof DIFFICULTY_LEVELS)[number];
 
-/** Page size used when fetching all items for dropdown/select lists. */
+/**
+ * Page size used when fetching all items for dropdown/select lists. Over {@link PAGE_SIZE_LIMIT}, so
+ * only for screens of the music librarian and the admin (the server's PageSizeLimitFilter).
+ */
 export const FETCH_ALL_SIZE = 1000;
+
+/** The largest page every login may ask for (the server's PageSizeLimitFilter answers 400 above). */
+export const PAGE_SIZE_LIMIT = 500;
 
 /** All possible Genre enum values, in display order. */
 export const GENRES = [

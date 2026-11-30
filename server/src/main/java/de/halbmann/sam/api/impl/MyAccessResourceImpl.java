@@ -7,6 +7,7 @@ import de.halbmann.sam.security.SheetAccessPolicy;
 import io.quarkus.security.Authenticated;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import java.util.List;
 
 @Authenticated
 @RequestScoped
@@ -23,6 +24,7 @@ public class MyAccessResourceImpl implements MyAccessResource {
         MyAccess myAccess = new MyAccess();
         myAccess.setWholeArchive(sheetAccessPolicy.reader().wholeArchive());
         myAccess.setActiveSeat(access.hasActiveSeat());
+        myAccess.setConductorOf(List.copyOf(access.conductorOf()));
         return myAccess;
     }
 }
