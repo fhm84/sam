@@ -78,7 +78,9 @@ export class CollectionSheets implements OnInit, OnChanges {
   /** Pieces added within the last 14 days are new to the members (ADR-0021). */
   protected isNew(item: CollectionItem): boolean {
     if (!item.addedAt) return false;
-    const added = new Date(item.addedAt as unknown as string).getTime();
+    // The server's LocalDateTime is UTC, sent without an offset: read it as UTC, not local time
+    const raw = item.addedAt as unknown as string;
+    const added = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(raw) ? raw : raw + 'Z').getTime();
     return Date.now() - added < 14 * 24 * 60 * 60 * 1000;
   }
 
