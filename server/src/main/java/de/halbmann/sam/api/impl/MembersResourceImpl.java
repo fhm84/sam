@@ -31,6 +31,7 @@ public class MembersResourceImpl implements MembersResource {
 
     @Override
     public Member load(String memberId) {
+        memberService.requireVisible(memberId);
         return memberService.getMember(memberId);
     }
 

@@ -12,6 +12,7 @@ import de.halbmann.sam.business.ensembles.boundary.EnsembleMembershipRepository;
 import de.halbmann.sam.business.eventlog.boundary.EventLogRepository;
 import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
+import de.halbmann.sam.business.members.boundary.MemberReader;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.business.members.entity.MemberInstrumentEntity;
@@ -22,6 +23,7 @@ import de.halbmann.sam.core.entity.PaginatedEntities;
 import de.halbmann.sam.core.exception.ConflictException;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
 import de.halbmann.sam.core.exception.ValidationException;
+import de.halbmann.sam.security.MemberAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -34,6 +36,9 @@ import java.util.UUID;
 @ApplicationScoped
 @Transactional
 public class MemberService {
+
+    @Inject
+    MemberAccessPolicy memberAccessPolicy;
 
     @Inject
     MemberRepository memberRepository;
@@ -60,13 +65,25 @@ public class MemberService {
     Event<MemberErased> memberErased;
 
     public PaginatedResponse<Member> findMembers(final MemberFilterRequest filterRequest) {
-        PaginatedEntities<MemberEntity> result = memberRepository.findPage(filterRequest);
+        PaginatedEntities<MemberEntity> result = memberRepository.findPage(filterRequest, memberAccessPolicy.reader());
         PaginatedResponse<Member> response = new PaginatedResponse<>();
         response.setData(result.data().stream().map(memberMapper::toDto).toList());
         response.setPage(filterRequest.getPage());
         response.setSize(response.getData().size());
         response.setTotalCount(result.totalCount());
         return response;
+    }
+
+    /**
+     * Fails with 404, as if the member didn't exist, when the caller may not see them (ADR-0021:
+     * with released-only reading on, only the members of the caller's ensembles). For the logged-in
+     * endpoints.
+     */
+    public void requireVisible(final String memberId) {
+        MemberReader reader = memberAccessPolicy.reader();
+        if (!reader.all() && !memberRepository.isVisible(UUID.fromString(memberId), reader)) {
+            throw new EntityNotFoundException("Member", memberId);
+        }
     }
 
     public Member getMember(final String memberId) {
