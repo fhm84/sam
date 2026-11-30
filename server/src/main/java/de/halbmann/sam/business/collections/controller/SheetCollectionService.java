@@ -144,10 +144,6 @@ public class SheetCollectionService {
     }
 
     /**
-     * Whether the caller may read this attachment by its ID: not when it belongs to a text item of a
-     * collection they may not see. Sheet and instrumentation attachments are open to every login.
-     */
-    /**
      * Fails with 404 when the caller may not see the collection, and with 403 when they see it but
      * may not change it (ADR-0021): conductors change only collections of ensembles they conduct,
      * and their own drafts without an ensemble. For the logged-in write endpoints.
@@ -204,6 +200,11 @@ public class SheetCollectionService {
         return !repository.findByTextItemAttachment(attachmentId).isEmpty();
     }
 
+    /**
+     * Whether the caller may read this attachment by its ID as far as collections go: not when it
+     * belongs to a text item of a collection they may not see. Sheet and part attachments follow
+     * the sheet's access instead ({@code SheetService.mayReadSheetAttachment}).
+     */
     public boolean mayReadAttachment(final UUID attachmentId) {
         CollectionReader reader = reader();
         return repository.findByTextItemAttachment(attachmentId).stream().allMatch(reader::maySee);

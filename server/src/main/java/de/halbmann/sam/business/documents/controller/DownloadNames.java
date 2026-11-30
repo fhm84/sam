@@ -157,7 +157,8 @@ public class DownloadNames {
                     return ext.substring(1);
                 }
             } catch (MimeTypeException e) {
-                // unknown MIME type: no extension
+                // Unknown MIME type: no extension
+                return "";
             }
         }
         return "";
