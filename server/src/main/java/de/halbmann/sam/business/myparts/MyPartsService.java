@@ -13,6 +13,7 @@ import de.halbmann.sam.business.sheets.controller.InstrumentationMapper;
 import de.halbmann.sam.business.sheets.controller.SheetMusicMapper;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.core.entity.PaginatedEntities;
+import de.halbmann.sam.security.SheetAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -33,6 +34,9 @@ public class MyPartsService {
 
     @Inject
     SheetRepository sheetRepository;
+
+    @Inject
+    SheetAccessPolicy sheetAccessPolicy;
 
     @Inject
     SheetMusicMapper sheetMusicMapper;
@@ -58,8 +62,8 @@ public class MyPartsService {
             return emptyResponse(filter);
         }
 
-        PaginatedEntities<SheetMusicEntity> result =
-                sheetRepository.findSheetsForInstruments(instrumentIds, filter.getPage(), filter.getSize());
+        PaginatedEntities<SheetMusicEntity> result = sheetRepository.findSheetsForInstruments(
+                instrumentIds, sheetAccessPolicy.reader(), filter.getPage(), filter.getSize());
 
         Set<String> instrumentIdSet = new HashSet<>(instrumentIds);
         List<SheetWithMyParts> items = result.data().stream()

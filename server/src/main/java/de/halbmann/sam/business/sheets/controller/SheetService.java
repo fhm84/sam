@@ -20,12 +20,15 @@ import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.persons.controller.PersonService;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
+import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
+import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.PartCountFilter;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.core.entity.PaginatedEntities;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
 import de.halbmann.sam.core.exception.ValidationException;
+import de.halbmann.sam.security.SheetAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -60,6 +63,12 @@ public class SheetService {
     @Inject
     Event<ResourcesDeleted> resourcesDeleted;
 
+    @Inject
+    SheetAccessPolicy sheetAccessPolicy;
+
+    @Inject
+    InstrumentationRepository instrumentationRepository;
+
     /**
      * Most part count filters one request may carry. Each is a correlated subquery, run by both the
      * page and the count query.
@@ -67,6 +76,7 @@ public class SheetService {
     public static final int MAX_PART_COUNT_FILTERS = 20;
 
     public PaginatedResponse<SheetMusicSearchResult> findSheets(final SheetFilterRequest filterRequest) {
+        final SheetReader reader = sheetAccessPolicy.reader();
         PaginatedResponse<SheetMusicSearchResult> response;
         final List<PartCountFilter> partCounts = toPartCountFilters(filterRequest.getPartCounts());
 
@@ -80,7 +90,7 @@ public class SheetService {
                     filterRequest.getComposer(),
                     partCounts);
             List<Object[]> results = sheetRepository.searchSheets(
-                    filterRequest.getQuery(), filters, filterRequest.getPage(), filterRequest.getSize());
+                    filterRequest.getQuery(), filters, reader, filterRequest.getPage(), filterRequest.getSize());
 
             response = new PaginatedResponse<>();
             response.setData(results.stream()
@@ -103,7 +113,7 @@ public class SheetService {
                     .toList());
             response.setPage(filterRequest.getPage());
             response.setSize(response.getData().size());
-            response.setTotalCount(sheetRepository.countSearchResults(filterRequest.getQuery(), filters));
+            response.setTotalCount(sheetRepository.countSearchResults(filterRequest.getQuery(), filters, reader));
         } else {
             final Map<String, Object> parameters = new HashMap<>();
             if (filterRequest.getTitle() != null) {
@@ -119,7 +129,7 @@ public class SheetService {
                 parameters.put("favorite", filterRequest.getFavorite());
             }
 
-            PaginatedResponse<SheetMusic> sheets = listSheets(filterRequest, parameters, partCounts);
+            PaginatedResponse<SheetMusic> sheets = listSheets(filterRequest, parameters, partCounts, reader);
             response = new PaginatedResponse<>();
             response.setPage(filterRequest.getPage());
             response.setSize(sheets.getSize());
@@ -158,21 +168,23 @@ public class SheetService {
      * coverage snapshots are attached so shelves can show ensemble-relative coverage badges.
      */
     public ExploreShelves getExploreShelves(final String ensembleId) {
+        final SheetReader reader = sheetAccessPolicy.reader();
         List<SheetMusicSearchResult> quickFillers =
-                mapToSearchResults(sheetRepository.findQuickFillers(EXPLORE_SHELF_LIMIT));
+                mapToSearchResults(sheetRepository.findQuickFillers(EXPLORE_SHELF_LIMIT, reader));
         List<SheetMusicSearchResult> bigFinishes =
-                mapToSearchResults(sheetRepository.findBigFinishes(EXPLORE_SHELF_LIMIT));
+                mapToSearchResults(sheetRepository.findBigFinishes(EXPLORE_SHELF_LIMIT, reader));
         List<SheetMusicSearchResult> recentlyAdded =
-                mapToSearchResults(sheetRepository.findRecentlyAdded(EXPLORE_SHELF_LIMIT));
+                mapToSearchResults(sheetRepository.findRecentlyAdded(EXPLORE_SHELF_LIMIT, reader));
         List<SheetMusicSearchResult> crowdPleasers =
-                mapToSearchResults(sheetRepository.findCrowdPleasers(EXPLORE_SHELF_LIMIT));
+                mapToSearchResults(sheetRepository.findCrowdPleasers(EXPLORE_SHELF_LIMIT, reader));
         List<SheetMusicSearchResult> hiddenGems =
-                mapToSearchResults(sheetRepository.findHiddenGems(EXPLORE_SHELF_LIMIT));
+                mapToSearchResults(sheetRepository.findHiddenGems(EXPLORE_SHELF_LIMIT, reader));
         List<SheetMusicSearchResult> needsAttention = ensembleId == null
                 ? List.of()
-                : mapToSearchResults(
-                        coverageSnapshotService.findIncompleteSheets(UUID.fromString(ensembleId), EXPLORE_SHELF_LIMIT));
-        List<TagCount> tagCloud = sheetRepository.findTopTags(EXPLORE_TAG_CLOUD_LIMIT);
+                : mapToSearchResults(readable(
+                        coverageSnapshotService.findIncompleteSheets(UUID.fromString(ensembleId), EXPLORE_SHELF_LIMIT),
+                        reader));
+        List<TagCount> tagCloud = sheetRepository.findTopTags(EXPLORE_TAG_CLOUD_LIMIT, reader);
 
         if (ensembleId != null) {
             List<SheetMusicSearchResult> all = new ArrayList<>();
@@ -194,14 +206,26 @@ public class SheetService {
      * no sheets yet.
      */
     public Optional<SheetMusicSearchResult> getSurprisePick(final String ensembleId) {
-        Optional<SheetMusicSearchResult> pick =
-                sheetRepository.findRandomSheet().map(sheetMusicMapper::toDto).map(SheetMusicSearchResult::new);
+        Optional<SheetMusicSearchResult> pick = sheetRepository
+                .findRandomSheet(sheetAccessPolicy.reader())
+                .map(sheetMusicMapper::toDto)
+                .map(SheetMusicSearchResult::new);
         pick.ifPresent(result -> {
             if (ensembleId != null) {
                 attachCoverage(List.of(result), ensembleId);
             }
         });
         return pick;
+    }
+
+    /** The sheets {@code reader} may read, in their order. */
+    private List<SheetMusicEntity> readable(final List<SheetMusicEntity> sheets, final SheetReader reader) {
+        if (reader.wholeArchive()) {
+            return sheets;
+        }
+        Set<UUID> readable = sheetRepository.readableIds(
+                sheets.stream().map(SheetMusicEntity::getId).toList(), reader);
+        return sheets.stream().filter(sheet -> readable.contains(sheet.getId())).toList();
     }
 
     private List<SheetMusicSearchResult> mapToSearchResults(List<SheetMusicEntity> entities) {
@@ -214,9 +238,15 @@ public class SheetService {
     private PaginatedResponse<SheetMusic> listSheets(
             final SheetFilterRequest filterRequest,
             final Map<String, Object> fieldValues,
-            final List<PartCountFilter> partCounts) {
+            final List<PartCountFilter> partCounts,
+            final SheetReader reader) {
         PaginatedEntities<SheetMusicEntity> result = sheetRepository.findSheetEntities(
-                filterRequest, fieldValues, filterRequest.getTitleStartsWith(), filterRequest.getTag(), partCounts);
+                filterRequest,
+                fieldValues,
+                filterRequest.getTitleStartsWith(),
+                filterRequest.getTag(),
+                partCounts,
+                reader);
 
         PaginatedResponse<SheetMusic> response = new PaginatedResponse<>();
         response.setData(result.data().stream().map(sheetMusicMapper::toDto).toList());
@@ -251,6 +281,36 @@ public class SheetService {
             throw new ValidationException("partCount names unknown instrument(s): " + instrumentIds);
         }
         return filters;
+    }
+
+    /**
+     * Fails with 404, as if the sheet didn't exist, when the caller may not read it (ADR-0021). For
+     * the logged-in endpoints that read a sheet, its parts or its files, before they load anything.
+     */
+    public void requireReadable(final String sheetId) {
+        SheetReader reader = sheetAccessPolicy.reader();
+        // Whole-archive readers (everyone, while released-only reading is off) aren't checked here:
+        // whether the sheet exists stays the endpoint's own answer, after its role check
+        if (!reader.wholeArchive() && !sheetRepository.isReadable(UUID.fromString(sheetId), reader)) {
+            throw new EntityNotFoundException("SheetMusic", sheetId);
+        }
+    }
+
+    /**
+     * Whether the caller may read this attachment as far as sheets go (ADR-0021): when it belongs to
+     * a sheet or one of its parts, that sheet must be readable. An attachment of neither (e.g. a
+     * collection text item's) passes here; the collection's visibility decides it.
+     */
+    public boolean mayReadSheetAttachment(final UUID attachmentId) {
+        SheetReader reader = sheetAccessPolicy.reader();
+        if (reader.wholeArchive()) {
+            return true;
+        }
+        Optional<UUID> sheet = instrumentationRepository
+                .findByAttachment(attachmentId)
+                .map(instrumentation -> instrumentation.getSheet().getId())
+                .or(() -> sheetRepository.findByAttachment(attachmentId).map(SheetMusicEntity::getId));
+        return sheet.map(id -> sheetRepository.isReadable(id, reader)).orElse(true);
     }
 
     public SheetMusic getSheet(final String sheetId) {
@@ -303,7 +363,7 @@ public class SheetService {
     }
 
     public List<String> getAvailableLetters(String genre) {
-        return sheetRepository.listAvailableFirstLetters(parseGenre(genre));
+        return sheetRepository.listAvailableFirstLetters(parseGenre(genre), sheetAccessPolicy.reader());
     }
 
     public void deleteSheet(final String sheetId) {

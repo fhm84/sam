@@ -72,6 +72,7 @@ public class SheetsResourceImpl implements SheetsResource {
 
     @Override
     public SheetMusic load(final String sheetId) {
+        sheetService.requireReadable(sheetId);
         return sheetService.getSheet(sheetId);
     }
 
@@ -136,16 +137,19 @@ public class SheetsResourceImpl implements SheetsResource {
 
     @Override
     public InstrumentationsResource instrumentations(final String sheetId) {
+        sheetService.requireReadable(sheetId);
         return resourceContext.getResource(InstrumentationsResourceImpl.class);
     }
 
     @Override
     public DocumentsResource documents(String sheetId) {
+        sheetService.requireReadable(sheetId);
         return resourceContext.getResource(DocumentsResourceImpl.class);
     }
 
     @Override
     public CoverageResult coverage(final String sheetId, final String ensembleId) {
+        sheetService.requireReadable(sheetId);
         return coverageEvaluationService.evaluate(sheetId, ensembleId);
     }
 
@@ -158,11 +162,13 @@ public class SheetsResourceImpl implements SheetsResource {
     @Override
     public PaginatedResponse<SheetCollection> getCollections(
             final String sheetId, final PaginationRequest paginationRequest) {
+        sheetService.requireReadable(sheetId);
         return sheetCollectionService.findCollectionsForSheet(sheetId, paginationRequest);
     }
 
     @Override
     public Response export(final String sheetId, final ExportFormat format) {
+        sheetService.requireReadable(sheetId);
         ExportResult result = sheetExportService.exportSheet(sheetId, format);
         eventLogService.log(
                 EventType.SHEET_EXPORT,

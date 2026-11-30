@@ -50,4 +50,29 @@ public record SheetReader(boolean wholeArchive, Set<UUID> ensembleIds, LocalDate
                 + " and (releasing.visibleFrom is null or releasing.visibleFrom <= :releaseDay)"
                 + " and (releasing.visibleUntil is null or releasing.visibleUntil >= :releaseDay))";
     }
+
+    /**
+     * The same rule as {@link #condition} in native SQL, for the full-text search and other native
+     * queries: a condition on {@code sheetIdColumn} (e.g. {@code "s.id"}), or {@code null} when the
+     * reader reads all. {@code SheetReaderTest} checks that both forms return the same sheets.
+     */
+    public String sqlCondition(final String sheetIdColumn, final Map<String, Object> params) {
+        if (wholeArchive) {
+            return null;
+        }
+        if (ensembleIds.isEmpty()) {
+            return "1 = 0";
+        }
+        params.put("releasedVisibilityName", CollectionVisibility.WHOLE_ENSEMBLE.name());
+        params.put("releasedTo", ensembleIds);
+        params.put("releaseDay", today);
+        return sheetIdColumn + " in (select released.sheet_id from sheet_collections releasing"
+                + " join sheet_collections_items position on position.sheet_collections_id = releasing.id"
+                + " join collection_items released on released.id = position.items_id"
+                + " where released.item_type = 'SHEET'"
+                + " and releasing.visibility = :releasedVisibilityName"
+                + " and releasing.ensembleId in (:releasedTo)"
+                + " and (releasing.visibleFrom is null or releasing.visibleFrom <= :releaseDay)"
+                + " and (releasing.visibleUntil is null or releasing.visibleUntil >= :releaseDay))";
+    }
 }

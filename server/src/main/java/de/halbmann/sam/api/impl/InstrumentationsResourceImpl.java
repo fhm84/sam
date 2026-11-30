@@ -34,6 +34,7 @@ public class InstrumentationsResourceImpl implements InstrumentationsResource {
 
     @Override
     public Instrumentation get(final String instrumentationId) {
+        instrumentationService.requireOnSheet(sheetId, instrumentationId);
         return instrumentationService.getInstrumentation(instrumentationId);
     }
 
