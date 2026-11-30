@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Dialog } from '@openng/optimus-ui/dialog';
@@ -24,6 +24,9 @@ import { CrudApi } from '../../shared/base/crud-api.interface';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { CollectionForm } from './collection-form';
 import { AuthService } from '../../core/auth/auth.service';
+import { MyAccessService } from '../../core/auth/my-access.service';
+import { mayEditCollection } from './collection-access';
+
 
 @Component({
   selector: 'app-collections',
@@ -53,6 +56,14 @@ import { AuthService } from '../../core/auth/auth.service';
 export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFilterRequest> {
   api: CrudApi<SheetCollection, SheetCollectionFilterRequest> = inject(CollectionsApiService);
   protected readonly auth = inject(AuthService);
+  private readonly myAccess = inject(MyAccessService);
+
+  /** Librarian and admin, and conductors (for their ensembles' collections). */
+  protected readonly canCreate = computed(() => this.auth.canWrite() || this.myAccess.isConductor());
+
+  protected canEdit(collection: SheetCollection): boolean {
+    return mayEditCollection(collection, this.auth.canWrite(), this.myAccess.conductorOf());
+  }
   private readonly layoutPref = inject(LayoutPreferenceService);
   private readonly router = inject(Router);
   translationPrefix = 'collections';

@@ -1,5 +1,6 @@
 package de.halbmann.sam.business.ensembles.boundary;
 
+import de.halbmann.sam.api.entity.ensembles.EnsembleRole;
 import de.halbmann.sam.api.entity.members.MembershipStatus;
 import de.halbmann.sam.business.ensembles.entity.EnsembleMembershipEntity;
 import de.halbmann.sam.business.members.entity.MemberEntity;
@@ -65,5 +66,17 @@ public class EnsembleMembershipRepository implements PanacheRepositoryBase<Ensem
                 seat.getMember(),
                 seat.getEnsemble(),
                 seat.getId());
+    }
+
+    /** Whether the member linked to this login conducts an ensemble on {@code today} (an active seat). */
+    public boolean hasActiveConductorSeat(final String userId, final LocalDate today) {
+        return count(
+                        "member.userId = ?1 and member.membershipStatus = ?2 and role = ?3"
+                                + " and (activeUntil is null or activeUntil >= ?4)",
+                        userId,
+                        MembershipStatus.ACTIVE,
+                        EnsembleRole.CONDUCTOR,
+                        today)
+                > 0;
     }
 }

@@ -1,5 +1,8 @@
 package de.halbmann.sam.api.entity.members;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -22,4 +25,7 @@ public class MyAccess {
      * released to the caller: they see only their own data.
      */
     boolean activeSeat;
+
+    /** The ensembles the caller conducts: they write those ensembles' collections. */
+    List<UUID> conductorOf = new ArrayList<>();
 }

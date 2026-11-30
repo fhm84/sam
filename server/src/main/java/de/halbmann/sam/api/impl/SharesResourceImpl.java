@@ -7,9 +7,11 @@ import de.halbmann.sam.api.entity.shares.ShareResponse;
 import de.halbmann.sam.api.entity.shares.ShareType;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
 import de.halbmann.sam.business.shares.controller.ShareService;
+import de.halbmann.sam.security.AccessContext;
 import de.halbmann.sam.security.CurrentUserService;
 import de.halbmann.sam.security.Roles;
 import io.quarkus.security.Authenticated;
+import io.quarkus.security.ForbiddenException;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -35,12 +37,25 @@ public class SharesResourceImpl implements SharesResource {
     @Inject
     SheetCollectionService collectionService;
 
+    @Inject
+    AccessContext access;
+
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
     public ShareResponse create(CreateShareRequest request) {
-        if (request.getResourceType() == ShareType.COLLECTION && request.getResourceId() != null) {
-            // No share links to a collection the caller can't see (someone else's private draft)
-            collectionService.requireVisible(request.getResourceId().toString());
+        boolean collection = request.getResourceType() == ShareType.COLLECTION && request.getResourceId() != null;
+        if (!access.writesEverything() && !collection) {
+            // Conductors share their ensembles' collections, nothing else (ADR-0021)
+            throw new ForbiddenException("Conductors share collections of ensembles they conduct");
+        }
+        if (collection) {
+            // No share links to a collection the caller can't see (someone else's private draft),
+            // and from conductors only to collections they may change
+            if (access.writesEverything()) {
+                collectionService.requireVisible(request.getResourceId().toString());
+            } else {
+                collectionService.requireWritable(request.getResourceId().toString());
+            }
         }
         return shareService.create(request, currentUserService.getUserId());
     }

@@ -6,6 +6,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 
 import { CollectionForm } from './collection-form';
+import { provideAuthStub } from '../../core/auth/auth.testing';
 import { CollectionsApiService } from '../../core/api';
 import { TranslationService } from '../../core/translation.service';
 import { SheetCollection } from '../../model/datamodels';
@@ -35,6 +36,7 @@ describe('CollectionForm', () => {
         imports: [CollectionForm],
         providers: [
           provideNoopAnimations(),
+          provideAuthStub(),
           provideHttpClient(),
           provideHttpClientTesting(),
           { provide: CollectionsApiService, useValue: collectionsApi },

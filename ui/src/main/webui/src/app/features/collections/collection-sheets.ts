@@ -1,4 +1,5 @@
 import { Component, DestroyRef, ElementRef, inject, Input, OnChanges, OnInit, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { PAGE_SIZE_LIMIT } from '../../shared/constants';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -71,6 +72,8 @@ export class CollectionSheets implements OnInit, OnChanges {
 
   @Input({ required: true }) collectionId!: string;
   @Input() ensembleId?: string;
+  /** Whether the user may change this collection's items (the detail page decides, ADR-0021). */
+  @Input() editable = false;
 
   // ── Items table ────────────────────────────────────────
   protected readonly items = signal<CollectionItem[]>([]);
@@ -105,7 +108,8 @@ export class CollectionSheets implements OnInit, OnChanges {
         next: (response) => saveDownload(response, attachment.displayName ?? 'download'),
       });
   }
-  protected rows = 1000;
+  // Every login reads collections: no larger than the limit for members (400 above it)
+  protected rows = PAGE_SIZE_LIMIT;
   protected currentPage = 0;
 
   // ── Add sheet dialog ───────────────────────────────────

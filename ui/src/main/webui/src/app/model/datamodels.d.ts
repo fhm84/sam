@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 4.2.1 on 2026-11-29 23:12:50.
+// Generated using typescript-generator version 4.2.1 on 2026-11-30 22:04:04.
 
 export interface SheetEnrichment {
     suggestedAdditionalNotes?: string;
@@ -402,6 +402,7 @@ export interface MemberInstrument {
 
 export interface MyAccess {
     activeSeat?: boolean;
+    conductorOf?: string[];
     wholeArchive?: boolean;
 }
 

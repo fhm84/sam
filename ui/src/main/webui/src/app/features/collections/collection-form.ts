@@ -16,6 +16,8 @@ import { map, Observable } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BaseForm } from '../../shared/base/base-form';
 import { TranslationService } from '../../core/translation.service';
+import { AuthService } from '../../core/auth/auth.service';
+import { MyAccessService } from '../../core/auth/my-access.service';
 
 /** What the form offers; releasing to the ensemble is its own, confirmed step on the collection's page. */
 const VISIBILITIES: CollectionVisibility[] = ['ADMINS_ONLY', 'PRIVATE'];
@@ -43,7 +45,15 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
   private readonly ensemblesApi = inject(EnsemblesApiService);
   private readonly i18n = inject(TranslationService);
 
-  protected readonly ensembles = signal<Ensemble[]>([]);
+  private readonly auth = inject(AuthService);
+  private readonly myAccess = inject(MyAccessService);
+  private readonly allEnsembles = signal<Ensemble[]>([]);
+  /** A conductor picks only from the ensembles they conduct (the server checks it again). */
+  protected readonly ensembles = computed(() =>
+    this.auth.canWrite()
+      ? this.allEnsembles()
+      : this.allEnsembles().filter((e) => this.myAccess.conductorOf().has(e.id as unknown as string)),
+  );
 
   @Input() collection: SheetCollection | null = null;
 
@@ -90,7 +100,7 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
     this.ensemblesApi
       .find({ size: 200 })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((res) => this.ensembles.set(res.data ?? []));
+      .subscribe((res) => this.allEnsembles.set(res.data ?? []));
     this.form.controls.type.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((type) => {

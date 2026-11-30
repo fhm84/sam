@@ -725,14 +725,14 @@ stored but decides nothing.
 | See `ADMINS_ONLY` (not released) collections (also their text items' attachments, read by ID) | ✅ | ✅ | ❌ (404; ✅ for the conductors of its ensemble) | ➖ (only through a share link to it) |
 | See someone else's `PRIVATE` collection (draft), its items and its text items' attachments (read by ID) | ✅ | ❌ (404; ✅ if no creator recorded) | ❌ (404) | ➖ (only through a share link to it) |
 | Create/edit/delete sheets, instrumentations, documents; run AI classify/apply/enrich | ✅ | ✅ | ❌ | ❌ |
-| Create/edit/delete collections & setlist items; use the AI setlist assistant (suggest items, draft text) | ✅ | ✅ | ❌ | ❌ |
+| Create/edit/delete collections & setlist items; use the AI setlist assistant (suggest items, draft text) | ✅ | ✅ | ❌ (✅ for a conductor: collections of ensembles they conduct, and their own drafts) | ❌ |
 | Create/edit/delete/merge persons, members & instruments (deleting a member erases their personal data and its history) | ✅ | ✅ | ❌ | ❌ |
 | See own member data (My data, `GET /api/me/member`) | ✅ | ✅ | ✅ (if linked) | ❌ |
 | See own activity (My activity, `GET /api/me/event-logs`) | ✅ | ✅ | ✅ | ❌ |
-| Create/edit/delete ensembles, voices, voice options, members; compute coverage | ✅ | ✅ | ❌ | ❌ |
+| Create/edit/delete ensembles, voices, voice options, members; compute coverage | ✅ | ✅ | ❌ (a conductor computes their ensembles' coverage) | ❌ |
 | Link/unlink a `Member` to a login; search the login provider's users | ✅ | ❌ | ❌ | ❌ |
 | Run the storage integrity check (Configuration page) | ✅ | ❌ | ❌ | ❌ |
-| Create share tokens | ✅ | ✅ | ❌ | ❌ |
+| Create share tokens | ✅ | ✅ | ❌ (✅ for a conductor: to collections of ensembles they conduct) | ❌ |
 | List/revoke **own** share tokens | ✅ | ✅ | ✅ | ❌ |
 | List/revoke **everyone's** share tokens | ✅ | ❌ | ❌ | ❌ |
 | Mark/unmark favourite sheets (one flag per sheet, shared by everyone; all users see it) | ✅ | ✅ | ❌ | ❌ |

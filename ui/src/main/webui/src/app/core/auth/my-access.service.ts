@@ -22,6 +22,13 @@ export class MyAccessService {
     return access !== null && !access.wholeArchive && !access.activeSeat;
   });
 
+  /** The ensembles the user conducts: they change those ensembles' collections. */
+  readonly conductorOf = computed<ReadonlySet<string>>(
+    () => new Set((this.access()?.conductorOf ?? []).map((id) => id as unknown as string)),
+  );
+
+  readonly isConductor = computed(() => this.conductorOf().size > 0);
+
   private loaded$?: Observable<MyAccess | null>;
 
   load(): Observable<MyAccess | null> {

@@ -33,6 +33,7 @@ import de.halbmann.sam.core.exception.ValidationException;
 import de.halbmann.sam.security.AccessContext;
 import de.halbmann.sam.security.CurrentUserService;
 import de.halbmann.sam.security.SheetAccessPolicy;
+import io.quarkus.security.ForbiddenException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -142,6 +143,58 @@ public class SheetCollectionService {
      * Whether the caller may read this attachment by its ID: not when it belongs to a text item of a
      * collection they may not see. Sheet and instrumentation attachments are open to every login.
      */
+    /**
+     * Fails with 404 when the caller may not see the collection, and with 403 when they see it but
+     * may not change it (ADR-0021): conductors change only collections of ensembles they conduct,
+     * and their own drafts without an ensemble. For the logged-in write endpoints.
+     */
+    public void requireWritable(final String id) {
+        requireVisible(id);
+        if (access.writesEverything()) {
+            return;
+        }
+        SheetCollectionEntity entity = repository.findById(UUID.fromString(id));
+        if (!conductorMayHave(entity.getEnsembleId(), entity.getVisibility(), entity.getCreatedBy())) {
+            throw new ForbiddenException("Only collections of ensembles you conduct");
+        }
+    }
+
+    /**
+     * Fails with 403 when a conductor would create or turn a collection into one they may not write
+     * (another ensemble's). Called before {@link #add} and, after {@link #requireWritable}, before
+     * {@link #update}; the librarian and the admin pass.
+     */
+    public void requireMayStore(final SheetCollection dto, final String existingId) {
+        if (access.writesEverything()) {
+            return;
+        }
+        CollectionVisibility visibility = dto.getVisibility();
+        String createdBy = access.userId();
+        if (existingId != null) {
+            SheetCollectionEntity existing = repository.findById(UUID.fromString(existingId));
+            visibility = visibility != null ? visibility : existing.getVisibility();
+            createdBy = existing.getCreatedBy();
+        }
+        if (visibility == null) {
+            visibility = CollectionVisibility.ADMINS_ONLY;
+        }
+        if (!conductorMayHave(dto.getEnsembleId(), visibility, createdBy)) {
+            throw new ForbiddenException("Only collections of ensembles you conduct");
+        }
+    }
+
+    /**
+     * A collection a conductor may write: one of an ensemble they conduct, or their own draft
+     * ({@code PRIVATE}) without an ensemble.
+     */
+    private boolean conductorMayHave(
+            final UUID ensembleId, final CollectionVisibility visibility, final String createdBy) {
+        if (ensembleId != null) {
+            return access.conductorOf().contains(ensembleId);
+        }
+        return visibility == CollectionVisibility.PRIVATE && createdBy != null && createdBy.equals(access.userId());
+    }
+
     public boolean mayReadAttachment(final UUID attachmentId) {
         CollectionReader reader = reader();
         return repository.findByTextItemAttachment(attachmentId).stream().allMatch(reader::maySee);
