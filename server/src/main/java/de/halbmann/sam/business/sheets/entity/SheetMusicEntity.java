@@ -116,8 +116,6 @@ public class SheetMusicEntity extends AbstractEntity {
     @Column(length = 24)
     private Tonality tonality;
 
-    boolean favorite;
-
     /**
      * Year of composition.
      */

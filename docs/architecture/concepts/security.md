@@ -17,7 +17,7 @@ Quarkus OIDC with a self-hosted provider, selected by `sam.oidc.provider` (env `
 
 `MyPartsService` extends this pattern for the personalized sheet view: it calls `currentUserService.getUserId()` to look up the linked `MemberEntity`, collects all instrument IDs from the member's `EnsembleMembershipEntity` records (seats), and returns only sheets that contain at least one matching instrumentation. Conductor seats (null instrument) are skipped automatically.
 
-All `*ResourceImpl` classes carry `@Authenticated` at class level. Write methods additionally carry `@RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})`. API interface definitions in the `api` module remain role-free so they can be used as REST clients in the `cli` module.
+All `*ResourceImpl` classes carry `@Authenticated` at class level. Write methods additionally carry `@RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})` (plus `Roles.CONDUCTOR` where conductors may write). Writes that only touch the caller's own data have none: marking personal favourites (sheets the caller may read, ADR-0021) and revoking one's own shares. API interface definitions in the `api` module remain role-free so they can be used as REST clients in the `cli` module.
 
 ## Member–User linking (admin UI)
 

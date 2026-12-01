@@ -73,6 +73,25 @@
       </p-table>
     </div>
 
+    <div class="bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[10px] p-6" data-testid="my-favorites">
+      <h2 class="font-[var(--sam-font-display)] text-base font-semibold text-[var(--sam-text)] mt-0 mb-4">{{ 'myData.favorites' | translate }}</h2>
+      @if (own.favorites?.length) {
+        <ul class="m-0 p-0 list-none flex flex-col gap-2">
+          @for (favorite of own.favorites; track favorite.sheetId) {
+            <li class="flex items-center gap-2">
+              <i class="pi pi-star-fill text-[var(--p-orange-500)]" aria-hidden="true"></i>
+              <a class="text-[var(--p-primary-color)] hover:underline" [routerLink]="['/sheets', favorite.sheetId]">{{ favorite.title }}</a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="m-0 text-[var(--sam-text-muted)]">{{ 'myData.noFavorites' | translate }}</p>
+      }
+      @if (own.hiddenFavorites) {
+        <p class="mt-3 mb-0 text-xs text-[var(--sam-text-muted)]">{{ t.t('myData.hiddenFavorites').replace('{{count}}', '' + own.hiddenFavorites) }}</p>
+      }
+    </div>
+
     <p class="text-xs text-[var(--sam-text-muted)] m-0">{{ 'myData.correction' | translate }}</p>
   }
 </div>

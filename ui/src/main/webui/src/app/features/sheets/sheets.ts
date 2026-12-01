@@ -108,6 +108,10 @@ export class Sheets implements OnInit {
   protected readonly availableLetters = signal<string[]>([]);
   protected readonly hasTextSearch = signal(false);
   protected readonly tagFilter = signal<string | null>(null);
+  /** Only the caller's own favourites (personal, ADR-0021). */
+  protected readonly favoritesOnly = signal(false);
+  /** Search text, as a signal for {@link noFavoritesYet}. */
+  private readonly searchText = signal('');
   protected readonly debugMode = signal(false);
 
   // ── Part count filter ─────────────────────────────────
@@ -118,6 +122,10 @@ export class Sheets implements OnInit {
 
   protected readonly activeFilterCount = computed(
     () => [this.selectedGenre(), this.selectedLetter()].filter(Boolean).length + this.partCounts().length,
+  );
+  /** An empty favourites view with nothing else narrowing it: the caller has no favourites yet. */
+  protected readonly noFavoritesYet = computed(
+    () => this.favoritesOnly() && !this.searchText() && !this.tagFilter() && this.activeFilterCount() === 0,
   );
   protected rows = 20;
 
@@ -155,6 +163,7 @@ export class Sheets implements OnInit {
       .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => {
         this.searchFilter = value;
+        this.searchText.set(value);
         this.hasTextSearch.set(!!value);
         if (value) {
           this.selectedLetter.set(null);
@@ -319,6 +328,12 @@ export class Sheets implements OnInit {
     this.loadData();
   }
 
+  protected toggleFavoritesOnly(): void {
+    this.favoritesOnly.update((v) => !v);
+    this.currentPage = 0;
+    this.loadData();
+  }
+
   protected toggleFilterPanel(): void {
     this.filterPanelOpen.update((v) => !v);
     if (this.filterPanelOpen()) {
@@ -431,9 +446,23 @@ export class Sheets implements OnInit {
     this.sheets.update((list) => list.map((s) => (s.id === sheet.id ? { ...s, favorite: !wasFavorite } : s)));
     const req = wasFavorite ? this.api.unfavorite(sheet.id!) : this.api.favorite(sheet.id!);
     req.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => this.reloadIfFavoritesOnly(),
       error: () =>
         this.sheets.update((list) => list.map((s) => (s.id === sheet.id ? { ...s, favorite: wasFavorite } : s))),
     });
+  }
+
+  /** A star changed in the detail drawer: the list behind it shows the same. */
+  protected onFavoriteChange(id: string, favorite: boolean): void {
+    this.sheets.update((list) => list.map((s) => (s.id === id ? { ...s, favorite } : s)));
+    this.reloadIfFavoritesOnly();
+  }
+
+  /** Paging runs on the server, so the favourites view reloads instead of keeping a stale page and total. */
+  private reloadIfFavoritesOnly(): void {
+    if (this.favoritesOnly()) {
+      this.loadData();
+    }
   }
 
   // ── Ensemble context ──────────────────────────────────
@@ -525,6 +554,7 @@ export class Sheets implements OnInit {
       titleStartsWith: this.selectedLetter() || undefined,
       ensemble: this.selectedEnsemble()?.id || undefined,
       tag: this.tagFilter() || undefined,
+      favorite: this.favoritesOnly() || undefined,
       partCounts: partCounts.length ? partCounts : undefined,
     });
   }

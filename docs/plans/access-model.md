@@ -40,7 +40,6 @@ count as theirs.
 - Trying out new sheets: a standing collection per ensemble ("Zum Anspielen"), not a
   per-sheet flag. Removing a sheet from it ends the access, unless another released
   collection contains it.
-- The shared favourite flag becomes a "Repertoire" collection; favourites become personal.
 - The trial collection ("Zum Anspielen") is a setting on the ensemble: the librarian picks one of
   its own collections; a "neu" badge marks pieces added to any collection within 14 days
   (2026-11-30).

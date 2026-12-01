@@ -15,6 +15,8 @@ import org.mapstruct.*;
         unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface SheetMusicMapper {
 
+    /** {@code favorite} is the caller's own, set by {@link FavoriteService#mark}. */
+    @Mapping(target = "favorite", ignore = true)
     SheetMusic toDto(SheetMusicEntity entity);
 
     @Mapping(target = "id", ignore = true)

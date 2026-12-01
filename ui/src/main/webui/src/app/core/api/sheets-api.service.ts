@@ -29,6 +29,7 @@ export class SheetsApiService {
     if (filter.titleStartsWith) params = params.set('titleStartsWith', filter.titleStartsWith);
     if (filter.ensemble) params = params.set('ensemble', filter.ensemble);
     if (filter.tag) params = params.set('tag', filter.tag);
+    if (filter.favorite !== undefined) params = params.set('favorite', filter.favorite);
     filter.partCounts?.forEach((value) => (params = params.append('partCount', value)));
     return this.http.get<PaginatedResponse<SheetMusicSearchResult>>(this.baseUrl, { params });
   }

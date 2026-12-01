@@ -69,6 +69,9 @@ public class SheetService {
     @Inject
     InstrumentationRepository instrumentationRepository;
 
+    @Inject
+    FavoriteService favoriteService;
+
     /**
      * Most part count filters one request may carry. Each is a correlated subquery, run by both the
      * page and the count query.
@@ -86,7 +89,7 @@ public class SheetService {
                     parseGenre(filterRequest.getGenre()),
                     filterRequest.getTitleStartsWith(),
                     filterRequest.getTag(),
-                    filterRequest.getFavorite(),
+                    favoriteService.filter(filterRequest.getFavorite()),
                     filterRequest.getComposer(),
                     partCounts);
             List<Object[]> results = sheetRepository.searchSheets(
@@ -125,9 +128,6 @@ public class SheetService {
             if (filterRequest.getGenre() != null) {
                 parameters.put("genre", parseGenre(filterRequest.getGenre()));
             }
-            if (filterRequest.getFavorite() != null) {
-                parameters.put("favorite", filterRequest.getFavorite());
-            }
 
             PaginatedResponse<SheetMusic> sheets = listSheets(filterRequest, parameters, partCounts, reader);
             response = new PaginatedResponse<>();
@@ -141,6 +141,7 @@ public class SheetService {
         if (filterRequest.getEnsemble() != null) {
             attachCoverage(response, filterRequest.getEnsemble());
         }
+        favoriteService.mark(response.getData());
 
         return response;
     }
@@ -186,16 +187,17 @@ public class SheetService {
                         reader));
         List<TagCount> tagCloud = sheetRepository.findTopTags(EXPLORE_TAG_CLOUD_LIMIT, reader);
 
+        List<SheetMusicSearchResult> all = new ArrayList<>();
+        all.addAll(quickFillers);
+        all.addAll(bigFinishes);
+        all.addAll(recentlyAdded);
+        all.addAll(crowdPleasers);
+        all.addAll(hiddenGems);
+        all.addAll(needsAttention);
         if (ensembleId != null) {
-            List<SheetMusicSearchResult> all = new ArrayList<>();
-            all.addAll(quickFillers);
-            all.addAll(bigFinishes);
-            all.addAll(recentlyAdded);
-            all.addAll(crowdPleasers);
-            all.addAll(hiddenGems);
-            all.addAll(needsAttention);
             attachCoverage(all, ensembleId);
         }
+        favoriteService.mark(all);
 
         return new ExploreShelves(
                 quickFillers, bigFinishes, recentlyAdded, crowdPleasers, hiddenGems, needsAttention, tagCloud);
@@ -214,6 +216,7 @@ public class SheetService {
             if (ensembleId != null) {
                 attachCoverage(List.of(result), ensembleId);
             }
+            favoriteService.mark(List.of(result));
         });
         return pick;
     }
@@ -246,6 +249,7 @@ public class SheetService {
                 filterRequest.getTitleStartsWith(),
                 filterRequest.getTag(),
                 partCounts,
+                favoriteService.filter(filterRequest.getFavorite()),
                 reader);
 
         PaginatedResponse<SheetMusic> response = new PaginatedResponse<>();
@@ -407,14 +411,6 @@ public class SheetService {
                 .findByIdOptional(UUID.fromString(sheetId))
                 .orElseThrow(() -> new EntityNotFoundException("SheetMusic", sheetId));
         entity.getTags().removeAll(tagsToRemove);
-        sheetRepository.persistAndFlush(entity);
-    }
-
-    public void favorite(String sheetId, boolean favorite) {
-        final SheetMusicEntity entity = sheetRepository
-                .findByIdOptional(UUID.fromString(sheetId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetMusic", sheetId));
-        entity.setFavorite(favorite);
         sheetRepository.persistAndFlush(entity);
     }
 }

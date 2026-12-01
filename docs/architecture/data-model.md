@@ -21,6 +21,7 @@ erDiagram
     sheets |o--o{ collection_items : "SHEET item"
     attachments |o--o{ collection_items : "TEXT item file"
     documents |o--o{ sheet_collections : "cover image"
+    sheets ||--o{ user_favorites : "personal favourite"
 ```
 
 Collections are `FOLDER`s or `SETLIST`s; their items are `SHEET` or `TEXT` rows.
@@ -69,9 +70,10 @@ entities.
 | `shares` | UUID | creatorUserId, resourceType, resourceId, expiresAt, revokedAt, createdAt |
 | `event_log` | UUID | occurredAt, userId, username, eventType, entityType, entityId, metadata (JSONB), shareTokenId |
 | `classifications` | UUID | attachment (FK, unique), status — AI classification request for an uploaded document not yet linked to a sheet |
+| `user_favorites` | (userId, sheetId) | userId (OIDC subject), sheetId (FK → sheets, ON DELETE CASCADE), created — each login's personal favourites ([ADR-0021](decisions/adr-0021-access-model.md)) |
 | `coverage_snapshots` | UUID | ensemble (FK), sheet (FK), score, status (COMPLETE/PLAYABLE/INCOMPLETE), missingRequired, details (JSONB) — one row per ensemble and sheet |
 
-All domain entities carry `version` (optimistic locking), `created`, `lastUpdate` timestamps, and have `_AUD` audit mirror tables via Hibernate Envers. `shares` and `event_log` are append-only and are not audited; `coverage_snapshots` is computed data and not audited either.
+All domain entities carry `version` (optimistic locking), `created`, `lastUpdate` timestamps, and have `_AUD` audit mirror tables via Hibernate Envers. `shares` and `event_log` are append-only and are not audited; `coverage_snapshots` is computed data and not audited either; `user_favorites` holds personal bookmarks only (key and `created`), not audited.
 
 ## Related
 

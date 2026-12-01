@@ -43,10 +43,11 @@ endpoints under `/api/public/shares/` (`@PermitAll`, token validated manually in
 `/api/oidc-config.json`. Write operations (POST, PUT, DELETE) on archive data additionally
 require the `music_librarian` or `admin` role; exceptions are share management
 (`/api/shares`, scoped to the caller's own shares — see [Shares](shares.md) for who may create
-links). Read operations (GET) are open to any authenticated user unless the table below says
+links) and personal favourites (`POST`/`DELETE /api/sheets/{id}/favorite`: any login, for the
+sheets it may read; removing is idempotent and answers 204 also for an unknown sheet). Read operations (GET) are open to any authenticated user unless the table below says
 otherwise; nothing scopes reads per ensemble yet (see the
 [roadmap](../roadmap.md#full-role-based-access-control-rbac--in-progress)). Role enforcement uses
-`@RolesAllowed` on the JAX-RS implementation classes (a sheet's favourite flag is one shared flag, so setting it is a write like any other); the API interface definitions remain
+`@RolesAllowed` on the JAX-RS implementation classes (favourites are personal, so any login marks its own for the sheets it may read); the API interface definitions remain
 role-free to stay usable as a REST client in the CLI module.
 
 ### Page size
@@ -62,7 +63,7 @@ gets HTTP 400 (`PageSizeLimitFilter`), so one request can't make the server load
 The rule of thumb: every login reads the music (sheets, parts, collections, ensembles, its
 own data); the music librarian also sees the working areas and other people's personal
 data; only the admin sees accounts and the event log. "Any" means any authenticated user.
-Endpoints not listed (writes) keep their `@RolesAllowed` as today. The collection, collection item, share and coverage-compute writes also admit the derived role `conductor`, limited to the conductor's ensembles (403 otherwise). `ReadAccessTest` pins the read rows: it finds every GET endpoint by reflection and fails for one without an entry.
+Endpoints not listed (writes) keep their `@RolesAllowed` as today, except the personal favourites above. The collection, collection item, share and coverage-compute writes also admit the derived role `conductor`, limited to the conductor's ensembles (403 otherwise). `ReadAccessTest` pins the read rows: it finds every GET endpoint by reflection and fails for one without an entry.
 
 | Endpoint (GET unless noted) | Today | Decided | Follow-up |
 |---|---|---|---|

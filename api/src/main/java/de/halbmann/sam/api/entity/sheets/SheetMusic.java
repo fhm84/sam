@@ -126,6 +126,10 @@ public class SheetMusic {
      */
     Tonality tonality;
 
+    /**
+     * Whether the sheet is one of the caller's own favourites (personal, ADR-0021); read-only,
+     * set with {@code POST/DELETE /sheets/{id}/favorite}.
+     */
     boolean favorite;
 
     /**

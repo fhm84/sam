@@ -99,6 +99,8 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
   @Input() ensembleName?: string;
   @Output() edit = new EventEmitter<SheetMusic>();
   @Output() deleted = new EventEmitter<void>();
+  /** The caller starred or un-starred the sheet (after the server accepted it). */
+  @Output() favoriteChange = new EventEmitter<{ id: string; favorite: boolean }>();
 
   protected readonly sheet = signal<SheetMusic | null>(null);
   protected readonly instrumentations = signal<Instrumentation[]>([]);
@@ -339,6 +341,7 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
     this.sheet.update((current) => (current ? { ...current, favorite: !wasFavorite } : current));
     const req = wasFavorite ? this.sheetsApi.unfavorite(s.id) : this.sheetsApi.favorite(s.id);
     req.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => this.favoriteChange.emit({ id: s.id!, favorite: !wasFavorite }),
       error: () => this.sheet.update((current) => (current ? { ...current, favorite: wasFavorite } : current)),
     });
   }

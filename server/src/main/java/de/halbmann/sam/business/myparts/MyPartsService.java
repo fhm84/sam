@@ -9,6 +9,7 @@ import de.halbmann.sam.business.ensembles.boundary.EnsembleMembershipRepository;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
+import de.halbmann.sam.business.sheets.controller.FavoriteService;
 import de.halbmann.sam.business.sheets.controller.InstrumentationMapper;
 import de.halbmann.sam.business.sheets.controller.SheetMusicMapper;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
@@ -44,6 +45,9 @@ public class MyPartsService {
     @Inject
     InstrumentationMapper instrumentationMapper;
 
+    @Inject
+    FavoriteService favoriteService;
+
     public PaginatedResponse<SheetWithMyParts> getMyParts(String userId, PaginationRequest filter) {
         if (userId == null) {
             return emptyResponse(filter);
@@ -78,6 +82,7 @@ public class MyPartsService {
                     return new SheetWithMyParts(sheetDto, myInstrs);
                 })
                 .toList();
+        favoriteService.mark(items);
 
         PaginatedResponse<SheetWithMyParts> response = new PaginatedResponse<>();
         response.setData(items);
