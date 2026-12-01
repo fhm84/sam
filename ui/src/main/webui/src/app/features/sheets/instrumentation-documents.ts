@@ -30,7 +30,7 @@ export interface DocsLoadedEvent {
 export class InstrumentationDocuments extends DocumentHandler implements OnChanges {
   @Input({ required: true }) sheetId!: string;
   @Input({ required: true }) instrumentation!: Instrumentation;
-  @Input() selectedIds: Set<string> = new Set();
+  @Input() selectedIds = new Set<string>();
 
   @Output() docsLoaded = new EventEmitter<DocsLoadedEvent>();
   @Output() docToggle = new EventEmitter<DocToggleEvent>();

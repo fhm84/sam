@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
@@ -10,10 +10,10 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class SharesApiService {
+  private http = inject(HttpClient);
+
   private readonly baseUrl = '/api/shares';
   private readonly publicBase = '/api/public/shares';
-
-  constructor(private http: HttpClient) {}
 
   create(request: CreateShareRequest): Observable<ShareResponse> {
     return this.http.post<ShareResponse>(this.baseUrl, request);

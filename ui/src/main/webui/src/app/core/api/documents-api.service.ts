@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpEventType, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import {
@@ -21,7 +21,8 @@ export interface UploadProgress {
 
 @Injectable({ providedIn: 'root' })
 export class DocumentsApiService {
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
+
 
   list(
     basePath: string,

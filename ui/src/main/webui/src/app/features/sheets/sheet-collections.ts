@@ -159,7 +159,7 @@ export class SheetCollections implements OnInit, OnChanges {
     const payload = {
       type: 'SHEET' as const,
       identifier: this.identifierForm.controls.identifier.value,
-      sheetId: this.sheetId as any,
+      sheetId: this.sheetId,
     };
     this.saving = true;
     this.collectionsApi.addItem(this.selectedCollection!.id!.toString(), payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

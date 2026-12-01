@@ -160,7 +160,7 @@ export class EnrichmentDialog {
       updated.style = e.suggestedStyle as Style;
     }
     if (this.acceptDifficulty && e.suggestedDifficultyLevel != null) {
-      updated.difficultyLevel = e.suggestedDifficultyLevel as any;
+      updated.difficultyLevel = e.suggestedDifficultyLevel as SheetMusic['difficultyLevel'];
     }
     if (this.acceptYear && e.suggestedYearOfComposition != null) {
       updated.yearOfComposition = e.suggestedYearOfComposition;

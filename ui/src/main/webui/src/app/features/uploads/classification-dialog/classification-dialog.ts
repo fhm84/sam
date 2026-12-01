@@ -342,8 +342,6 @@ export class ClassificationDialog implements OnDestroy {
 
   protected apply(): void {
     if (!this.canApply()) return;
-    const c = this.classification()!;
-    const s = c.suggested ?? {};
     const req: ClassificationApplyRequest = {};
 
     if (this.sheetMode === 'existing') {

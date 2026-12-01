@@ -23,7 +23,6 @@ function makeCollection(overrides: Partial<SheetCollection> = {}): SheetCollecti
 describe('SheetCollections', () => {
   let component: SheetCollections;
   let collectionsApi: { find: ReturnType<typeof vi.fn>; getCollectionsForSheet: ReturnType<typeof vi.fn>; addItem: ReturnType<typeof vi.fn>; removeItem: ReturnType<typeof vi.fn> };
-  let messageService: MessageService;
   let confirmationService: ConfirmationService;
 
   beforeEach(async () => {
@@ -61,7 +60,6 @@ describe('SheetCollections', () => {
     component = fixture.componentInstance;
     component.sheetId = 'sheet-123';
     fixture.detectChanges();
-    messageService = TestBed.inject(MessageService);
     confirmationService = (component as any).confirmationService as ConfirmationService;
   });
 

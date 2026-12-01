@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
@@ -14,9 +14,9 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class SheetsApiService {
-  private readonly baseUrl = '/api/sheets';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly baseUrl = '/api/sheets';
 
   find(filter: SheetFilterRequest = {}): Observable<PaginatedResponse<SheetMusicSearchResult>> {
     let params = new HttpParams();

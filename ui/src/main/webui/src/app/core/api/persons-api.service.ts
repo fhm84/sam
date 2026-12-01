@@ -1,13 +1,13 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { PaginatedResponse, Person, PersonCredit, PersonFilterRequest } from '../../model/datamodels';
 
 @Injectable({ providedIn: 'root' })
 export class PersonsApiService {
-  private readonly baseUrl = '/api/persons';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly baseUrl = '/api/persons';
 
   find(filter: PersonFilterRequest = {}): Observable<PaginatedResponse<Person>> {
     let params = new HttpParams();

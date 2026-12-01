@@ -84,7 +84,7 @@ export class EnsembleVoices implements OnChanges {
   // ── Edit dialog (tabbed) ───────────────────────────────
   protected editDialogVisible = false;
   protected editingVoice: EnsembleVoice | null = null;
-  protected activeTab: number = 0;
+  protected activeTab = 0;
 
   protected readonly editForm = new FormGroup({
     weight: new FormControl<number | null>(null),

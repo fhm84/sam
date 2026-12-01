@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Member, MemberFilterRequest, OwnMemberData, PaginatedResponse } from '../../model/datamodels';
@@ -6,9 +6,9 @@ import { SKIP_ERROR_TOAST } from '../error.interceptor';
 
 @Injectable({ providedIn: 'root' })
 export class MembersApiService {
-  private readonly baseUrl = '/api/members';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly baseUrl = '/api/members';
 
   find(filter: MemberFilterRequest = {}): Observable<PaginatedResponse<Member>> {
     let params = new HttpParams();
