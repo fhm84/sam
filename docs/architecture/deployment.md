@@ -114,7 +114,7 @@ Copy `.env.example` → `.env` and fill in before running `docker compose -f doc
 | `COMPOSE_PROFILES` | compose | — | `${SAM_OIDC_PROVIDER}`: starts only the active provider's containers |
 | `OIDC_SERVER_URL` | sam-server | `https://<LOGIN_DOMAIN>` | Issuer URL; Keycloak: `https://<LOGIN_DOMAIN>/realms/sam` |
 | `OIDC_CLIENT_ID` | sam-server | `sam-ui` | OIDC client ID |
-| `POCKET_ID_ENCRYPTION_KEY` | pocket-id | — | Pocket ID only, required: encrypts its stored keys; never change it |
+| `POCKET_ID_ENCRYPTION_KEY` | pocket-id | — | Pocket ID only, required: encrypts its stored keys; change it only with Pocket ID's `encryption-key-rotate` ([rotation](production-setup.md#7-rotating-keys-and-secrets)) |
 | `SAM_OIDC_POCKET_ID_API_KEY` | sam-server | — | Pocket ID only, optional: API key for user search when linking musicians. Full admin rights on Pocket ID — see [security](concepts/security.md) for rotation; without it, musicians are linked by user ID |
 | `POCKET_ID_APP_NAME` | pocket-id | `SAM` | Pocket ID only: name on the login pages and in its mails |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS`, `SMTP_FROM`, `SMTP_USER`, `SMTP_PASSWORD` | pocket-id | —, `587`, `starttls` | Pocket ID only, optional: mail server for login codes; see [Production Setup](production-setup.md#mail-and-lost-devices) |
