@@ -7,13 +7,11 @@ name: Image scan
 # category per image, dismissable there) and to the job summary; the scan never fails the run,
 # since third-party images often carry fixed-upstream CVEs their vendor has not rebuilt yet.
 #
-# Runs after CI published new images on main (called from ci.yml), weekly for new CVEs in
-# unchanged images, and by hand.
+# Runs after CI published new images (called from ci.yml: on pushes to main and after the
+# weekly rebuild, so also for new CVEs in unchanged images), and by hand.
 on:
   workflow_call:
   workflow_dispatch:
-  schedule:
-    - cron: '17 5 * * 1'
 
 permissions:
   contents: read

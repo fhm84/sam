@@ -25,7 +25,8 @@ checks plus code-scanning results; it also forbids force-pushes and deleting `ma
 
 ## On `main` and scheduled
 
-- **Image scan** (`image-scan.yml`, Trivy): after CI publishes new images, and weekly. Scans
+- **Image scan** (`image-scan.yml`, Trivy): after CI publishes new images, i.e. after pushes to
+  `main` and after the weekly rebuild of `main` on current base images (Monday). Scans
   `ghcr.io/fhm84/sam`, `sam-ui` and every third-party image in `docker-compose.prod.yml` for
   HIGH/CRITICAL CVEs that have a fix. Findings land in the Security tab (category
   `trivy:<image>`, dismissable there) and in the run's summary; the scan never fails the run,

@@ -12,12 +12,14 @@ COPY ui/src/main/webui/ .
 RUN npm run build
 
 # 2.11 or later: docker/Caddyfile's access log uses roll_at, which older versions reject
-FROM caddy:2.11
+FROM caddy:2.11 AS runtime
+# Alpine package fixes (e.g. OpenSSL) without waiting for a rebuilt caddy image; CI never
+# caches this stage (no-cache-filters), so each build gets the current packages.
 # Caddy runs as its own user, not root. It binds ports 80 and 443 without a capability:
 # docker-compose.prod.yml lowers net.ipv4.ip_unprivileged_port_start in its network namespace.
 # New volumes on /data, /config and /var/log/caddy take this owner from the image; the stack's
 # volume-init hands over volumes that root wrote before.
-RUN addgroup -S -g 1001 caddy \
+RUN apk upgrade --no-cache     && addgroup -S -g 1001 caddy \
     && adduser -S -D -H -h /data -u 1001 -G caddy caddy \
     && mkdir -p /var/log/caddy \
     && chown -R caddy:caddy /data /config /var/log/caddy

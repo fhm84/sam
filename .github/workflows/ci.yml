@@ -6,6 +6,12 @@ on:
     tags: [ "v*" ]
   pull_request:
     branches: [ "main" ]
+  # Weekly rebuild of main: base-image fixes (Red Hat, Caddy, Alpine) arrive without a commit.
+  # By hand ("Run workflow") for the same on demand. Both push `latest` and a dated tag, never
+  # the plain sha-<short> of an earlier build (see the publish jobs).
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -114,14 +120,15 @@ jobs:
         working-directory: ui/src/main/webui
         run: npm run build
 
-  # Images are published publicly to ghcr.io (ADR-0012) for amd64 and arm64, only from
-  # pushes to main (tags: latest, sha-<short>) and v* tags (tags: <version>, sha-<short>),
-  # and only after the tests passed.
+  # Images are published publicly to ghcr.io (ADR-0012) for amd64 and arm64, only after the
+  # tests passed: pushes to main (tags: latest, sha-<short>), v* tags (<version>, sha-<short>),
+  # and the weekly or manual rebuild of main (latest, sha-<short>-<yyyymmdd>). A rebuild never
+  # re-uses an existing tag other than latest, so a pinned deployment keeps its image.
   server-image:
     name: Publish server image
     runs-on: ubuntu-latest
     needs: test
-    if: github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
     permissions:
       contents: read
       packages: write
@@ -148,7 +155,8 @@ jobs:
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
-            type=sha
+            type=sha,enable=${{ github.event_name == 'push' }}
+            type=raw,value=sha-{{sha}}-{{date 'YYYYMMDD'}},enable=${{ github.event_name != 'push' }}
           labels: |
             org.opencontainers.image.documentation=https://github.com/fhm84/sam/tree/main/docs
 
@@ -185,7 +193,7 @@ jobs:
     name: Publish UI image
     runs-on: ubuntu-latest
     needs: ui-test
-    if: github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
     permissions:
       contents: read
       packages: write
@@ -218,7 +226,8 @@ jobs:
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
-            type=sha
+            type=sha,enable=${{ github.event_name == 'push' }}
+            type=raw,value=sha-{{sha}}-{{date 'YYYYMMDD'}},enable=${{ github.event_name != 'push' }}
           labels: |
             org.opencontainers.image.documentation=https://github.com/fhm84/sam/tree/main/docs
           annotations: |
@@ -234,6 +243,8 @@ jobs:
           annotations: ${{ steps.meta.outputs.annotations }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # The final stage runs `apk upgrade`: never reuse a cached (older) result of it
+          no-cache-filters: runtime
 
   # Scans the images just published (and the rest of the production stack) for known CVEs.
   image-scan:
