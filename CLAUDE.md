@@ -24,6 +24,9 @@ SAM (Sheet music Archiving & Management) is a Quarkus-based application for arch
 # Run a single test class (the flag keeps upstream modules without a match from failing)
 ./mvnw test -pl server -am -Dtest=SheetImporterTest -Dsurefire.failIfNoSpecifiedTests=false
 
+# Coverage report after any server test run: server/target/site/jacoco/index.html
+# (UI: cd ui/src/main/webui && npm test -- --coverage)
+
 # Run integration tests (skipped by default via skipITs=true)
 ./mvnw verify -pl server -am -DskipITs=false
 

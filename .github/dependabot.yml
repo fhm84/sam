@@ -1,11 +1,15 @@
 version: 2
 
+# cooldown: new releases are proposed after 7 days, so a hijacked release is usually pulled
+# before it gets here (security updates are not delayed).
 updates:
   # Angular frontend
   - package-ecosystem: "npm"
     directory: "/ui/src/main/webui"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     ignore:
       # Angular 22 needs TS 6.0, Optimus UI 2.x and OIDC client 22 together: upgrade manually as one set.
@@ -31,6 +35,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     ignore:
       # Tika 4 is a breaking API change (see MimeTypeDetector): migrate deliberately.
@@ -49,6 +55,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns: ["*"]
@@ -61,6 +69,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     ignore:
       - dependency-name: "node"
         update-types: ["version-update:semver-major"]
@@ -78,6 +88,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     ignore:
       - dependency-name: "postgres"
         update-types: ["version-update:semver-major"]

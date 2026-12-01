@@ -17,13 +17,16 @@ jobs:
     if: github.event_name == 'pull_request'
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Validate commit messages
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git log --format=%s origin/${{ github.base_ref }}..HEAD | while IFS= read -r subject; do
+          git log --format=%s "origin/$BASE_REF..HEAD" | while IFS= read -r subject; do
             echo "$subject" | ./scripts/check-commit-msg.sh
           done
 
@@ -35,13 +38,15 @@ jobs:
       checks: write
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: '25'
           distribution: 'temurin'
-          cache: 'maven'
+          cache: 'maven' # zizmor: ignore[cache-poisoning] test job, publishes nothing
 
       - name: Check formatting
         run: ./mvnw spotless:check
@@ -49,8 +54,19 @@ jobs:
       - name: Run unit tests
         run: ./mvnw test
 
+      # Coverage is a report, not a gate: a table in the run summary, the HTML as an artifact.
+      - name: Coverage summary
+        run: python3 .github/workflows/scripts/coverage-summary.py jacoco server/target/site/jacoco/jacoco.xml >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-coverage
+          path: server/target/site/jacoco/
+          retention-days: 14
+
       - name: Publish JUnit test results
-        uses: mikepenz/action-junit-report@v6
+        uses: mikepenz/action-junit-report@a16be3a69023e9bd7e748ede768b3282ea7b30ce # v6.7.1
         if: always()
         with:
           report_paths: '**/target/surefire-reports/*.xml'
@@ -60,12 +76,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '26'
-          cache: 'npm'
+          cache: 'npm' # zizmor: ignore[cache-poisoning] test job, publishes nothing
           cache-dependency-path: ui/src/main/webui/package-lock.json
 
       - name: Install dependencies
@@ -78,7 +96,17 @@ jobs:
 
       - name: Run UI unit tests
         working-directory: ui/src/main/webui
-        run: npm test
+        run: npm test -- --coverage
+
+      - name: Coverage summary
+        run: python3 .github/workflows/scripts/coverage-summary.py istanbul ui/src/main/webui/coverage/sam/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-coverage
+          path: ui/src/main/webui/coverage/sam/
+          retention-days: 14
 
       # The production build (AOT templates, budgets) otherwise first runs in ui-image, after
       # the merge.
@@ -99,19 +127,22 @@ jobs:
       packages: write
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v6
+      # No dependency cache in the publishing job: a cache written by another job can't end
+      # up in the published image (cache poisoning); the dependencies come from Maven Central.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: '25'
           distribution: 'temurin'
-          cache: 'maven'
 
       # Same tags and OCI labels as the UI image (title, description, source, licenses from
       # the repo; version, revision, created per build). They also replace the base image's
       # labels, which otherwise describe the Red Hat OpenJDK image.
       - id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/fhm84/sam
           tags: |
@@ -160,15 +191,17 @@ jobs:
       packages: write
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # The Angular build stage runs on the build platform (see Dockerfile); QEMU only
       # covers future RUN steps in the final stage.
-      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
-      - uses: docker/setup-buildx-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - uses: docker/login-action@v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -177,7 +210,7 @@ jobs:
       # Annotations on the index too: for multi-arch images GHCR reads the package
       # description from the index, not from the image labels.
       - id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         env:
           DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
         with:
@@ -191,7 +224,7 @@ jobs:
           annotations: |
             org.opencontainers.image.documentation=https://github.com/fhm84/sam/tree/main/docs
 
-      - uses: docker/build-push-action@v7
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           platforms: linux/amd64,linux/arm64

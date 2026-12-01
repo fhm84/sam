@@ -1,0 +1,6 @@
+# zizmor (GitHub Actions security linter) configuration, used by .github/workflows/zizmor.yml.
+rules:
+  # Suggests the `$/` self-repository syntax for local reusable workflows; `./` is the documented
+  # form and works everywhere.
+  self-repository:
+    disable: true
