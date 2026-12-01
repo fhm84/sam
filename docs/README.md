@@ -28,6 +28,7 @@ used as a menu, not a form.
 - [AI Classification](architecture/concepts/classification.md) — document classification workflow
 - [Security](architecture/concepts/security.md) — OIDC, roles, identity resolution
 - [Audit & Event Log](architecture/concepts/audit.md) — Envers audit trail, read-event logging
+- [Quality & Security Checks](architecture/concepts/quality-checks.md) — CI gates, scans, Dependabot
 
 ### Runtime Views
 

@@ -76,6 +76,12 @@ jobs:
         working-directory: ui/src/main/webui
         run: npm test
 
+      # The production build (AOT templates, budgets) otherwise first runs in ui-image, after
+      # the merge.
+      - name: Production build
+        working-directory: ui/src/main/webui
+        run: npm run build
+
   # Images are published publicly to ghcr.io (ADR-0012) for amd64 and arm64, only from
   # pushes to main (tags: latest, sha-<short>) and v* tags (tags: <version>, sha-<short>),
   # and only after the tests passed.
@@ -191,3 +197,12 @@ jobs:
           annotations: ${{ steps.meta.outputs.annotations }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # Scans the images just published (and the rest of the production stack) for known CVEs.
+  image-scan:
+    name: Image scan
+    needs: [server-image, ui-image]
+    permissions:
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/image-scan.yml
