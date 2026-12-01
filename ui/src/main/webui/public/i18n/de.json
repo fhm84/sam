@@ -383,6 +383,8 @@
     },
     "filters": {
       "toggle": "Filter",
+      "favoritesOnly": "Nur meine Favoriten",
+      "allSheets": "Alle Noten zeigen",
       "genre": "Genre",
       "genrePlaceholder": "Alle Genres",
       "clear": "Filter zurücksetzen"
@@ -410,6 +412,7 @@
     },
     "search": "Noten suchen",
     "empty": "Keine Noten gefunden",
+    "emptyFavorites": "Noch keine Favoriten: markiere Noten mit dem Stern, um sie hier wiederzufinden.",
     "export": {
       "zip": "Als ZIP exportieren",
       "error": "Export fehlgeschlagen"
@@ -819,6 +822,9 @@
       "ensemble": "Ensemble"
     },
     "noSeats": "Keine Plätze in Ensembles",
+    "favorites": "Meine Favoriten",
+    "noFavorites": "Keine Favoriten",
+    "hiddenFavorites": "Dazu {{count}} Favorit(en) von Noten, die gerade nicht für dich freigegeben sind. Sie bleiben gespeichert und erscheinen wieder, sobald die Noten freigegeben sind.",
     "correction": "Stimmt etwas nicht? Der Notenwart kann deine Daten korrigieren oder löschen."
   },
   "myActivity": {

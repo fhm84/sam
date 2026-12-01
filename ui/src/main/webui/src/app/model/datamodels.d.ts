@@ -408,7 +408,14 @@ export interface MyAccess {
     wholeArchive?: boolean;
 }
 
+export interface OwnFavorite {
+    sheetId?: string;
+    title?: string;
+}
+
 export interface OwnMemberData {
+    favorites?: OwnFavorite[];
+    hiddenFavorites?: number;
     member?: Member;
     seats?: OwnSeat[];
 }
@@ -556,7 +563,6 @@ export interface CreateSheetMusic {
     difficultyLevel?: short;
     duration?: long;
     edition?: string;
-    favorite?: boolean;
     gemaReportable?: GemaReportable;
     gemaWorkNumber?: string;
     genre?: Genre;

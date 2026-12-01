@@ -37,7 +37,6 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
             "style",
             "difficultyLevel",
             "duration",
-            "favorite",
             "yearOfComposition",
             "edition",
             "copyright",
@@ -64,12 +63,36 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
             Genre genre,
             String titleStartsWith,
             String tag,
-            Boolean favorite,
+            FavoriteFilter favorites,
             String composer,
             List<PartCountFilter> partCounts) {
 
         public SearchFilters {
             partCounts = partCounts == null ? List.of() : partCounts;
+        }
+    }
+
+    /**
+     * Only the sheets that are ({@code favorite}) or aren't the favourites of the login {@code userId}.
+     * Without a login, nothing is a favourite.
+     */
+    public record FavoriteFilter(String userId, boolean favorite) {
+
+        /** The condition on {@code sheetId} (a JPQL path or SQL column), or {@code null} for no restriction. */
+        String condition(final String sheetId, final String favorites, final Map<String, Object> params) {
+            if (userId == null) {
+                return favorite ? "1 = 0" : null;
+            }
+            params.put("favoriteUser", userId);
+            return sheetId + (favorite ? " IN " : " NOT IN ") + "(" + favorites + ")";
+        }
+
+        String jpql(final String sheetId, final Map<String, Object> params) {
+            return condition(sheetId, "SELECT f.sheetId FROM FavoriteEntity f WHERE f.userId = :favoriteUser", params);
+        }
+
+        String sql(final String sheetId, final Map<String, Object> params) {
+            return condition(sheetId, "SELECT f.sheetId FROM user_favorites f WHERE f.userId = :favoriteUser", params);
         }
     }
 
@@ -169,9 +192,11 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
                     "EXISTS (SELECT 1 FROM sheet_music_tags t WHERE t.sheetMusicEntity_id = s.id AND t.tag = :tag)");
             params.put("tag", filters.tag());
         }
-        if (filters.favorite() != null) {
-            conditions.add("s.favorite = :favorite");
-            params.put("favorite", filters.favorite());
+        if (filters.favorites() != null) {
+            String favorites = filters.favorites().sql("s.id", params);
+            if (favorites != null) {
+                conditions.add(favorites);
+            }
         }
         if (filters.composer() != null && !filters.composer().isBlank()) {
             // composer_name is kept in sync with persons.name by a trigger (V1.0.1)
@@ -260,8 +285,9 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
 
     /**
      * One page of sheets that match every given restriction: the non-null entries of
-     * {@code fieldValues} (entity path → required value), a title prefix, a tag and the part counts.
-     * The query's root alias is {@code s}, which the part count subqueries refer to.
+     * {@code fieldValues} (entity path → required value), a title prefix, a tag, the part counts and
+     * the favourites ({@code null}: any). The query's root alias is {@code s}, which the part count
+     * subqueries refer to.
      */
     public PaginatedEntities<SheetMusicEntity> findSheetEntities(
             final PaginationRequest paginationRequest,
@@ -269,6 +295,7 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
             final String titleStartsWith,
             final String tag,
             final List<PartCountFilter> partCounts,
+            final FavoriteFilter favorites,
             final SheetReader reader) {
         List<String> where = new ArrayList<>();
         Map<String, Object> params = new HashMap<>();
@@ -292,6 +319,12 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
         }
         if (partCounts != null) {
             where.addAll(partCountConditions(partCounts, PART_COUNT_JPQL, params));
+        }
+        if (favorites != null) {
+            String favorite = favorites.jpql("s.id", params);
+            if (favorite != null) {
+                where.add(favorite);
+            }
         }
         String readable = reader.condition("s.", params);
         if (readable != null) {

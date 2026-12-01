@@ -12,11 +12,13 @@ import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.business.persons.boundary.PersonRepository;
 import de.halbmann.sam.business.persons.controller.PersonService;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
+import de.halbmann.sam.business.sheets.controller.FavoriteService;
 import de.halbmann.sam.core.exception.ConflictException;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
 import de.halbmann.sam.core.exception.ValidationException;
 import jakarta.enterprise.event.Event;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -45,6 +47,9 @@ class MemberServiceTest {
 
     @Mock
     EventLogRepository eventLogRepository;
+
+    @Mock
+    FavoriteService favoriteService;
 
     @Mock
     Event<MemberErased> memberErased;
@@ -155,6 +160,7 @@ class MemberServiceTest {
         assertEquals(LocalDate.now(), entity.getLeftAt());
         assertNull(entity.getUserId());
         verify(eventLogRepository).anonymiseUser("user-abc");
+        verify(favoriteService).deleteAllOf(List.of("user-abc"));
     }
 
     @Test

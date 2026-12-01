@@ -37,9 +37,10 @@ The role in an ensemble (member, guest, substitute, conductor) is per seat, see
 - Paginated list sorted by name, filterable by name and status (select in the toolbar); shows instruments (primary
   highlighted) and status to everyone, contact data only in the librarian's form.
 - Can be given seats in ensembles (see [Ensembles & Coverage](ensembles-coverage.md)).
-- **Own data:** `GET /api/me/member` returns the caller's own profile with all personal data and
-  their seats (GDPR Art. 15); 404 when no member is linked to the login. The **My data** page
-  (`/user/my-data`, user menu) shows it.
+- **Own data:** `GET /api/me/member` returns the caller's own profile with all personal data,
+  their seats and their login's favourites (GDPR Art. 15); 404 when no member is linked to the
+  login. Favourites of sheets not released to the caller at the moment are counted, not named. The
+  **My data** page (`/user/my-data`, user menu) shows it.
 
 ## Retention
 
@@ -54,7 +55,8 @@ env var `SAM_MEMBERS_RETENTION_MONTHS`, `0` turns it off):
 
 When a login link ends because the member leaves (`FORMER`) or is deleted, the event-log
 entries recorded under that login are anonymised: the user ID becomes `erased`, the username
-goes, the entries stay so download counts stay right. Unlinking a login by hand keeps them.
+goes, the entries stay so download counts stay right. The login's personal favourites are
+deleted. Unlinking a login by hand keeps both.
 
 ## Related
 

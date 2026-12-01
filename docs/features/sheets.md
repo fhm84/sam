@@ -32,13 +32,12 @@ The central entity. Each sheet represents one piece of music in the archive.
 | Additional notes | Free text | General remarks, performance notes |
 | Tags | Set\<String\> | Free-form labels (e.g. "christmas", "outdoor", "opening") |
 | Rating | 1–5 | User rating |
-| Favorite | Boolean | Quick-access flag |
 
 ## Actions
 
 - **Create / edit / delete** via a dedicated full-page form. At create time the sheet can optionally be added to an existing [collection](collections.md) directly (`collectionId` on the create request). Deleting a sheet also removes its collection memberships.
 - **Tags** can be added and removed individually without editing the full sheet.
-- **Favorite** is one flag per sheet, shared by everyone: music librarians and admins toggle it directly from the list and detail views, other users see the star on marked sheets.
+- **Favourites** are personal bookmarks: every login stars the sheets it may read, in the list and detail views (`POST`/`DELETE /api/sheets/{id}/favorite`), and nobody else sees them. The star button in the list toolbar shows only the caller's own favourites (`favorite=true`, also with a search term). The shared favourite flag of earlier versions became the "Repertoire" collection, not released (ADR-0021). Favourites go when the login's member leaves or is erased.
 - **Fingerprint-based deduplication** — creating a sheet with identical core metadata is rejected at the database level (see [Storage & Deduplication](../architecture/concepts/storage-and-deduplication.md)).
 
 ## Enums

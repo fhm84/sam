@@ -699,14 +699,16 @@ alternative (`sam.oidc.provider`, see [security](architecture/concepts/security.
 roles are Keycloak realm roles, or in Pocket ID the groups `sam-admin` /
 `sam-music-librarian` (`sam.oidc.role-groups`). `@Authenticated` is enforced at the class
 level on every `*ResourceImpl`; write methods additionally carry
-`@RolesAllowed({"music_librarian", "admin"})`. `CurrentUserService` exposes the JWT
+`@RolesAllowed({"music_librarian", "admin"})`, except those that only touch the caller's own
+data (personal favourites, revoking one's own shares). `CurrentUserService` exposes the JWT
 subject and realm roles; ensemble membership lives in the database
 (`EnsembleMembershipEntity`), not in the token, and nothing uses it to scope access yet.
 Reads that are restricted (event log, upload inbox, GEMA setlist, musicians' personal
 data) are listed in [API surface](features/api-surface.md#read-access-by-role). The Angular
 UI follows the same roles: `roleGuard` sends users without the role away from
 `uploads`, `admin/*` and the sheet forms, the menu hides those entries, and write actions
-are hidden unless `AuthService.canWrite()`; the server still answers 403 on its own.
+are hidden unless `AuthService.canWrite()` (the favourite star, personal to each login, shows
+for everyone); the server still answers 403 on its own.
 
 Known gap, closed by the [target model](#622-target--access-model-adr-0021): a Conductor who
 isn't also a librarian cannot create a setlist today, since `SheetCollectionsResourceImpl` and
@@ -735,7 +737,7 @@ stored but decides nothing.
 | Create share tokens | ✅ | ✅ | ❌ (✅ for a conductor: to collections of ensembles they conduct) | ❌ |
 | List/revoke **own** share tokens | ✅ | ✅ | ✅ | ❌ |
 | List/revoke **everyone's** share tokens | ✅ | ❌ | ❌ | ❌ |
-| Mark/unmark favourite sheets (one flag per sheet, shared by everyone; all users see it) | ✅ | ✅ | ❌ | ❌ |
+| Mark/unmark **own** favourite sheets (personal, nobody else sees them; readable sheets only) | ✅ | ✅ | ✅ | ❌ |
 | See members' contact details, linked login, last invite, onboarding state, full archive access (also embedded in ensemble seats; sheets' composers are persons without personal data) | ✅ | ✅ | ❌ | ❌ |
 | Browse the upload inbox (`/documents/unlinked`) and open its documents by document ID (`/documents/{id}`); generate the GEMA setlist | ✅ | ✅ | ❌ (404) | ❌ |
 | View My Parts (own personalised view, if linked) | ✅ | ✅ | ✅ | ❌ |
@@ -767,7 +769,7 @@ are the only way to release music to members.
 | Guest | S5, S3b | share link (instrument-limited for substitutes) | the shared resource | — |
 
 New sheets that the whole ensemble should try out go into a standing collection per
-ensemble ("Zum Anspielen"); the band's repertoire is a collection too. Favourites become
+ensemble ("Zum Anspielen"); the band's repertoire is a collection too. Favourites are
 personal bookmarks without any effect on access.
 
 ---|---|---|---|

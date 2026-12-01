@@ -41,6 +41,16 @@
         }
         @if (viewMode() !== 'explore') {
           <p-button
+            data-testid="btn-favorites-only"
+            [icon]="favoritesOnly() ? 'pi pi-star-fill' : 'pi pi-star'"
+            [outlined]="!favoritesOnly()"
+            [severity]="favoritesOnly() ? 'warn' : 'secondary'"
+            [pTooltip]="(favoritesOnly() ? 'sheets.filters.allSheets' : 'sheets.filters.favoritesOnly') | translate"
+            tooltipPosition="bottom"
+            [ariaLabel]="(favoritesOnly() ? 'sheets.filters.allSheets' : 'sheets.filters.favoritesOnly') | translate"
+            (onClick)="toggleFavoritesOnly()"
+          />
+          <p-button
             data-testid="btn-toggle-filters"
             [outlined]="true"
             [severity]="activeFilterCount() > 0 ? 'primary' : 'secondary'"
@@ -200,27 +210,18 @@
       <ng-template #body let-sheet>
         <tr class="cursor-pointer" [attr.data-testid]="'sheet-row-' + sheet.id" (click)="openDetail(sheet)">
           <td class="w-10 !pr-0">
-            @if (auth.canWrite()) {
-              <p-button
-                [icon]="sheet.favorite ? 'pi pi-star-fill' : 'pi pi-star'"
-                [severity]="sheet.favorite ? 'warn' : 'secondary'"
-                [rounded]="true"
-                [text]="true"
-                size="small"
-                [attr.data-testid]="'btn-favorite-' + sheet.id"
-                [pTooltip]="(sheet.favorite ? 'common.removeFromFavorites' : 'common.addToFavorites') | translate"
-                tooltipPosition="top"
-                (onClick)="toggleFavorite(sheet, $event)"
-              />
-            } @else if (sheet.favorite) {
-              <i
-                class="pi pi-star-fill favorite-mark"
-                [attr.data-testid]="'favorite-' + sheet.id"
-                [pTooltip]="'common.favorite' | translate"
-                tooltipPosition="top"
-                [attr.aria-label]="'common.favorite' | translate"
-              ></i>
-            }
+            <p-button
+              [icon]="sheet.favorite ? 'pi pi-star-fill' : 'pi pi-star'"
+              [severity]="sheet.favorite ? 'warn' : 'secondary'"
+              [rounded]="true"
+              [text]="true"
+              size="small"
+              [attr.data-testid]="'btn-favorite-' + sheet.id"
+              [ariaLabel]="(sheet.favorite ? 'common.removeFromFavorites' : 'common.addToFavorites') | translate"
+              [pTooltip]="(sheet.favorite ? 'common.removeFromFavorites' : 'common.addToFavorites') | translate"
+              tooltipPosition="top"
+              (onClick)="toggleFavorite(sheet, $event)"
+            />
           </td>
           <td>
             <span class="block font-medium">{{ sheet.title }}</span>
@@ -313,7 +314,7 @@
 
       <ng-template #emptymessage>
         <tr>
-          <td colspan="5" class="!p-8 text-center text-[var(--sam-text-muted)]">{{ 'sheets.empty' | translate }}</td>
+          <td colspan="5" class="!p-8 text-center text-[var(--sam-text-muted)]">{{ (noFavoritesYet() ? 'sheets.emptyFavorites' : 'sheets.empty') | translate }}</td>
         </tr>
       </ng-template>
     </p-table>
@@ -323,7 +324,7 @@
         <i class="pi pi-spinner pi-spin"></i>
       </div>
     } @else if (sheets().length === 0) {
-      <div class="p-8 text-center text-[var(--sam-text-muted)]">{{ 'sheets.empty' | translate }}</div>
+      <div class="p-8 text-center text-[var(--sam-text-muted)]">{{ (noFavoritesYet() ? 'sheets.emptyFavorites' : 'sheets.empty') | translate }}</div>
     } @else {
       <div class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4" data-testid="sheets-cards">
         @for (sheet of sheets(); track sheet.id) {
@@ -370,27 +371,18 @@
               </div>
             }
             <div class="flex flex-row items-start gap-0.5 mb-3">
-              @if (auth.canWrite()) {
-                <p-button
-                  [icon]="sheet.favorite ? 'pi pi-star-fill' : 'pi pi-star'"
-                  [severity]="sheet.favorite ? 'warn' : 'secondary'"
-                  [rounded]="true"
-                  [text]="true"
-                  size="small"
-                  [attr.data-testid]="'btn-favorite-' + sheet.id"
-                  [pTooltip]="(sheet.favorite ? 'common.removeFromFavorites' : 'common.addToFavorites') | translate"
-                  tooltipPosition="top"
-                  (onClick)="toggleFavorite(sheet, $event)"
-                />
-              } @else if (sheet.favorite) {
-                <i
-                  class="pi pi-star-fill favorite-mark"
-                  [attr.data-testid]="'favorite-' + sheet.id"
-                  [pTooltip]="'common.favorite' | translate"
-                  tooltipPosition="top"
-                  [attr.aria-label]="'common.favorite' | translate"
-                ></i>
-              }
+              <p-button
+                [icon]="sheet.favorite ? 'pi pi-star-fill' : 'pi pi-star'"
+                [severity]="sheet.favorite ? 'warn' : 'secondary'"
+                [rounded]="true"
+                [text]="true"
+                size="small"
+                [attr.data-testid]="'btn-favorite-' + sheet.id"
+                [ariaLabel]="(sheet.favorite ? 'common.removeFromFavorites' : 'common.addToFavorites') | translate"
+                [pTooltip]="(sheet.favorite ? 'common.removeFromFavorites' : 'common.addToFavorites') | translate"
+                tooltipPosition="top"
+                (onClick)="toggleFavorite(sheet, $event)"
+              />
               <div class="flex flex-col gap-0.5 flex-1 min-w-0">
                 <span class="font-semibold text-[1.05rem] text-[var(--sam-text)] leading-[1.3]">{{ sheet.title }}</span>
                 @if (sheet.subtitle) {
@@ -513,6 +505,7 @@
       [ensembleName]="$safeNavigationMigration(selectedEnsemble()?.name)"
       (edit)="onDetailEdit($event)"
       (deleted)="onDetailDeleted()"
+      (favoriteChange)="onFavoriteChange($event.id, $event.favorite)"
     />
   }
 </p-drawer>

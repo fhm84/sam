@@ -5,6 +5,7 @@ import de.halbmann.sam.api.entity.members.MemberContact;
 import de.halbmann.sam.api.entity.members.MemberFilterRequest;
 import de.halbmann.sam.api.entity.members.MemberInstrument;
 import de.halbmann.sam.api.entity.members.MembershipStatus;
+import de.halbmann.sam.api.entity.members.OwnFavorite;
 import de.halbmann.sam.api.entity.members.OwnMemberData;
 import de.halbmann.sam.api.entity.members.OwnSeat;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
@@ -19,6 +20,7 @@ import de.halbmann.sam.business.members.entity.MemberInstrumentEntity;
 import de.halbmann.sam.business.persons.boundary.PersonRepository;
 import de.halbmann.sam.business.persons.controller.PersonService;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
+import de.halbmann.sam.business.sheets.controller.FavoriteService;
 import de.halbmann.sam.core.entity.PaginatedEntities;
 import de.halbmann.sam.core.exception.ConflictException;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
@@ -60,6 +62,9 @@ public class MemberService {
 
     @Inject
     EventLogRepository eventLogRepository;
+
+    @Inject
+    FavoriteService favoriteService;
 
     @Inject
     Event<MemberErased> memberErased;
@@ -110,6 +115,16 @@ public class MemberService {
                     return own;
                 })
                 .toList());
+        final FavoriteService.Own favorites = favoriteService.own(userId);
+        data.setFavorites(favorites.readable().stream()
+                .map(favorite -> {
+                    final OwnFavorite own = new OwnFavorite();
+                    own.setSheetId(favorite.sheetId());
+                    own.setTitle(favorite.title());
+                    return own;
+                })
+                .toList());
+        data.setHiddenFavorites(favorites.hidden());
         return data;
     }
 
@@ -219,10 +234,12 @@ public class MemberService {
     /**
      * Removes the login link of a member who leaves or is erased, and anonymises what the event log
      * recorded under that login: once the link is gone, nothing could find those entries again.
+     * The login's personal favourites go too.
      */
     private void endLogin(final MemberEntity entity) {
         if (entity.getUserId() != null) {
             eventLogRepository.anonymiseUser(entity.getUserId());
+            favoriteService.deleteAllOf(List.of(entity.getUserId()));
             entity.setUserId(null);
         }
     }

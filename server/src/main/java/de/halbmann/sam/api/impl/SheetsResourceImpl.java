@@ -14,6 +14,7 @@ import de.halbmann.sam.business.collections.controller.SheetCollectionService;
 import de.halbmann.sam.business.ensembles.controller.CoverageEvaluationService;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.business.sheets.controller.ExportResult;
+import de.halbmann.sam.business.sheets.controller.FavoriteService;
 import de.halbmann.sam.business.sheets.controller.SheetExportService;
 import de.halbmann.sam.business.sheets.controller.SheetService;
 import de.halbmann.sam.enrichment.controller.SheetEnrichmentService;
@@ -40,6 +41,9 @@ public class SheetsResourceImpl implements SheetsResource {
 
     @Inject
     SheetService sheetService;
+
+    @Inject
+    FavoriteService favoriteService;
 
     @Inject
     CoverageEvaluationService coverageEvaluationService;
@@ -73,7 +77,9 @@ public class SheetsResourceImpl implements SheetsResource {
     @Override
     public SheetMusic load(final String sheetId) {
         sheetService.requireReadable(sheetId);
-        return sheetService.getSheet(sheetId);
+        SheetMusic sheet = sheetService.getSheet(sheetId);
+        favoriteService.mark(List.of(sheet));
+        return sheet;
     }
 
     @Override
@@ -100,16 +106,16 @@ public class SheetsResourceImpl implements SheetsResource {
         sheetService.removeTags(sheetId, tagsToRemove);
     }
 
+    /** Favourites are personal (ADR-0021): every login keeps their own, for the sheets they may read. */
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
     public void favorite(String sheetId) {
-        sheetService.favorite(sheetId, true);
+        sheetService.requireReadable(sheetId);
+        favoriteService.add(sheetId);
     }
 
     @Override
-    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
     public void unfavorite(String sheetId) {
-        sheetService.favorite(sheetId, false);
+        favoriteService.remove(sheetId);
     }
 
     @Override

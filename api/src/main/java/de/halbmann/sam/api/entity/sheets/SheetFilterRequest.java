@@ -9,7 +9,7 @@ import lombok.Setter;
 /**
  * Filter and pagination parameters for the sheet music list endpoint. Extends
  * {@link PaginationRequest} with full-text search ({@code q}), field-specific filters (title,
- * composer, genre, first-letter prefix), a favorites flag, and an optional ensemble context for
+ * composer, genre, first-letter prefix), the caller's favourites, and an optional ensemble context for
  * attaching coverage snapshots to each result.
  */
 @Getter
@@ -47,7 +47,7 @@ public class SheetFilterRequest extends PaginationRequest {
     private String titleStartsWith;
 
     /**
-     * Filter for (non) favorite sheets.
+     * Only the caller's own favourites ({@code true}) or only the others ({@code false}).
      */
     @QueryParam("favorite")
     private Boolean favorite;

@@ -121,8 +121,6 @@ public class CreateSheetMusic {
      */
     Tonality tonality;
 
-    boolean favorite;
-
     /**
      * Year of composition.
      */

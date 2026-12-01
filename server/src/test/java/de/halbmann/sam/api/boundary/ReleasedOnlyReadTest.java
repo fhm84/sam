@@ -1,6 +1,7 @@
 package de.halbmann.sam.api.boundary;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
@@ -26,8 +27,10 @@ import de.halbmann.sam.business.ensembles.controller.EnsembleService;
 import de.halbmann.sam.business.instruments.controller.InstrumentService;
 import de.halbmann.sam.business.members.controller.MemberService;
 import de.halbmann.sam.business.persons.controller.PersonService;
+import de.halbmann.sam.business.sheets.boundary.FavoriteRepository;
 import de.halbmann.sam.business.sheets.controller.InstrumentationService;
 import de.halbmann.sam.business.sheets.controller.SheetService;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
@@ -38,6 +41,7 @@ import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -92,6 +96,9 @@ class ReleasedOnlyReadTest {
 
     @Inject
     AttachmentLinkService attachmentLinkService;
+
+    @Inject
+    FavoriteRepository favoriteRepository;
 
     private final String tag = "ReleasedOnly" + UUID.randomUUID().toString().substring(0, 8);
     private String ensembleId;
@@ -248,6 +255,40 @@ class ReleasedOnlyReadTest {
             "/coverage?ensembleId=" + ensembleId
         }) {
             given().get("/api/sheets/" + hidden + path).then().statusCode(404);
+        }
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
+    void member_favouritesOnlyReleasedSheets() {
+        given().contentType(ContentType.JSON)
+                .post("/api/sheets/" + released + "/favorite")
+                .then()
+                .statusCode(204);
+        given().contentType(ContentType.JSON)
+                .post("/api/sheets/" + hidden + "/favorite")
+                .then()
+                .statusCode(404);
+        // A favourite from while the sheet was released doesn't list it once it is withdrawn
+        QuarkusTransaction.requiringNew().run(() -> favoriteRepository.add(MEMBER, UUID.fromString(hidden)));
+        try {
+            given().queryParam("titleStartsWith", tag)
+                    .queryParam("favorite", true)
+                    .get("/api/sheets")
+                    .then()
+                    .statusCode(200)
+                    .body("data.id", contains(released));
+            // My data names only the readable one and counts the other
+            given().get("/api/me/member")
+                    .then()
+                    .statusCode(200)
+                    .body("favorites.sheetId", contains(released))
+                    .body("hiddenFavorites", equalTo(1));
+        } finally {
+            QuarkusTransaction.requiringNew().run(() -> favoriteRepository.deleteAllOf(List.of(MEMBER)));
         }
     }
 

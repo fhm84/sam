@@ -45,8 +45,18 @@ public class SheetExportService {
     @Inject
     Jsonb jsonb;
 
-    public ExportResult exportSheet(String sheetId, ExportFormat format) {
+    @Inject
+    FavoriteService favoriteService;
+
+    /** The sheet as the caller sees it, their own favourite flag included. */
+    private SheetMusic sheet(final String sheetId) {
         SheetMusic sheet = sheetService.getSheet(sheetId);
+        favoriteService.mark(List.of(sheet));
+        return sheet;
+    }
+
+    public ExportResult exportSheet(String sheetId, ExportFormat format) {
+        SheetMusic sheet = sheet(sheetId);
         String safeName = sanitizeFilename(sheet.getTitle());
 
         if (format == ExportFormat.JSON) {
@@ -84,7 +94,7 @@ public class SheetExportService {
         if (format == ExportFormat.CSV) {
             List<SheetMusic> sheets = collection.getItems().stream()
                     .filter(i -> i.getType() == CollectionItemType.SHEET)
-                    .map(cs -> sheetService.getSheet(cs.getSheetId().toString()))
+                    .map(cs -> sheet(cs.getSheetId().toString()))
                     .toList();
             String csv = buildCsv(sheets);
             return new ExportResult(
@@ -134,7 +144,7 @@ public class SheetExportService {
             if (cs.getType() != CollectionItemType.SHEET) {
                 continue;
             }
-            SheetMusic sheet = sheetService.getSheet(cs.getSheetId().toString());
+            SheetMusic sheet = sheet(cs.getSheetId().toString());
             String identifier =
                     cs.getIdentifier() != null && !cs.getIdentifier().isBlank()
                             ? cs.getIdentifier()

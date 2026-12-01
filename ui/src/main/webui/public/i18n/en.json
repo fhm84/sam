@@ -383,6 +383,8 @@
     },
     "filters": {
       "toggle": "Filters",
+      "favoritesOnly": "My favourites only",
+      "allSheets": "Show all sheets",
       "genre": "Genre",
       "genrePlaceholder": "All genres",
       "clear": "Clear filters"
@@ -410,6 +412,7 @@
     },
     "search": "Search sheets",
     "empty": "No sheets found",
+    "emptyFavorites": "No favourites yet: mark sheets with the star to find them here again.",
     "export": {
       "zip": "Export ZIP",
       "error": "Export failed"
@@ -819,6 +822,9 @@
       "ensemble": "Ensemble"
     },
     "noSeats": "No ensemble seats",
+    "favorites": "My favourites",
+    "noFavorites": "No favourites",
+    "hiddenFavorites": "Plus {{count}} favourite(s) of sheets not released to you at the moment. They stay stored and show up again once the sheets are released.",
     "correction": "Something wrong? The music librarian can correct or delete your data."
   },
   "myActivity": {
