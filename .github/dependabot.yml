@@ -56,6 +56,21 @@ updates:
       prefix: "chore"
       include: "scope"
 
+  # Base images of the UI image (Dockerfile). Node majors go together with CI's setup-node.
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      dockerfile-images:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
   # Images in the compose files (login provider, databases, monitoring). Major versions of the
   # databases and the login provider need a migration: upgrade those deliberately
   # (docs/architecture/production-setup.md).
