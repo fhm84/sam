@@ -12,19 +12,22 @@ import io.restassured.response.Response;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Method;
-import java.net.URISyntaxException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.jar.JarFile;
 import java.util.stream.Stream;
+import org.jboss.jandex.ClassInfo;
+import org.jboss.jandex.Index;
+import org.jboss.jandex.IndexReader;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -184,45 +187,32 @@ class ReadAccessTest {
         return joined.length() > 1 && joined.endsWith("/") ? joined.substring(0, joined.length() - 1) : joined;
     }
 
+    /**
+     * The interfaces of the api module's root package, from its Jandex index (built by the parent
+     * POM). Not from the file system: Quarkus serves transformed classes (e.g. with quarkus-jacoco)
+     * from memory, without a code source or file URL.
+     */
     private static List<Class<?>> boundaryInterfaces() {
-        String folder = API_PACKAGE.replace('.', '/') + "/";
-        List<String> names = new ArrayList<>();
+        List<Class<?>> interfaces = new ArrayList<>();
         try {
-            var location = Paths.get(SamResources.class
-                    .getProtectionDomain()
-                    .getCodeSource()
-                    .getLocation()
-                    .toURI());
-            if (Files.isDirectory(location)) {
-                try (Stream<java.nio.file.Path> files = Files.list(location.resolve(folder))) {
-                    files.map(f -> f.getFileName().toString()).forEach(names::add);
+            Enumeration<URL> indexes = SamResources.class.getClassLoader().getResources("META-INF/jandex.idx");
+            for (URL url : Collections.list(indexes)) {
+                Index index;
+                try (InputStream in = url.openStream()) {
+                    index = new IndexReader(in).read();
                 }
-            } else {
-                try (JarFile jar = new JarFile(location.toFile())) {
-                    jar.stream()
-                            .map(e -> e.getName())
-                            .filter(n -> n.startsWith(folder) && n.indexOf('/', folder.length()) < 0)
-                            .map(n -> n.substring(folder.length()))
-                            .forEach(names::add);
+                for (ClassInfo info : index.getKnownClasses()) {
+                    if (API_PACKAGE.equals(info.name().packagePrefix())
+                            && info.isInterface()
+                            && info.nestingType() == ClassInfo.NestingType.TOP_LEVEL) {
+                        interfaces.add(Class.forName(info.name().toString()));
+                    }
                 }
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
-        } catch (URISyntaxException e) {
+        } catch (ClassNotFoundException e) {
             throw new IllegalStateException(e);
-        }
-        List<Class<?>> interfaces = new ArrayList<>();
-        for (String name : names) {
-            if (name.endsWith(".class") && !name.contains("$")) {
-                try {
-                    Class<?> type = Class.forName(API_PACKAGE + "." + name.substring(0, name.length() - 6));
-                    if (type.isInterface()) {
-                        interfaces.add(type);
-                    }
-                } catch (ClassNotFoundException e) {
-                    throw new IllegalStateException(e);
-                }
-            }
         }
         return interfaces;
     }

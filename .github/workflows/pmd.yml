@@ -35,11 +35,12 @@ jobs:
       # On a pull request, scan its head commit, not GitHub's merge commit: the branch ruleset
       # requires code-scanning results for the commit that lands (as CodeQL's default setup
       # uploads them), and results for refs/pull/N/merge never count, so PRs couldn't merge.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: '25'
           distribution: 'temurin'
@@ -85,7 +86,7 @@ jobs:
             --no-fail-on-error
 
       - name: Upload SARIF file
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: pmd-report.sarif
           # Same commit as checked out above; push and schedule runs keep the defaults

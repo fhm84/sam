@@ -25,7 +25,7 @@ jobs:
     outputs:
       images: ${{ steps.list.outputs.images }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -33,6 +33,7 @@ jobs:
       - id: list
         run: |
           set -euo pipefail
+          # shellcheck disable=SC2016 # matches the literal ${SAM_IMAGE_TAG:-latest} of the compose file
           images=$(grep -oP '^\s+image:\s*\K\S+' docker-compose.prod.yml \
             | sed 's/\${SAM_IMAGE_TAG:-latest}/latest/' | sort -u | jq -R . | jq -cs .)
           echo "images=$images" >> "$GITHUB_OUTPUT"
@@ -80,7 +81,7 @@ jobs:
           echo "category=trivy:${IMAGE%%:*}" >> "$GITHUB_OUTPUT"
 
       - name: Upload SARIF
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: trivy.sarif
           category: ${{ steps.report.outputs.category }}
