@@ -26,7 +26,12 @@ flowchart LR
 CI publishes both images publicly to the GitHub Container Registry, for `linux/amd64` and
 `linux/arm64` ([ADR-0012](decisions/adr-0012-public-images-on-ghcr.md)): every push to
 `main` that passes the tests gets `latest` and `sha-<short>`, and a `v*` tag gets the version
-(e.g. `1.2.0`) and `sha-<short>`. Local builds use the same names, so
+(e.g. `1.2.0`) and `sha-<short>`. Every Monday (or by hand: *Run workflow* on CI) `main` is
+rebuilt on the current base images and gets `latest` and `sha-<short>-<yyyymmdd>`: base-image
+fixes arrive without a commit, and a rebuild never changes an existing `sha-<short>` or version
+tag, so a pinned deployment keeps its image until you pin the dated tag. The `sam-ui` image runs
+`apk upgrade` on each build, so Alpine fixes don't wait for a new `caddy` image; the server
+image (Jib) takes the Red Hat base as it is. Local builds use the same names, so
 `docker-compose.prod.yml` runs either; it takes the tag from `SAM_IMAGE_TAG` (default `latest`).
 
 Caddy is the single public entry point and lives in the `sam-ui` image (`Dockerfile`, `docker/Caddyfile`, [ADR-0010](decisions/adr-0010-caddy-edge-proxy.md)). It terminates TLS (automatic Let's Encrypt certificates), serves the SPA, proxies `/api/*` and `/oidc-config.json` to `sam-server`, and proxies the login hostname to the active OIDC provider (Pocket ID or Keycloak, both reachable as `oidc:8080`; `/admin` answers 404) — the only published service (ports 80/443). All Angular API calls use relative `/api/*` paths, which Caddy forwards to the backend — no CORS configuration required.

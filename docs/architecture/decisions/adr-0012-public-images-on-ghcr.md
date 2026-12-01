@@ -35,3 +35,5 @@ uses them directly and only takes the tag from `SAM_IMAGE_TAG` (default `latest`
 - On first publish GitHub may create a package as private: set its visibility to
   public once in the package settings.
 - Rolling back means setting `SAM_IMAGE_TAG` to an earlier `sha-<short>`.
+- Since 2026-12, a weekly rebuild of `main` adds `sha-<short>-<yyyymmdd>` tags for base-image
+  fixes ([Deployment](../deployment.md)); existing tags are never overwritten, except `latest`.
