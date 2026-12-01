@@ -8,7 +8,7 @@ import { TableModule } from '@openng/optimus-ui/table';
 import { PrimeTemplate } from '@openng/optimus-ui/api';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
-import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
+import { ConfirmationService, MenuItem } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { Panel } from '@openng/optimus-ui/panel';
 import { Select } from '@openng/optimus-ui/select';
@@ -147,7 +147,7 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
   );
 
   // Row expansion state for the instrumentations table
-  protected expandedRows: { [key: string]: boolean } = {};
+  protected expandedRows: Record<string, boolean> = {};
 
   // Cache of loaded docs per instrumentation (instrId → Attachment[])
   protected readonly instrDocsCache = signal<Map<string, Attachment[]>>(new Map());

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
@@ -16,9 +16,9 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class CollectionsApiService {
-  private readonly baseUrl = '/api/sheet-collections';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly baseUrl = '/api/sheet-collections';
 
   // ── Collections ───────────────────────────────────────
   find(

@@ -7,7 +7,7 @@ What runs automatically on pull requests, on `main` and on a schedule, and what 
 | Check | Where | Blocks merge |
 |---|---|---|
 | Formatting (Spotless, Palantir Java Format) + unit/`@QuarkusTest` tests incl. ArchUnit | `ci.yml` → Unit Tests | yes (required check) |
-| UI unit tests + production build (AOT templates, budgets) | `ci.yml` → UI Unit Tests | yes (required check) |
+| UI: ESLint (`eslint.config.js`: angular-eslint incl. template accessibility, typescript-eslint), unit tests, production build (AOT templates, budgets) | `ci.yml` → UI Unit Tests | yes (required check) |
 | Commit messages (Conventional Commits, `scripts/check-commit-msg.sh`) | `ci.yml` → Commit Message Lint | yes (required check) |
 | CodeQL (Java, TypeScript, Actions workflows) | GitHub default setup | new alerts of severity *error* or security *high*+ |
 | PMD (`.github/pmd/ruleset.xml`) | `pmd.yml` → code scanning | new alerts of severity *error* |

@@ -1,13 +1,13 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { EventLogEntry, EventLogFilterRequest, PaginatedResponse } from '../../model/datamodels';
 
 @Injectable({ providedIn: 'root' })
 export class EventLogsApiService {
-  private readonly baseUrl = '/api/event-logs';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly baseUrl = '/api/event-logs';
 
   find(filter: EventLogFilterRequest = {}): Observable<PaginatedResponse<EventLogEntry>> {
     let params = new HttpParams();

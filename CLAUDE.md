@@ -131,9 +131,9 @@ After implementing any backend change:
 
 After implementing any Angular UI change:
 
-1. **Run TypeScript compilation** to catch type errors:
+1. **Run TypeScript compilation and ESLint** to catch type errors and lint findings (CI fails on ESLint errors):
    ```bash
-   cd ui/src/main/webui && rtk npx tsc --noEmit
+   cd ui/src/main/webui && rtk npx tsc --noEmit && rtk npm run lint
    ```
 2. **Verify the rendered result in a real browser** using the Playwright MCP skill — do not rely on code inspection alone:
    - New features / pages → use `/angular-optimus-browser-verify`

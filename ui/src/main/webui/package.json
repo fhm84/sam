@@ -7,7 +7,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "lint": "eslint src"
   },
   "prettier": {
     "printWidth": 100,
@@ -60,11 +61,15 @@
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^5.1.1",
+    "angular-eslint": "^22.8.0",
     "autoprefixer": "^10.7.0",
+    "eslint": "^10.16.0",
     "jsdom": "^27.1.0",
     "tailwindcss": "^3.4.19",
     "typescript": "~6.0",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.0.1"
   }
 }

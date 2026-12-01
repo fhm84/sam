@@ -10,7 +10,7 @@ import { PartCountRow } from './part-count-filter';
 import { EnsemblesApiService, InstrumentsApiService, SheetsApiService } from '../../core/api';
 import { TranslationService } from '../../core/translation.service';
 import { LayoutPreferenceService } from '../../core/layout-preference.service';
-import { SheetMusic, SheetMusicSearchResult } from '../../model/datamodels';
+import { SheetMusic } from '../../model/datamodels';
 import { provideAuthStub } from '../../core/auth/auth.testing';
 
 function paginatedOf<T>(data: T[], totalCount = data.length) {

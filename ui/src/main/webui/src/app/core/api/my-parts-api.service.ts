@@ -1,13 +1,13 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { PaginatedResponse, PaginationRequest, SheetWithMyParts } from '../../model/datamodels';
 
 @Injectable({ providedIn: 'root' })
 export class MyPartsApiService {
-  private readonly baseUrl = '/api/me/parts';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly baseUrl = '/api/me/parts';
 
   find(filter: PaginationRequest = {}): Observable<PaginatedResponse<SheetWithMyParts>> {
     let params = new HttpParams();

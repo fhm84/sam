@@ -1,11 +1,12 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { CreateInstrumentation, Instrumentation } from '../../model/datamodels';
 
 @Injectable({ providedIn: 'root' })
 export class InstrumentationsApiService {
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
+
 
   private url(sheetId: string) {
     return `/api/sheets/${sheetId}/instrumentations`;

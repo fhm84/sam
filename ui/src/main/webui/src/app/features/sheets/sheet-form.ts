@@ -8,7 +8,6 @@ import { Select } from '@openng/optimus-ui/select';
 import { AutoComplete, AutoCompleteCompleteEvent } from '@openng/optimus-ui/autocomplete';
 import { Button } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
-import { Panel } from '@openng/optimus-ui/panel';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { SheetsApiService, PersonsApiService, CollectionsApiService } from '../../core/api';

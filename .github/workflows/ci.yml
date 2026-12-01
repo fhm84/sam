@@ -72,6 +72,10 @@ jobs:
         working-directory: ui/src/main/webui
         run: npm ci
 
+      - name: Lint
+        working-directory: ui/src/main/webui
+        run: npm run lint
+
       - name: Run UI unit tests
         working-directory: ui/src/main/webui
         run: npm test

@@ -58,7 +58,7 @@ export class ShareDialogComponent {
   protected readonly expiryOptions = EXPIRY_OPTIONS;
   protected selectedExpiry: ExpiryOption = DEFAULT_EXPIRY;
 
-  protected get expiryOptionLabels(): Array<{ label: string; value: ExpiryOption }> {
+  protected get expiryOptionLabels(): { label: string; value: ExpiryOption }[] {
     return this.expiryOptions.map((o) => ({ label: this.t.t(o.labelKey), value: o }));
   }
 

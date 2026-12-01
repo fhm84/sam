@@ -17,6 +17,8 @@ import { LayoutService } from '../service/layout.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
+  // Rendered on the menu's <li> elements, so the list stays valid HTML.
+  // eslint-disable-next-line @angular-eslint/component-selector
   selector: '[app-menuitem]',
   imports: [NgClass, RouterLink, RouterLinkActive, Tooltip],
   templateUrl: './app-menuitem.html',
