@@ -32,7 +32,12 @@ jobs:
       actions: read # only required for a private repository by github/codeql-action/upload-sarif to get the Action run status
     runs-on: ubuntu-latest
     steps:
+      # On a pull request, scan its head commit, not GitHub's merge commit: the branch ruleset
+      # requires code-scanning results for the commit that lands (as CodeQL's default setup
+      # uploads them), and results for refs/pull/N/merge never count, so PRs couldn't merge.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - uses: actions/setup-java@v6
         with:
@@ -83,3 +88,6 @@ jobs:
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: pmd-report.sarif
+          # Same commit as checked out above; push and schedule runs keep the defaults
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+          sha: ${{ github.event.pull_request.head.sha || github.sha }}
