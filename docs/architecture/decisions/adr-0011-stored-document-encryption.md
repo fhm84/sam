@@ -35,8 +35,9 @@ Alternatives considered:
 - **Algorithm:** Google Tink `StreamingAead` (`AES256_GCM_HKDF_1MB`). It streams, so
   memory use doesn't grow with file size. It derives a fresh key per file from a random
   salt, and authenticates the content, so tampering is detected.
-- **File format:** a short SAM magic header with a version byte, followed by the Tink
-  ciphertext. The file's **storage path is used as associated data**, so encrypted files
+- **File format:** a short SAM magic header with a version byte and the ID of the
+  encrypting key (needed to find the files under an old key when rotating), followed by the
+  Tink ciphertext. The file's **storage path is used as associated data**, so encrypted files
   cannot be swapped between documents. As a result, a file's path must never change
   after it has been written (new files get a random path that never changes, see
   [storage](../concepts/storage-and-deduplication.md#document-storage)).

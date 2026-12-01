@@ -162,7 +162,7 @@ echo 'BACKUP_AGE_RECIPIENT=age1…' >> /opt/sam/.env   # the public key; several
 sudo systemctl start sam-backup.service               # the new backup holds only *.age files
 ```
 
-The server can then write backups but not read them: whoever copies them, or takes over the server later, gets nothing out of them. **Without the private key the backups are worthless**, so keep it in two places (a second recipient, for example a second person's key, is a simple way) and prove it with a restore test. Backups made before the setting stay unencrypted until they are pruned.
+The server can then write backups but not read them: whoever copies them, or takes over the server later, gets nothing out of them. **Without the private key the backups are worthless**, so keep it in two places (a second recipient, for example a second person's key, is a simple way) and prove it with a restore test. Backups made before the setting stay unencrypted until they are pruned. To change the key, or if it may have leaked, see [Rotating the backup key](#rotating-the-backup-key).
 
 ```bash
 # one-time setup on the server (repo checked out at /opt/sam, see step 3)
@@ -246,7 +246,62 @@ SERVICE_RESULT=test bash /opt/sam/scripts/alerts/report.sh SAM_ALERT_CHECK_URL
 
 Not covered: how the internet sees the server (DNS, port forwarding, the certificate it gets served); for that, add an outside uptime check of `https://<SAM_DOMAIN>/oidc-config.json` at go-live, from any uptime monitoring service. Nothing alerts on metrics either (memory, error rates): Grafana shows them.
 
+## 7. Rotating keys and secrets
+
+Rotate a secret routinely when it expires or when someone who knew it leaves, and **at once** when it may have leaked: the server or its `.env` was exposed, or a backup together with the backup key. `.env` is part of every backup, so a leaked backup key means that every secret below has leaked as well.
+
+Most secrets follow the same steps: create the new one, put it into `/opt/sam/.env`, run `docker compose -f docker-compose.prod.yml up -d` (it recreates the containers whose settings changed), check that the feature works, then revoke the old one. A secret typed on the command line ends up in the shell history: start the command with a space (Debian's and Ubuntu's default `HISTCONTROL` then skips it) or delete the line afterwards.
+
+### Rotating the backup key
+
+**Routine:**
+
+```bash
+# On your own computer: a new key pair (prints the new public key)
+age-keygen -o sam-backup-key-new.txt
+# On the server: replace BACKUP_AGE_RECIPIENT in /opt/sam/.env with the new public key, then
+sudo systemctl start sam-backup.service
+```
+
+Check that the new backup opens with the new key ([Opening a backup by hand](#5-backups-a-second-machine-pulls-from-the-server)). Keep the old private key until the backup machine has pruned the last backup encrypted to it: restoring one of those still needs the old key.
+
+**If the private key may have leaked**, the new key only protects new backups. Every backup made before opens with the old key, wherever a copy of it lies (server, backup machine, further copies):
+
+1. Rotate as above and check the new backup.
+2. Delete the old backups, or re-encrypt them on a trusted computer (not the server). The plain data only passes through the pipe and is never written to disk:
+
+   ```bash
+   set -o pipefail
+   cd /path/to/backups/sam/<timestamp>
+   for f in *.age; do
+     age -d -i old-key.txt "$f" | age -r age1NEW… -o "$f.new" && mv "$f.new" "$f" \
+       || { echo "FAILED: $f" >&2; rm -f "$f.new"; }
+   done
+   sha256sum $(awk '{print $2}' SHA256SUMS) > SHA256SUMS.new && mv SHA256SUMS.new SHA256SUMS
+   ```
+
+3. Treat everything in the old backups as leaked. Rotate every secret in the table below, since `env` holds them all. The database dumps hold the active share links: revoke and recreate the ones still needed ([Shares](../features/shares.md)). The dumps also hold the musicians' personal data: check whether the breach must be reported to the supervisory authority (GDPR Art. 33, within 72 hours).
+
+### Other secrets
+
+| Secret | How to rotate | Note |
+|---|---|---|
+| `DB_PASS` | `docker compose -f docker-compose.prod.yml exec database psql -U sam -d sam_music` (your `DB_USER`), type `\password sam` and the new password, `\q`. Then set `DB_PASS` in `.env` and run `up -d`. | Postgres reads `POSTGRES_PASSWORD` only when it creates the database: changing `.env` alone locks `sam-server` out. |
+| `KEYCLOAK_DB_PASS` | As `DB_PASS`, on `keycloak-db` with user and database `keycloak`. | Keycloak only. |
+| `POCKET_ID_ENCRYPTION_KEY` | New key with `openssl rand -base64 32`. First `docker compose -f docker-compose.prod.yml exec pocket-id /app/pocket-id encryption-key-rotate --new-key <new key>`, **then** set it in `.env` and run `up -d`. | Order matters: Pocket ID re-encrypts its stored keys with the new key, and with only `.env` changed it can no longer read them. To restore a backup made before the rotation, take the key from that backup's `env`. |
+| Pocket ID's token signing key | `docker compose -f docker-compose.prod.yml exec pocket-id /app/pocket-id key-rotate`, then `docker compose -f docker-compose.prod.yml restart pocket-id sam-server`. | Needed when Pocket ID's data and its encryption key may both have leaked (a backup with its key, for example). All issued tokens become invalid: everyone logs in again (passkeys stay), and the `cli` fetches a new token on its next run. |
+| `SAM_OIDC_POCKET_ID_API_KEY` | See [Security](concepts/security.md#memberuser-linking-admin-ui). | Full admin rights on Pocket ID: rotate first. |
+| `sam-cli` client secret | Pocket ID: create a new client secret on the `sam-cli` OIDC client's page. Keycloak: *Clients → sam-cli → Credentials → Regenerate*, and update `KEYCLOAK_CLI_CLIENT_SECRET` in `.env` (read only on the first realm import, kept there as the record). Then update `SAM_CLI_CLIENT_SECRET` wherever the `cli` runs. | Acts as `music_librarian`. |
+| `KEYCLOAK_BACKEND_CLIENT_SECRET` | *Clients → sam-backend → Credentials → Regenerate*, set it in `.env`, `up -d`, check the member form's user search. | Keycloak only. |
+| `KEYCLOAK_ADMIN_PASSWORD` | Read only on the first start: change the admin's password in the admin console (SSH tunnel, see step 3), then update `.env`. | Keycloak only. |
+| `SMTP_PASSWORD` | Change it at the mail provider, set it in `.env`, `up -d`, send Pocket ID's test mail. | Whoever has it can send mail as that address. |
+| `OPENAI_API_KEY` | Create a new key in the OpenAI dashboard, set it in `.env`, `up -d`, classify one document, delete the old key. | Costs money when misused: set a spending limit. |
+| `GRAFANA_ADMIN_PASSWORD` | Read only on the first start: `docker compose -f docker-compose.prod.yml exec grafana grafana cli admin reset-admin-password <new>`, then update `.env`. | `monitoring` profile only. |
+| `SAM_ALERT_CHECK_URL`, `SAM_ALERT_BACKUP_URL` | Create new checks in Healthchecks, set their URLs in `.env`, delete the old checks. | Whoever has a URL can report "all fine" and hide a failure. |
+| Document encryption keyset | Planned with the encryption of stored documents ([plan, B5](../plans/storage-encryption.md)). | |
+
 ## Related
 
 - [Deployment](deployment.md) — images, Caddy edge proxy, environment variables
 - [Security](concepts/security.md) — OIDC providers, user search, API key rotation
+- [Storage encryption plan](../plans/storage-encryption.md) — the document keyset and its rotation (B5)
