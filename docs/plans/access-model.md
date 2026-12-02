@@ -112,7 +112,7 @@ count as theirs.
 
 | # | Task | Status |
 |---|------|--------|
-| 14 | [Instrument-limited setlist sharing](../roadmap.md#instrument-limited-setlist-sharing--idea): a collection share link limited to one instrument. | [#355](https://github.com/fhm84/sam/issues/355) |
+| 14 | [Instrument-limited setlist sharing](../roadmap.md#instrument-limited-setlist-sharing--done): a collection share link limited to one instrument. | [#355](https://github.com/fhm84/sam/issues/355) |
 | 15 | `SUBSTITUTE` / `GUEST` seats: parts of released sheets limited to the seat's instruments. | [#356](https://github.com/fhm84/sam/issues/356) |
 
 ## UI

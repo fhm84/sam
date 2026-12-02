@@ -30,6 +30,7 @@ import java.util.*;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -191,7 +192,9 @@ public class DocumentBundleService {
                 .toList());
     }
 
-    public StreamWriter buildZipForCollectionInstrumentations(String collectionId, AttachmentType type, Locale locale) {
+    /** The collection's parts that {@code included} accepts (e.g. a share link's instruments). */
+    public StreamWriter buildZipForCollectionInstrumentations(
+            String collectionId, AttachmentType type, Predicate<InstrumentationEntity> included, Locale locale) {
         SheetCollectionEntity collection = sheetCollectionRepository.findById(UUID.fromString(collectionId));
         if (collection == null) {
             return null;
@@ -201,6 +204,7 @@ public class DocumentBundleService {
                 .map(SheetCollectionItemEntity.class::cast)
                 .map(SheetCollectionItemEntity::getSheet)
                 .flatMap(sheet -> sheet.getInstrumentations().stream()
+                        .filter(included)
                         .sorted(INSTRUMENTATION_ORDER)
                         .flatMap(instr -> instr.getAttachments().stream()
                                 .filter(a -> type == null || type == a.getType())

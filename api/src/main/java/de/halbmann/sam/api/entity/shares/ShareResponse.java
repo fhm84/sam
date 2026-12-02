@@ -1,6 +1,7 @@
 package de.halbmann.sam.api.entity.shares;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 import lombok.Data;
 
@@ -30,6 +31,12 @@ public class ShareResponse {
 
     /** Expiry timestamp, or {@code null} if the link never expires. */
     private OffsetDateTime expiresAt;
+
+    /** For a collection link limited to some instruments: their IDs. Empty: every part. */
+    private List<String> instrumentIds;
+
+    /** The names of {@link #instrumentIds}, sorted, for display. */
+    private List<String> instrumentNames;
 
     private OffsetDateTime createdAt;
 

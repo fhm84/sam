@@ -477,6 +477,7 @@ export interface SearchResultMetrics {
 
 export interface CreateShareRequest {
     expiresAt?: Date;
+    instrumentIds?: string[];
     resourceId: string;
     resourceType: ShareType;
 }
@@ -497,6 +498,7 @@ export interface PublicShareInfo {
     expired?: boolean;
     expiresAt?: Date;
     instrumentName?: string;
+    instrumentNames?: string[];
     instrumentations?: PublicShareInstrumentationItem[];
     partLabel?: string;
     sheetTitle?: string;
@@ -517,6 +519,8 @@ export interface ShareResponse {
     creatorName?: string;
     expiresAt?: Date;
     id?: string;
+    instrumentIds?: string[];
+    instrumentNames?: string[];
     resourceId?: string;
     resourceLabel?: string;
     resourceType?: ShareType;

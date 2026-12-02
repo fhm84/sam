@@ -1372,6 +1372,11 @@
         "7days": "After 7 days",
         "30days": "After 30 days",
         "1year": "After 1 year"
+      },
+      "instruments": {
+        "label": "Only parts for",
+        "placeholder": "All parts",
+        "hint": "For a substitute, say: the link then holds only these instruments' parts."
       }
     },
     "page": {
@@ -1408,7 +1413,8 @@
       "revokeHeader": "Revoke share",
       "revokeConfirm": "This link will no longer work. Are you sure?",
       "revokeSuccess": "Share revoked",
-      "empty": "You have not created any share links yet."
+      "empty": "You have not created any share links yet.",
+      "limitedTo": "Only {{instruments}}"
     }
   },
   "myParts": {
@@ -1433,6 +1439,8 @@
     "downloadToc": "Download programme (PDF)",
     "sheetDocuments": "Sheet documents",
     "parts": "Parts",
-    "by": "by"
+    "by": "by",
+    "limitedTo": "This link holds only the parts for: {{instruments}}",
+    "noPart": "No part for it"
   }
 }

@@ -2,6 +2,7 @@ package de.halbmann.sam.api.entity.shares;
 
 import jakarta.validation.constraints.NotNull;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 import lombok.Data;
 
@@ -25,4 +26,10 @@ public class CreateShareRequest {
 
     /** Optional expiry timestamp. {@code null} means the link never expires. */
     private OffsetDateTime expiresAt;
+
+    /**
+     * Only for {@link ShareType#COLLECTION}: limits the link to these instruments' parts, e.g. a
+     * setlist's trumpet parts for a substitute. Empty or {@code null}: every part.
+     */
+    private List<String> instrumentIds;
 }

@@ -120,6 +120,12 @@
                 <p-tag [value]="t.t('collections.types.' + data.collectionType)" severity="secondary" />
               }
             </div>
+            @if (data.instrumentNames?.length) {
+              <p class="m-0 text-sm text-[var(--sam-text-secondary)]">
+                <i class="pi pi-filter text-xs mr-1"></i>
+                {{ t.t('publicShare.limitedTo').replace('{{instruments}}', data.instrumentNames!.join(', ')) }}
+              </p>
+            }
             <p-button
               icon="pi pi-file-pdf"
               [label]="'publicShare.downloadToc' | translate"
@@ -157,7 +163,7 @@
                       }
                     </div>
                   </div>
-                  @if (sheet.instrumentations && sheet.instrumentations.length > 0) {
+                  @if (hasDownloads(sheet)) {
                     <div class="ml-7 flex flex-col gap-1">
                       @for (instr of sheet.instrumentations; track instr.id) {
                         @if (instr.hasAttachments) {
@@ -175,6 +181,10 @@
                         }
                       }
                     </div>
+                  } @else if (data.instrumentNames?.length) {
+                    <span class="ml-7 text-sm text-[var(--sam-text-muted)]">
+                      {{ 'publicShare.noPart' | translate }}
+                    </span>
                   }
                 </div>
               }

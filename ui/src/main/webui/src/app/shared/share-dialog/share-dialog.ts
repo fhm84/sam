@@ -6,16 +6,21 @@ import {
   output,
   signal,
   DestroyRef,
+  effect,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { InputText } from '@openng/optimus-ui/inputtext';
+import { MultiSelect } from '@openng/optimus-ui/multiselect';
 import { Select } from '@openng/optimus-ui/select';
 import { TranslatePipe } from '../pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { SharesApiService } from '../../core/api/shares-api.service';
-import { ShareResponse, ShareType } from '../../model/datamodels';
+import { InstrumentsApiService } from '../../core/api/instruments-api.service';
+import { Instrument, ShareResponse, ShareType } from '../../model/datamodels';
+import { FETCH_ALL_SIZE } from '../constants';
+import { instrumentLabel } from '../utils/format.utils';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 interface ExpiryOption {
@@ -35,7 +40,7 @@ const DEFAULT_EXPIRY = EXPIRY_OPTIONS[1];
 
 @Component({
   selector: 'app-share-dialog',
-  imports: [Dialog, Button, InputText, Select, FormsModule, TranslatePipe],
+  imports: [Dialog, Button, InputText, MultiSelect, Select, FormsModule, TranslatePipe],
   templateUrl: './share-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -44,6 +49,7 @@ export class ShareDialogComponent {
 
   protected readonly t = inject(TranslationService);
   private readonly sharesApi = inject(SharesApiService);
+  private readonly instrumentsApi = inject(InstrumentsApiService);
 
   readonly resourceType = input.required<ShareType>();
   readonly resourceId = input.required<string>();
@@ -58,6 +64,32 @@ export class ShareDialogComponent {
   protected readonly expiryOptions = EXPIRY_OPTIONS;
   protected selectedExpiry: ExpiryOption = DEFAULT_EXPIRY;
 
+  /** A collection link can be limited to some instruments' parts, e.g. for a substitute. */
+  protected readonly instruments = signal<{ label: string; value: string }[] | null>(null);
+  protected selectedInstrumentIds: string[] = [];
+
+  constructor() {
+    effect(() => {
+      if (this.visible() && this.resourceType() === 'COLLECTION' && this.instruments() === null) {
+        this.loadInstruments();
+      }
+    });
+  }
+
+  private loadInstruments(): void {
+    this.instruments.set([]);
+    this.instrumentsApi
+      .find({ size: FETCH_ALL_SIZE })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (page) =>
+          this.instruments.set(
+            (page.data ?? []).map((i: Instrument) => ({ label: instrumentLabel(i), value: i.id! })),
+          ),
+        error: () => this.instruments.set(null),
+      });
+  }
+
   protected get expiryOptionLabels(): { label: string; value: ExpiryOption }[] {
     return this.expiryOptions.map((o) => ({ label: this.t.t(o.labelKey), value: o }));
   }
@@ -68,6 +100,7 @@ export class ShareDialogComponent {
       this.share.set(null);
       this.copied.set(false);
       this.selectedExpiry = DEFAULT_EXPIRY;
+      this.selectedInstrumentIds = [];
     }
     this.visibleChange.emit(visible);
   }
@@ -75,8 +108,9 @@ export class ShareDialogComponent {
   protected createLink(): void {
     this.phase.set('creating');
     const expiresAt = this.selectedExpiry.days != null ? this.computeExpiresAt(this.selectedExpiry.days) : undefined;
+    const instrumentIds = this.resourceType() === 'COLLECTION' ? this.selectedInstrumentIds : [];
     this.sharesApi
-      .create({ resourceType: this.resourceType(), resourceId: this.resourceId(), expiresAt })
+      .create({ resourceType: this.resourceType(), resourceId: this.resourceId(), expiresAt, instrumentIds })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (s) => {

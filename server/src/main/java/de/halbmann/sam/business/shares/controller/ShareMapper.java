@@ -13,5 +13,7 @@ public interface ShareMapper {
     @Mapping(target = "revoked", expression = "java(entity.isRevoked())")
     @Mapping(target = "resourceLabel", ignore = true)
     @Mapping(target = "creatorName", ignore = true)
+    @Mapping(target = "instrumentIds", ignore = true)
+    @Mapping(target = "instrumentNames", ignore = true)
     ShareResponse toDto(ShareEntity entity);
 }

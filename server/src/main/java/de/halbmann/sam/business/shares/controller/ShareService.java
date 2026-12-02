@@ -7,7 +7,9 @@ import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionItemEntity;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
+import de.halbmann.sam.business.documents.controller.DownloadNames;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
+import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
 import de.halbmann.sam.business.shares.boundary.ShareRepository;
@@ -23,12 +25,15 @@ import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -64,28 +69,83 @@ public class ShareService {
     @Inject
     MemberRepository memberRepository;
 
+    @Inject
+    InstrumentRepository instrumentRepository;
+
     @Transactional
     public ShareResponse create(CreateShareRequest request, String creatorUserId) {
         if (request == null || request.getResourceType() == null || request.getResourceId() == null) {
             throw new ValidationException("resourceType and resourceId are required");
         }
         requireResourceExists(request.getResourceType(), request.getResourceId());
+        Set<String> instrumentIds = requireInstruments(request);
 
         ShareEntity entity = new ShareEntity();
         entity.setCreatorUserId(creatorUserId);
         entity.setResourceType(request.getResourceType());
         entity.setResourceId(request.getResourceId());
         entity.setExpiresAt(request.getExpiresAt());
+        entity.setInstrumentIds(instrumentIds);
         shareRepository.persistAndFlush(entity);
 
+        Map<String, Object> details = instrumentIds.isEmpty()
+                ? Map.of("shareId", entity.getId().toString())
+                : Map.of(
+                        "shareId",
+                        entity.getId().toString(),
+                        "instrumentIds",
+                        instrumentIds.stream().sorted().toList());
         eventLogService.log(
                 EventType.SHARE_CREATED,
                 request.getResourceType().name().toLowerCase(Locale.ROOT),
                 request.getResourceId(),
-                Map.of("shareId", entity.getId().toString()),
+                details,
                 entity.getId());
 
-        return shareMapper.toDto(entity);
+        return toDto(entity);
+    }
+
+    /** The instruments a collection link is limited to; each must exist. Other links can't be limited. */
+    private Set<String> requireInstruments(CreateShareRequest request) {
+        List<String> ids = request.getInstrumentIds();
+        if (ids == null || ids.isEmpty()) {
+            return new HashSet<>();
+        }
+        if (request.getResourceType() != ShareType.COLLECTION) {
+            throw new ValidationException("Only collection links can be limited to instruments");
+        }
+        Set<String> instrumentIds = new HashSet<>();
+        for (String id : ids) {
+            if (id == null || id.isBlank()) {
+                throw new ValidationException("instrumentIds must not contain blank IDs");
+            }
+            if (instrumentRepository.findByIdOptional(id).isEmpty()) {
+                throw new EntityNotFoundException("instrument", id);
+            }
+            instrumentIds.add(id);
+        }
+        return instrumentIds;
+    }
+
+    private ShareResponse toDto(ShareEntity entity) {
+        ShareResponse dto = shareMapper.toDto(entity);
+        dto.setInstrumentIds(entity.getInstrumentIds().stream().sorted().toList());
+        dto.setInstrumentNames(instrumentNames(entity.getInstrumentIds()));
+        return dto;
+    }
+
+    /** The instruments a link is limited to as the UI labels them, sorted; {@code null} for none. */
+    private List<String> instrumentNames(Collection<String> instrumentIds) {
+        if (instrumentIds.isEmpty()) {
+            return null;
+        }
+        return instrumentIds.stream()
+                .map(id -> instrumentRepository
+                        .findByIdOptional(id)
+                        .map(DownloadNames::instrumentLabel)
+                        .orElse(id))
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
     }
 
     private void requireResourceExists(ShareType type, UUID id) {
@@ -144,7 +204,7 @@ public class ShareService {
     public PaginatedResponse<ShareResponse> listByCreator(String userId) {
         return page(shareRepository.findByCreator(userId).stream()
                 .map(entity -> {
-                    ShareResponse dto = shareMapper.toDto(entity);
+                    ShareResponse dto = toDto(entity);
                     dto.setResourceLabel(resolveResourceLabel(entity));
                     return dto;
                 })
@@ -155,7 +215,7 @@ public class ShareService {
     public PaginatedResponse<ShareResponse> listAll() {
         return page(shareRepository.findAllNewestFirst().stream()
                 .map(entity -> {
-                    ShareResponse dto = shareMapper.toDto(entity);
+                    ShareResponse dto = toDto(entity);
                     dto.setResourceLabel(resolveResourceLabel(entity));
                     dto.setCreatorName(resolveCreatorName(entity.getCreatorUserId()));
                     return dto;
@@ -229,7 +289,7 @@ public class ShareService {
         if (share.getResourceType() == ShareType.INSTRUMENTATION) {
             buildInstrumentationInfo(share.getResourceId(), info);
         } else if (share.getResourceType() == ShareType.COLLECTION) {
-            buildCollectionInfo(share.getResourceId(), info);
+            buildCollectionInfo(share, info);
         } else if (share.getResourceType() == ShareType.SHEET) {
             buildSheetInfo(share.getResourceId(), info);
         }
@@ -269,32 +329,46 @@ public class ShareService {
         info.setAttachments(attachmentLinkService.loadAttachmentsByInstrumentation(instrumentationId.toString()));
     }
 
-    private void buildCollectionInfo(UUID collectionId, PublicShareInfo info) {
-        SheetCollectionEntity collection = collectionRepository.findById(collectionId);
+    /**
+     * The collection's pieces in programme order. A link limited to some instruments lists only
+     * their parts, but every piece: the guest sees where their instrument has nothing to play.
+     */
+    private void buildCollectionInfo(ShareEntity share, PublicShareInfo info) {
+        SheetCollectionEntity collection = collectionRepository.findById(share.getResourceId());
         if (collection == null) {
             return;
         }
         info.setCollectionName(collection.getName());
         info.setCollectionType(collection.getType());
+        info.setInstrumentNames(instrumentNames(share.getInstrumentIds()));
         List<PublicShareCollectionItem> sheetItems = collection.getItems().stream()
                 .filter(SheetCollectionItemEntity.class::isInstance)
                 .map(SheetCollectionItemEntity.class::cast)
                 .map(SheetCollectionItemEntity::getSheet)
-                .map(this::toCollectionItem)
+                .map(sheet -> toCollectionItem(sheet, share))
                 .toList();
         info.setSheets(sheetItems);
     }
 
-    private PublicShareCollectionItem toCollectionItem(SheetMusicEntity sheet) {
+    private PublicShareCollectionItem toCollectionItem(SheetMusicEntity sheet, ShareEntity share) {
         PublicShareCollectionItem item = new PublicShareCollectionItem();
         item.setSheetId(sheet.getId());
         item.setTitle(sheet.getTitle());
         item.setSubtitle(sheet.getSubtitle());
         item.setComposerName(sheet.getComposer() != null ? sheet.getComposer().getName() : null);
         item.setInstrumentations(sheet.getInstrumentations().stream()
+                .filter(instr -> covers(share, instr))
                 .map(this::toInstrumentationItem)
                 .toList());
         return item;
+    }
+
+    /** Whether the link covers the part: a link limited to instruments covers only theirs. */
+    public static boolean covers(ShareEntity share, InstrumentationEntity instrumentation) {
+        return share.coversInstrument(
+                instrumentation.getInstrument() != null
+                        ? instrumentation.getInstrument().getId()
+                        : null);
     }
 
     private PublicShareInstrumentationItem toInstrumentationItem(InstrumentationEntity instr) {
@@ -354,21 +428,21 @@ public class ShareService {
     }
 
     /**
-     * Returns true if the instrumentation belongs to any sheet in the collection, false otherwise.
-     * Throws 404 if the collection itself does not exist.
+     * Returns true if the instrumentation belongs to any sheet in the shared collection and the link
+     * covers its instrument, false otherwise. Throws 404 if the collection itself does not exist.
      */
     @Transactional
-    public boolean isInstrumentationInCollection(UUID collectionId, UUID instrumentationId) {
-        SheetCollectionEntity collection = collectionRepository.findById(collectionId);
+    public boolean isInstrumentationInCollection(ShareEntity share, UUID instrumentationId) {
+        SheetCollectionEntity collection = collectionRepository.findById(share.getResourceId());
         if (collection == null) {
-            throw new EntityNotFoundException("collection", collectionId);
+            throw new EntityNotFoundException("collection", share.getResourceId());
         }
         return collection.getItems().stream()
                 .filter(SheetCollectionItemEntity.class::isInstance)
                 .map(SheetCollectionItemEntity.class::cast)
                 .map(SheetCollectionItemEntity::getSheet)
                 .flatMap(s -> s.getInstrumentations().stream())
-                .anyMatch(i -> i.getId().equals(instrumentationId));
+                .anyMatch(i -> i.getId().equals(instrumentationId) && covers(share, i));
     }
 
     /** Logs a SHARE_ACCESSED event for download tracking. */

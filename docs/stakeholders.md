@@ -535,6 +535,8 @@ or collection
 2. Picks the resource type (`SHEET_INSTRUMENTATION` or `COLLECTION`) and the specific
    resource.
 3. Picks how long the link lasts: 30 days unless changed (7 days, 1 year or never).
+   For a collection, optionally limits it to some instruments' parts (e.g. for a
+   substitute, see [Shares](features/shares.md#instrument-limited-collection-links)).
 4. Saves. SAM generates a token and shows the public URL — *copy link* puts it on the
    clipboard for sharing via WhatsApp, email, etc.
 5. Can *revoke* the link at any time from the *Shares* list, immediately invalidating it.

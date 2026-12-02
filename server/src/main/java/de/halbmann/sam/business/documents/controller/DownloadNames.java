@@ -3,6 +3,7 @@ package de.halbmann.sam.business.documents.controller;
 import de.halbmann.sam.api.entity.documents.AttachmentType;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
+import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
@@ -105,15 +106,17 @@ public class DownloadNames {
      * don't end up with the same name.
      */
     public static String instrumentLabel(InstrumentationEntity instrumentation) {
-        var instrument = instrumentation.getInstrument();
+        String label = instrumentLabel(instrumentation.getInstrument());
+        String part = instrumentation.getPartLabel();
+        return part != null && !part.isBlank() ? label + " " + part : label;
+    }
+
+    /** The instrument as the UI shows it: display name (else name), the transposition in brackets. */
+    public static String instrumentLabel(InstrumentEntity instrument) {
         String label = Optional.ofNullable(instrument.getDisplayName())
                 .filter(n -> !n.isBlank())
                 .orElse(instrument.getName());
-        if (instrument.getTransposition() != null) {
-            label += " (" + instrument.getTransposition() + ")";
-        }
-        String part = instrumentation.getPartLabel();
-        return part != null && !part.isBlank() ? label + " " + part : label;
+        return instrument.getTransposition() != null ? label + " (" + instrument.getTransposition() + ")" : label;
     }
 
     /**

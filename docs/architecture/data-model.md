@@ -67,7 +67,7 @@ entities.
 | `ensemble_voices` | UUID | ensemble (FK), label, weight, required |
 | `voice_options` | UUID | voice (FK), instrument (FK), type, factor |
 | `ensemble_memberships` | UUID | member (FK), ensemble (FK), voice (FK, nullable), instrument (FK, nullable), **role** (MEMBER/GUEST/SUBSTITUTE/CONDUCTOR) — one row (seat) per member per voice per ensemble; a member's voice seats in one ensemble share the role, driving "My Parts" personalisation |
-| `shares` | UUID | creatorUserId, resourceType, resourceId, expiresAt, revokedAt, createdAt |
+| `shares` | UUID | creatorUserId, resourceType, resourceId, expiresAt, revokedAt, createdAt; `share_instruments` (shareId, instrumentId FK) limits a collection link to some instruments' parts |
 | `event_log` | UUID | occurredAt, userId, username, eventType, entityType, entityId, metadata (JSONB), shareTokenId |
 | `classifications` | UUID | attachment (FK, unique), status — AI classification request for an uploaded document not yet linked to a sheet |
 | `user_favorites` | (userId, sheetId) | userId (OIDC subject), sheetId (FK → sheets, ON DELETE CASCADE), created — each login's personal favourites ([ADR-0021](decisions/adr-0021-access-model.md)) |

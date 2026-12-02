@@ -99,7 +99,7 @@ public class PublicShareResourceImpl implements PublicShareResource {
         } else if (share.getResourceType() == ShareType.COLLECTION) {
             AttachmentType effectiveType = type != null ? type : AttachmentType.PART;
             shareService.logAccess(share.getId(), "collection", share.getResourceId());
-            return buildCollectionAllResponse(share.getResourceId(), effectiveType);
+            return buildCollectionAllResponse(share, effectiveType);
         }
         return Response.status(Response.Status.NOT_FOUND).build();
     }
@@ -124,7 +124,7 @@ public class PublicShareResourceImpl implements PublicShareResource {
     public Response downloadPart(UUID token, UUID instrumentationId) {
         ShareEntity share = shareService.validateShare(token);
         if (share.getResourceType() == ShareType.COLLECTION) {
-            if (!shareService.isInstrumentationInCollection(share.getResourceId(), instrumentationId)) {
+            if (!shareService.isInstrumentationInCollection(share, instrumentationId)) {
                 throw new ForbiddenException();
             }
         } else if (share.getResourceType() == ShareType.SHEET) {
@@ -188,9 +188,10 @@ public class PublicShareResourceImpl implements PublicShareResource {
                 .build();
     }
 
-    private Response buildCollectionAllResponse(UUID collectionId, AttachmentType type) {
-        StreamWriter zip =
-                documentBundleService.buildZipForCollectionInstrumentations(collectionId.toString(), type, locale());
+    private Response buildCollectionAllResponse(ShareEntity share, AttachmentType type) {
+        UUID collectionId = share.getResourceId();
+        StreamWriter zip = documentBundleService.buildZipForCollectionInstrumentations(
+                collectionId.toString(), type, instr -> ShareService.covers(share, instr), locale());
         if (zip == null) {
             return Response.noContent().build();
         }

@@ -54,6 +54,12 @@ public class PublicShareInfo {
     /** Ordered list of sheet entries in the collection, each with their downloadable parts. */
     private List<PublicShareCollectionItem> sheets;
 
+    /**
+     * The instruments a collection link is limited to, by name; {@code null} when it covers every
+     * part. {@link #sheets} then lists only those instruments' parts.
+     */
+    private List<String> instrumentNames;
+
     // --- SHEET fields ---
 
     /**
