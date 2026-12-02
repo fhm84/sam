@@ -7,6 +7,7 @@ import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -95,6 +96,24 @@ public class AccessContext {
             fullArchiveAccess = hasActiveSeat() && memberRepository.hasFullArchiveAccess(userId());
         }
         return fullArchiveAccess;
+    }
+
+    /**
+     * A substitute or guest: active seats, all of them {@code SUBSTITUTE} or {@code GUEST}. They read
+     * only their own instruments' parts (ADR-0021); a member who also stands in elsewhere doesn't.
+     */
+    public boolean isOnlySubstitute() {
+        return hasActiveSeat()
+                && seats().stream()
+                        .allMatch(seat -> seat.role() == EnsembleRole.SUBSTITUTE || seat.role() == EnsembleRole.GUEST);
+    }
+
+    /** The instruments of the caller's active seats. */
+    public Set<String> seatInstrumentIds() {
+        return seats().stream()
+                .map(Seat::instrumentId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     /**

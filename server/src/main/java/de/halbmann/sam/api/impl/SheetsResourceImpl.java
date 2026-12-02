@@ -19,6 +19,7 @@ import de.halbmann.sam.business.sheets.controller.SheetExportService;
 import de.halbmann.sam.business.sheets.controller.SheetService;
 import de.halbmann.sam.enrichment.controller.SheetEnrichmentService;
 import de.halbmann.sam.security.Roles;
+import de.halbmann.sam.security.SheetAccessPolicy;
 import io.quarkus.security.Authenticated;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.RequestScoped;
@@ -44,6 +45,9 @@ public class SheetsResourceImpl implements SheetsResource {
 
     @Inject
     FavoriteService favoriteService;
+
+    @Inject
+    SheetAccessPolicy sheetAccessPolicy;
 
     @Inject
     CoverageEvaluationService coverageEvaluationService;
@@ -79,6 +83,7 @@ public class SheetsResourceImpl implements SheetsResource {
         sheetService.requireReadable(sheetId);
         SheetMusic sheet = sheetService.getSheet(sheetId);
         favoriteService.mark(List.of(sheet));
+        sheetAccessPolicy.limitParts(List.of(sheet));
         return sheet;
     }
 

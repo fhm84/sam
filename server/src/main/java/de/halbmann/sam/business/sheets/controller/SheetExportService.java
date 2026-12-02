@@ -11,6 +11,7 @@ import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.StreamWriter;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.shared.controller.FilenameUtils;
+import de.halbmann.sam.security.SheetAccessPolicy;
 import de.halbmann.storage.api.FileSystemWrapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -23,6 +24,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -48,10 +51,14 @@ public class SheetExportService {
     @Inject
     FavoriteService favoriteService;
 
+    @Inject
+    SheetAccessPolicy sheetAccessPolicy;
+
     /** The sheet as the caller sees it, their own favourite flag included. */
     private SheetMusic sheet(final String sheetId) {
         SheetMusic sheet = sheetService.getSheet(sheetId);
         favoriteService.mark(List.of(sheet));
+        sheetAccessPolicy.limitParts(List.of(sheet));
         return sheet;
     }
 
@@ -251,11 +258,15 @@ public class SheetExportService {
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
+    /** The sheet's and its parts' files the caller reads (substitutes and guests: their parts). */
     private List<AttachmentEntity> collectSheetAttachments(String sheetId) {
         List<AttachmentEntity> all = new ArrayList<>();
         all.addAll(attachmentLinkService.loadAttachmentEntitiesBySheet(sheetId, null));
         all.addAll(attachmentLinkService.loadAttachmentEntitiesBySheetInstrumentations(sheetId, null));
-        return all;
+        Predicate<UUID> readable = sheetService.readableAttachmentsOf(sheetId);
+        return all.stream()
+                .filter(attachment -> readable.test(attachment.getId()))
+                .toList();
     }
 
     /**

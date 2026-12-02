@@ -23,6 +23,7 @@ import de.halbmann.sam.business.shared.event.ResourcesDeleted;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
+import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.PartCountFilter;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.core.entity.PaginatedEntities;
@@ -34,6 +35,7 @@ import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.*;
+import java.util.function.Predicate;
 
 @ApplicationScoped
 @Transactional
@@ -142,6 +144,7 @@ public class SheetService {
             attachCoverage(response, filterRequest.getEnsemble());
         }
         favoriteService.mark(response.getData());
+        sheetAccessPolicy.limitParts(response.getData());
 
         return response;
     }
@@ -198,6 +201,7 @@ public class SheetService {
             attachCoverage(all, ensembleId);
         }
         favoriteService.mark(all);
+        sheetAccessPolicy.limitParts(all);
 
         return new ExploreShelves(
                 quickFillers, bigFinishes, recentlyAdded, crowdPleasers, hiddenGems, needsAttention, tagCloud);
@@ -217,6 +221,7 @@ public class SheetService {
                 attachCoverage(List.of(result), ensembleId);
             }
             favoriteService.mark(List.of(result));
+            sheetAccessPolicy.limitParts(List.of(result));
         });
         return pick;
     }
@@ -302,18 +307,48 @@ public class SheetService {
 
     /**
      * Whether the caller may read this attachment as far as sheets go (ADR-0021): empty when it
-     * belongs to no sheet or part, otherwise whether that sheet is readable.
+     * belongs to no sheet or part, otherwise whether that sheet is readable and, for substitutes
+     * and guests, the part is theirs or the sheet's document not the full score.
      */
     public Optional<Boolean> mayReadSheetAttachment(final UUID attachmentId) {
-        Optional<UUID> sheet = instrumentationRepository
-                .findByAttachment(attachmentId)
-                .map(instrumentation -> instrumentation.getSheet().getId())
-                .or(() -> sheetRepository.findByAttachment(attachmentId).map(SheetMusicEntity::getId));
-        if (sheet.isEmpty()) {
-            return Optional.empty();
-        }
         SheetReader reader = sheetAccessPolicy.reader();
-        return Optional.of(reader.wholeArchive() || sheetRepository.isReadable(sheet.get(), reader));
+        Optional<InstrumentationEntity> part = instrumentationRepository.findByAttachment(attachmentId);
+        if (part.isPresent()) {
+            return Optional.of(readable(part.get().getSheet().getId(), reader) && reader.readsPart(part.get()));
+        }
+        return sheetRepository
+                .findByAttachment(attachmentId)
+                .map(sheet -> readable(sheet.getId(), reader)
+                        && sheet.getAttachments().stream()
+                                .anyMatch(document -> document.getId().equals(attachmentId)
+                                        && reader.readsSheetDocument(document.getType())));
+    }
+
+    private boolean readable(final UUID sheetId, final SheetReader reader) {
+        return reader.wholeArchive() || sheetRepository.isReadable(sheetId, reader);
+    }
+
+    /**
+     * Which of the sheet's attachments (its own and its parts') the caller reads, for a sheet they
+     * may read: all of them, or for substitutes and guests their parts' and the sheet's documents
+     * other than the full score.
+     */
+    public Predicate<UUID> readableAttachmentsOf(final String sheetId) {
+        SheetReader reader = sheetAccessPolicy.reader();
+        if (reader.readsAllParts()) {
+            return attachmentId -> true;
+        }
+        Set<UUID> readable = new HashSet<>();
+        sheetRepository.findByIdOptional(UUID.fromString(sheetId)).ifPresent(sheet -> {
+            sheet.getAttachments().stream()
+                    .filter(document -> reader.readsSheetDocument(document.getType()))
+                    .forEach(document -> readable.add(document.getId()));
+            sheet.getInstrumentations().stream()
+                    .filter(reader::readsPart)
+                    .flatMap(part -> part.getAttachments().stream())
+                    .forEach(document -> readable.add(document.getId()));
+        });
+        return readable::contains;
     }
 
     /** Whether the caller reads the whole archive (everyone, while released-only reading is off). */

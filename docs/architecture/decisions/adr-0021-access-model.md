@@ -27,8 +27,9 @@ seeing the rest.
   - a "full archive" flag on the member profile: reads the whole archive (music only);
   - a `CONDUCTOR` seat in X: reads the whole archive; writes and shares X's collections, uses
     the AI assistant for them, recomputes X's coverage;
-  - a `SUBSTITUTE` / `GUEST` seat, with an end date: released collections, own instrument's
-    parts only;
+  - only `SUBSTITUTE` / `GUEST` seats, with an end date: released collections, own
+    instruments' parts only (no stand-in parts), and the sheets' documents except the full
+    score (decided 2026-12-02);
   - no active seat: their own data only.
 - **Collections are the only way to release music.** A sheet is readable for a member when
   it is in a collection released to one of their ensembles. Trying out new sheets uses a
