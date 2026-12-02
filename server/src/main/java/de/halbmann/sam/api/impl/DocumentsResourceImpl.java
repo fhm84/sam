@@ -46,6 +46,7 @@ import java.nio.file.Files;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.Optional;
+import java.util.function.Predicate;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.event.Level;
 
@@ -119,7 +120,10 @@ public class DocumentsResourceImpl implements DocumentsResource {
         if (instrumentationId != null) {
             attachments = attachmentLinkService.loadAttachmentsByInstrumentation(instrumentationId);
         } else if (sheetId != null) {
-            attachments = attachmentLinkService.loadAttachmentsBySheet(sheetId);
+            Predicate<UUID> readable = sheetService.readableAttachmentsOf(sheetId);
+            attachments = attachmentLinkService.loadAttachmentsBySheet(sheetId).stream()
+                    .filter(attachment -> readable.test(attachment.getId()))
+                    .toList();
         } else {
             attachments = new ArrayList<>();
         }
@@ -160,7 +164,10 @@ public class DocumentsResourceImpl implements DocumentsResource {
                     ? downloadNames.forBundle(instr.getSheet(), instr, null, locale())
                     : "instrumentation-" + instrumentationId;
         } else if (sheetId != null) {
-            entries = documentBundleService.buildMergeEntriesForSheet(sheetId, type, includeInstrumentations);
+            Predicate<UUID> readable = sheetService.readableAttachmentsOf(sheetId);
+            entries = documentBundleService.buildMergeEntriesForSheet(sheetId, type, includeInstrumentations).stream()
+                    .filter(entry -> readable.test(entry.attachment().getId()))
+                    .toList();
             SheetMusicEntity sheet = sheetRepository.findById(UUID.fromString(sheetId));
             zipName = sheet != null ? downloadNames.forBundle(sheet, null, type, locale()) : "sheet-" + sheetId;
         } else {
@@ -244,7 +251,12 @@ public class DocumentsResourceImpl implements DocumentsResource {
         if (instrumentationId != null) {
             attachment = attachmentLinkService.loadAttachmentByInstrumentation(instrumentationId, docIdentifier);
         } else if (sheetId != null) {
-            attachment = attachmentLinkService.loadAttachmentBySheet(sheetId, docIdentifier);
+            // Substitutes and guests don't read the full score (ADR-0021): as if it didn't exist
+            attachment = parseUuid(docIdentifier)
+                            .filter(sheetService.readableAttachmentsOf(sheetId))
+                            .isPresent()
+                    ? attachmentLinkService.loadAttachmentBySheet(sheetId, docIdentifier)
+                    : null;
         } else {
             attachment = loadTopLevel(UUID.fromString(docIdentifier));
         }
@@ -380,6 +392,14 @@ public class DocumentsResourceImpl implements DocumentsResource {
             documentStore.deleteIfUnlinked(UUID.fromString(docIdentifier));
         } else {
             attachmentLinkService.deleteAttachmentOf(sheetId, instrumentationId, docIdentifier);
+        }
+    }
+
+    private static Optional<UUID> parseUuid(String value) {
+        try {
+            return Optional.of(UUID.fromString(value));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
         }
     }
 

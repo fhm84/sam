@@ -8,6 +8,7 @@ import de.halbmann.sam.api.entity.sheets.SheetWithMyParts;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleMembershipRepository;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.members.entity.MemberEntity;
+import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.controller.FavoriteService;
 import de.halbmann.sam.business.sheets.controller.InstrumentationMapper;
@@ -66,23 +67,27 @@ public class MyPartsService {
             return emptyResponse(filter);
         }
 
-        PaginatedEntities<SheetMusicEntity> result = sheetRepository.findSheetsForInstruments(
-                instrumentIds, sheetAccessPolicy.reader(), filter.getPage(), filter.getSize());
+        SheetReader reader = sheetAccessPolicy.reader();
+        PaginatedEntities<SheetMusicEntity> result =
+                sheetRepository.findSheetsForInstruments(instrumentIds, reader, filter.getPage(), filter.getSize());
 
         Set<String> instrumentIdSet = new HashSet<>(instrumentIds);
         List<SheetWithMyParts> items = result.data().stream()
                 .map(sheet -> {
                     SheetMusic sheetDto = sheetMusicMapper.toDto(sheet);
+                    // Substitutes and guests: only parts of their active seats' instruments
                     List<Instrumentation> myInstrs = sheet.getInstrumentations().stream()
                             .filter(i -> i.getInstrument() != null
                                     && instrumentIdSet.contains(
                                             i.getInstrument().getId()))
+                            .filter(reader::readsPart)
                             .map(instrumentationMapper::toDto)
                             .toList();
                     return new SheetWithMyParts(sheetDto, myInstrs);
                 })
                 .toList();
         favoriteService.mark(items);
+        sheetAccessPolicy.limitParts(items);
 
         PaginatedResponse<SheetWithMyParts> response = new PaginatedResponse<>();
         response.setData(items);

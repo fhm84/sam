@@ -1,10 +1,12 @@
 package de.halbmann.sam.security;
 
+import de.halbmann.sam.api.entity.sheets.SheetMusic;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import io.quarkus.arc.Arc;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.LocalDate;
+import java.util.Collection;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -48,6 +50,20 @@ public class SheetAccessPolicy {
         if (access.readsWholeArchive()) {
             return SheetReader.WHOLE_ARCHIVE;
         }
+        if (access.isOnlySubstitute()) {
+            return SheetReader.releasedTo(access.ensembleIds(), LocalDate.now(), access.seatInstrumentIds());
+        }
         return SheetReader.releasedTo(access.ensembleIds(), LocalDate.now());
+    }
+
+    /** Leaves out of each sheet the parts and documents the caller doesn't read (substitutes, guests). */
+    public void limitParts(final Collection<? extends SheetMusic> sheets) {
+        if (!releasedOnly
+                || sheets.isEmpty()
+                || !Arc.container().requestContext().isActive()) {
+            return;
+        }
+        SheetReader reader = reader();
+        sheets.forEach(reader::limit);
     }
 }

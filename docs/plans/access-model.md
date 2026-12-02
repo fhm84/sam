@@ -66,14 +66,14 @@ count as theirs.
   tenor horn player).
 - On the roadmap's Now list (2026-11-29): without it, every login reads the whole archive
   at go-live.
+- Substitutes and guests with a login (only `SUBSTITUTE` / `GUEST` seats) read their seats'
+  instruments' parts only, not the stand-in parts their voice allows: the librarian adds an
+  instrument to the seat when they need one. Of a sheet's own documents they read all but the
+  full score, which shows every other part. A member who also stands in elsewhere reads every
+  part (2026-12-02).
 - Released-only reading is behind a switch, `sam.access.released-only`
   (`SAM_ACCESS_RELEASED_ONLY`, off by default): the code can ship task by task, and the
   switch goes on once the repertoire and trial collections are set up.
-
-## Open questions
-
-- Long-term substitutes with a login: own instrument only, or also the stand-in parts their
-  voice allows?
 
 ## Groundwork (no change in behaviour)
 

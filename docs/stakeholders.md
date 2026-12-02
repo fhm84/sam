@@ -766,7 +766,7 @@ are the only way to release music to members.
 | Conductor | S2 | `CONDUCTOR` seat in ensemble X | full archive, coverage | X's collections and their share links, AI assistant, X's coverage |
 | Member with full archive access | S3a (board, section leaders) | flag on the member profile + active seat | full archive (music only) | personal favourites |
 | Member | S3a | active `MEMBER` seat in X | collections released to X, their sheets with all parts; own instruments highlighted | personal favourites |
-| Substitute with a login | S3a/S3b | `SUBSTITUTE` / `GUEST` seat with an end date | released collections, own instrument's parts | — |
+| Substitute with a login | S3a/S3b | only `SUBSTITUTE` / `GUEST` seats, with an end date | released collections, own instruments' parts, the sheets' documents except the full score | — |
 | Login without an active seat | — | provider login only | own data | — |
 | Guest | S5, S3b | share link (instrument-limited for substitutes) | the shared resource | — |
 
