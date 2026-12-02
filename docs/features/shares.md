@@ -13,6 +13,7 @@ A share token links one authenticated creator to one target resource (a single i
 | Resource type | Enum (`ShareType`) | `INSTRUMENTATION` · `SHEET` · `COLLECTION` |
 | Resource ID | UUID | The specific resource being shared |
 | Expires at | DateTime | Optional; `null` = no expiry |
+| Instruments | Instrument IDs | Collection links only; empty = every part (see below) |
 | Revoked at | DateTime | Set on revocation; `null` = active |
 
 ## Share management (authenticated)
@@ -27,6 +28,23 @@ revoke any of them, so a leaked link, or one of someone who has left, can be shu
 
 The share dialog suggests an expiry of 30 days; *7 days*, *1 year* and *never* are the other
 choices.
+
+### Instrument-limited collection links
+
+A collection link can be limited to one or more instruments (*Only parts for* in the share
+dialog; `instrumentIds` in `CreateShareRequest`), e.g. a setlist's trumpet parts for a
+substitute, who then sees nothing of the other sections. Several instruments cover doublers
+(flute and piccolo) or stand-in parts. The limit:
+
+- lists only those instruments' parts on the guest page, but every piece, with *No part for
+  it* where the instrument has nothing to play; the page names the instruments;
+- applies to the ZIP (`/download`) and to single parts (`/download/{instrumentationId}`,
+  403 for another instrument's part);
+- leaves the programme PDF (`/toc`) as it is.
+
+Other link types can't be limited (400); an unknown instrument answers 404. An instrument a
+link is limited to can't be deleted while the link exists (no cascade: that would widen the
+link to every part). The shares list shows the instruments under the resource.
 
 The Angular **shares** page lists all tokens created by the current user, showing resource label, creation date, expiry, and status. Admins switch between *Mine* and *All*, which adds a *Created by* column. Actions: **copy link** (copies the public URL to clipboard), **revoke** (immediately invalidates the token).
 

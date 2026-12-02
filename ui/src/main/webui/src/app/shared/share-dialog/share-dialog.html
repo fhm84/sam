@@ -26,6 +26,29 @@
           appendTo="body"
         />
       </div>
+      @if (resourceType() === 'COLLECTION') {
+        <div class="flex flex-col gap-1">
+          <label for="share-instruments" class="text-sm font-medium text-[var(--sam-text)]">
+            {{ 'shares.dialog.instruments.label' | translate }}
+          </label>
+          <p-multiselect
+            inputId="share-instruments"
+            [(ngModel)]="selectedInstrumentIds"
+            [options]="instruments() ?? []"
+            optionLabel="label"
+            optionValue="value"
+            [filter]="true"
+            [showClear]="true"
+            [placeholder]="'shares.dialog.instruments.placeholder' | translate"
+            display="chip"
+            styleClass="w-full"
+            appendTo="body"
+          />
+          <small class="text-[var(--sam-text-secondary)]">
+            {{ 'shares.dialog.instruments.hint' | translate }}
+          </small>
+        </div>
+      }
     </div>
     <ng-template #footer>
       <p-button

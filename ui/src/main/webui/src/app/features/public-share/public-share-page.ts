@@ -13,7 +13,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { SharesApiService } from '../../core/api/shares-api.service';
 import { BrandingService } from '../../core/branding.service';
-import { PublicShareInfo } from '../../model/datamodels';
+import { PublicShareCollectionItem, PublicShareInfo } from '../../model/datamodels';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -56,6 +56,11 @@ export class PublicSharePage implements OnInit {
 
   protected downloadInstrumentation(): void {
     window.open(this.sharesApi.instrDownloadUrl(this.token));
+  }
+
+  /** Whether the piece has a part with files to download (only parts with files are listed). */
+  protected hasDownloads(sheet: PublicShareCollectionItem): boolean {
+    return (sheet.instrumentations ?? []).some((instr) => instr.hasAttachments);
   }
 
   protected downloadToc(): void {

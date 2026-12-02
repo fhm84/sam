@@ -565,7 +565,7 @@ share link containing only the parts they would play.
 
 **Stakeholders:** S1 (music librarian), S2 (Dirigent), S3b (Guest musician)
 **Effort:** Low–Medium
-**Depends on:** Availability-aware coverage, [instrument-limited setlist sharing](#instrument-limited-setlist-sharing--idea)
+**Depends on:** Availability-aware coverage, [instrument-limited setlist sharing](#instrument-limited-setlist-sharing--done)
 
 ---
 
@@ -759,17 +759,14 @@ Tokens are resource-scoped (one token = one resource), not broad API keys.
 
 ---
 
-### Instrument-limited setlist sharing — `idea`
+### Instrument-limited setlist sharing — `done`
 
-A `COLLECTION` share token currently grants access to the full setlist — the TOC plus
-*every* instrument's parts within it. There is no way to share a setlist scoped to
-specific instruments only (e.g. "send the trumpet parts for this concert to the guest
-trumpeter" without exposing every other section's material).
-
-`ShareType.INSTRUMENTATION` already covers the single-sheet, single-part case, but not
-"one instrument, across all pieces in a setlist." Would need either a new share type
-(collection + instrument filter) or an `instrumentIds` filter list stored alongside the
-existing `COLLECTION` share row and enforced in `ShareService`/`PublicShareResourceImpl`.
+**Done:** a `COLLECTION` share link can be limited to one or more instruments ("send the
+trumpet parts for this concert to the guest trumpeter"): the share dialog offers *Only parts
+for*, stored as `instrumentIds` on the share (`share_instruments`, migration
+`V1.1.16__ShareInstruments.sql`). The guest page, the ZIP and single-part downloads cover only
+those instruments' parts; the programme (TOC) still lists every piece. See
+[Shares](features/shares.md#instrument-limited-collection-links).
 
 **Stakeholders:** S1 (music librarian), S3b (Guest musician)
 **Effort:** Low–Medium

@@ -56,6 +56,11 @@
         </td>
         <td>
           <span class="text-sm text-[var(--sam-text)]">{{ share.resourceLabel || '—' }}</span>
+          @if (share.instrumentNames?.length) {
+            <div class="text-xs text-[var(--sam-text-secondary)]">
+              {{ t.t('shares.page.limitedTo').replace('{{instruments}}', share.instrumentNames!.join(', ')) }}
+            </div>
+          }
         </td>
         @if (showingAll()) {
           <td>
