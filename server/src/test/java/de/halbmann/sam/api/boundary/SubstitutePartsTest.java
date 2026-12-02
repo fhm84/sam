@@ -294,7 +294,7 @@ class SubstitutePartsTest {
             user = "musician1",
             roles = {})
     @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
-    void member_stillReadsEveryPartAndTheScore() {
+    void member_stillReadsEveryPartAndTheScore() throws Exception {
         given().get("/api/sheets/" + sheetId)
                 .then()
                 .statusCode(200)
@@ -304,6 +304,23 @@ class SubstitutePartsTest {
                 .then()
                 .statusCode(200);
         given().get("/api/documents/" + score).then().statusCode(200);
+        // Every file once in the exports, the sheet's own documents included
+        for (String export :
+                new String[] {"/api/sheets/" + sheetId + "/export", "/api/sheet-collections/" + collectionId + "/export"
+                }) {
+            List<String> entries = zipEntries(
+                    given().get(export).then().statusCode(200).extract().asByteArray());
+            assertEquals(
+                    4,
+                    entries.stream()
+                            .filter(e -> e.contains("/documents/") || e.startsWith("documents/"))
+                            .count(),
+                    entries.toString());
+            assertEquals(
+                    1, entries.stream().filter(e -> e.contains("recording")).count(), entries.toString());
+            assertEquals(
+                    1, entries.stream().filter(e -> e.contains("full-score")).count(), entries.toString());
+        }
         given().get("/api/sheets/" + sheetId + "/documents")
                 .then()
                 .statusCode(200)
