@@ -33,6 +33,13 @@ docker compose -f docker-compose.monitoring.yml up
   `http://localhost:3000`. It refuses to start without `GRAFANA_ADMIN_PASSWORD`, which applies
   on its first start only. It shares provisioning and dashboard with dev; the Edge and Host
   rows only have data in production.
+- No plugin downloads: `GF_PLUGINS_PREINSTALL_DISABLED` (dev and prod) stops Grafana from
+  installing app plugins and newer versions of its bundled plugins from grafana.com on every
+  start; the dashboard needs only the bundled Prometheus datasource. Plugins downloaded before
+  stay in the `grafana-data` volume and keep being loaded; remove them once:
+  `docker compose stop grafana`, then
+  `docker compose run --rm --no-deps --entrypoint sh grafana -c 'find /var/lib/grafana/plugins -mindepth 1 -delete'`,
+  then `docker compose up -d grafana` (in prod with `-f docker-compose.prod.yml`).
 - Metrics only, no alert rules. Alerts come from `scripts/alerts/` on the host: a health check
   every 5 minutes and the nightly backup report to an outside dead man's switch
   (Healthchecks), which also notices a server that went silent

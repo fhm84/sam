@@ -24,6 +24,8 @@ services:
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin
       GF_USERS_ALLOW_SIGN_UP: "false"
+      # No plugin downloads from grafana.com on start, as in prod
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/sam.json
     volumes:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
