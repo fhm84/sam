@@ -260,11 +260,10 @@ public class SheetExportService {
 
     /** The sheet's and its parts' files the caller reads (substitutes and guests: their parts). */
     private List<AttachmentEntity> collectSheetAttachments(String sheetId) {
-        List<AttachmentEntity> all = new ArrayList<>();
-        all.addAll(attachmentLinkService.loadAttachmentEntitiesBySheet(sheetId, null));
-        all.addAll(attachmentLinkService.loadAttachmentEntitiesBySheetInstrumentations(sheetId, null));
+        // The sheet's own documents come first in this list, then each part's: loading them
+        // separately as well would pack every sheet-level file twice.
         Predicate<UUID> readable = sheetService.readableAttachmentsOf(sheetId);
-        return all.stream()
+        return attachmentLinkService.loadAttachmentEntitiesBySheetInstrumentations(sheetId, null).stream()
                 .filter(attachment -> readable.test(attachment.getId()))
                 .toList();
     }
