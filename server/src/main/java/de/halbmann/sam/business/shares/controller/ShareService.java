@@ -144,11 +144,8 @@ public class ShareService {
                 .toList();
     }
 
-    /** The instruments a link is limited to as the UI labels them, ordered by label; {@code null} for none. */
+    /** The instruments a link is limited to as the UI labels them, ordered by label; empty for none. */
     private List<String> instrumentNames(Collection<String> instrumentIds) {
-        if (instrumentIds.isEmpty()) {
-            return null;
-        }
         return byLabel(instrumentIds).stream().map(this::instrumentLabel).toList();
     }
 

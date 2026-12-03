@@ -2,8 +2,8 @@ package de.halbmann.sam.api.boundary;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import de.halbmann.sam.api.entity.collections.CollectionItemType;
@@ -191,7 +191,7 @@ class ShareInstrumentLimitTest {
         given().get("/api/public/shares/{t}", token)
                 .then()
                 .statusCode(200)
-                .body("instrumentNames", nullValue())
+                .body("instrumentNames", empty())
                 .body("sheets[0].instrumentations", hasSize(2));
         given().get("/api/public/shares/{t}/download/{i}", token, tubaPartId)
                 .then()
