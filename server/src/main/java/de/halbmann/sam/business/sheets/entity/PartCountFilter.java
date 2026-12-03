@@ -39,6 +39,18 @@ public record PartCountFilter(String instrumentId, Comparison comparison, int pa
         }
     }
 
+    /** Whether a sheet with {@code count} parts for the instrument meets this filter. */
+    public boolean holdsFor(int count) {
+        return switch (comparison) {
+            case EQ -> count == parts;
+            case NEQ -> count != parts;
+            case LT -> count < parts;
+            case LTE -> count <= parts;
+            case GT -> count > parts;
+            case GTE -> count >= parts;
+        };
+    }
+
     private static final String COMPARISONS =
             Arrays.stream(Comparison.values()).map(Enum::name).collect(Collectors.joining("|"));
 

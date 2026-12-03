@@ -19,7 +19,6 @@ import de.halbmann.sam.security.SheetAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -61,26 +60,25 @@ public class MyPartsService {
 
         MemberEntity member = memberOpt.get();
 
-        List<String> instrumentIds = membershipRepository.instrumentIdsOf(member);
+        // Substitutes and guests: only their active seats' instruments, so ended seats' sheets
+        // (whose parts they no longer read) neither show nor count
+        SheetReader reader = sheetAccessPolicy.reader();
+        Set<String> instrumentIdSet = reader.readablePartInstruments(membershipRepository.instrumentIdsOf(member));
 
-        if (instrumentIds.isEmpty()) {
+        if (instrumentIdSet.isEmpty()) {
             return emptyResponse(filter);
         }
 
-        SheetReader reader = sheetAccessPolicy.reader();
-        PaginatedEntities<SheetMusicEntity> result =
-                sheetRepository.findSheetsForInstruments(instrumentIds, reader, filter.getPage(), filter.getSize());
+        PaginatedEntities<SheetMusicEntity> result = sheetRepository.findSheetsForInstruments(
+                List.copyOf(instrumentIdSet), reader, filter.getPage(), filter.getSize());
 
-        Set<String> instrumentIdSet = new HashSet<>(instrumentIds);
         List<SheetWithMyParts> items = result.data().stream()
                 .map(sheet -> {
                     SheetMusic sheetDto = sheetMusicMapper.toDto(sheet);
-                    // Substitutes and guests: only parts of their active seats' instruments
                     List<Instrumentation> myInstrs = sheet.getInstrumentations().stream()
                             .filter(i -> i.getInstrument() != null
                                     && instrumentIdSet.contains(
                                             i.getInstrument().getId()))
-                            .filter(reader::readsPart)
                             .map(instrumentationMapper::toDto)
                             .toList();
                     return new SheetWithMyParts(sheetDto, myInstrs);

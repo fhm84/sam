@@ -329,7 +329,9 @@ public class SheetCollectionService {
     private Set<String> resolveInstrumentIds(final String userId) {
         return memberRepository
                 .findByUserId(userId)
-                .map(member -> Set.copyOf(membershipRepository.instrumentIdsOf(member)))
+                .map(member -> sheetAccessPolicy
+                        .reader()
+                        .readablePartInstruments(membershipRepository.instrumentIdsOf(member)))
                 .orElse(Set.of());
     }
 

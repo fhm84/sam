@@ -118,7 +118,9 @@ public class DocumentsResourceImpl implements DocumentsResource {
         requirePartOnSheet();
         List<Attachment> attachments;
         if (instrumentationId != null) {
-            attachments = attachmentLinkService.loadAttachmentsByInstrumentation(instrumentationId);
+            attachments = attachmentLinkService.loadAttachmentsByInstrumentation(instrumentationId).stream()
+                    .filter(attachment -> readableOnSheet().test(attachment.getId()))
+                    .toList();
         } else if (sheetId != null) {
             Predicate<UUID> readable = sheetService.readableAttachmentsOf(sheetId);
             attachments = attachmentLinkService.loadAttachmentsBySheet(sheetId).stream()
@@ -158,7 +160,10 @@ public class DocumentsResourceImpl implements DocumentsResource {
         String zipName;
 
         if (instrumentationId != null) {
-            entries = documentBundleService.buildMergeEntriesForInstrumentation(instrumentationId, type);
+            Predicate<UUID> readable = readableOnSheet();
+            entries = documentBundleService.buildMergeEntriesForInstrumentation(instrumentationId, type).stream()
+                    .filter(entry -> readable.test(entry.attachment().getId()))
+                    .toList();
             InstrumentationEntity instr = instrumentationRepository.findById(UUID.fromString(instrumentationId));
             zipName = instr != null && instr.getSheet() != null
                     ? downloadNames.forBundle(instr.getSheet(), instr, null, locale())
@@ -249,9 +254,13 @@ public class DocumentsResourceImpl implements DocumentsResource {
         requirePartOnSheet();
         DocumentDownload attachment;
         if (instrumentationId != null) {
-            attachment = attachmentLinkService.loadAttachmentByInstrumentation(instrumentationId, docIdentifier);
+            // Substitutes and guests don't read a full score filed under their part (ADR-0021)
+            attachment = parseUuid(docIdentifier).filter(readableOnSheet()).isPresent()
+                    ? attachmentLinkService.loadAttachmentByInstrumentation(instrumentationId, docIdentifier)
+                    : null;
         } else if (sheetId != null) {
-            // Substitutes and guests don't read the full score (ADR-0021): as if it didn't exist
+            // Substitutes and guests read only some of the sheet's documents (ADR-0021): as if the
+            // others didn't exist
             attachment = parseUuid(docIdentifier)
                             .filter(sheetService.readableAttachmentsOf(sheetId))
                             .isPresent()
@@ -393,6 +402,14 @@ public class DocumentsResourceImpl implements DocumentsResource {
         } else {
             attachmentLinkService.deleteAttachmentOf(sheetId, instrumentationId, docIdentifier);
         }
+    }
+
+    /**
+     * Which attachments of the sheet in the path the caller reads (substitutes and guests: not all,
+     * ADR-0021); every attachment outside a sheet's path.
+     */
+    private Predicate<UUID> readableOnSheet() {
+        return sheetId != null ? sheetService.readableAttachmentsOf(sheetId) : attachmentId -> true;
     }
 
     private static Optional<UUID> parseUuid(String value) {

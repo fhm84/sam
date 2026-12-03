@@ -12,6 +12,7 @@ import de.halbmann.sam.api.entity.members.Member;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import io.restassured.http.ContentType;
+import jakarta.inject.Inject;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
 import java.util.UUID;
@@ -32,11 +33,17 @@ import org.junit.jupiter.api.Test;
         roles = {"music_librarian"})
 class EnsembleMembershipsResourceTest {
 
+    @Inject
+    TestInstruments testInstruments;
+
     private String ensembleId;
     private String memberId;
+    private String instrumentId;
 
     @BeforeEach
     void setUp() throws Exception {
+        // Substitute and guest seats need an instrument
+        instrumentId = testInstruments.ensure("SEAT_TEST_INSTRUMENT", "Seat Test Instrument");
         try (Jsonb jsonb = JsonbBuilder.newBuilder().build()) {
             // Create an ensemble to work with
             CreateEnsemble createEnsemble = new CreateEnsemble();
@@ -118,6 +125,7 @@ class EnsembleMembershipsResourceTest {
                 .body("[0].activeUntil", equalTo("2027-03-31"));
 
         EnsembleMembership update = new EnsembleMembership();
+        update.setInstrumentId(instrumentId);
         update.setRole(EnsembleRole.SUBSTITUTE);
         given().contentType(ContentType.JSON)
                 .body(toJson(update))
@@ -128,10 +136,38 @@ class EnsembleMembershipsResourceTest {
     }
 
     @Test
+    void substituteOrGuestSeat_withoutInstrument_isRefused() throws Exception {
+        CreateEnsembleMembership substitute = seat(null, EnsembleRole.SUBSTITUTE);
+        substitute.setInstrumentId(null);
+        given().contentType(ContentType.JSON)
+                .body(toJson(substitute))
+                .post("/api/ensembles/{id}/members", ensembleId)
+                .then()
+                .statusCode(400);
+
+        String seatId = addSeat(seat(null, EnsembleRole.MEMBER));
+        EnsembleMembership update = new EnsembleMembership();
+        update.setRole(EnsembleRole.GUEST);
+        given().contentType(ContentType.JSON)
+                .body(toJson(update))
+                .put("/api/ensembles/{ensembleId}/members/{seatId}", ensembleId, seatId)
+                .then()
+                .statusCode(400);
+
+        // Nothing stored: the member seat stays, no substitute seat was added
+        given().get("/api/ensembles/{id}/members", ensembleId)
+                .then()
+                .statusCode(200)
+                .body("$", hasSize(1))
+                .body("[0].role", equalTo("MEMBER"));
+    }
+
+    @Test
     void updateMember_changesRole() throws Exception {
         String seatId = addSeat(seat(null, EnsembleRole.MEMBER));
 
         EnsembleMembership update = new EnsembleMembership();
+        update.setInstrumentId(instrumentId);
         update.setRole(EnsembleRole.GUEST);
 
         given().contentType(ContentType.JSON)
@@ -150,6 +186,7 @@ class EnsembleMembershipsResourceTest {
         addSeat(seat(null, EnsembleRole.CONDUCTOR));
 
         EnsembleMembership update = new EnsembleMembership();
+        update.setInstrumentId(instrumentId);
         update.setVoiceId(UUID.fromString(given().get("/api/ensembles/{id}/members", ensembleId)
                 .then()
                 .extract()
@@ -211,6 +248,7 @@ class EnsembleMembershipsResourceTest {
                 .path("id");
 
         EnsembleMembership update = new EnsembleMembership();
+        update.setInstrumentId(instrumentId);
         update.setRole(EnsembleRole.GUEST);
         given().contentType(ContentType.JSON)
                 .body(toJson(update))
@@ -246,6 +284,7 @@ class EnsembleMembershipsResourceTest {
         seat.setMemberId(UUID.fromString(memberId));
         seat.setVoiceId(voiceId);
         seat.setRole(role);
+        seat.setInstrumentId(instrumentId);
         return seat;
     }
 

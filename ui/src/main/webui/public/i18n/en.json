@@ -958,7 +958,8 @@
         "instrument": "Instrument",
         "role": "Role",
         "activeUntil": "Until (optional)",
-        "activeUntilTooltip": "Last day the seat counts, e.g. for a substitute. After that, this seat no longer gives the member access to the music."
+        "activeUntilTooltip": "Last day the seat counts, e.g. for a substitute. After that, this seat no longer gives the member access to the music.",
+        "instrumentRequired": "Substitutes and guests see only their instrument's parts: choose an instrument."
       },
       "role": {
         "MEMBER": "Member",

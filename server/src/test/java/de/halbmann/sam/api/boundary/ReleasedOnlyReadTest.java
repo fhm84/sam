@@ -13,7 +13,6 @@ import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.documents.AttachmentType;
 import de.halbmann.sam.api.entity.ensembles.CreateEnsemble;
 import de.halbmann.sam.api.entity.ensembles.CreateEnsembleMembership;
-import de.halbmann.sam.api.entity.instruments.CreateInstrument;
 import de.halbmann.sam.api.entity.instruments.InstrumentTransposing;
 import de.halbmann.sam.api.entity.members.Member;
 import de.halbmann.sam.api.entity.persons.Person;
@@ -24,7 +23,6 @@ import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
 import de.halbmann.sam.business.ensembles.controller.EnsembleMembershipService;
 import de.halbmann.sam.business.ensembles.controller.EnsembleService;
-import de.halbmann.sam.business.instruments.controller.InstrumentService;
 import de.halbmann.sam.business.members.controller.MemberService;
 import de.halbmann.sam.business.persons.controller.PersonService;
 import de.halbmann.sam.business.sheets.boundary.FavoriteRepository;
@@ -74,9 +72,6 @@ class ReleasedOnlyReadTest {
     InstrumentationService instrumentationService;
 
     @Inject
-    InstrumentService instrumentService;
-
-    @Inject
     SheetCollectionService collectionService;
 
     @Inject
@@ -93,6 +88,9 @@ class ReleasedOnlyReadTest {
 
     @Inject
     DocumentStore documentStore;
+
+    @Inject
+    TestInstruments testInstruments;
 
     @Inject
     AttachmentLinkService attachmentLinkService;
@@ -114,17 +112,7 @@ class ReleasedOnlyReadTest {
 
     @BeforeEach
     void createData() throws Exception {
-        if (instrumentService
-                .findInstruments(new de.halbmann.sam.api.entity.instruments.InstrumentFilterRequest())
-                .getData()
-                .stream()
-                .noneMatch(i -> INSTRUMENT.equals(i.getId()))) {
-            CreateInstrument horn = new CreateInstrument();
-            horn.setId(INSTRUMENT);
-            horn.setName("Release Test Horn");
-            horn.setTransposition(InstrumentTransposing.F);
-            instrumentService.addInstrument(horn);
-        }
+        testInstruments.ensure(INSTRUMENT, "Release Test Horn", horn -> horn.setTransposition(InstrumentTransposing.F));
         CreateEnsemble ensemble = new CreateEnsemble();
         ensemble.setName(tag);
         ensembleId = ensembleService.addEnsemble(ensemble).getId().toString();

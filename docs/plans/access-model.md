@@ -17,7 +17,7 @@ remembers to remove them from a login group.
 | Conductor | `CONDUCTOR` seat in ensemble X | full archive, coverage | X's collections, their share links, AI assistant, X's coverage |
 | Member with full archive access | flag on the member profile + active seat | full archive (music only) | personal favourites, own data |
 | Member | active `MEMBER` seat in X | collections released to X, their sheets with all parts; own instruments highlighted | personal favourites, own data |
-| Substitute with a login | `SUBSTITUTE` / `GUEST` seat with an end date | released collections, own instrument's parts only | — |
+| Substitute with a login | only `SUBSTITUTE` / `GUEST` seats (each with an instrument), with an end date | released collections, own instruments' parts only; of the sheets' documents only recordings, lyrics, covers, programme notes, annotations and links | — |
 | Login without an active seat | `sam-member` only | own data; an empty page pointing to the librarian | — |
 | Guest | share link | the one shared resource | download |
 
@@ -68,9 +68,14 @@ count as theirs.
   at go-live.
 - Substitutes and guests with a login (only `SUBSTITUTE` / `GUEST` seats) read their seats'
   instruments' parts only, not the stand-in parts their voice allows: the librarian adds an
-  instrument to the seat when they need one. Of a sheet's own documents they read all but the
-  full score, which shows every other part. A member who also stands in elsewhere reads every
-  part (2026-12-02).
+  instrument to the seat when they need one. Of a sheet's own documents they read only an
+  allow-list (recording, lyrics, cover, programme note, annotations, external link; 2026-12-03,
+  replacing "all but the full score" of 2026-12-02): a full score, a combined part PDF or an
+  untyped upload would show every other part; nor a full score filed under their own part.
+  Coverage details and `partCount` filters count only their parts. A member who also stands in
+  elsewhere reads every part (2026-12-02). Such a seat needs an instrument (400 otherwise). The
+  instruments apply per login, not per ensemble: a trumpet substitute in A who is a tuba guest
+  in B reads both parts on a sheet released only to A (rare; decided 2026-12-03).
 - Released-only reading is behind a switch, `sam.access.released-only`
   (`SAM_ACCESS_RELEASED_ONLY`, off by default): the code can ship task by task, and the
   switch goes on once the repertoire and trial collections are set up.

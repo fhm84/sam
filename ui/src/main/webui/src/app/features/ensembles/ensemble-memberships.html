@@ -162,6 +162,9 @@
               ></i>
             </div>
           </div>
+          @if (addForm.hasError('instrumentRequired')) {
+            <small class="text-[var(--sam-text-secondary)]">{{ 'ensembles.members.form.instrumentRequired' | translate }}</small>
+          }
         </div>
       }
 
@@ -327,6 +330,9 @@
           tooltipPosition="top"
         ></i>
       </div>
+      @if (editForm.hasError('instrumentRequired')) {
+        <small class="text-[var(--sam-text-secondary)]">{{ 'ensembles.members.form.instrumentRequired' | translate }}</small>
+      }
     </form>
   }
 
@@ -339,7 +345,7 @@
     />
     <p-button
       [label]="t.t('common.save')"
-      [disabled]="saving"
+      [disabled]="editForm.invalid || saving"
       [loading]="saving"
       (onClick)="onUpdate()"
     />
