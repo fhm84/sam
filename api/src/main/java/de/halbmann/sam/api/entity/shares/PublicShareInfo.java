@@ -55,8 +55,8 @@ public class PublicShareInfo {
     private List<PublicShareCollectionItem> sheets;
 
     /**
-     * The instruments a collection link is limited to, by name; {@code null} when it covers every
-     * part. {@link #sheets} then lists only those instruments' parts.
+     * The instruments a collection link is limited to, by label; empty when it covers every part
+     * ({@code null} for other links). {@link #sheets} then lists only those instruments' parts.
      */
     private List<String> instrumentNames;
 
