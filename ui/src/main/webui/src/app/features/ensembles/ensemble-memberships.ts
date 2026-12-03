@@ -9,7 +9,14 @@ import {
   ChangeDetectionStrategy,
   DestroyRef,
 } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+} from '@angular/forms';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
@@ -29,6 +36,15 @@ import { EnsemblesApiService, InstrumentsApiService, MembersApiService, PersonsA
 import { CreateEnsembleMembership, EnsembleMembership, EnsembleRole, EnsembleVoice, Instrument, Member, Person } from '../../model/datamodels';
 
 const ROLES: EnsembleRole[] = ['MEMBER', 'GUEST', 'SUBSTITUTE', 'CONDUCTOR'];
+
+/** Substitutes and guests read only their seat's instrument's parts: the server refuses such a seat without one. */
+const ROLES_NEEDING_INSTRUMENT: EnsembleRole[] = ['SUBSTITUTE', 'GUEST'];
+
+/** Fails with {@code instrumentRequired} while a substitute or guest seat has no instrument. */
+const instrumentForRole: ValidatorFn = (group: AbstractControl): ValidationErrors | null =>
+  ROLES_NEEDING_INSTRUMENT.includes(group.get('role')?.value) && !group.get('instrumentId')?.value
+    ? { instrumentRequired: true }
+    : null;
 import { FETCH_ALL_SIZE } from '../../shared/constants';
 import { instrumentLabel } from '../../shared/utils/format.utils';
 import { fromLocalDateString, toLocalDateString, todayLocalDateString } from '../../shared/utils/date.utils';
@@ -98,7 +114,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
     instrumentId: new FormControl<string | null>(null),
     role: new FormControl<EnsembleRole>('MEMBER', { nonNullable: true }),
     activeUntil: new FormControl<Date | null>(null),
-  });
+  }, { validators: instrumentForRole });
 
   // ── Edit dialog ───────────────────────────────────────
   protected editDialogVisible = false;
@@ -109,7 +125,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
     instrumentId: new FormControl<string | null>(null),
     role: new FormControl<EnsembleRole>('MEMBER', { nonNullable: true }),
     activeUntil: new FormControl<Date | null>(null),
-  });
+  }, { validators: instrumentForRole });
 
   ngOnInit(): void {
     this.membersApi.find({ size: FETCH_ALL_SIZE })
@@ -212,7 +228,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   }
 
   protected get canAdd(): boolean {
-    return this.selectedMember !== null;
+    return this.selectedMember !== null && this.addForm.valid;
   }
 
   // ── Add ───────────────────────────────────────────────
@@ -267,7 +283,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   }
 
   protected onUpdate(): void {
-    if (!this.editingMember) return;
+    if (!this.editingMember || this.editForm.invalid) return;
     const raw = this.editForm.getRawValue();
     const payload: EnsembleMembership = {
       member: this.editingMember.member,

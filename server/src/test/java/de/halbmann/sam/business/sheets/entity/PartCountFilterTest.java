@@ -56,4 +56,17 @@ class PartCountFilterTest {
     void comparison_rendersItsOperator(Comparison comparison, String operator) {
         assertEquals(operator, comparison.operator());
     }
+
+    @ParameterizedTest
+    @CsvSource({
+        "EQ, 2, 2, true", "EQ, 2, 3, false",
+        "NEQ, 2, 3, true", "NEQ, 2, 2, false",
+        "LT, 2, 1, true", "LT, 2, 2, false",
+        "LTE, 2, 2, true", "LTE, 2, 3, false",
+        "GT, 0, 1, true", "GT, 0, 0, false",
+        "GTE, 1, 1, true", "GTE, 1, 0, false",
+    })
+    void holdsFor_comparesTheCountWithTheParts(Comparison comparison, int parts, int count, boolean holds) {
+        assertEquals(holds, new PartCountFilter("TUBA", comparison, parts).holdsFor(count));
+    }
 }

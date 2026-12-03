@@ -27,9 +27,13 @@ seeing the rest.
   - a "full archive" flag on the member profile: reads the whole archive (music only);
   - a `CONDUCTOR` seat in X: reads the whole archive; writes and shares X's collections, uses
     the AI assistant for them, recomputes X's coverage;
-  - only `SUBSTITUTE` / `GUEST` seats, with an end date: released collections, own
-    instruments' parts only (no stand-in parts), and the sheets' documents except the full
-    score (decided 2026-12-02);
+  - only `SUBSTITUTE` / `GUEST` seats, each with an instrument and an end date: released
+    collections, own instruments' parts only (no stand-in parts; decided 2026-12-02), and of
+    the sheets' own documents an allow-list — recording, lyrics, cover, programme note,
+    annotations, external link — so neither a score nor an untyped or combined upload shows
+    the other parts (decided 2026-12-03). The instruments count per login, not per ensemble:
+    a trumpet substitute in A who is a tuba guest in B reads both parts of a sheet released
+    to A only (rare, accepted 2026-12-03);
   - no active seat: their own data only.
 - **Collections are the only way to release music.** A sheet is readable for a member when
   it is in a collection released to one of their ensembles. Trying out new sheets uses a

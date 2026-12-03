@@ -9,6 +9,8 @@ A personalised, read-only view for members with a login showing only the sheets 
 3. `GET /api/me/parts` returns sheets that contain **at least one** `Instrumentation` whose `instrument_id` is in that set — regardless of which ensemble voice the member is assigned to.
 4. Each sheet in the response carries a `myInstrumentations` field containing only the subset of that sheet's instrumentations that match the member's instruments. Other instrumentations are not included.
 
+**Substitutes and guests** (only `SUBSTITUTE` / `GUEST` seats, with released-only reading on) match on their *active* seats' instruments only: an ended seat's instrument neither lists sheets nor counts in `totalCount`, as they no longer read those parts. The collection's "only my parts" filter uses the same instruments ([ADR-0021](../architecture/decisions/adr-0021-access-model.md)).
+
 **Matching is instrument-based, not voice-based.** A doubling musician (Bb Trumpet + Flugelhorn memberships) sees all Bb Trumpet and Flugelhorn instrumentations for every sheet. This is intentional for small ensembles where part assignment is flexible.
 
 ## Empty-state cases

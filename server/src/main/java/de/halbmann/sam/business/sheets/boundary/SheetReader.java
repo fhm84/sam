@@ -2,13 +2,22 @@ package de.halbmann.sam.business.sheets.boundary;
 
 import de.halbmann.sam.api.entity.collections.CollectionVisibility;
 import de.halbmann.sam.api.entity.documents.AttachmentType;
+import de.halbmann.sam.api.entity.ensembles.CoverageResult;
 import de.halbmann.sam.api.entity.sheets.Instrumentation;
 import de.halbmann.sam.api.entity.sheets.SheetMusic;
+import de.halbmann.sam.api.entity.sheets.SheetMusicSearchResult;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
+import de.halbmann.sam.business.sheets.entity.PartCountFilter;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Which sheets a caller may read (ADR-0021): the whole archive, or the sheets in a collection
@@ -16,8 +25,9 @@ import java.util.UUID;
  * among {@code ensembleIds}) whose visibility window, if it has one, includes {@code today}.
  *
  * <p>Of a readable sheet, members read every part. Substitutes and guests ({@code SUBSTITUTE} /
- * {@code GUEST} seats only) read {@code partInstruments}' parts and the sheet's documents except
- * the full score, which would show every other part.
+ * {@code GUEST} seats only) read {@code partInstruments}' parts, without a full score filed under
+ * them, and of the sheet's own documents only the {@link #SUBSTITUTE_SHEET_DOCUMENTS}: a full
+ * score, a combined part PDF or an untyped upload would show every other part.
  *
  * @param ensembleIds the ensembles of the caller's active seats; ignored for the whole archive
  * @param today the day the visibility windows are checked against; ignored for the whole archive
@@ -26,6 +36,18 @@ import java.util.UUID;
 public record SheetReader(boolean wholeArchive, Set<UUID> ensembleIds, LocalDate today, Set<String> partInstruments) {
 
     public static final SheetReader WHOLE_ARCHIVE = new SheetReader(true, Set.of(), null, null);
+
+    /**
+     * The sheet documents substitutes and guests read (an allow-list, decided 2026-12-03): none
+     * that could hold other instruments' parts.
+     */
+    public static final Set<AttachmentType> SUBSTITUTE_SHEET_DOCUMENTS = EnumSet.of(
+            AttachmentType.AUDIO,
+            AttachmentType.LYRICS,
+            AttachmentType.COVER,
+            AttachmentType.PROGRAM_NOTE,
+            AttachmentType.ANNOTATIONS,
+            AttachmentType.EXTERNAL_LINK);
 
     public SheetReader {
         ensembleIds = Set.copyOf(ensembleIds);
@@ -53,12 +75,25 @@ public record SheetReader(boolean wholeArchive, Set<UUID> ensembleIds, LocalDate
         return partInstruments == null || (instrumentId != null && partInstruments.contains(instrumentId));
     }
 
+    /**
+     * Of these instruments (e.g. every seat the member ever had), the ones whose parts the caller
+     * reads: all of them, or for substitutes and guests those of their active seats.
+     */
+    public Set<String> readablePartInstruments(final Collection<String> instrumentIds) {
+        return instrumentIds.stream().filter(this::readsPartFor).collect(Collectors.toUnmodifiableSet());
+    }
+
     public boolean readsPart(final InstrumentationEntity part) {
         return readsPartFor(part.getInstrument() != null ? part.getInstrument().getId() : null);
     }
 
     /** Whether the caller reads a document of this type attached to the sheet itself, not to a part. */
     public boolean readsSheetDocument(final AttachmentType type) {
+        return partInstruments == null || SUBSTITUTE_SHEET_DOCUMENTS.contains(type);
+    }
+
+    /** Whether the caller reads a document of this type attached to one of the parts they read. */
+    public boolean readsPartDocument(final AttachmentType type) {
         return partInstruments == null || type != AttachmentType.FULL_SCORE;
     }
 
@@ -69,10 +104,47 @@ public record SheetReader(boolean wholeArchive, Set<UUID> ensembleIds, LocalDate
         }
         if (sheet.getInstrumentations() != null) {
             sheet.getInstrumentations().removeIf(part -> !readsPartFor(instrumentId(part)));
+            sheet.getInstrumentations().stream()
+                    .filter(part -> part.getAttachments() != null)
+                    .forEach(
+                            part -> part.getAttachments().removeIf(document -> !readsPartDocument(document.getType())));
         }
         if (sheet.getAttachments() != null) {
             sheet.getAttachments().removeIf(document -> !readsSheetDocument(document.getType()));
         }
+        if (sheet instanceof SheetMusicSearchResult result && result.getCoverage() != null) {
+            result.getCoverage().setDetails(List.of());
+        }
+    }
+
+    /**
+     * Leaves out the per-voice details, which name the instruments a sheet has parts for, for
+     * readers who don't read every part. Score and status stay.
+     */
+    public void limit(final CoverageResult coverage) {
+        if (!readsAllParts() && coverage != null) {
+            coverage.setDetails(List.of());
+        }
+    }
+
+    /**
+     * The part count filters as this reader sees the sheet: one on an instrument whose parts they
+     * don't read counts 0 parts. Such a filter that 0 parts meet drops out; empty when one that 0
+     * parts don't meet leaves no sheet at all.
+     */
+    public Optional<List<PartCountFilter>> limit(final List<PartCountFilter> filters) {
+        if (readsAllParts()) {
+            return Optional.of(filters);
+        }
+        List<PartCountFilter> kept = new ArrayList<>();
+        for (PartCountFilter filter : filters) {
+            if (readsPartFor(filter.instrumentId())) {
+                kept.add(filter);
+            } else if (!filter.holdsFor(0)) {
+                return Optional.empty();
+            }
+        }
+        return Optional.of(kept);
     }
 
     private static String instrumentId(final Instrumentation part) {

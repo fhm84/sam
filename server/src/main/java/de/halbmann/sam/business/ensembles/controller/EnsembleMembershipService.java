@@ -14,6 +14,7 @@ import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
+import de.halbmann.sam.core.exception.ValidationException;
 import de.halbmann.sam.security.MemberAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -88,7 +89,9 @@ public class EnsembleMembershipService {
         } else if (entity.getVoice() != null) {
             // An explicit role on a new voice seat applies to the member's other voice seats
             otherVoiceSeats.forEach(other -> other.setRole(dto.getRole()));
+            otherVoiceSeats.forEach(EnsembleMembershipService::requireInstrument);
         }
+        requireInstrument(entity);
         return membershipMapper.toDto(entity);
     }
 
@@ -109,11 +112,13 @@ public class EnsembleMembershipService {
             // A changed role on a voice seat applies to the member's other voice seats
             if (entity.getVoice() != null) {
                 otherVoiceSeats.forEach(other -> other.setRole(entity.getRole()));
+                otherVoiceSeats.forEach(EnsembleMembershipService::requireInstrument);
             }
         } else {
             // A seat that moves onto a voice joins the role its voice siblings already share
             sharedRole(entity, otherVoiceSeats).ifPresent(entity::setRole);
         }
+        requireInstrument(entity);
         return membershipMapper.toDto(entity);
     }
 
@@ -144,6 +149,19 @@ public class EnsembleMembershipService {
             return Optional.empty();
         }
         return Optional.of(otherVoiceSeats.getFirst().getRole());
+    }
+
+    /**
+     * Substitutes and guests read only their seats' instruments' parts (ADR-0021): a {@code
+     * SUBSTITUTE} / {@code GUEST} seat without an instrument would read released sheets without any
+     * part. Checked on the seat and on the voice seats its role spreads to; the transaction rolls back.
+     */
+    private static void requireInstrument(final EnsembleMembershipEntity seat) {
+        if ((seat.getRole() == EnsembleRole.SUBSTITUTE || seat.getRole() == EnsembleRole.GUEST)
+                && seat.getInstrument() == null) {
+            throw new ValidationException("A " + seat.getRole()
+                    + " seat needs an instrument: substitutes and guests read only their instruments' parts");
+        }
     }
 
     private EnsembleVoiceEntity resolveVoice(final UUID voiceId) {

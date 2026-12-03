@@ -83,7 +83,19 @@ public class SheetService {
     public PaginatedResponse<SheetMusicSearchResult> findSheets(final SheetFilterRequest filterRequest) {
         final SheetReader reader = sheetAccessPolicy.reader();
         PaginatedResponse<SheetMusicSearchResult> response;
-        final List<PartCountFilter> partCounts = toPartCountFilters(filterRequest.getPartCounts());
+        // Substitutes and guests: counted over the parts they read only, so the filter doesn't tell
+        // which other instruments a sheet has parts for
+        final Optional<List<PartCountFilter>> limitedPartCounts =
+                reader.limit(toPartCountFilters(filterRequest.getPartCounts()));
+        if (limitedPartCounts.isEmpty()) {
+            response = new PaginatedResponse<>();
+            response.setData(List.of());
+            response.setPage(filterRequest.getPage());
+            response.setSize(0);
+            response.setTotalCount(0);
+            return response;
+        }
+        final List<PartCountFilter> partCounts = limitedPartCounts.get();
 
         if (filterRequest.getQuery() != null) {
             // Same narrowing filters as the list path below, so search + genre/letter/tag/composer combine
@@ -308,13 +320,17 @@ public class SheetService {
     /**
      * Whether the caller may read this attachment as far as sheets go (ADR-0021): empty when it
      * belongs to no sheet or part, otherwise whether that sheet is readable and, for substitutes
-     * and guests, the part is theirs or the sheet's document not the full score.
+     * and guests, the part is theirs (and the file no full score) or the sheet's document one they read.
      */
     public Optional<Boolean> mayReadSheetAttachment(final UUID attachmentId) {
         SheetReader reader = sheetAccessPolicy.reader();
         Optional<InstrumentationEntity> part = instrumentationRepository.findByAttachment(attachmentId);
         if (part.isPresent()) {
-            return Optional.of(readable(part.get().getSheet().getId(), reader) && reader.readsPart(part.get()));
+            return Optional.of(readable(part.get().getSheet().getId(), reader)
+                    && reader.readsPart(part.get())
+                    && part.get().getAttachments().stream()
+                            .anyMatch(document -> document.getId().equals(attachmentId)
+                                    && reader.readsPartDocument(document.getType())));
         }
         return sheetRepository
                 .findByAttachment(attachmentId)
@@ -330,8 +346,8 @@ public class SheetService {
 
     /**
      * Which of the sheet's attachments (its own and its parts') the caller reads, for a sheet they
-     * may read: all of them, or for substitutes and guests their parts' and the sheet's documents
-     * other than the full score.
+     * may read: all of them, or for substitutes and guests their parts' documents (no full score)
+     * and the sheet's documents of the types they read ({@link SheetReader#SUBSTITUTE_SHEET_DOCUMENTS}).
      */
     public Predicate<UUID> readableAttachmentsOf(final String sheetId) {
         SheetReader reader = sheetAccessPolicy.reader();
@@ -346,6 +362,7 @@ public class SheetService {
             sheet.getInstrumentations().stream()
                     .filter(reader::readsPart)
                     .flatMap(part -> part.getAttachments().stream())
+                    .filter(document -> reader.readsPartDocument(document.getType()))
                     .forEach(document -> readable.add(document.getId()));
         });
         return readable::contains;

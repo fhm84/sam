@@ -958,7 +958,8 @@
         "instrument": "Instrument",
         "role": "Rolle",
         "activeUntil": "Bis (optional)",
-        "activeUntilTooltip": "Letzter Tag, an dem der Platz zählt, z. B. bei einer Aushilfe. Danach bekommt das Mitglied über diesen Platz keine Noten mehr zu sehen."
+        "activeUntilTooltip": "Letzter Tag, an dem der Platz zählt, z. B. bei einer Aushilfe. Danach bekommt das Mitglied über diesen Platz keine Noten mehr zu sehen.",
+        "instrumentRequired": "Aushilfen und Gäste sehen nur die Stimmen ihres Instruments – bitte ein Instrument wählen."
       },
       "role": {
         "MEMBER": "Mitglied",

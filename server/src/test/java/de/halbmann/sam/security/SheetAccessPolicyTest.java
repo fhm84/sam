@@ -76,6 +76,9 @@ class SheetAccessPolicyTest {
     @Inject
     MemberService memberService;
 
+    @Inject
+    de.halbmann.sam.api.boundary.TestInstruments testInstruments;
+
     private final String tag = "Access " + UUID.randomUUID();
     private final List<String> sheets = new ArrayList<>();
     private final List<String> collections = new ArrayList<>();
@@ -116,6 +119,10 @@ class SheetAccessPolicyTest {
         CreateEnsembleMembership seat = new CreateEnsembleMembership();
         seat.setMemberId(UUID.fromString(memberId));
         seat.setRole(role);
+        if (role == EnsembleRole.SUBSTITUTE || role == EnsembleRole.GUEST) {
+            // Substitute and guest seats need an instrument
+            seat.setInstrumentId(testInstruments.ensure("ACCESS_TEST_INSTRUMENT", "Access Test Instrument"));
+        }
         seat.setActiveUntil(activeUntil);
         membershipService.addMember(ensemble.toString(), seat);
     }

@@ -1,5 +1,6 @@
 package de.halbmann.sam.security;
 
+import de.halbmann.sam.api.entity.ensembles.CoverageResult;
 import de.halbmann.sam.api.entity.sheets.SheetMusic;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import io.quarkus.arc.Arc;
@@ -56,11 +57,18 @@ public class SheetAccessPolicy {
         return SheetReader.releasedTo(access.ensembleIds(), LocalDate.now());
     }
 
-    /** Leaves out of each sheet the parts and documents the caller doesn't read (substitutes, guests). */
+    /** Leaves out the per-voice details for callers who don't read every part (substitutes, guests). */
+    public CoverageResult limitCoverage(final CoverageResult coverage) {
+        reader().limit(coverage);
+        return coverage;
+    }
+
+    /**
+     * Leaves out of each sheet the parts and documents the caller doesn't read (substitutes,
+     * guests). Fails outside a request, as {@link #reader()} does, rather than leave every part in.
+     */
     public void limitParts(final Collection<? extends SheetMusic> sheets) {
-        if (!releasedOnly
-                || sheets.isEmpty()
-                || !Arc.container().requestContext().isActive()) {
+        if (!releasedOnly || sheets.isEmpty()) {
             return;
         }
         SheetReader reader = reader();
