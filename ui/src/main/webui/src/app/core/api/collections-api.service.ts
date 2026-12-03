@@ -3,6 +3,7 @@ import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   Attachment,
+  CollectionInstrument,
   CollectionItem,
   CreateCollectionItem,
   DraftTextResult,
@@ -35,6 +36,11 @@ export class CollectionsApiService {
 
   load(id: string): Observable<SheetCollection> {
     return this.http.get<SheetCollection>(`${this.baseUrl}/${id}`);
+  }
+
+  /** The instruments with parts in the collection, with their piece counts (for those who share). */
+  instruments(id: string): Observable<CollectionInstrument[]> {
+    return this.http.get<CollectionInstrument[]>(`${this.baseUrl}/${id}/instruments`);
   }
 
   create(data: SheetCollection): Observable<SheetCollection> {

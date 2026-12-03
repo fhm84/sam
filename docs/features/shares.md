@@ -20,8 +20,9 @@ A share token links one authenticated creator to one target resource (a single i
 
 `GET /api/shares` · `GET /api/shares/all` · `POST /api/shares` · `DELETE /api/shares/{id}`
 
-Creating a share requires the `music_librarian` or `admin` role (403 otherwise), and the
-target resource must exist (404 otherwise). Listing and revoking are open to every
+Creating a share requires the `music_librarian` or `admin` role, or `conductor` for the
+collections of ensembles they conduct (ADR-0021; 403 otherwise), and the target resource must
+exist (404 otherwise). Listing and revoking are open to every
 authenticated user and only touch the caller's own shares. Admins also list everyone's links
 (`GET /api/shares/all`, with `creatorName` when the creator's login is linked to a member) and
 revoke any of them, so a leaked link, or one of someone who has left, can be shut down.
@@ -32,19 +33,23 @@ choices.
 ### Instrument-limited collection links
 
 A collection link can be limited to one or more instruments (*Only parts for* in the share
-dialog; `instrumentIds` in `CreateShareRequest`), e.g. a setlist's trumpet parts for a
+dialog; `instrumentIds` in `CreateShareRequest`). The dialog offers the instruments with parts in
+the collection, each with the number of pieces it has parts in
+(`GET /api/sheet-collections/{id}/instruments`, for those who may share), e.g. a setlist's trumpet parts for a
 substitute, who then sees nothing of the other sections. Several instruments cover doublers
 (flute and piccolo) or stand-in parts. The limit:
 
 - lists only those instruments' parts on the guest page, but every piece, with *No part for
-  it* where the instrument has nothing to play; the page names the instruments;
+  it* where the instrument has nothing to play (*Part without a file yet* where the part has no
+  file); the page names the instruments and offers *download all* only when there are files;
 - applies to the ZIP (`/download`) and to single parts (`/download/{instrumentationId}`,
   403 for another instrument's part);
 - leaves the programme PDF (`/toc`) as it is.
 
-Other link types can't be limited (400); an unknown instrument answers 404. An instrument a
-link is limited to can't be deleted while the link exists (no cascade: that would widen the
-link to every part). The shares list shows the instruments under the resource.
+Other link types can't be limited (400); an unknown instrument answers 404. An instrument an
+active link is limited to can't be deleted (409; no cascade: that would widen the link to every
+part); revoke the link first. Revoked and expired links don't block the delete, they only lose
+the instrument from their limit. The shares list shows the instruments under the resource.
 
 The Angular **shares** page lists all tokens created by the current user, showing resource label, creation date, expiry, and status. Admins switch between *Mine* and *All*, which adds a *Created by* column. Actions: **copy link** (copies the public URL to clipboard), **revoke** (immediately invalidates the token).
 
@@ -56,7 +61,7 @@ endpoints, all of which validate the token (unknown → 404; expired/revoked →
 | Endpoint | Returns |
 |----------|---------|
 | `GET /api/public/shares/{token}` | Share metadata (`PublicShareInfo`) for the landing page |
-| `GET /api/public/shares/{token}/download` | Instrumentation: the part (single file or ZIP). Sheet/collection: ZIP of all parts (`?type=`, default `PART`) |
+| `GET /api/public/shares/{token}/download` | Instrumentation: the part (single file or ZIP). Sheet/collection: ZIP of all parts the link covers (`?type=`, default `PART`) |
 | `GET /api/public/shares/{token}/toc` | Collection only: table-of-contents PDF |
 | `GET /api/public/shares/{token}/download/{instrumentationId}` | Sheet/collection: one part, only if it belongs to the shared resource |
 | `GET /api/public/shares/{token}/sheet/{attachmentId}` | Sheet only: one sheet-level attachment |
@@ -64,7 +69,7 @@ endpoints, all of which validate the token (unknown → 404; expired/revoked →
 The Angular **public-share** page renders:
 - For an **instrumentation**: sheet title, composer, instrument name, part label, and download links for attached documents.
 - For a **sheet**: title, composer, its instrumentations, sheet-level attachments, and a download-all action.
-- For a **collection**: programme order, titles, composers, per-part downloads, the TOC, and a download-all action.
+- For a **collection**: programme order, titles, composers, per-part downloads (only the link's instruments if limited), the TOC, and a download-all action when there are files.
 
 ## Access logging
 

@@ -11,6 +11,7 @@ import de.halbmann.sam.business.documents.controller.DownloadNames;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
+import de.halbmann.sam.business.shared.event.InstrumentDeleting;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
 import de.halbmann.sam.business.shares.boundary.ShareRepository;
 import de.halbmann.sam.business.shares.entity.ShareEntity;
@@ -18,6 +19,7 @@ import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
+import de.halbmann.sam.core.exception.ConflictException;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
 import de.halbmann.sam.core.exception.ValidationException;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -129,23 +131,39 @@ public class ShareService {
 
     private ShareResponse toDto(ShareEntity entity) {
         ShareResponse dto = shareMapper.toDto(entity);
-        dto.setInstrumentIds(entity.getInstrumentIds().stream().sorted().toList());
-        dto.setInstrumentNames(instrumentNames(entity.getInstrumentIds()));
+        List<String> ids = byLabel(entity.getInstrumentIds());
+        dto.setInstrumentIds(ids);
+        dto.setInstrumentNames(instrumentNames(ids));
         return dto;
     }
 
-    /** The instruments a link is limited to as the UI labels them, sorted; {@code null} for none. */
+    /** The instrument IDs ordered by their labels, so names and IDs pair up by position. */
+    private List<String> byLabel(Collection<String> instrumentIds) {
+        return instrumentIds.stream()
+                .sorted(Comparator.comparing(this::instrumentLabel, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+    }
+
+    /** The instruments a link is limited to as the UI labels them, ordered by label; {@code null} for none. */
     private List<String> instrumentNames(Collection<String> instrumentIds) {
         if (instrumentIds.isEmpty()) {
             return null;
         }
-        return instrumentIds.stream()
-                .map(id -> instrumentRepository
-                        .findByIdOptional(id)
-                        .map(DownloadNames::instrumentLabel)
-                        .orElse(id))
-                .sorted(String.CASE_INSENSITIVE_ORDER)
-                .toList();
+        return byLabel(instrumentIds).stream().map(this::instrumentLabel).toList();
+    }
+
+    private String instrumentLabel(String instrumentId) {
+        return instrumentRepository
+                .findByIdOptional(instrumentId)
+                .map(DownloadNames::instrumentLabel)
+                .orElse(instrumentId);
+    }
+
+    /** The instrument as the UI labels it (display name, transposition); {@code null} for none. */
+    private static String instrumentLabel(InstrumentationEntity instrumentation) {
+        return instrumentation.getInstrument() != null
+                ? DownloadNames.instrumentLabel(instrumentation.getInstrument())
+                : null;
     }
 
     private void requireResourceExists(ShareType type, UUID id) {
@@ -199,6 +217,23 @@ public class ShareService {
                     Map.of("shareId", share.getId().toString(), "reason", "resource deleted"),
                     share.getId());
         }
+    }
+
+    /**
+     * An instrument an active link is limited to can't be deleted (409): the link would quietly cover
+     * every part. Revoked and expired links never become valid again, so they don't block the delete
+     * and only lose the instrument from their limit.
+     */
+    @Transactional
+    void onInstrumentDeleting(@Observes InstrumentDeleting event) {
+        List<ShareEntity> shares = shareRepository.findLimitedToInstrument(event.instrumentId());
+        long active = shares.stream().filter(ShareEntity::isValid).count();
+        if (active > 0) {
+            throw new ConflictException("Instrument " + event.instrumentId() + " limits " + active
+                    + " active share link(s); revoke them first");
+        }
+        shares.forEach(share -> share.getInstrumentIds().remove(event.instrumentId()));
+        shareRepository.flush();
     }
 
     public PaginatedResponse<ShareResponse> listByCreator(String userId) {
@@ -323,8 +358,7 @@ public class ShareService {
                 sheet != null && sheet.getComposer() != null
                         ? sheet.getComposer().getName()
                         : null);
-        info.setInstrumentName(
-                instr.getInstrument() != null ? instr.getInstrument().getName() : null);
+        info.setInstrumentName(instrumentLabel(instr));
         info.setPartLabel(instr.getPartLabel());
         info.setAttachments(attachmentLinkService.loadAttachmentsByInstrumentation(instrumentationId.toString()));
     }
@@ -374,8 +408,7 @@ public class ShareService {
     private PublicShareInstrumentationItem toInstrumentationItem(InstrumentationEntity instr) {
         PublicShareInstrumentationItem item = new PublicShareInstrumentationItem();
         item.setId(instr.getId());
-        item.setInstrumentName(
-                instr.getInstrument() != null ? instr.getInstrument().getName() : null);
+        item.setInstrumentName(instrumentLabel(instr));
         item.setPartLabel(instr.getPartLabel());
         item.setHasAttachments(
                 instr.getAttachments() != null && !instr.getAttachments().isEmpty());

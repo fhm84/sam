@@ -111,6 +111,11 @@ export interface SheetClassification {
     yearOfComposition?: number;
 }
 
+export interface CollectionInstrument {
+    instrument?: Instrument;
+    pieceCount?: number;
+}
+
 export interface CollectionItem {
     addedAt?: Date;
     attachment?: Attachment;

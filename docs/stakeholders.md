@@ -525,8 +525,8 @@ shows a distinct empty state with a hint to contact the Music librarian.
 
 #### UC-N6: Create a share link
 
-**Actor:** S1 Music librarian or S4 Administrator (`music_librarian` / `admin` role; a
-Conductor needs `music_librarian` to share)
+**Actor:** S1 Music librarian or S4 Administrator (`music_librarian` / `admin` role); a
+Conductor (`conductor`) for the collections of the ensembles they conduct
 **Goal:** Give someone without a SAM account access to one specific sheet instrumentation
 or collection
 
@@ -543,7 +543,7 @@ or collection
 
 **Note:** a share link publishes the resource to anyone who has the URL, so creating one
 requires `music_librarian` or `admin` (changed 2026-10; previously any authenticated user
-could create links). The target must exist. Listing and revoking stay available to every
+could create links), or `conductor` for their ensembles' collections (ADR-0021). The target must exist. Listing and revoking stay available to every
 authenticated user, scoped to the tokens they created; an admin sees and revokes everyone's
 (*Shares → All*), so a leaked link, or one of someone who has left, can be shut down. Every link is resource-scoped to
 exactly one instrumentation, sheet or collection, never the whole archive.

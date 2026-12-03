@@ -135,15 +135,17 @@
               class="self-start"
               (onClick)="downloadToc()"
             />
-            <p-button
-              icon="pi pi-download"
-              [label]="'publicShare.downloadAll' | translate"
-              severity="secondary"
-              [outlined]="true"
-              size="small"
-              class="self-start"
-              (onClick)="downloadCollectionAll()"
-            />
+            @if (collectionHasDownloads(data)) {
+              <p-button
+                icon="pi pi-download"
+                [label]="'publicShare.downloadAll' | translate"
+                severity="secondary"
+                [outlined]="true"
+                size="small"
+                class="self-start"
+                (onClick)="downloadCollectionAll()"
+              />
+            }
           </div>
 
           @if (data.sheets && data.sheets.length > 0) {
@@ -183,7 +185,7 @@
                     </div>
                   } @else if (data.instrumentNames?.length) {
                     <span class="ml-7 text-sm text-[var(--sam-text-muted)]">
-                      {{ 'publicShare.noPart' | translate }}
+                      {{ (sheet.instrumentations?.length ? 'publicShare.partWithoutFile' : 'publicShare.noPart') | translate }}
                     </span>
                   }
                 </div>
