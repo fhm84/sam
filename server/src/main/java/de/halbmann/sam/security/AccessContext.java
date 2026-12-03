@@ -37,6 +37,8 @@ public class AccessContext {
 
     private Boolean fullArchiveAccess;
 
+    private Set<String> standInInstrumentIds;
+
     public boolean isAdmin() {
         return currentUserService.hasRole(Roles.ADMIN);
     }
@@ -114,6 +116,26 @@ public class AccessContext {
                 .map(Seat::instrumentId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /**
+     * The instruments whose parts can stand in for the caller's own: the {@code ALTERNATE} and
+     * {@code FALLBACK} options of their active seats' voices, without their own instruments
+     * (decided 2026-12-03). Empty for substitutes and guests, who read only their own parts.
+     */
+    public Set<String> standInInstrumentIds() {
+        if (standInInstrumentIds == null) {
+            String userId = userId();
+            if (userId == null || !hasActiveSeat() || isOnlySubstitute()) {
+                standInInstrumentIds = Set.of();
+            } else {
+                Set<String> own = seatInstrumentIds();
+                standInInstrumentIds = membershipRepository.standInInstrumentIdsOf(userId, LocalDate.now()).stream()
+                        .filter(id -> !own.contains(id))
+                        .collect(Collectors.toUnmodifiableSet());
+            }
+        }
+        return standInInstrumentIds;
     }
 
     /**

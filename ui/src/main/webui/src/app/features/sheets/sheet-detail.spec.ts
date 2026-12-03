@@ -11,6 +11,7 @@ import { DocumentsApiService } from '../../core/api/documents-api.service';
 import { TranslationService } from '../../core/translation.service';
 import { Attachment, AttachmentType, Instrumentation } from '../../model/datamodels';
 import { provideAuthStub } from '../../core/auth/auth.testing';
+import { MyAccessService } from '../../core/auth/my-access.service';
 
 function makeInstr(id: string, name: string, partLabel?: string): Instrumentation {
   return { id, instrument: { id: 'x', name } as any, partLabel } as any;
@@ -353,5 +354,38 @@ describe('SheetDetail', () => {
       { id: 'e2', name: 'Youth', trialCollectionId: undefined },
     ]);
     expect((component as any).trialTargets().map((e: { id: string }) => e.id)).toEqual(['e1']);
+  });
+  // ── own and stand-in parts ────────────────────────────
+
+  describe('own and stand-in parts', () => {
+    const part = (id: string, instrumentId: string): Instrumentation =>
+      ({ id, instrument: { id: instrumentId, name: instrumentId } }) as any;
+
+    beforeEach(() => {
+      TestBed.inject(MyAccessService).access.set({
+        ownInstrumentIds: ['TRUMPET'],
+        standInInstrumentIds: ['FLUGELHORN'],
+      });
+      (component as any).instrumentations.set([part('t', 'TRUMPET'), part('f', 'FLUGELHORN'), part('b', 'TUBA')]);
+    });
+
+    it('tells own, stand-in and other parts apart', () => {
+      expect((component as any).partKind(part('t', 'TRUMPET'))).toBe('own');
+      expect((component as any).partKind(part('f', 'FLUGELHORN'))).toBe('standIn');
+      expect((component as any).partKind(part('b', 'TUBA'))).toBeNull();
+    });
+
+    it('"only mine" keeps own and stand-in parts', () => {
+      expect((component as any).shownInstrumentations().map((i: Instrumentation) => i.id)).toEqual(['t', 'f', 'b']);
+      (component as any).onlyMine.set(true);
+      expect((component as any).shownInstrumentations().map((i: Instrumentation) => i.id)).toEqual(['t', 'f']);
+    });
+
+    it('shows every part to users without own instruments, even with "only mine" left on', () => {
+      TestBed.inject(MyAccessService).access.set({ ownInstrumentIds: [], standInInstrumentIds: [] });
+      (component as any).onlyMine.set(true);
+      expect((component as any).hasOwnParts()).toBe(false);
+      expect((component as any).shownInstrumentations()).toHaveLength(3);
+    });
   });
 });

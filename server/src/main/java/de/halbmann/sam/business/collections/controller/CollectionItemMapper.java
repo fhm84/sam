@@ -34,6 +34,8 @@ public interface CollectionItemMapper {
     @Mapping(target = "attachment", ignore = true)
     @Mapping(target = "orderNumber", ignore = true)
     @Mapping(target = "addedAt", source = "created")
+    @Mapping(target = "myInstrumentations", ignore = true)
+    @Mapping(target = "standInInstrumentations", ignore = true)
     CollectionItem toSheetItemDto(SheetCollectionItemEntity entity);
 
     @Mapping(target = "type", constant = "TEXT")
@@ -45,6 +47,8 @@ public interface CollectionItemMapper {
     @Mapping(target = "duration", ignore = true)
     @Mapping(target = "orderNumber", ignore = true)
     @Mapping(target = "addedAt", source = "created")
+    @Mapping(target = "myInstrumentations", ignore = true)
+    @Mapping(target = "standInInstrumentations", ignore = true)
     CollectionItem toTextItemDto(TextCollectionItemEntity entity);
 
     @Mapping(target = "id", ignore = true)

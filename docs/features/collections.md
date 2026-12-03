@@ -41,6 +41,7 @@ Order is persisted server-side (a JPA-managed position, not just array order) an
 - **Export formats:** JSON, CSV, and ZIP (metadata + attached documents). In the CSV, a value starting with `= + - @` (or a tab or carriage return) gets a leading `'`, so spreadsheet programs show it as text rather than run it as a formula; a value with a comma or semicolon is quoted, so Excel in a German locale (which splits at `;`) can't cut it into new cells.
 - **Table of contents:** Generate a PDF TOC from a collection/setlist (via `CollectionTocService`)
 - **GEMA setlist:** Generate the GEMA reporting workbook (xlsx) for a setlist (via `GemaSetlistService`)
+- **Own parts:** for a login with an active seat, a "My parts" column shows per piece the parts of their own instruments (strong chips) and the stand-in parts (muted chips; `myInstrumentations` / `standInInstrumentations` on sheet items). "Download my parts" (`GET /sheet-collections/{id}/my-parts`) gets their own parts across the setlist as a ZIP, with stand-in parts as a ZIP, or as one merged PDF; only the files the caller reads (a substitute gets no full score filed under their part).
 - **AI assistance:** Suggest repertoire pieces for a setlist goal and draft programme text — see [AI Setlist Assistant](ai-setlist-assistant.md)
 
 ## Releasing

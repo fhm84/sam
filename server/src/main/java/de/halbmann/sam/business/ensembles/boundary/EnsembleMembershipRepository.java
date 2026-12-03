@@ -1,6 +1,7 @@
 package de.halbmann.sam.business.ensembles.boundary;
 
 import de.halbmann.sam.api.entity.ensembles.EnsembleRole;
+import de.halbmann.sam.api.entity.instruments.VoiceOptionType;
 import de.halbmann.sam.api.entity.members.MembershipStatus;
 import de.halbmann.sam.business.ensembles.entity.EnsembleMembershipEntity;
 import de.halbmann.sam.business.members.entity.MemberEntity;
@@ -42,6 +43,26 @@ public class EnsembleMembershipRepository implements PanacheRepositoryBase<Ensem
                                 + " where em.member.userId = :userId and em.member.membershipStatus = :active"
                                 + " and (em.activeUntil is null or em.activeUntil >= :today)",
                         Seat.class)
+                .setParameter("userId", userId)
+                .setParameter("active", MembershipStatus.ACTIVE)
+                .setParameter("today", today)
+                .getResultList();
+    }
+
+    /**
+     * The instruments that can stand in on the voices of this login's active seats (same rules as
+     * {@link #activeSeatsOf}): their {@code ALTERNATE} and {@code FALLBACK} options, each once.
+     * Not narrowed by the seats' own instruments; the caller removes those.
+     */
+    public List<String> standInInstrumentIdsOf(final String userId, final LocalDate today) {
+        return getEntityManager()
+                .createQuery(
+                        "select distinct o.instrument.id from VoiceOptionEntity o, EnsembleMembershipEntity em"
+                                + " where o.voice = em.voice and o.instrument is not null and o.type in :standIn"
+                                + " and em.member.userId = :userId and em.member.membershipStatus = :active"
+                                + " and (em.activeUntil is null or em.activeUntil >= :today)",
+                        String.class)
+                .setParameter("standIn", List.of(VoiceOptionType.ALTERNATE, VoiceOptionType.FALLBACK))
                 .setParameter("userId", userId)
                 .setParameter("active", MembershipStatus.ACTIVE)
                 .setParameter("today", today)

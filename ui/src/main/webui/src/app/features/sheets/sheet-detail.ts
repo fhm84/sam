@@ -85,6 +85,11 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
    * The ensembles whose collection for trying out pieces ("Zum Anspielen") the user may add to:
    * every one for the librarian and the admin, the ensembles they conduct for a conductor.
    */
+  /** Whether a part is for the user's own instrument, one that can stand in for it, or neither. */
+  protected partKind(instr: Instrumentation): 'own' | 'standIn' | null {
+    return this.myAccess.partKind(instr.instrument?.id);
+  }
+
   protected readonly trialTargets = computed(() =>
     this.ensembles().filter(
       (e) =>
@@ -104,6 +109,15 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
 
   protected readonly sheet = signal<SheetMusic | null>(null);
   protected readonly instrumentations = signal<Instrumentation[]>([]);
+  /** Highlight own parts and offer "only mine" only to users who play an instrument somewhere. */
+  protected readonly hasOwnParts = this.myAccess.hasOwnParts;
+  /** "Only my parts": own and stand-in parts only. */
+  protected readonly onlyMine = signal(false);
+  protected readonly shownInstrumentations = computed(() =>
+    this.onlyMine() && this.hasOwnParts()
+      ? this.instrumentations().filter((i) => this.partKind(i) !== null)
+      : this.instrumentations(),
+  );
   protected readonly loading = signal(true);
   protected readonly instrumentationsLoading = signal(true);
 

@@ -288,7 +288,12 @@
         "downloadAll": "Auswahl herunterladen",
         "mergePdf": "PDF zusammenführen",
         "clearSelection": "Auswahl aufheben"
-      }
+      },
+      "onlyMine": "Nur meine Stimmen",
+      "onlyMineTooltip": "Nur die Stimmen meiner Instrumente und die Ersatzstimmen dafür anzeigen",
+      "ownPart": "Meine Stimme",
+      "standInPart": "Ersatzstimme",
+      "standInPartTooltip": "Kann die eigene Stimme ersetzen (Alternativ- oder Notbesetzung der Ensemble-Stimme)"
     },
     "genres": {
       "MARCH": "Marsch",
@@ -552,7 +557,8 @@
         "title": "Titel / Text",
         "type": "Typ",
         "genre": "Genre",
-        "actions": "Aktionen"
+        "actions": "Aktionen",
+        "myParts": "Meine Stimmen"
       },
       "types": {
         "SHEET": "Notenblatt",
@@ -624,6 +630,13 @@
       "window": "{from} – {until}",
       "windowFrom": "ab {from}",
       "windowUntil": "bis {until}"
+    },
+    "myParts": {
+      "download": "Meine Stimmen herunterladen",
+      "withStandIns": "Mit Ersatzstimmen (ZIP)",
+      "asPdf": "Als ein PDF",
+      "none": "Für Ihre Stimmen gibt es in dieser Sammlung noch keine Dateien.",
+      "error": "Ihre Stimmen konnten nicht heruntergeladen werden."
     }
   },
   "uploads": {

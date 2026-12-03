@@ -4,6 +4,18 @@ export function instrumentLabel(i: { name: string; displayName?: string; transpo
   return i.transposition ? `${name} (${i.transposition})` : name;
 }
 
+/**
+ * A part's short label for chips: the instrument with its transposition, as in the sheet's parts
+ * table, plus the part label ("Euphonium (Bb) 1."), so variants of one instrument stay apart.
+ */
+export function partLabel(part: {
+  instrument?: { name: string; displayName?: string; transposition?: string };
+  partLabel?: string;
+}): string {
+  const name = part.instrument ? instrumentLabel(part.instrument) : '';
+  return part.partLabel ? `${name} ${part.partLabel}` : name;
+}
+
 export function formatSize(bytes?: number): string {
   if (bytes == null || bytes === 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB'];

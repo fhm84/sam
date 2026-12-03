@@ -12,6 +12,7 @@ import de.halbmann.sam.api.entity.documents.AttachmentType;
 import de.halbmann.sam.api.entity.documents.DocumentUpload;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
+import de.halbmann.sam.api.entity.sheets.Instrumentation;
 import de.halbmann.sam.business.collections.boundary.CollectionItemRepository;
 import de.halbmann.sam.business.collections.boundary.CollectionReader;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
@@ -30,7 +31,10 @@ import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
 import de.halbmann.sam.business.instruments.controller.InstrumentMapper;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
+import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
+import de.halbmann.sam.business.sheets.controller.InstrumentationMapper;
+import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.core.entity.PaginatedEntities;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
@@ -51,8 +55,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @ApplicationScoped
 @Transactional
@@ -105,6 +111,9 @@ public class SheetCollectionService {
 
     @Inject
     SheetAccessPolicy sheetAccessPolicy;
+
+    @Inject
+    InstrumentationMapper instrumentationMapper;
 
     /** The calling user, for {@link CollectionReader}'s visibility rule. */
     private CollectionReader reader() {
@@ -325,6 +334,10 @@ public class SheetCollectionService {
         List<CollectionItemEntity> source = collection.getItems();
         Set<String> myInstrumentIds = myPartsOnly && userId != null ? resolveInstrumentIds(userId) : null;
 
+        SheetReader reader = sheetAccessPolicy.reader();
+        Set<String> ownInstrumentIds = access.seatInstrumentIds();
+        Set<String> standInInstrumentIds = access.standInInstrumentIds();
+
         List<CollectionItem> items = new ArrayList<>();
         for (int i = 0; i < source.size(); i++) {
             CollectionItemEntity entity = source.get(i);
@@ -338,6 +351,11 @@ public class SheetCollectionService {
             if (matchesFilter) {
                 CollectionItem dto = collectionItemMapper.toDto(entity);
                 dto.setOrderNumber(i);
+                if (entity instanceof SheetCollectionItemEntity sheetItem && sheetItem.getSheet() != null) {
+                    // The caller's own and stand-in parts, highlighted in the collection view
+                    dto.setMyInstrumentations(partsFor(sheetItem, ownInstrumentIds, reader));
+                    dto.setStandInInstrumentations(partsFor(sheetItem, standInInstrumentIds, reader));
+                }
                 items.add(dto);
             }
         }
@@ -347,6 +365,23 @@ public class SheetCollectionService {
         response.setSize(items.size());
         response.setTotalCount((long) items.size());
         return response;
+    }
+
+    /** The piece's parts the caller reads for these instruments, by instrument name and part label. */
+    private List<Instrumentation> partsFor(
+            final SheetCollectionItemEntity item, final Set<String> instrumentIds, final SheetReader reader) {
+        if (instrumentIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return item.getSheet().getInstrumentations().stream()
+                .filter(part -> part.getInstrument() != null
+                        && instrumentIds.contains(part.getInstrument().getId()))
+                .filter(reader::readsPart)
+                .sorted(Comparator.comparing((InstrumentationEntity part) ->
+                                part.getInstrument().getName())
+                        .thenComparing(part -> Objects.requireNonNullElse(part.getPartLabel(), "")))
+                .map(instrumentationMapper::toDto)
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     private Set<String> resolveInstrumentIds(final String userId) {

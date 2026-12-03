@@ -3,17 +3,19 @@
   <div class="flex items-center justify-between">
     <h2 class="m-0 text-xl font-semibold text-[var(--sam-text)]">{{ 'collections.items.title' | translate }}</h2>
     <div class="flex gap-2">
-      <p-button
-        data-testid="btn-my-parts-filter"
-        icon="pi pi-user"
-        [label]="t.t('collections.items.myPartsFilter')"
-        size="small"
-        [severity]="myPartsOnly() ? 'primary' : 'secondary'"
-        [outlined]="!myPartsOnly()"
-        [pTooltip]="t.t('collections.items.myPartsFilterTooltip')"
-        tooltipPosition="top"
-        (onClick)="toggleMyPartsOnly()"
-      />
+      @if (hasOwnParts()) {
+        <p-button
+          data-testid="btn-my-parts-filter"
+          icon="pi pi-user"
+          [label]="t.t('collections.items.myPartsFilter')"
+          size="small"
+          [severity]="myPartsOnly() ? 'primary' : 'secondary'"
+          [outlined]="!myPartsOnly()"
+          [pTooltip]="t.t('collections.items.myPartsFilterTooltip')"
+          tooltipPosition="top"
+          (onClick)="toggleMyPartsOnly()"
+        />
+      }
       @if (editable) {
         <p-button
           data-testid="btn-add-sheet"
@@ -60,6 +62,9 @@
         }
         <th class="w-12 text-right tabular-nums">{{ 'collections.items.columns.nr' | translate }}</th>
         <th>{{ 'collections.items.columns.title' | translate }}</th>
+        @if (hasOwnParts()) {
+          <th class="w-56">{{ 'collections.items.columns.myParts' | translate }}</th>
+        }
         <th class="w-28">{{ 'collections.items.columns.type' | translate }}</th>
         <th class="w-32">{{ 'collections.items.columns.genre' | translate }}</th>
         @if (editable) {
@@ -122,6 +127,28 @@
             }
           }
         </td>
+        @if (hasOwnParts()) {
+          <td [attr.data-testid]="'my-parts-' + item.id">
+            @if (item.myInstrumentations?.length || item.standInInstrumentations?.length) {
+              <div class="flex flex-wrap gap-1">
+                @for (part of item.myInstrumentations; track part.id) {
+                  <p-tag [value]="partLabel(part)" severity="info" icon="pi pi-user" styleClass="text-xs" />
+                }
+                @for (part of item.standInInstrumentations; track part.id) {
+                  <p-tag
+                    [value]="partLabel(part)"
+                    severity="secondary"
+                    styleClass="text-xs part-standin-chip"
+                    [pTooltip]="t.t('sheets.instrumentations.standInPartTooltip')"
+                    tooltipPosition="top"
+                  />
+                }
+              </div>
+            } @else if (item.type === 'SHEET') {
+              <span class="text-[var(--sam-text-muted)]">—</span>
+            }
+          </td>
+        }
         <td>
           <p-tag
             [value]="t.t('collections.items.types.' + item.type)"
@@ -208,7 +235,7 @@
 
     <ng-template #emptymessage>
       <tr>
-        <td colspan="6" class="text-center text-[var(--sam-text-muted)] !p-8">{{ 'collections.items.empty' | translate }}</td>
+        <td [attr.colspan]="hasOwnParts() ? 7 : 6" class="text-center text-[var(--sam-text-muted)] !p-8">{{ 'collections.items.empty' | translate }}</td>
       </tr>
     </ng-template>
   </p-table>

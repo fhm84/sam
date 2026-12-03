@@ -9,12 +9,15 @@ import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.collections.SheetCollectionFilterRequest;
 import de.halbmann.sam.api.entity.eventlog.EventType;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
+import de.halbmann.sam.api.entity.sheets.DownloadFormat;
 import de.halbmann.sam.api.entity.sheets.ExportFormat;
 import de.halbmann.sam.assistant.controller.SetlistAssistantService;
 import de.halbmann.sam.assistant.controller.TokenUsages;
 import de.halbmann.sam.business.collections.controller.CollectionTocService;
 import de.halbmann.sam.business.collections.controller.GemaSetlistService;
+import de.halbmann.sam.business.collections.controller.MyCollectionPartsService;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
+import de.halbmann.sam.business.documents.controller.DownloadNames;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.business.sheets.controller.ExportResult;
 import de.halbmann.sam.business.sheets.controller.SheetExportService;
@@ -26,10 +29,14 @@ import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.container.ResourceContext;
 import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.StreamingOutput;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Authenticated
@@ -56,6 +63,12 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
 
     @Inject
     SetlistAssistantService setlistAssistantService;
+
+    @Inject
+    MyCollectionPartsService myCollectionPartsService;
+
+    @Context
+    HttpHeaders headers;
 
     @Override
     public PaginatedResponse<SheetCollection> findSheetCollections(final SheetCollectionFilterRequest filterRequest) {
@@ -147,6 +160,28 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
         return Response.ok((StreamingOutput) result.body()::write)
                 .header("Content-Disposition", "attachment; filename=\"" + result.filename() + "\"")
                 .type(result.contentType())
+                .build();
+    }
+
+    @Override
+    public Response downloadMyParts(final String collectionId, final boolean standIn, final DownloadFormat format) {
+        service.requireVisible(collectionId);
+        Optional<ExportResult> result = myCollectionPartsService.download(
+                collectionId, standIn, format, DownloadNames.locale(headers.getAcceptableLanguages()));
+        if (result.isEmpty()) {
+            return Response.noContent().build();
+        }
+        eventLogService.log(
+                EventType.DOCUMENT_BATCH_DOWNLOAD,
+                "collection",
+                UUID.fromString(collectionId),
+                Map.of("format", format.name(), "myParts", true, "standIn", standIn));
+        String filename = URLEncoder.encode(result.get().filename(), StandardCharsets.UTF_8)
+                .replace("+", "%20");
+        return Response.ok((StreamingOutput) result.get().body()::write)
+                .type(result.get().contentType())
+                .header("Content-Disposition", "attachment; filename*=utf-8''" + filename)
+                .header("Cache-Control", "no-store")
                 .build();
     }
 

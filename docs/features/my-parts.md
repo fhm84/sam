@@ -29,6 +29,13 @@ A personalised, read-only view for members with a login showing only the sheets 
 
 Route `/my-parts` — paginated table with columns: Sheet (title + subtitle, links to sheet detail), Composer, Genre, My Parts (instrument+partLabel chips for each matching instrumentation). Translated as "Meine Stimmen" in German.
 
+## Own and stand-in parts elsewhere
+
+`GET /api/me/access` returns the caller's own instruments (those of their active seats) and their **stand-in** instruments: the `ALTERNATE` and `FALLBACK` options of their seats' voices, minus their own (a `PRIMARY` option played by someone else doesn't count). Substitutes and guests get none, as they don't read stand-in parts.
+
+- **Sheet detail:** own parts are highlighted (accent stripe, "My part" tag), stand-in parts more weakly (dashed stripe, "Stand-in" tag); "Only my parts" filters the parts table to both.
+- **Collection view:** a chip column per piece and "Download my parts" — see [Collections](collections.md#actions).
+
 ## Related
 
 - [ADR-0001](../architecture/decisions/adr-0001-musician-user-linking.md) — how logins map to musicians

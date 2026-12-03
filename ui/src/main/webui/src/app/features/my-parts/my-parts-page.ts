@@ -14,6 +14,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { SheetWithMyParts } from '../../model/datamodels';
 
+import { partLabel } from '../../shared/utils/format.utils';
 @Component({
   selector: 'app-my-parts-page',
   imports: [TableModule, Tag, RouterLink, TranslatePipe],
@@ -51,8 +52,5 @@ export class MyPartsPage {
       });
   }
 
-  protected partLabel(instr: NonNullable<SheetWithMyParts['myInstrumentations']>[number]): string {
-    const name = instr.instrument?.displayName ?? instr.instrument?.name ?? '';
-    return instr.partLabel ? `${name} ${instr.partLabel}` : name;
-  }
+  protected readonly partLabel = partLabel;
 }

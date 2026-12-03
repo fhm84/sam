@@ -29,6 +29,25 @@ export class MyAccessService {
 
   readonly isConductor = computed(() => this.conductorOf().size > 0);
 
+  /** The instruments of the user's active seats: their parts are highlighted as the user's own. */
+  readonly ownInstruments = computed<ReadonlySet<string>>(() => new Set(this.access()?.ownInstrumentIds ?? []));
+
+  /** Instruments whose parts can stand in for the user's own (alternate / fallback options of their voices). */
+  readonly standInInstruments = computed<ReadonlySet<string>>(
+    () => new Set(this.access()?.standInInstrumentIds ?? []),
+  );
+
+  /** Whether the user plays an instrument somewhere: only then are parts highlighted and "only mine" offered. */
+  readonly hasOwnParts = computed(() => this.ownInstruments().size > 0);
+
+  /** How a part relates to the user: their own instrument, a stand-in for it, or neither. */
+  partKind(instrumentId: string | undefined): 'own' | 'standIn' | null {
+    if (!instrumentId) return null;
+    if (this.ownInstruments().has(instrumentId)) return 'own';
+    if (this.standInInstruments().has(instrumentId)) return 'standIn';
+    return null;
+  }
+
   private loaded$?: Observable<MyAccess | null>;
 
   load(): Observable<MyAccess | null> {

@@ -118,6 +118,21 @@ export class CollectionsApiService {
     });
   }
 
+  // ── My parts ──────────────────────────────────────────
+  /** The caller's parts across the collection, optionally with stand-ins; 204 (no body) when none has a file. */
+  downloadMyParts(
+    id: string,
+    standIn = false,
+    format: 'ZIP' | 'MERGED_PDF' = 'ZIP',
+  ): Observable<HttpResponse<Blob>> {
+    const params = new HttpParams().set('standIn', standIn).set('format', format);
+    return this.http.get(`${this.baseUrl}/${id}/my-parts`, {
+      params,
+      responseType: 'blob',
+      observe: 'response',
+    });
+  }
+
   // ── TOC export ────────────────────────────────────────
   downloadToc(collectionId: string, includeTextItems = true): Observable<HttpResponse<Blob>> {
     const params = new HttpParams().set('includeTextItems', includeTextItems);

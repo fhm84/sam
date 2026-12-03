@@ -28,4 +28,13 @@ public class MyAccess {
 
     /** The ensembles the caller conducts: they write those ensembles' collections. */
     List<UUID> conductorOf = new ArrayList<>();
+
+    /** The instruments of the caller's active seats: their parts are highlighted as the caller's own. */
+    List<String> ownInstrumentIds = new ArrayList<>();
+
+    /**
+     * Instruments whose parts can stand in for the caller's own ({@code ALTERNATE} / {@code
+     * FALLBACK} options of their seats' voices), highlighted more weakly. Empty for substitutes.
+     */
+    List<String> standInInstrumentIds = new ArrayList<>();
 }

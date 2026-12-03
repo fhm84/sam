@@ -17,6 +17,8 @@ import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { Tag } from '@openng/optimus-ui/tag';
+import { MyAccessService } from '../../core/auth/my-access.service';
+import { partLabel } from '../../shared/utils/format.utils';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { CollectionsApiService, DocumentsApiService, SheetsApiService } from '../../core/api';
@@ -69,6 +71,10 @@ export class CollectionSheets implements OnInit, OnChanges {
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly myAccess = inject(MyAccessService);
+  /** The "my parts" column and filter only for users who play an instrument somewhere. */
+  protected readonly hasOwnParts = this.myAccess.hasOwnParts;
+  protected readonly partLabel = partLabel;
 
   @Input({ required: true }) collectionId!: string;
   @Input() ensembleId?: string;

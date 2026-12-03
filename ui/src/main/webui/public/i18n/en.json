@@ -288,7 +288,12 @@
         "downloadAll": "Download selected",
         "mergePdf": "Merge PDF",
         "clearSelection": "Clear selection"
-      }
+      },
+      "onlyMine": "Only my parts",
+      "onlyMineTooltip": "Show only my instruments' parts and the parts that can stand in for them",
+      "ownPart": "My part",
+      "standInPart": "Stand-in",
+      "standInPartTooltip": "Can stand in for your own part (alternate or fallback option of the ensemble voice)"
     },
     "genres": {
       "MARCH": "March",
@@ -552,7 +557,8 @@
         "title": "Title / Text",
         "type": "Type",
         "genre": "Genre",
-        "actions": "Actions"
+        "actions": "Actions",
+        "myParts": "My parts"
       },
       "types": {
         "SHEET": "Sheet",
@@ -624,6 +630,13 @@
       "window": "{from} – {until}",
       "windowFrom": "from {from}",
       "windowUntil": "until {until}"
+    },
+    "myParts": {
+      "download": "Download my parts",
+      "withStandIns": "With stand-in parts (ZIP)",
+      "asPdf": "As one PDF",
+      "none": "None of your parts in this collection has a file yet.",
+      "error": "Your parts could not be downloaded."
     }
   },
   "uploads": {

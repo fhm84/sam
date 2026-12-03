@@ -195,28 +195,66 @@ public class DocumentBundleService {
     /** The collection's parts that {@code included} accepts (e.g. a share link's instruments). */
     public StreamWriter buildZipForCollectionInstrumentations(
             String collectionId, AttachmentType type, Predicate<InstrumentationEntity> included, Locale locale) {
-        SheetCollectionEntity collection = sheetCollectionRepository.findById(UUID.fromString(collectionId));
-        if (collection == null) {
-            return null;
-        }
-        List<NamedFile> files = collection.getItems().stream()
-                .filter(SheetCollectionItemEntity.class::isInstance)
-                .map(SheetCollectionItemEntity.class::cast)
-                .map(SheetCollectionItemEntity::getSheet)
-                .flatMap(sheet -> sheet.getInstrumentations().stream()
-                        .filter(included)
-                        .sorted(INSTRUMENTATION_ORDER)
-                        .flatMap(instr -> instr.getAttachments().stream()
-                                .filter(a -> type == null || type == a.getType())
-                                .filter(a -> a.getDocument() != null)
-                                .map(a -> new NamedFile(
-                                        downloadNames.forInstrumentation(sheet, instr, a, locale),
-                                        a.getDocument().getPath()))))
+        return buildZipForCollectionInstrumentations(
+                collectionId, included, a -> type == null || type == a.getType(), locale);
+    }
+
+    /**
+     * A ZIP of the files of the collection's parts that {@code included} accepts, as far as
+     * {@code document} accepts them; {@code null} when there are none.
+     */
+    public StreamWriter buildZipForCollectionInstrumentations(
+            String collectionId,
+            Predicate<InstrumentationEntity> included,
+            Predicate<AttachmentEntity> document,
+            Locale locale) {
+        List<NamedFile> files = collectionPartFiles(collectionId, included, document).stream()
+                .map(file -> new NamedFile(
+                        downloadNames.forInstrumentation(file.sheet(), file.part(), file.attachment(), locale),
+                        file.attachment().getDocument().getPath()))
                 .toList();
         if (files.isEmpty()) {
             return null;
         }
         return zipOf(files);
+    }
+
+    /**
+     * The files of the collection's parts that {@code included} accepts, as far as {@code
+     * document} accepts them, for {@link #buildMergedPdf}: in setlist order, each bookmarked with
+     * the piece and the part.
+     */
+    public List<MergedPdfEntry> buildMergeEntriesForCollectionInstrumentations(
+            String collectionId, Predicate<InstrumentationEntity> included, Predicate<AttachmentEntity> document) {
+        return collectionPartFiles(collectionId, included, document).stream()
+                .map(file -> new MergedPdfEntry(
+                        file.attachment(), file.sheet().getTitle() + " – " + instrumentLabel(file.part())))
+                .toList();
+    }
+
+    private record CollectionPartFile(
+            SheetMusicEntity sheet, InstrumentationEntity part, AttachmentEntity attachment) {}
+
+    /** The collection's pieces in order, their accepted parts by instrument, the parts' stored files. */
+    private List<CollectionPartFile> collectionPartFiles(
+            String collectionId, Predicate<InstrumentationEntity> included, Predicate<AttachmentEntity> document) {
+        SheetCollectionEntity collection = sheetCollectionRepository.findById(UUID.fromString(collectionId));
+        if (collection == null) {
+            return List.of();
+        }
+        return collection.getItems().stream()
+                .filter(SheetCollectionItemEntity.class::isInstance)
+                .map(SheetCollectionItemEntity.class::cast)
+                .map(SheetCollectionItemEntity::getSheet)
+                .filter(Objects::nonNull)
+                .flatMap(sheet -> sheet.getInstrumentations().stream()
+                        .filter(included)
+                        .sorted(INSTRUMENTATION_ORDER)
+                        .flatMap(part -> part.getAttachments().stream()
+                                .filter(document)
+                                .filter(a -> a.getDocument() != null)
+                                .map(a -> new CollectionPartFile(sheet, part, a))))
+                .toList();
     }
 
     public StreamWriter buildMergedPdf(List<MergedPdfEntry> entries) {
