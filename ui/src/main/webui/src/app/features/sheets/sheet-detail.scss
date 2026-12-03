@@ -67,6 +67,30 @@
   width: 100%;
 }
 
+// ─── Own and stand-in parts — accent stripe on the first cell, stand-ins weaker (dashed) ─────
+
+tr.part-own > td:first-child {
+  box-shadow: inset 3px 0 0 var(--p-primary-color);
+}
+
+tr.part-own > td {
+  background: color-mix(in srgb, var(--p-primary-color) 7%, transparent);
+}
+
+tr.part-standin > td:first-child {
+  border-left: 3px dashed color-mix(in srgb, var(--p-primary-color) 45%, transparent);
+}
+
+.part-kind-tag {
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+
+:host ::ng-deep .part-kind-tag .p-tag {
+  font-size: 0.7rem;
+  padding: 0.05rem 0.4rem;
+}
+
 // ─── Row expansion — !important needed to override Optimus UI table cell padding ─
 
 .expansion-row td {

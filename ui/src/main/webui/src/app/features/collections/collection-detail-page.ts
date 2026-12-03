@@ -84,6 +84,22 @@ export class CollectionDetailPage implements OnInit {
     },
   ];
 
+  /** "Download my parts" only for users who play an instrument somewhere. */
+  protected readonly hasOwnParts = this.myAccess.hasOwnParts;
+
+  protected readonly myPartsMenuItems = [
+    {
+      label: this.t.t('collections.myParts.withStandIns'),
+      icon: 'pi pi-users',
+      command: () => this.downloadMyParts(true, 'ZIP'),
+    },
+    {
+      label: this.t.t('collections.myParts.asPdf'),
+      icon: 'pi pi-file-pdf',
+      command: () => this.downloadMyParts(false, 'MERGED_PDF'),
+    },
+  ];
+
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id')!;
     this.collectionId.set(id);
@@ -214,6 +230,23 @@ export class CollectionDetailPage implements OnInit {
             severity: 'error',
             summary: this.t.t('collections.export.error'),
           });
+        },
+      });
+  }
+
+  protected downloadMyParts(standIn: boolean, format: 'ZIP' | 'MERGED_PDF'): void {
+    this.api.downloadMyParts(this.collectionId(), standIn, format)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          if (response.status === 204 || !response.body || response.body.size === 0) {
+            this.messageService.add({ severity: 'info', summary: this.t.t('collections.myParts.none') });
+            return;
+          }
+          saveDownload(response, format === 'MERGED_PDF' ? 'my-parts.pdf' : 'my-parts.zip');
+        },
+        error: () => {
+          this.messageService.add({ severity: 'error', summary: this.t.t('collections.myParts.error') });
         },
       });
   }

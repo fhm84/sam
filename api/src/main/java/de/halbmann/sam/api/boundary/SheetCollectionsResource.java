@@ -6,6 +6,7 @@ import de.halbmann.sam.api.entity.collections.CollectionInstrument;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.collections.SheetCollectionFilterRequest;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
+import de.halbmann.sam.api.entity.sheets.DownloadFormat;
 import de.halbmann.sam.api.entity.sheets.ExportFormat;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
@@ -119,6 +120,25 @@ public interface SheetCollectionsResource {
             @QueryParam("format") @DefaultValue("ZIP") ExportFormat format,
             @QueryParam("includeTextItems") @DefaultValue("true") boolean includeTextItems,
             @QueryParam("includeTextAttachments") @DefaultValue("false") boolean includeTextAttachments);
+
+    /**
+     * The caller's parts across the collection's pieces, in setlist order: the files of their own
+     * instruments' parts, with {@code standIn} also the parts that can stand in for theirs. Only
+     * what the caller reads (ADR-0021).
+     *
+     * @param collectionId the collection ID; 404 when the caller can't see it
+     * @param standIn      whether to include the stand-in parts (alternate and fallback instruments
+     *                     of the caller's voices); defaults to {@code false}
+     * @param format       {@code ZIP} (default) or {@code MERGED_PDF} (PDFs only)
+     * @return the download, or 204 when none of the caller's parts has a file
+     */
+    @GET
+    @Path("{collectionId}/my-parts")
+    @Produces(MediaType.WILDCARD)
+    Response downloadMyParts(
+            @PathParam("collectionId") String collectionId,
+            @QueryParam("standIn") @DefaultValue("false") boolean standIn,
+            @QueryParam("format") @DefaultValue("ZIP") DownloadFormat format);
 
     /**
      * The instruments with parts in the collection's pieces, by label, each with the number of pieces

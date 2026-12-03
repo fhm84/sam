@@ -101,6 +101,16 @@
           (onClick)="generateGemaSetlist()"
         />
       }
+      @if (hasOwnParts()) {
+        <p-splitButton
+          data-testid="btn-download-my-parts"
+          icon="pi pi-user"
+          [label]="t.t('collections.myParts.download')"
+          [model]="myPartsMenuItems"
+          size="small"
+          (onClick)="downloadMyParts(false, 'ZIP')"
+        />
+      }
       <p-splitButton
         icon="pi pi-download"
         [label]="t.t('collections.export.zip')"

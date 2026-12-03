@@ -3,12 +3,15 @@ package de.halbmann.sam.api.entity.collections;
 import de.halbmann.sam.api.entity.documents.Attachment;
 import de.halbmann.sam.api.entity.sheets.DurationJsonbAdapter;
 import de.halbmann.sam.api.entity.sheets.Genre;
+import de.halbmann.sam.api.entity.sheets.Instrumentation;
 import de.halbmann.sam.api.entity.sheets.Style;
 import jakarta.json.bind.annotation.JsonbTypeAdapter;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -47,6 +50,12 @@ public class CollectionItem {
 
     @JsonbTypeAdapter(DurationJsonbAdapter.class)
     Duration duration;
+
+    /** Read-only: the piece's parts for the caller's own instruments (empty without a seat). */
+    List<Instrumentation> myInstrumentations = new ArrayList<>();
+
+    /** Read-only: the piece's parts that can stand in for the caller's own, highlighted more weakly. */
+    List<Instrumentation> standInInstrumentations = new ArrayList<>();
 
     // ── TEXT fields (populated when type = TEXT) ──────────────────────────────
 

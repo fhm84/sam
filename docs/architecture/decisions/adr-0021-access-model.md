@@ -23,7 +23,8 @@ seeing the rest.
 - **SAM's database decides access to the music**, through the member profile linked to the
   login ([ADR-0001](adr-0001-musician-user-linking.md)) and its ensemble seats:
   - an active `MEMBER` seat in ensemble X: the collections released to X and the sheets in
-    them, all parts of those sheets; their own instruments' parts highlighted;
+    them, all parts of those sheets; their own instruments' parts highlighted, the stand-in
+    parts (alternate and fallback options of their seats' voices) more weakly;
   - a "full archive" flag on the member profile: reads the whole archive (music only);
   - a `CONDUCTOR` seat in X: reads the whole archive; writes and shares X's collections, uses
     the AI assistant for them, recomputes X's coverage;

@@ -25,6 +25,10 @@ public class MyAccessResourceImpl implements MyAccessResource {
         myAccess.setWholeArchive(sheetAccessPolicy.reader().wholeArchive());
         myAccess.setActiveSeat(access.hasActiveSeat());
         myAccess.setConductorOf(List.copyOf(access.conductorOf()));
+        myAccess.setOwnInstrumentIds(
+                access.seatInstrumentIds().stream().sorted().toList());
+        myAccess.setStandInInstrumentIds(
+                access.standInInstrumentIds().stream().sorted().toList());
         return myAccess;
     }
 }

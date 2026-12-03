@@ -15,7 +15,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | People | `/api/persons` | Name, years, IPI; writes for `music_librarian` / `admin`; a credited person or a member can't be deleted (409); `/{id}/credits` lists the sheets crediting the person; `POST /{id}/merge-into/{targetId}` merges a duplicate (librarian / admin) |
 | Members | `/api/members` | Contact details, linked login, last invite time, onboarding state and full archive access only for `music_librarian` / `admin`; `DELETE` erases the profile, seats and their audit history |
 | Instruments | `/api/instruments` | |
-| Sheet collections | `/api/sheet-collections` | Including `/items` sub-resource, `/{id}/toc` (PDF), `/{id}/gema-setlist` (xlsx), `/{id}/export`, `/{id}/instruments` (instruments with parts, for share links), and `/{id}/ai/suggest-items` (AI setlist assistant) |
+| Sheet collections | `/api/sheet-collections` | Including `/items` sub-resource, `/{id}/toc` (PDF), `/{id}/gema-setlist` (xlsx), `/{id}/export`, `/{id}/my-parts` (the caller's own parts, optionally with stand-in parts, as ZIP or merged PDF; 204 when none has a file), `/{id}/instruments` (instruments with parts, for share links), and `/{id}/ai/suggest-items` (AI setlist assistant) |
 | Collection items | `/api/sheet-collections/{id}/items` | Sub-resource; including `/{itemId}/ai/draft-text` (AI programme-text drafting) |
 | Ensembles | `/api/ensembles` | Including `/coverage/compute`, `/coverage/status` |
 | Ensemble voices | `/api/ensembles/{id}/voices` | Sub-resource |
@@ -29,7 +29,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | Event log | `/api/event-logs` | Read-only; `admin` only |
 | My parts | `/api/me/parts` | Authenticated; paginated sheets for the calling user's instruments |
 | My activity | `/api/me/event-logs` | Authenticated; paginated, the caller's own event-log entries (never share-link or other users' entries) |
-| My access | `/api/me/access` | Authenticated; whether the caller reads the whole archive and has an active seat ([ADR-0021](../architecture/decisions/adr-0021-access-model.md)), for the UI's empty states |
+| My access | `/api/me/access` | Authenticated; whether the caller reads the whole archive and has an active seat ([ADR-0021](../architecture/decisions/adr-0021-access-model.md)), for the UI's empty states, plus their own and stand-in instrument IDs for highlighting parts |
 | My member data | `/api/me/member` | Authenticated; the caller's own member profile with personal data and seats (404 without a linked member) |
 | App info | `/q/info` | Unauthenticated; management port (`:9000`), not `/api`. Git branch/commit, build timestamp, Quarkus/Java/OS versions |
 | Metrics | `/q/metrics` | Unauthenticated; management port (`:9000`), not `/api`. Prometheus scrape endpoint |
@@ -76,7 +76,7 @@ Endpoints not listed (writes) keep their `@RolesAllowed` as today, except the pe
 | `/ensembles/{id}/members` | any | any (with released-only reading on, everyone but librarian and admin only their own ensembles' rosters, 404 otherwise); the nested `member` stripped as above | done |
 | `/instruments`, `/instruments/{id}` | any | any | |
 | `/ensembles`, `/ensembles/{id}`, `/voices`, `/voices/{vid}/options`, `/coverage/status` | any | any | |
-| `/sheet-collections`, `/{id}`, `/{id}/items`, `/{id}/toc`, `/{id}/export` | any | any, filtered by `visibility`: `WHOLE_ENSEMBLE` (released) any, or with released-only reading on the members of its ensemble (within its visibility window, if set) plus librarian, admin, conductors and full archive access; `ADMINS_ONLY` (not released) librarian + admin + conductors of its ensemble; `PRIVATE` creator + admin (+ librarians if no creator is recorded); a hidden one answers 404, also to writes; also filters a sheet's `/collections` | done |
+| `/sheet-collections`, `/{id}`, `/{id}/items`, `/{id}/toc`, `/{id}/export`, `/{id}/my-parts` | any | any, filtered by `visibility`: `WHOLE_ENSEMBLE` (released) any, or with released-only reading on the members of its ensemble (within its visibility window, if set) plus librarian, admin, conductors and full archive access; `ADMINS_ONLY` (not released) librarian + admin + conductors of its ensemble; `PRIVATE` creator + admin (+ librarians if no creator is recorded); a hidden one answers 404, also to writes; also filters a sheet's `/collections` | done |
 | `/sheet-collections/{id}/gema-setlist` (GEMA report) | librarian + admin | librarian + admin | done |
 | `/sheet-collections/{id}/instruments` (choice for instrument-limited share links) | librarian + admin + conductors | librarian + admin + conductors, if they see the collection | done |
 | `/shares` | own shares | own shares | |

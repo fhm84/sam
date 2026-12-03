@@ -406,7 +406,20 @@
         <!-- Tab 2: Instrumentations -->
         <p-tabpanel [value]="1">
           <div class="flex flex-col gap-3 pt-3">
-            <div class="flex justify-end">
+            <div class="flex justify-end gap-2">
+              @if (hasOwnParts()) {
+                <p-button
+                  data-testid="btn-only-my-parts"
+                  icon="pi pi-user"
+                  [label]="t.t('sheets.instrumentations.onlyMine')"
+                  size="small"
+                  [severity]="onlyMine() ? 'primary' : 'secondary'"
+                  [outlined]="!onlyMine()"
+                  [pTooltip]="t.t('sheets.instrumentations.onlyMineTooltip')"
+                  tooltipPosition="top"
+                  (onClick)="onlyMine.set(!onlyMine())"
+                />
+              }
               @if (auth.canWrite()) {
                 <p-button
                   icon="pi pi-plus"
@@ -420,7 +433,7 @@
             <p-table
               #dtCompact
               styleClass="compact-instr-table"
-              [value]="instrumentations()"
+              [value]="shownInstrumentations()"
               [loading]="instrumentationsLoading()"
               dataKey="id"
               [expandedRowKeys]="expandedRows"
@@ -437,7 +450,7 @@
                 </tr>
               </ng-template>
               <ng-template #body let-instr let-expanded="expanded">
-                <tr>
+                <tr [class.part-own]="partKind(instr) === 'own'" [class.part-standin]="partKind(instr) === 'standIn'">
                   <td class="expand-col">
                     <p-button
                       [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
@@ -451,6 +464,14 @@
                   </td>
                   <td>
                     {{ instr.instrument?.displayName || instr.instrument?.name }}{{ instr.instrument?.transposition ? ' (' + instr.instrument?.transposition + ')' : '' }}@if (instr.partLabel) {<span class="text-[var(--sam-text-muted)]"> · {{ instr.partLabel }}</span>}
+                    @switch (partKind(instr)) {
+                      @case ('own') {
+                        <p-tag class="part-kind-tag" [value]="t.t('sheets.instrumentations.ownPart')" severity="info" icon="pi pi-user" />
+                      }
+                      @case ('standIn') {
+                        <p-tag class="part-kind-tag" [value]="t.t('sheets.instrumentations.standInPart')" severity="secondary" [pTooltip]="t.t('sheets.instrumentations.standInPartTooltip')" tooltipPosition="top" />
+                      }
+                    }
                   </td>
                   <td class="docs-col">
                     <div class="doc-badges">
@@ -845,6 +866,20 @@
       <!-- Instrumentations -->
       <p-panel [header]="t.t('sheets.instrumentations.title')" [toggleable]="true">
         <ng-template pTemplate="icons">
+          @if (hasOwnParts()) {
+            <p-button
+              data-testid="btn-only-my-parts-full"
+              icon="pi pi-user"
+              [label]="t.t('sheets.instrumentations.onlyMine')"
+              size="small"
+              styleClass="mr-2"
+              [severity]="onlyMine() ? 'primary' : 'secondary'"
+              [outlined]="!onlyMine()"
+              [pTooltip]="t.t('sheets.instrumentations.onlyMineTooltip')"
+              tooltipPosition="top"
+              (onClick)="onlyMine.set(!onlyMine())"
+            />
+          }
           @if (auth.canWrite()) {
             <p-button
               icon="pi pi-plus"
@@ -857,7 +892,7 @@
         </ng-template>
         <p-table
           #dtFull
-          [value]="instrumentations()"
+          [value]="shownInstrumentations()"
           [loading]="instrumentationsLoading()"
           dataKey="id"
           [expandedRowKeys]="expandedRows"
@@ -875,7 +910,7 @@
             </tr>
           </ng-template>
           <ng-template #body let-instr let-expanded="expanded">
-            <tr>
+            <tr [class.part-own]="partKind(instr) === 'own'" [class.part-standin]="partKind(instr) === 'standIn'">
               <td class="expand-col">
                 <p-button
                   [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
@@ -889,6 +924,14 @@
               </td>
               <td>
                 {{ instr.instrument?.displayName || instr.instrument?.name }}{{ instr.instrument?.transposition ? ' (' + instr.instrument?.transposition + ')' : '' }}@if (instr.partLabel) {<span class="text-[var(--sam-text-muted)]"> · {{ instr.partLabel }}</span>}
+                @switch (partKind(instr)) {
+                  @case ('own') {
+                    <p-tag class="part-kind-tag" [value]="t.t('sheets.instrumentations.ownPart')" severity="info" icon="pi pi-user" />
+                  }
+                  @case ('standIn') {
+                    <p-tag class="part-kind-tag" [value]="t.t('sheets.instrumentations.standInPart')" severity="secondary" [pTooltip]="t.t('sheets.instrumentations.standInPartTooltip')" tooltipPosition="top" />
+                  }
+                }
               </td>
               <td>{{ instr.clef ? ('instruments.clef.' + instr.clef | translate) : '' }}</td>
               <td class="docs-col">
