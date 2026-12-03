@@ -63,6 +63,11 @@ export class PublicSharePage implements OnInit {
     return (sheet.instrumentations ?? []).some((instr) => instr.hasAttachments);
   }
 
+  /** Whether the ZIP of all parts would hold anything (a limited link may cover no files). */
+  protected collectionHasDownloads(data: PublicShareInfo): boolean {
+    return (data.sheets ?? []).some((sheet) => this.hasDownloads(sheet));
+  }
+
   protected downloadToc(): void {
     window.open(this.sharesApi.collectionTocUrl(this.token));
   }

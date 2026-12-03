@@ -2,6 +2,7 @@ package de.halbmann.sam.api.boundary;
 
 import de.halbmann.sam.api.entity.assistant.SetlistSuggestions;
 import de.halbmann.sam.api.entity.assistant.SuggestSetlistItemsRequest;
+import de.halbmann.sam.api.entity.collections.CollectionInstrument;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.collections.SheetCollectionFilterRequest;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
@@ -10,6 +11,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.util.List;
 
 /**
  * REST API for managing sheet music collections (setlists, songbooks, etc.). Supports CRUD
@@ -117,6 +119,17 @@ public interface SheetCollectionsResource {
             @QueryParam("format") @DefaultValue("ZIP") ExportFormat format,
             @QueryParam("includeTextItems") @DefaultValue("true") boolean includeTextItems,
             @QueryParam("includeTextAttachments") @DefaultValue("false") boolean includeTextAttachments);
+
+    /**
+     * The instruments with parts in the collection's pieces, by label, each with the number of pieces
+     * it has parts in — the choice for a share link limited to instruments.
+     *
+     * @param collectionId the collection ID
+     * @return the instruments with their piece counts
+     */
+    @GET
+    @Path("{collectionId}/instruments")
+    List<CollectionInstrument> instruments(@PathParam("collectionId") String collectionId);
 
     /**
      * Provides access to the items sub-resource for the given collection.

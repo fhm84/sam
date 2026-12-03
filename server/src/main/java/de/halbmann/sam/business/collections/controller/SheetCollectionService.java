@@ -1,5 +1,6 @@
 package de.halbmann.sam.business.collections.controller;
 
+import de.halbmann.sam.api.entity.collections.CollectionInstrument;
 import de.halbmann.sam.api.entity.collections.CollectionItem;
 import de.halbmann.sam.api.entity.collections.CollectionItemType;
 import de.halbmann.sam.api.entity.collections.CollectionVisibility;
@@ -14,6 +15,7 @@ import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.business.collections.boundary.CollectionItemRepository;
 import de.halbmann.sam.business.collections.boundary.CollectionReader;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
+import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository.InstrumentPieces;
 import de.halbmann.sam.business.collections.entity.CollectionItemEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionItemEntity;
@@ -21,9 +23,11 @@ import de.halbmann.sam.business.collections.entity.TextCollectionItemEntity;
 import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
+import de.halbmann.sam.business.documents.controller.DownloadNames;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleMembershipRepository;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
+import de.halbmann.sam.business.instruments.controller.InstrumentMapper;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
@@ -44,6 +48,7 @@ import java.io.InputStream;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -52,6 +57,9 @@ import java.util.UUID;
 @ApplicationScoped
 @Transactional
 public class SheetCollectionService {
+
+    @Inject
+    InstrumentMapper instrumentMapper;
 
     @Inject
     SheetCollectionRepository repository;
@@ -237,6 +245,21 @@ public class SheetCollectionService {
                 .findByIdOptional(UUID.fromString(id))
                 .orElseThrow(() -> new EntityNotFoundException("SheetCollection", id));
         return mapper.toDto(entity);
+    }
+
+    /** The instruments with parts in the collection, ordered by label, with their piece counts. */
+    public List<CollectionInstrument> instruments(final String id) {
+        return repository.findInstrumentsWithParts(UUID.fromString(id)).stream()
+                .sorted(Comparator.comparing(
+                        (InstrumentPieces row) -> DownloadNames.instrumentLabel(row.instrument()),
+                        String.CASE_INSENSITIVE_ORDER))
+                .map(row -> {
+                    CollectionInstrument dto = new CollectionInstrument();
+                    dto.setInstrument(instrumentMapper.toDto(row.instrument()));
+                    dto.setPieceCount(row.pieceCount());
+                    return dto;
+                })
+                .toList();
     }
 
     public void update(final String id, final SheetCollection dto) {

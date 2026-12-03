@@ -27,6 +27,11 @@ public class ShareRepository implements PanacheRepositoryBase<ShareEntity, UUID>
         return list("resourceId in ?1 and revokedAt is null", resourceIds);
     }
 
+    /** Every share limited to the instrument, revoked and expired ones included. */
+    public List<ShareEntity> findLimitedToInstrument(String instrumentId) {
+        return list("?1 member of instrumentIds", instrumentId);
+    }
+
     /**
      * Looks up a share by token and returns it only if it is still valid (not expired, not
      * revoked). Returns {@link Optional#empty()} for unknown, expired, or revoked tokens.

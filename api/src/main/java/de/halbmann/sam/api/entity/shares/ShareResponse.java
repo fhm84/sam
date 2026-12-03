@@ -32,10 +32,10 @@ public class ShareResponse {
     /** Expiry timestamp, or {@code null} if the link never expires. */
     private OffsetDateTime expiresAt;
 
-    /** For a collection link limited to some instruments: their IDs. Empty: every part. */
+    /** For a collection link limited to some instruments: their IDs, ordered by label. Empty: every part. */
     private List<String> instrumentIds;
 
-    /** The names of {@link #instrumentIds}, sorted, for display. */
+    /** The labels of {@link #instrumentIds}, position by position, for display. */
     private List<String> instrumentNames;
 
     private OffsetDateTime createdAt;

@@ -7,9 +7,11 @@ import de.halbmann.sam.api.entity.shared.PaginatedResponse;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
+import de.halbmann.sam.business.shared.event.InstrumentDeleting;
 import de.halbmann.sam.core.entity.PaginatedEntities;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.HashMap;
@@ -24,6 +26,9 @@ public class InstrumentService {
 
     @Inject
     InstrumentMapper instrumentMapper;
+
+    @Inject
+    Event<InstrumentDeleting> instrumentDeleting;
 
     public PaginatedResponse<Instrument> findInstruments(final InstrumentFilterRequest filterRequest) {
         final Map<String, Object> parameters = new HashMap<>();
@@ -73,6 +78,7 @@ public class InstrumentService {
         final InstrumentEntity entity = instrumentRepository
                 .findByIdOptional(instrumentId)
                 .orElseThrow(() -> new EntityNotFoundException("Instrument", instrumentId));
+        instrumentDeleting.fire(new InstrumentDeleting(instrumentId));
         instrumentRepository.delete(entity);
     }
 }

@@ -7,6 +7,7 @@ import {
   signal,
   DestroyRef,
   effect,
+  untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from '@openng/optimus-ui/button';
@@ -17,9 +18,8 @@ import { Select } from '@openng/optimus-ui/select';
 import { TranslatePipe } from '../pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { SharesApiService } from '../../core/api/shares-api.service';
-import { InstrumentsApiService } from '../../core/api/instruments-api.service';
-import { Instrument, ShareResponse, ShareType } from '../../model/datamodels';
-import { FETCH_ALL_SIZE } from '../constants';
+import { CollectionsApiService } from '../../core/api/collections-api.service';
+import { CollectionInstrument, ShareResponse, ShareType } from '../../model/datamodels';
 import { instrumentLabel } from '../utils/format.utils';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -49,7 +49,7 @@ export class ShareDialogComponent {
 
   protected readonly t = inject(TranslationService);
   private readonly sharesApi = inject(SharesApiService);
-  private readonly instrumentsApi = inject(InstrumentsApiService);
+  private readonly collectionsApi = inject(CollectionsApiService);
 
   readonly resourceType = input.required<ShareType>();
   readonly resourceId = input.required<string>();
@@ -64,30 +64,55 @@ export class ShareDialogComponent {
   protected readonly expiryOptions = EXPIRY_OPTIONS;
   protected selectedExpiry: ExpiryOption = DEFAULT_EXPIRY;
 
-  /** A collection link can be limited to some instruments' parts, e.g. for a substitute. */
-  protected readonly instruments = signal<{ label: string; value: string }[] | null>(null);
+  /**
+   * A collection link can be limited to some instruments' parts, e.g. for a substitute. Only the
+   * instruments with parts in the collection are offered, with the number of pieces they play in.
+   */
+  protected readonly instruments = signal<{ label: string; value: string }[]>([]);
+  protected readonly instrumentsFailed = signal(false);
   protected selectedInstrumentIds: string[] = [];
 
   constructor() {
+    // The parent opens the dialog through the input (p-dialog emits visibleChange only on close):
+    // each opening starts afresh, e.g. a second link for another substitute.
     effect(() => {
-      if (this.visible() && this.resourceType() === 'COLLECTION' && this.instruments() === null) {
-        this.loadInstruments();
+      if (this.visible()) {
+        untracked(() => this.reset());
       }
     });
   }
 
-  private loadInstruments(): void {
+  private reset(): void {
+    this.phase.set('setup');
+    this.share.set(null);
+    this.copied.set(false);
+    this.selectedExpiry = DEFAULT_EXPIRY;
+    this.selectedInstrumentIds = [];
     this.instruments.set([]);
-    this.instrumentsApi
-      .find({ size: FETCH_ALL_SIZE })
+    this.instrumentsFailed.set(false);
+    if (this.resourceType() === 'COLLECTION') {
+      this.loadInstruments();
+    }
+  }
+
+  /** Loads once per opening; a failure shows a hint and isn't retried (no request loop). */
+  private loadInstruments(): void {
+    this.collectionsApi
+      .instruments(this.resourceId())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (page) =>
-          this.instruments.set(
-            (page.data ?? []).map((i: Instrument) => ({ label: instrumentLabel(i), value: i.id! })),
-          ),
-        error: () => this.instruments.set(null),
+        next: (list) => this.instruments.set(list.map((ci) => this.instrumentOption(ci))),
+        error: () => this.instrumentsFailed.set(true),
       });
+  }
+
+  private instrumentOption(ci: CollectionInstrument): { label: string; value: string } {
+    const count = ci.pieceCount ?? 0;
+    const pieces =
+      count === 1
+        ? this.t.t('shares.dialog.instruments.pieceOne')
+        : this.t.t('shares.dialog.instruments.pieces').replace('{count}', String(count));
+    return { label: `${instrumentLabel(ci.instrument!)} · ${pieces}`, value: ci.instrument!.id! };
   }
 
   protected get expiryOptionLabels(): { label: string; value: ExpiryOption }[] {
@@ -95,13 +120,6 @@ export class ShareDialogComponent {
   }
 
   protected onVisibleChange(visible: boolean): void {
-    if (visible) {
-      this.phase.set('setup');
-      this.share.set(null);
-      this.copied.set(false);
-      this.selectedExpiry = DEFAULT_EXPIRY;
-      this.selectedInstrumentIds = [];
-    }
     this.visibleChange.emit(visible);
   }
 

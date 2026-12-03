@@ -56,6 +56,7 @@ class ShareInstrumentLimitTest {
     private final List<String> instrumentIds = new ArrayList<>();
     private final List<UUID> shareIds = new ArrayList<>();
     private String trumpetId;
+    private String tubaId;
     private String sheetId;
     private String collectionId;
     private String trumpetPartId;
@@ -64,7 +65,7 @@ class ShareInstrumentLimitTest {
     @BeforeEach
     void createCollectionWithTrumpetAndTubaParts() {
         trumpetId = instrument("TROMPETE_SL_" + suffix, trumpetName);
-        String tubaId = instrument("TUBA_SL_" + suffix, tubaName);
+        tubaId = instrument("TUBA_SL_" + suffix, tubaName);
         sheetId = given().contentType(ContentType.JSON)
                 .body(Map.of("title", "Konzertmarsch " + suffix))
                 .post("/api/sheets")
@@ -231,5 +232,43 @@ class ShareInstrumentLimitTest {
                 .post("/api/shares")
                 .then()
                 .statusCode(404);
+    }
+
+    @Test
+    void collectionInstruments_listsThoseWithPartsByLabel() {
+        instrument("AAA_SL_" + suffix, "Zugposaune " + suffix); // no part in the collection
+
+        given().get("/api/sheet-collections/{id}/instruments", collectionId)
+                .then()
+                .statusCode(200)
+                .body("instrument.id", contains(trumpetId, tubaId))
+                .body("pieceCount", contains(1, 1));
+    }
+
+    @Test
+    void sharesList_pairsIdsAndNames() {
+        // The ID sorts before the trumpet's, the label after it
+        String tromboneId = instrument("AAA_SL_" + suffix, "Zugposaune " + suffix);
+        String token = share("COLLECTION", collectionId, List.of(tromboneId, trumpetId));
+
+        given().get("/api/shares")
+                .then()
+                .statusCode(200)
+                .body("data.find { it.id == '" + token + "' }.instrumentIds", contains(trumpetId, tromboneId))
+                .body(
+                        "data.find { it.id == '" + token + "' }.instrumentNames",
+                        contains(trumpetName, "Zugposaune " + suffix));
+    }
+
+    @Test
+    void instrument_limitingAnActiveLink_cantBeDeletedUntilRevoked() {
+        String tromboneId = instrument("AAA_SL_" + suffix, "Zugposaune " + suffix);
+        String token = share("COLLECTION", collectionId, List.of(tromboneId));
+
+        given().delete("/api/instruments/{id}", tromboneId).then().statusCode(409);
+
+        given().delete("/api/shares/{id}", token).then().statusCode(204);
+        given().delete("/api/instruments/{id}", tromboneId).then().statusCode(204);
+        instrumentIds.remove(tromboneId);
     }
 }

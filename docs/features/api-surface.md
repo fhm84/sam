@@ -15,7 +15,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | People | `/api/persons` | Name, years, IPI; writes for `music_librarian` / `admin`; a credited person or a member can't be deleted (409); `/{id}/credits` lists the sheets crediting the person; `POST /{id}/merge-into/{targetId}` merges a duplicate (librarian / admin) |
 | Members | `/api/members` | Contact details, linked login, last invite time, onboarding state and full archive access only for `music_librarian` / `admin`; `DELETE` erases the profile, seats and their audit history |
 | Instruments | `/api/instruments` | |
-| Sheet collections | `/api/sheet-collections` | Including `/items` sub-resource, `/{id}/toc` (PDF), `/{id}/gema-setlist` (xlsx), `/{id}/export`, and `/{id}/ai/suggest-items` (AI setlist assistant) |
+| Sheet collections | `/api/sheet-collections` | Including `/items` sub-resource, `/{id}/toc` (PDF), `/{id}/gema-setlist` (xlsx), `/{id}/export`, `/{id}/instruments` (instruments with parts, for share links), and `/{id}/ai/suggest-items` (AI setlist assistant) |
 | Collection items | `/api/sheet-collections/{id}/items` | Sub-resource; including `/{itemId}/ai/draft-text` (AI programme-text drafting) |
 | Ensembles | `/api/ensembles` | Including `/coverage/compute`, `/coverage/status` |
 | Ensemble voices | `/api/ensembles/{id}/voices` | Sub-resource |
@@ -78,6 +78,7 @@ Endpoints not listed (writes) keep their `@RolesAllowed` as today, except the pe
 | `/ensembles`, `/ensembles/{id}`, `/voices`, `/voices/{vid}/options`, `/coverage/status` | any | any | |
 | `/sheet-collections`, `/{id}`, `/{id}/items`, `/{id}/toc`, `/{id}/export` | any | any, filtered by `visibility`: `WHOLE_ENSEMBLE` (released) any, or with released-only reading on the members of its ensemble (within its visibility window, if set) plus librarian, admin, conductors and full archive access; `ADMINS_ONLY` (not released) librarian + admin + conductors of its ensemble; `PRIVATE` creator + admin (+ librarians if no creator is recorded); a hidden one answers 404, also to writes; also filters a sheet's `/collections` | done |
 | `/sheet-collections/{id}/gema-setlist` (GEMA report) | librarian + admin | librarian + admin | done |
+| `/sheet-collections/{id}/instruments` (choice for instrument-limited share links) | librarian + admin + conductors | librarian + admin + conductors, if they see the collection | done |
 | `/shares` | own shares | own shares | |
 | `/shares/all`; `DELETE /shares/{id}` of someone else's link | admin | admin | done |
 | `/me/parts` | own | own; with released-only reading on, only released sheets | |

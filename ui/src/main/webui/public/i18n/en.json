@@ -1376,7 +1376,10 @@
       "instruments": {
         "label": "Only parts for",
         "placeholder": "All parts",
-        "hint": "For a substitute, say: the link then holds only these instruments' parts."
+        "hint": "For a substitute, say: the link then holds only these instruments' parts.",
+        "pieceOne": "1 piece",
+        "pieces": "{count} pieces",
+        "loadError": "The instruments could not be loaded; the link then covers every part."
       }
     },
     "page": {
@@ -1441,6 +1444,7 @@
     "parts": "Parts",
     "by": "by",
     "limitedTo": "This link holds only the parts for: {{instruments}}",
-    "noPart": "No part for it"
+    "noPart": "No part for it",
+    "partWithoutFile": "Part without a file yet"
   }
 }

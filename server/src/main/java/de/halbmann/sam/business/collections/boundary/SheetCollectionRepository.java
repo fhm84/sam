@@ -4,6 +4,7 @@ import de.halbmann.sam.api.entity.collections.CollectionType;
 import de.halbmann.sam.api.entity.collections.CollectionVisibility;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
+import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.core.controller.LikePatterns;
 import de.halbmann.sam.core.entity.PaginatedEntities;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
@@ -97,5 +98,21 @@ public class SheetCollectionRepository implements PanacheRepositoryBase<SheetCol
     /** The collections released (visibility {@code WHOLE_ENSEMBLE}) to this ensemble. */
     public List<SheetCollectionEntity> findReleasedTo(final UUID ensembleId) {
         return list("ensembleId = ?1 and visibility = ?2", ensembleId, CollectionVisibility.WHOLE_ENSEMBLE);
+    }
+
+    /** An instrument with parts in a collection and the number of its pieces it has parts in. */
+    public record InstrumentPieces(InstrumentEntity instrument, long pieceCount) {}
+
+    /** The instruments with parts in the collection's pieces, each with its number of pieces. */
+    public List<InstrumentPieces> findInstrumentsWithParts(final UUID collectionId) {
+        return getEntityManager()
+                .createQuery(
+                        "SELECT new " + InstrumentPieces.class.getName() + "(i.instrument, COUNT(DISTINCT s.id))"
+                                + " FROM SheetCollectionEntity sc JOIN sc.items cs"
+                                + " JOIN TREAT(cs AS SheetCollectionItemEntity).sheet s JOIN s.instrumentations i"
+                                + " WHERE sc.id = :collectionId GROUP BY i.instrument",
+                        InstrumentPieces.class)
+                .setParameter("collectionId", collectionId)
+                .getResultList();
     }
 }

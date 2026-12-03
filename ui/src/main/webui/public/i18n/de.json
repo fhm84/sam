@@ -1376,7 +1376,10 @@
       "instruments": {
         "label": "Nur Stimmen für",
         "placeholder": "Alle Stimmen",
-        "hint": "Etwa für eine Aushilfe: der Link enthält dann nur die Stimmen dieser Instrumente."
+        "hint": "Etwa für eine Aushilfe: der Link enthält dann nur die Stimmen dieser Instrumente.",
+        "pieceOne": "1 Stück",
+        "pieces": "{count} Stücke",
+        "loadError": "Die Instrumente konnten nicht geladen werden; der Link enthält dann alle Stimmen."
       }
     },
     "page": {
@@ -1441,6 +1444,7 @@
     "parts": "Stimmen",
     "by": "von",
     "limitedTo": "Dieser Link enthält nur die Stimmen für: {{instruments}}",
-    "noPart": "Keine Stimme dafür"
+    "noPart": "Keine Stimme dafür",
+    "partWithoutFile": "Stimme noch ohne Datei"
   }
 }

@@ -34,7 +34,7 @@
           <p-multiselect
             inputId="share-instruments"
             [(ngModel)]="selectedInstrumentIds"
-            [options]="instruments() ?? []"
+            [options]="instruments()"
             optionLabel="label"
             optionValue="value"
             [filter]="true"
@@ -44,9 +44,15 @@
             styleClass="w-full"
             appendTo="body"
           />
-          <small class="text-[var(--sam-text-secondary)]">
-            {{ 'shares.dialog.instruments.hint' | translate }}
-          </small>
+          @if (instrumentsFailed()) {
+            <small class="text-[var(--p-red-500)]">
+              {{ 'shares.dialog.instruments.loadError' | translate }}
+            </small>
+          } @else {
+            <small class="text-[var(--sam-text-secondary)]">
+              {{ 'shares.dialog.instruments.hint' | translate }}
+            </small>
+          }
         </div>
       }
     </div>

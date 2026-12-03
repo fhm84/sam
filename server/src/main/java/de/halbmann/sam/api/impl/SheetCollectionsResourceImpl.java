@@ -4,6 +4,7 @@ import de.halbmann.sam.api.boundary.CollectionItemsResource;
 import de.halbmann.sam.api.boundary.SheetCollectionsResource;
 import de.halbmann.sam.api.entity.assistant.SetlistSuggestions;
 import de.halbmann.sam.api.entity.assistant.SuggestSetlistItemsRequest;
+import de.halbmann.sam.api.entity.collections.CollectionInstrument;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.collections.SheetCollectionFilterRequest;
 import de.halbmann.sam.api.entity.eventlog.EventType;
@@ -27,6 +28,7 @@ import jakarta.ws.rs.container.ResourceContext;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.StreamingOutput;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -71,6 +73,14 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
     public SheetCollection load(final String collectionId) {
         service.requireVisible(collectionId);
         return service.load(collectionId);
+    }
+
+    /** For share links limited to instruments: as {@code SharesResourceImpl}, those who may share. */
+    @Override
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
+    public List<CollectionInstrument> instruments(final String collectionId) {
+        service.requireVisible(collectionId);
+        return service.instruments(collectionId);
     }
 
     @Override

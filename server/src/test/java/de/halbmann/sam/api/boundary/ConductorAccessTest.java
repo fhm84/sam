@@ -224,6 +224,10 @@ class ConductorAccessTest {
                 .post("/api/shares")
                 .then()
                 .statusCode(403);
+        // The share dialog's instrument choice (a 400 for conductors once: PR #388 review)
+        given().get("/api/sheet-collections/" + ownCollection + "/instruments")
+                .then()
+                .statusCode(200);
     }
 
     @Test
