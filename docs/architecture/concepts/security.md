@@ -47,6 +47,6 @@ Test profile: `%test.quarkus.oidc.enabled=false`. Auth-specific tests use `@Test
 
 ## Related
 
-- [Stakeholders §6](../../stakeholders.md#6-access-control-model) — role matrices (today vs target) and open access-control questions
+- [Stakeholders §6](../../stakeholders.md#6-access-control-model) — role matrices and the access model's tiers
 - [Shares & Public Access feature](../../features/shares.md) — the unauthenticated share-token path
 - [Deployment](../deployment.md) — OIDC config endpoint and env vars

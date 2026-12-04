@@ -46,8 +46,11 @@ require the `music_librarian` or `admin` role; exceptions are share management
 (`/api/shares`, scoped to the caller's own shares — see [Shares](shares.md) for who may create
 links) and personal favourites (`POST`/`DELETE /api/sheets/{id}/favorite`: any login, for the
 sheets it may read; removing is idempotent and answers 204 also for an unknown sheet). Read operations (GET) are open to any authenticated user unless the table below says
-otherwise; nothing scopes reads per ensemble yet (see the
-[roadmap](../roadmap.md#full-role-based-access-control-rbac--in-progress)). Role enforcement uses
+otherwise. With released-only reading on (`SAM_ACCESS_RELEASED_ONLY`, off until go-live), the
+music is scoped by the caller's ensemble seats as well
+([ADR-0021](../architecture/decisions/adr-0021-access-model.md)): sheets and everything under
+them through `SheetAccessPolicy`, collections through `CollectionReader`; what they hide
+answers 404. Role enforcement uses
 `@RolesAllowed` on the JAX-RS implementation classes (favourites are personal, so any login marks its own for the sheets it may read); the API interface definitions remain
 role-free to stay usable as a REST client in the CLI module.
 
@@ -62,8 +65,10 @@ gets HTTP 400 (`PageSizeLimitFilter`), so one request can't make the server load
 
 **Decided in [#130](https://github.com/fhm84/sam/issues/130) (2026-10-24); the Follow-up column names the issue that enforces a row.**
 The rule of thumb: every login reads the music (sheets, parts, collections, ensembles, its
-own data); the music librarian also sees the working areas and other people's personal
-data; only the admin sees accounts and the event log. "Any" means any authenticated user.
+own data) — with released-only reading on, only what is released to its ensembles (whole
+archive for librarian, admin, conductors and members with full archive access; nothing but
+its own data without an active seat); the music librarian also sees the working areas and
+other people's personal data; only the admin sees accounts and the event log. "Any" means any authenticated user.
 Endpoints not listed (writes) keep their `@RolesAllowed` as today, except the personal favourites above. The collection, collection item, share and coverage-compute writes also admit the derived role `conductor`, limited to the conductor's ensembles (403 otherwise). `ReadAccessTest` pins the read rows: it finds every GET endpoint by reflection and fails for one without an entry.
 
 | Endpoint (GET unless noted) | Today | Decided | Follow-up |
