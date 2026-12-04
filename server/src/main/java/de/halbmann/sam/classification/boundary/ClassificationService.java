@@ -1,9 +1,9 @@
 package de.halbmann.sam.classification.boundary;
 
 import de.halbmann.sam.EnvConsts;
+import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.classification.controller.DocumentUtils;
 import de.halbmann.sam.classification.entity.SheetAnalyzerResult;
-import de.halbmann.sam.core.exception.ValidationException;
 import dev.langchain4j.data.image.Image;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;

@@ -3,7 +3,6 @@ package de.halbmann.sam.business.ensembles.controller;
 import de.halbmann.sam.api.entity.ensembles.CreateEnsembleVoice;
 import de.halbmann.sam.api.entity.ensembles.EnsembleVoice;
 import de.halbmann.sam.business.ensembles.entity.EnsembleVoiceEntity;
-import de.halbmann.sam.business.sheets.controller.VoiceOptionMapper;
 import org.mapstruct.*;
 
 @Mapper(

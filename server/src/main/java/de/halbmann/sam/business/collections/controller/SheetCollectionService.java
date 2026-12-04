@@ -24,25 +24,25 @@ import de.halbmann.sam.business.collections.entity.TextCollectionItemEntity;
 import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
-import de.halbmann.sam.business.documents.controller.DownloadNames;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
 import de.halbmann.sam.business.instruments.controller.InstrumentMapper;
+import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
+import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
+import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.controller.InstrumentationMapper;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
-import de.halbmann.sam.core.entity.PaginatedEntities;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
-import de.halbmann.sam.core.exception.ValidationException;
 import de.halbmann.sam.security.AccessContext;
 import de.halbmann.sam.security.CurrentUserService;
 import de.halbmann.sam.security.SheetAccessPolicy;
 import io.quarkus.security.ForbiddenException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
+import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.io.IOException;
@@ -242,8 +242,7 @@ public class SheetCollectionService {
     public List<CollectionInstrument> instruments(final String id) {
         return repository.findInstrumentsWithParts(UUID.fromString(id)).stream()
                 .sorted(Comparator.comparing(
-                        (InstrumentPieces row) -> DownloadNames.instrumentLabel(row.instrument()),
-                        String.CASE_INSENSITIVE_ORDER))
+                        (InstrumentPieces row) -> row.instrument().label(), String.CASE_INSENSITIVE_ORDER))
                 .map(row -> {
                     CollectionInstrument dto = new CollectionInstrument();
                     dto.setInstrument(instrumentMapper.toDto(row.instrument()));
@@ -438,18 +437,15 @@ public class SheetCollectionService {
     }
 
     /**
-     * Removes every collection item referencing the given sheet, so that collection membership
-     * never blocks deleting the sheet itself.
+     * A sheet being deleted leaves the collections it is in: its items would block the delete. The
+     * event also names parts and collections; those are in no collection as sheets.
      */
-    public void removeSheetFromAllCollections(final UUID sheetId) {
-        final PaginationRequest all = new PaginationRequest();
-        all.setSize(-1);
-        for (final SheetCollectionEntity collection :
-                repository.findBySheetId(sheetId, all, null).data()) {
+    void onResourcesDeleted(@Observes final ResourcesDeleted event) {
+        for (final SheetCollectionEntity collection : repository.findContainingSheets(event.resourceIds())) {
             final List<CollectionItemEntity> toRemove = collection.getItems().stream()
                     .filter(item -> item instanceof SheetCollectionItemEntity sheetItem
                             && sheetItem.getSheet() != null
-                            && sheetId.equals(sheetItem.getSheet().getId()))
+                            && event.resourceIds().contains(sheetItem.getSheet().getId()))
                     .toList();
             for (final CollectionItemEntity item : toRemove) {
                 collection.getItems().remove(item);

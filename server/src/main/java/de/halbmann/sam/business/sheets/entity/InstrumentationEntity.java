@@ -98,4 +98,14 @@ public class InstrumentationEntity extends AbstractEntity {
     public String instrumentId() {
         return instrument != null ? instrument.getId() : null;
     }
+
+    /**
+     * The part as the UI shows it: the instrument's {@link InstrumentEntity#label() label}, then the
+     * part label, e.g. "Bariton (C) 1." — so "Bariton (C)" and "Bariton (Bb)" parts don't end up with
+     * the same name.
+     */
+    public String label() {
+        final String label = instrument != null ? instrument.label() : "";
+        return partLabel != null && !partLabel.isBlank() ? (label + " " + partLabel).strip() : label;
+    }
 }

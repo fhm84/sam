@@ -19,16 +19,16 @@ import de.halbmann.sam.business.ensembles.controller.CoverageSnapshotService;
 import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.persons.controller.PersonService;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
+import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
+import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
+import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.PartCountFilter;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
-import de.halbmann.sam.core.entity.PaginatedEntities;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
-import de.halbmann.sam.core.exception.ValidationException;
 import de.halbmann.sam.security.SheetAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
@@ -447,9 +447,8 @@ public class SheetService {
                 attachmentLinkService.unlinkAttachments(new ArrayList<>(instr.getAttachments()));
             }
         }
-        // Drop collection memberships — otherwise the collection_items FK blocks the delete
-        sheetCollectionService.removeSheetFromAllCollections(entity.getId());
-        // Share links to the sheet or one of its parts would otherwise outlive it
+        // Share links to the sheet or its parts and its places in collections go with it
+        // (observers of ResourcesDeleted; a collection item would block the delete)
         Set<UUID> deletedIds = new HashSet<>();
         deletedIds.add(entity.getId());
         entity.getInstrumentations().forEach(instr -> deletedIds.add(instr.getId()));

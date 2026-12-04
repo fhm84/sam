@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 import de.halbmann.sam.api.entity.documents.DocumentDownload;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
-import de.halbmann.sam.business.documents.controller.DownloadNames;
+import de.halbmann.sam.business.downloads.controller.DownloadNames;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.security.CurrentUserService;
 import jakarta.ws.rs.core.Response;

@@ -2,7 +2,7 @@ package de.halbmann.sam.api.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import de.halbmann.sam.business.sheets.controller.ExportResult;
+import de.halbmann.sam.business.shared.controller.ExportResult;
 import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.Test;
 

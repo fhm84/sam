@@ -7,10 +7,10 @@ import de.halbmann.sam.api.entity.collections.CollectionVisibility;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
+import de.halbmann.sam.business.shared.boundary.LikePatterns;
+import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.boundary.Paging;
 import de.halbmann.sam.business.shared.boundary.UuidRepository;
-import de.halbmann.sam.core.controller.LikePatterns;
-import de.halbmann.sam.core.entity.PaginatedEntities;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.LocalDate;
@@ -77,6 +77,19 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
                 .setMaxResults(pagination.getSize())
                 .getResultList();
         return new PaginatedEntities<>(page, countQuery.getSingleResult());
+    }
+
+    /** The collections holding any of these sheets, whoever may see them (for deleting sheets). */
+    public List<SheetCollectionEntity> findContainingSheets(final Set<UUID> sheetIds) {
+        if (sheetIds.isEmpty()) {
+            return List.of();
+        }
+        return getEntityManager()
+                .createQuery(
+                        "SELECT DISTINCT sc FROM SheetCollectionEntity sc JOIN sc.items cs WHERE TYPE(cs) = SheetCollectionItemEntity AND TREAT(cs AS SheetCollectionItemEntity).sheet.id IN :ids",
+                        SheetCollectionEntity.class)
+                .setParameter("ids", sheetIds)
+                .getResultList();
     }
 
     /** The collections with a text item carrying this attachment (none for sheet attachments). */

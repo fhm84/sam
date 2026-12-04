@@ -6,8 +6,8 @@ import static org.mockito.Mockito.*;
 
 import de.halbmann.sam.business.documents.boundary.DocumentRepository;
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
-import de.halbmann.sam.core.storage.malware.VirusScanner;
-import de.halbmann.sam.core.storage.upload.UploadPolicy;
+import de.halbmann.sam.storage.malware.VirusScanner;
+import de.halbmann.sam.storage.upload.UploadPolicy;
 import de.halbmann.storage.local.LocalFileSystemWrapper;
 import jakarta.enterprise.inject.Instance;
 import jakarta.transaction.Status;

@@ -1,6 +1,6 @@
 package de.halbmann.sam.api.impl.exception;
 
-import de.halbmann.sam.core.exception.StorageException;
+import de.halbmann.sam.business.shared.exception.StorageException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;

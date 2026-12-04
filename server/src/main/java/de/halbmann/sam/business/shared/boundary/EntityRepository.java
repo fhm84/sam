@@ -1,8 +1,7 @@
 package de.halbmann.sam.business.shared.boundary;
 
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
-import de.halbmann.sam.core.entity.PaginatedEntities;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
+import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import io.quarkus.panache.common.Sort;
 import java.util.HashMap;

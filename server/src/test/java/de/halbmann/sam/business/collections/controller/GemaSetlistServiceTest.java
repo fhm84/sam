@@ -8,7 +8,7 @@ import de.halbmann.sam.api.entity.collections.CollectionItemType;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.persons.Person;
 import de.halbmann.sam.api.entity.sheets.SheetMusic;
-import de.halbmann.sam.business.sheets.controller.ExportResult;
+import de.halbmann.sam.business.shared.controller.ExportResult;
 import de.halbmann.sam.business.sheets.controller.SheetService;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

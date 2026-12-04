@@ -1,14 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 4.2.1 on 2026-12-04 21:25:04.
-
-export interface SheetEnrichment {
-    suggestedAdditionalNotes?: string;
-    suggestedDifficultyLevel?: number;
-    suggestedStyle?: Style;
-    suggestedTags?: string[];
-    suggestedYearOfComposition?: number;
-}
+// Generated using typescript-generator version 4.2.1 on 2026-12-05 00:04:23.
 
 export interface StorageIntegrityReport {
     checkedDocuments?: number;
@@ -471,6 +463,12 @@ export interface PersonMatch {
     score?: number;
 }
 
+export interface ErrorResponse {
+    error?: string;
+    message?: string;
+    status?: number;
+}
+
 export interface PaginatedResponse<T> {
     data?: T[];
     page?: number;
@@ -631,6 +629,14 @@ export interface Instrumentation {
     partLabel?: string;
     physicalCondition?: PhysicalCondition;
     physicalLocation?: string;
+}
+
+export interface SheetEnrichment {
+    suggestedAdditionalNotes?: string;
+    suggestedDifficultyLevel?: number;
+    suggestedStyle?: Style;
+    suggestedTags?: string[];
+    suggestedYearOfComposition?: number;
 }
 
 export interface SheetFilterRequest extends PaginationRequest {

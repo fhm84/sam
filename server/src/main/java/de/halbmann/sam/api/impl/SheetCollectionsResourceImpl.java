@@ -13,15 +13,15 @@ import de.halbmann.sam.api.entity.sheets.DownloadFormat;
 import de.halbmann.sam.api.entity.sheets.ExportFormat;
 import de.halbmann.sam.assistant.controller.SetlistAssistantService;
 import de.halbmann.sam.assistant.controller.TokenUsages;
+import de.halbmann.sam.business.collections.controller.CollectionExportService;
 import de.halbmann.sam.business.collections.controller.CollectionTocService;
 import de.halbmann.sam.business.collections.controller.GemaSetlistService;
-import de.halbmann.sam.business.collections.controller.MyCollectionPartsService;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
-import de.halbmann.sam.business.documents.controller.DownloadNames;
+import de.halbmann.sam.business.downloads.controller.DownloadNames;
+import de.halbmann.sam.business.downloads.controller.MyCollectionPartsService;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
-import de.halbmann.sam.business.sheets.controller.ExportResult;
-import de.halbmann.sam.business.sheets.controller.SheetExportService;
-import de.halbmann.sam.core.exception.ValidationException;
+import de.halbmann.sam.business.shared.controller.ExportResult;
+import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.security.Roles;
 import io.quarkus.security.Authenticated;
 import jakarta.annotation.security.RolesAllowed;
@@ -53,7 +53,7 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
     GemaSetlistService gemaSetlistService;
 
     @Inject
-    SheetExportService sheetExportService;
+    CollectionExportService collectionExportService;
 
     @Inject
     EventLogService eventLogService;
@@ -143,7 +143,7 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
             final boolean includeTextAttachments) {
         service.requireVisible(collectionId);
         ExportResult result =
-                sheetExportService.exportCollection(collectionId, format, includeTextItems, includeTextAttachments);
+                collectionExportService.export(collectionId, format, includeTextItems, includeTextAttachments);
         eventLogService.log(
                 EventType.COLLECTION_EXPORT,
                 "collection",

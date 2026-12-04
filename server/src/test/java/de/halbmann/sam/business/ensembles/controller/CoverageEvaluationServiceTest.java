@@ -8,7 +8,6 @@ import de.halbmann.sam.api.entity.ensembles.CoverageStatus;
 import de.halbmann.sam.api.entity.ensembles.VoiceCoverageDetail;
 import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.business.ensembles.entity.EnsembleVoiceEntity;
-import de.halbmann.sam.business.shared.controller.MatchingService;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import org.junit.jupiter.api.Test;
 

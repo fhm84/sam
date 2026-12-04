@@ -8,7 +8,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import de.halbmann.sam.core.exception.ValidationException;
+import de.halbmann.sam.business.shared.exception.ValidationException;
 import dev.langchain4j.data.image.Image;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.awt.image.BufferedImage;

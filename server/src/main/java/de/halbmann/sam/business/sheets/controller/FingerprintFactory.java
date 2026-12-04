@@ -3,7 +3,6 @@ package de.halbmann.sam.business.sheets.controller;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
 import de.halbmann.sam.business.sheets.entity.FingerprintEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
-import de.halbmann.sam.core.controller.FingerprintService;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
 

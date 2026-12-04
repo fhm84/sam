@@ -1,6 +1,6 @@
 package de.halbmann.sam.api.impl;
 
-import de.halbmann.sam.core.entity.ErrorResponse;
+import de.halbmann.sam.api.entity.shared.ErrorResponse;
 import de.halbmann.sam.security.CurrentUserService;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.container.ContainerRequestContext;

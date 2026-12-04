@@ -51,12 +51,11 @@ scripts/backup/test.sh
 
 ## Module Architecture
 
-Seven Maven modules under parent `de.halbmann:sam`:
+Six Maven modules under parent `de.halbmann:sam` (no shared `core`: what only `server` uses lives in `server`):
 
 - **api** — JAX-RS interfaces (`SamResources` as root), DTOs/entities, and MicroProfile REST Client annotations. TypeScript types can be generated into `ui/src/main/webui/src/app/model/datamodels.d.ts` via `typescript-generator-maven-plugin` (opt-in with `-Pgenerate-ts`; does not run in normal builds because the plugin cannot handle Java records).
-- **core** — Shared business logic and storage SDK integration (CDI beans, no Quarkus runtime dependency).
 - **storage** — Parent POM for storage abstraction with three sub-modules: `storage-sdk` (SPI), `storage-local` (filesystem), `storage-s3` (AWS S3).
-- **server** — Quarkus runtime: REST resource implementations, Hibernate/Panache entities, Flyway migrations, MapStruct mappers, LangChain4j AI integration, document management, AI-based document classification. Requires PostgreSQL.
+- **server** — Quarkus runtime: REST resource implementations, business areas under `business/<area>/` (`shared` is their base and knows none of them; `downloads` and `myparts` build on the others), Hibernate/Panache entities, Flyway migrations, MapStruct mappers, LangChain4j AI integration, document management, AI-based document classification. Requires PostgreSQL.
 - **ui** — Angular frontend served via Quarkus Quinoa. Source lives in `ui/src/main/webui/`.
 - **cli** — Quarkus PicoCLI application for importing/exporting sheets, instruments, persons, members, and ensembles (see `cli/README.md`). Imports are an additive sync (ADR-0019: create missing records, add missing parts/voices, report differing fields, `--update` writes them, never delete) and locally validated. Uses the `api` module as a REST client, authenticating via the `sam-cli` OIDC service account.
 - **migration** — Converts a one-time legacy-system export into JSON files the `cli` module can import. See `migration/README.md` for the full data flow and order-of-operations.
@@ -73,7 +72,7 @@ Seven Maven modules under parent `de.halbmann:sam`:
 - **Full-text search**: PostgreSQL `tsvector`, trigram (`pg_trgm`), and phonetic (`dmetaphone`) search on sheets — see `V1.0.0__Initial_schema.sql`.
 - **Fingerprinting**: `FingerprintService`/`FingerprintFactory` generate content-based fingerprints for deduplication of sheet music.
 - **Sub-resources**: JAX-RS sub-resource pattern — e.g. `SheetsResource.instrumentations(sheetId)` returns `InstrumentationsResource`.
-- **Exports / document generation**: All export endpoints return `ExportResult` (filename + MIME type + `StreamWriter`). The resource layer wraps it in a JAX-RS `Response`; services stay framework-agnostic. Current implementations: `SheetExportService` (JSON/CSV/ZIP), `CollectionTocService` (Qute HTML → PDF via Flying Saucer), `GemaSetlistService` (Apache POI xlsx from template). When adding a new export format, follow the same `ExportResult` pattern and keep POI/PDF rendering in the service, not the resource.
+- **Exports / document generation**: All export endpoints return `ExportResult` (filename + MIME type + `StreamWriter`, both in `business/shared/controller/`). The resource layer turns it into a JAX-RS `Response` with `api/impl/Downloads`; services stay framework-agnostic. Current implementations: `SheetExportService` (JSON/CSV/ZIP), `CollectionExportService` (the same for a collection), `CollectionTocService` (Qute HTML → PDF via Flying Saucer), `GemaSetlistService` (Apache POI xlsx from template). When adding a new export format, follow the same `ExportResult` pattern and keep POI/PDF rendering in the service, not the resource.
 - **Resource placement for non-Qute files**: Quarkus Qute scans **everything** under `server/src/main/resources/templates/` and crashes on binary files. Place non-template resources (e.g. xlsx files) elsewhere — currently `server/src/main/resources/gema/`. Load them with `getClass().getResourceAsStream("/gema/…")`.
 - **Optimus UI lazy table**: Wire `(onLazyLoad)` only — do **not** also call `load()` from `ngOnInit`. `p-table` with `[lazy]="true"` fires `onLazyLoad` on initialization, so a redundant `ngOnInit` call causes a double request on page load.
 - **HTTP subscriptions**: Always pipe through `takeUntilDestroyed(this.destroyRef)` (inject `DestroyRef`) to guard against in-flight responses arriving after component destruction.

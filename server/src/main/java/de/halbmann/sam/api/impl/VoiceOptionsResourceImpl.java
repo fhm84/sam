@@ -3,7 +3,7 @@ package de.halbmann.sam.api.impl;
 import de.halbmann.sam.api.boundary.VoiceOptionsResource;
 import de.halbmann.sam.api.entity.instruments.CreateVoiceOption;
 import de.halbmann.sam.api.entity.instruments.VoiceOption;
-import de.halbmann.sam.business.sheets.controller.VoiceOptionService;
+import de.halbmann.sam.business.ensembles.controller.VoiceOptionService;
 import de.halbmann.sam.security.Roles;
 import io.quarkus.security.Authenticated;
 import jakarta.annotation.security.RolesAllowed;

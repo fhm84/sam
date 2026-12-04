@@ -1,6 +1,5 @@
 package de.halbmann.sam.api.boundary;
 
-import de.halbmann.sam.api.entity.*;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.ensembles.CoverageResult;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;

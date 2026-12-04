@@ -7,21 +7,21 @@ import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionItemEntity;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
-import de.halbmann.sam.business.documents.controller.DownloadNames;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
+import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.shared.event.InstrumentDeleting;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
+import de.halbmann.sam.business.shared.exception.ConflictException;
+import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
+import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.shares.boundary.ShareRepository;
 import de.halbmann.sam.business.shares.entity.ShareEntity;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
-import de.halbmann.sam.core.exception.ConflictException;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
-import de.halbmann.sam.core.exception.ValidationException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
@@ -148,14 +148,14 @@ public class ShareService {
     private String instrumentLabel(String instrumentId) {
         return instrumentRepository
                 .findByIdOptional(instrumentId)
-                .map(DownloadNames::instrumentLabel)
+                .map(InstrumentEntity::label)
                 .orElse(instrumentId);
     }
 
     /** The instrument as the UI labels it (display name, transposition); {@code null} for none. */
     private static String instrumentLabel(InstrumentationEntity instrumentation) {
         return instrumentation.getInstrument() != null
-                ? DownloadNames.instrumentLabel(instrumentation.getInstrument())
+                ? instrumentation.getInstrument().label()
                 : null;
     }
 

@@ -1,6 +1,6 @@
 package de.halbmann.sam.api.impl.exception;
 
-import de.halbmann.sam.core.entity.ErrorResponse;
+import de.halbmann.sam.api.entity.shared.ErrorResponse;
 import jakarta.ws.rs.core.Response;
 
 /** The JSON error body every exception mapper answers with. */
