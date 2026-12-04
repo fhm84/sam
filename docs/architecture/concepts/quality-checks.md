@@ -23,6 +23,27 @@ Locally: `./mvnw test -pl server -am` → `server/target/site/jacoco/index.html`
 The gates are the `production branch` ruleset on `main` (repository settings): required status
 checks plus code-scanning results; it also forbids force-pushes and deleting `main`.
 
+### Architecture rules
+
+`ArchitectureTest` (ArchUnit, `server`) runs with the unit tests; each rule says why in its
+`because(..)`:
+
+| Rule | Guards |
+|---|---|
+| `businessLayerMustNotUseJaxRs`, `classificationLayerMustNotUseJaxRs` | business code stays free of JAX-RS (exports return `ExportResult`) |
+| `repositoriesMustNotBeTransactional`, `repositoryMethodsMustNotBeTransactional` | services own the transaction |
+| `noLocalFileAccessToStoredFiles` | stored files only through the storage streams (local, S3, encrypted) |
+| `queriesOnlyInRepositories` | every query in a named repository method, where the access readers apply |
+| `sheetsGoOutThroughForCaller` | sheets handed out marked and limited in one step (`SheetService.forCaller`) |
+| `onlyThePoliciesReadEverything` | `SheetReader.WHOLE_ARCHIVE` / `MemberReader.ALL` only in the access policies |
+| `roleChecksOnlyInSecurity` | `hasRole(..)` only in `security`; elsewhere `AccessContext` / `CurrentUserService.isLibrarianOrAdmin()` |
+| `requestContextChecksOnlyInSecurity` | what happens without a caller is decided in `security` (and `FavoriteService`) |
+
+The last four belong to the access model: [Access Control](access-control.md). In the UI, ESLint
+forbids `x as unknown as T` (`no-restricted-syntax`): the generated model types UUIDs as
+`string`; the few lines where it really differs from the wire format (`LocalDate`, `Duration`)
+disable the rule and say why.
+
 ## On `main` and scheduled
 
 - **Image scan** (`image-scan.yml`, Trivy): after CI publishes new images, i.e. after pushes to

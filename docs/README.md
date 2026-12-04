@@ -27,6 +27,7 @@ used as a menu, not a form.
 - [Coverage Evaluation](architecture/concepts/coverage.md) — ensembles, voices, playability scoring
 - [AI Classification](architecture/concepts/classification.md) — document classification workflow
 - [Security](architecture/concepts/security.md) — OIDC, roles, identity resolution
+- [Access Control](architecture/concepts/access-control.md) — the read path: who reads which sheets, collections and members
 - [Audit & Event Log](architecture/concepts/audit.md) — Envers audit trail, read-event logging
 - [Quality & Security Checks](architecture/concepts/quality-checks.md) — CI gates, scans, Dependabot
 

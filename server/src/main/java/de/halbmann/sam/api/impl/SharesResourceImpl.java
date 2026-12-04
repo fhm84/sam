@@ -73,6 +73,6 @@ public class SharesResourceImpl implements SharesResource {
 
     @Override
     public void revoke(UUID id) {
-        shareService.revoke(id, currentUserService.getUserId(), currentUserService.hasRole(Roles.ADMIN));
+        shareService.revoke(id, currentUserService.getUserId(), access.isAdmin());
     }
 }

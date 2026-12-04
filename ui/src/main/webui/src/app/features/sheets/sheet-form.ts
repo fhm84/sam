@@ -106,6 +106,7 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
   }
 
   patchFormValues(s: SheetMusic): void {
+    // eslint-disable-next-line no-restricted-syntax -- the model types Duration as long, the wire carries an ISO string
     const { minutes, seconds } = parseDuration(s.duration as unknown as string | undefined);
     this.form.patchValue({
       title: s.title,
@@ -175,6 +176,7 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
       yearOfComposition: raw.yearOfComposition ?? undefined,
       publisher: raw.publisher,
       difficultyLevel: raw.difficultyLevel ?? undefined,
+      // eslint-disable-next-line no-restricted-syntax -- the model types Duration as long, the wire carries an ISO string
       duration: buildDuration(raw.durationMinutes, raw.durationSeconds) as unknown as never,
       tempo: raw.tempo ?? undefined,
       tonality: raw.tonality ?? undefined,

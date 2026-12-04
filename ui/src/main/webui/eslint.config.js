@@ -35,6 +35,16 @@ module.exports = defineConfig(
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
       ],
+      // `x as unknown as T` turns type checking off. The generated model already types UUIDs as
+      // string; where it really differs from the wire format (LocalDate typed Date, Duration typed
+      // long), disable it on that line and say why.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "TSAsExpression[expression.type='TSAsExpression'][expression.typeAnnotation.type='TSUnknownKeyword']",
+          message: 'No `as unknown as`: fix the type, or disable this line with the reason (model vs. wire format).',
+        },
+      ],
     },
   },
   {
@@ -42,6 +52,7 @@ module.exports = defineConfig(
     files: ['**/*.spec.ts', 'src/test-setup.ts'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
+      'no-restricted-syntax': 'off',
     },
   },
   {
