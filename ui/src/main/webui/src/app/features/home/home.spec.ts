@@ -1,45 +1,82 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MyAccessService } from '../../core/auth/my-access.service';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { CollectionsApiService } from '../../core/api/collections-api.service';
+import { MyAccessService } from '../../core/auth/my-access.service';
 import { provideAuthStub } from '../../core/auth/auth.testing';
 import { Roles } from '../../core/auth/roles';
 import { TranslationService } from '../../core/translation.service';
+import { MyAccess, MyCollection } from '../../model/datamodels';
 import { Home } from './home';
 
+const collection = (id: string, trial = false, newPieceCount = 0): MyCollection => ({
+  collection: { id, name: id } as any,
+  ensembleName: 'Band',
+  trial,
+  pieceCount: 3,
+  newPieceCount,
+});
+
 describe('Home (rendered per role)', () => {
-  function linksFor(roles: string[], noMusic = false): string[] {
+  function render(
+    roles: string[],
+    access: Partial<MyAccess> | null = { wholeArchive: true, activeSeat: false },
+    myCollections: MyCollection[] = [],
+    conductor = false,
+  ): HTMLElement {
+    const accessSignal = signal(access as MyAccess | null);
     TestBed.configureTestingModule({
       imports: [Home],
       providers: [
         provideRouter([]),
         provideAuthStub(roles),
-        { provide: MyAccessService, useValue: { noMusic: signal(noMusic) } },
+        {
+          provide: MyAccessService,
+          useValue: {
+            access: accessSignal,
+            noMusic: signal(access !== null && !access.wholeArchive && !access.activeSeat),
+            isConductor: signal(conductor),
+            load: () => of(access),
+          },
+        },
+        { provide: CollectionsApiService, useValue: { myCollections: () => of(myCollections) } },
         { provide: TranslationService, useValue: { t: (k: string) => k } },
       ],
     });
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
-    const anchors = fixture.nativeElement.querySelectorAll('a[href]') as NodeListOf<HTMLAnchorElement>;
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  function linksOf(element: HTMLElement): string[] {
+    const anchors = element.querySelectorAll('a[href]') as NodeListOf<HTMLAnchorElement>;
     return Array.from(anchors, (a) => a.getAttribute('href') ?? '');
   }
 
-  it('shows a plain musician only the reading areas', () => {
-    const links = linksFor([]);
+  it('shows a plain musician the reading areas, not share links they cannot create', () => {
+    const links = linksOf(render([]));
 
-    expect(links).toEqual(['/sheets', '/collections', '/members', '/shares']);
+    expect(links).toEqual(['/sheets', '/collections', '/members']);
+  });
+
+  it('shows a conductor the share links', () => {
+    const links = linksOf(render([], { wholeArchive: true, activeSeat: true }, [], true));
+
+    expect(links).toContain('/shares');
   });
 
   it('shows a login without a seat only the way to their own data', () => {
-    const links = linksFor([], true);
+    const links = linksOf(render([], { wholeArchive: false, activeSeat: false }));
 
     expect(links).toEqual(['/user/my-data']);
   });
 
   it('shows the music librarian the upload and management areas, not the admin pages', () => {
-    const links = linksFor([Roles.MUSIC_LIBRARIAN]);
+    const links = linksOf(render([Roles.MUSIC_LIBRARIAN]));
 
     expect(links).toContain('/uploads');
+    expect(links).toContain('/shares');
     expect(links).toContain('/admin/ensembles');
     expect(links).toContain('/admin/instruments');
     expect(links).not.toContain('/admin/configuration');
@@ -47,10 +84,40 @@ describe('Home (rendered per role)', () => {
   });
 
   it('shows the admin every area', () => {
-    const links = linksFor([Roles.ADMIN]);
+    const links = linksOf(render([Roles.ADMIN]));
 
     expect(links).toContain('/admin/configuration');
     expect(links).toContain('/admin/event-logs');
     expect(links).toContain('/uploads');
+  });
+
+  it('gives a member with a seat their collections, the trial collection and My Parts, without the archive browser', () => {
+    const element = render([], { wholeArchive: false, activeSeat: true }, [
+      collection('concert'),
+      collection('trial', true, 2),
+      collection('repertoire'),
+    ]);
+
+    expect(element.querySelector('[data-testid="home-for-you"]')).not.toBeNull();
+    const trials = element.querySelectorAll('[data-testid="home-trial"]');
+    expect(trials).toHaveLength(1);
+    expect(trials[0].getAttribute('href')).toBe('/collections/trial');
+    expect(trials[0].textContent).toContain('2');
+    const mine = Array.from(element.querySelectorAll('[data-testid="home-collection"]'), (a) => a.getAttribute('href'));
+    expect(mine).toEqual(['/collections/concert', '/collections/repertoire']);
+    expect(element.querySelector('[data-testid="home-my-parts"]')?.getAttribute('href')).toBe('/my-parts');
+    expect(linksOf(element)).not.toContain('/sheets');
+  });
+
+  it('says so when nothing is released to the member yet', () => {
+    const element = render([], { wholeArchive: false, activeSeat: true }, []);
+
+    expect(element.querySelector('[data-testid="home-no-collections"]')).not.toBeNull();
+  });
+
+  it('shows no personal section without a seat', () => {
+    const element = render([Roles.MUSIC_LIBRARIAN]);
+
+    expect(element.querySelector('[data-testid="home-for-you"]')).toBeNull();
   });
 });

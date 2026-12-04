@@ -39,7 +39,14 @@ export class AppMenu {
       {
         label: this.i18n.t('nav.main'),
         items: [
-          { label: this.i18n.t('nav.sheets'), icon: 'pi pi-file', routerLink: ['/sheets'], music: true },
+          // The archive browser, for those who read the whole archive; members reach sheets through collections
+          {
+            label: this.i18n.t('nav.sheets'),
+            icon: 'pi pi-file',
+            routerLink: ['/sheets'],
+            music: true,
+            when: this.myAccess.access()?.wholeArchive ?? true,
+          },
           {
             label: this.i18n.t('nav.collections'),
             icon: 'pi pi-folder',
@@ -54,7 +61,14 @@ export class AppMenu {
           },
           { label: this.i18n.t('nav.members'), icon: 'pi pi-users', routerLink: ['/members'], music: true },
           { label: this.i18n.t('nav.persons'), icon: 'pi pi-user', routerLink: ['/persons'], music: true },
-          { label: this.i18n.t('nav.shares'), icon: 'pi pi-share-alt', routerLink: ['/shares'], music: true },
+          // Share links are created by the librarian, the admin and conductors
+          {
+            label: this.i18n.t('nav.shares'),
+            icon: 'pi pi-share-alt',
+            routerLink: ['/shares'],
+            music: true,
+            when: this.auth.canWrite() || this.myAccess.isConductor(),
+          },
           {
             label: this.i18n.t('nav.myParts'),
             icon: 'pi pi-book',
@@ -108,9 +122,15 @@ export class AppMenu {
  * A menu item that only users holding one of `roles` see; without `roles` everyone sees it. A
  * `music: true` item leads to the archive, which users without any music access (no seat) can't
  * use; a `music: false` item is shown only to them, in its place (for everyone else it is in the
- * user menu). Without `music`, the item doesn't depend on it.
+ * user menu). Without `music`, the item doesn't depend on it. `when: false` drops an item for a
+ * reason of its own (e.g. only those who can create share links see "Freigaben").
  */
-export type RoleMenuItem = MenuItem & { roles?: readonly string[]; music?: boolean; items?: RoleMenuItem[] };
+export type RoleMenuItem = MenuItem & {
+  roles?: readonly string[];
+  music?: boolean;
+  when?: boolean;
+  items?: RoleMenuItem[];
+};
 
 /**
  * Drops items whose `roles` the user doesn't hold, `music` items that don't fit the user's music
@@ -123,8 +143,8 @@ export function withRoles(
   hasAnyRole: (roles: readonly string[]) => boolean,
   noMusic = false,
 ): MenuItem[] {
-  return items.flatMap(({ roles, music, items: children, ...item }) => {
-    if ((roles !== undefined && !hasAnyRole(roles)) || (music !== undefined && music === noMusic)) {
+  return items.flatMap(({ roles, music, when, items: children, ...item }) => {
+    if (when === false || (roles !== undefined && !hasAnyRole(roles)) || (music !== undefined && music === noMusic)) {
       return [];
     }
     if (!children) {

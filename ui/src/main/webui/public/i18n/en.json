@@ -73,6 +73,19 @@
       "title": "No sheet music released to you yet",
       "text": "Your login isn’t assigned to an ensemble yet, so there is no sheet music for you here. Please contact the music librarian: once you have a seat in an ensemble, you’ll see the sheet music released to it.",
       "myData": "View my data"
+    },
+    "forYou": {
+      "title": "For you",
+      "trial": "To try out",
+      "newPieces": "new pieces",
+      "pieces": "pieces",
+      "new": "new",
+      "myParts": "Your instruments' parts across all pieces",
+      "myCollections": "My collections",
+      "allCollections": "All collections",
+      "noCollections": "No collection has been released to your ensemble yet.",
+      "piece": "piece",
+      "newPiece": "new piece"
     }
   },
   "sheets": {

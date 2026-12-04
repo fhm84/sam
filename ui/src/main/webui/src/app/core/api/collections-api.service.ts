@@ -7,6 +7,7 @@ import {
   CollectionItem,
   CreateCollectionItem,
   DraftTextResult,
+  MyCollection,
   PaginatedResponse,
   PaginationRequest,
   SetlistSuggestions,
@@ -53,6 +54,11 @@ export class CollectionsApiService {
 
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  /** The collections released to the caller's ensembles, for their home page; empty without a seat. */
+  myCollections(): Observable<MyCollection[]> {
+    return this.http.get<MyCollection[]>('/api/me/collections');
   }
 
   // ── Collection Items ──────────────────────────────────
