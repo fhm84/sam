@@ -38,15 +38,17 @@ human-centred perspective.
 > that combined user.
 
 > **Current state:** SAM implements authentication via OIDC (self-hosted Pocket ID by
-> default, Keycloak 26 as an alternative). Two roles exist today — `admin` and `music_librarian` — both granted full write
-> access across the archive; any other authenticated user has read-only access to
-> the music (not to other people's contact data or the event log) (there is no separate `CONDUCTOR` or `MUSICIAN` role at the API level — see
-> [Section 6](#6-access-control-model)). The personalised experiences described for S2
-> and S3 below (coverage-aware browsing, "My Parts") are additive views built on top of
-> that flat read access, not access *restrictions* — any authenticated user can still
-> browse the full archive. Guest (S5) access is implemented separately via resource-scoped
-> share links, not a login role. The UI hides what a user's role can't use (menu entries,
-> admin routes, write actions); the server rejects those calls regardless.
+> default, Keycloak 26 as an alternative). The login provider grants two roles, `admin` and
+> `music_librarian`, both with full write access across the archive. Everything else comes
+> from the member profile linked to the login and its ensemble seats
+> ([Section 6](#6-access-control-model), ADR-0021): a `CONDUCTOR` seat writes and shares
+> its ensemble's collections; with released-only reading on, members read the collections
+> released to their ensemble, substitutes only their instruments' parts, and logins without
+> a seat only their own data (while it is off, any login reads the music). Other people's
+> contact data and the event log stay with librarian and admin. Guest (S5) access is
+> implemented separately via resource-scoped share links, not a login role. The UI hides
+> what a user can't use (menu entries, admin routes, write actions); the server rejects
+> those calls regardless.
 
 ---
 
@@ -109,11 +111,12 @@ goal-directed: find the right file, download it, done.
 
 There are two sub-variants with different access expectations:
 
-- **S3a — Authenticated musician:** A registered ensemble member with a personal login.
-  Can browse and download from the full archive like any authenticated user (there is no
-  per-ensemble read restriction today — see [Section 6](#6-access-control-model)). Their
-  user account may be linked to their `Member` profile in the data model, which
-  unlocks the personalised My Parts view (UC-M5).
+- **S3a — Authenticated musician:** A registered ensemble member with a personal login,
+  linked to their `Member` profile. Their ensemble seats decide what they read
+  ([Section 6](#6-access-control-model)): with released-only reading on, the collections
+  released to their ensemble and the pieces in them; a few members (board, section leaders)
+  read the whole archive. The home page gathers their collections, the pieces to try out and
+  My Parts (UC-M6); their own parts are highlighted wherever parts are listed.
 - **S3b — Guest musician (anonymous):** Uses a shared link or a public URL to access
   a specific sheet or collection. No account required. Access is intentionally limited
   to what the ensemble has chosen to share.
@@ -129,8 +132,11 @@ There are two sub-variants with different access expectations:
 - Uncertainty whether a digital version even exists
 
 **SAM features most relevant**
-- Sheet search (full archive — not scoped per ensemble; see [Section 6](#6-access-control-model))
+- Home page with their collections, "Zum Anspielen" and My Parts (UC-M6)
+- Collections released to their ensemble, own and stand-in parts highlighted, "download my
+  parts" for a whole setlist
 - My Parts (UC-M5) — personalised, instrument-scoped view for linked accounts
+- Sheet search, for those who read the whole archive (see [Section 6](#6-access-control-model))
 - Instrumentation detail (physical location)
 - Document download (individual parts)
 
@@ -383,9 +389,9 @@ accordingly.
    introductions in the UI language, editing before use.
    See [AI Setlist Assistant](features/ai-setlist-assistant.md).
 
-**Note:** creating/editing a collection currently requires the `music_librarian` or
-`admin` role — a Conductor without one of those roles cannot perform this use case today.
-The target model lets a `CONDUCTOR` seat do it for that ensemble, see [Section 6.2.2](#622-target--access-model-adr-0021).
+**Note:** a Conductor needs no provider role for this: their `CONDUCTOR` seat lets them
+create and edit their ensemble's collections and share them, see
+[Section 6.2.2](#622-access-model-adr-0021).
 
 ---
 
@@ -437,7 +443,8 @@ The target model lets a `CONDUCTOR` seat do it for that ensemble, see [Section 6
 
 #### UC-M3: Browse the full archive
 
-**Actor:** Musician (S3a — authenticated)
+**Actor:** Musician with full archive access (S3a — authenticated; board, section leaders),
+or any login while released-only reading is off
 **Goal:** Get an overview of all pieces in the archive
 
 **Main flow**
@@ -446,9 +453,9 @@ The target model lets a `CONDUCTOR` seat do it for that ensemble, see [Section 6
 3. Browses the list; coverage badges show playability at a glance.
 4. Opens a sheet to see instrumentation details and download their part.
 
-**Note:** any authenticated user can browse the entire archive today — there is no
-per-ensemble read restriction. "Their ensemble's repertoire" is not yet a scoped view;
-see UC-M5 for the one personalised view that does exist (My Parts, scoped by instrument).
+**Note:** with released-only reading on, a plain member reads only the pieces in collections
+released to their ensemble and doesn't get the *Sheets* browser: they open pieces from their
+collections (UC-M6). Pieces to try out go into the ensemble's "Zum Anspielen" collection.
 
 ---
 
@@ -490,6 +497,25 @@ instrument assigned
 **Empty-state cases:** no `Member` linked to this login; musician on the roster with no
 instrument assigned (e.g. conductor-only); or no sheets match their instrument(s) — each
 shows a distinct empty state with a hint to contact the Music librarian.
+
+---
+
+#### UC-M6: Prepare for a concert
+
+**Actor:** Musician (S3a — authenticated, with an active seat)
+**Goal:** Get their parts for the next concert's setlist in one go
+
+**Main flow**
+1. Logs in; the home page shows *Für Sie*: the ensemble's "Zum Anspielen" collection with
+   its new pieces, My Parts, and the collections released to their ensemble, the next
+   concert first.
+2. Opens the concert's collection: each piece shows their own parts (and, muted, the parts
+   that can stand in for theirs).
+3. Clicks *Meine Stimmen herunterladen*: their parts of the whole setlist as a ZIP numbered
+   in setlist order, with stand-in parts, or as one PDF.
+
+**Note:** a collection with a visibility window appears only within it (e.g. from four weeks
+before the concert). See [Collections](features/collections.md#releasing).
 
 ---
 
@@ -687,10 +713,12 @@ revoked, renders the resource, and logs the access with `shareTokenId` set inste
 
 ## 6. Access Control Model
 
-> **Status: implemented (Phase 1–3 of RBAC).** Authentication, role enforcement, and
-> resource-scoped sharing are live. What's documented below as "target" is not — it's a
-> proposal for closing the remaining gaps, kept separate from "today" so the two are never
-> confused.
+> **Status: implemented.** Authentication, role enforcement, resource-scoped sharing and
+> the access model of [ADR-0021](architecture/decisions/adr-0021-access-model.md) are live.
+> The access model's read restriction is behind a switch, released-only reading
+> (`SAM_ACCESS_RELEASED_ONLY`), which goes on at go-live once the librarian has released the
+> repertoire and the collections for trying out pieces; until then every login reads the
+> whole archive.
 
 ---
 
@@ -702,30 +730,29 @@ roles are Keycloak realm roles, or in Pocket ID the groups `sam-admin` /
 `sam-music-librarian` (`sam.oidc.role-groups`). `@Authenticated` is enforced at the class
 level on every `*ResourceImpl`; write methods additionally carry
 `@RolesAllowed({"music_librarian", "admin"})`, except those that only touch the caller's own
-data (personal favourites, revoking one's own shares). `CurrentUserService` exposes the JWT
-subject and realm roles; ensemble membership lives in the database
-(`EnsembleMembershipEntity`), not in the token, and nothing uses it to scope access yet.
-Reads that are restricted (event log, upload inbox, GEMA setlist, musicians' personal
-data) are listed in [API surface](features/api-surface.md#read-access-by-role). The Angular
-UI follows the same roles: `roleGuard` sends users without the role away from
-`uploads`, `admin/*` and the sheet forms, the menu hides those entries, and write actions
-are hidden unless `AuthService.canWrite()` (the favourite star, personal to each login, shows
-for everyone); the server still answers 403 on its own.
-
-Known gap, closed by the [target model](#622-target--access-model-adr-0021): a Conductor who
-isn't also a librarian cannot create a setlist today, since `SheetCollectionsResourceImpl` and
-`CollectionItemsResourceImpl` require `music_librarian`/`admin`; the `CONDUCTOR` seat role is
-stored but decides nothing.
+data (personal favourites, revoking one's own shares); collection, collection item, share and
+coverage-compute writes also admit the derived role `conductor`, which the service limits to
+the conductor's ensembles. `CurrentUserService` exposes the JWT subject and realm roles;
+ensemble membership lives in the database (`EnsembleMembershipEntity`), and `AccessContext`
+reads the caller's active seats from it once per request. Every read of sheets, parts,
+files, exports, search and coverage goes through `SheetAccessPolicy` (one rule, also as
+SQL), collections through `CollectionReader`; what they hide answers 404. Reads that are
+restricted by role (event log, upload inbox, GEMA setlist, musicians' personal data) are
+listed in [API surface](features/api-surface.md#read-access-by-role). The Angular UI follows
+the same rules: `roleGuard` sends users without the role away from `uploads`, `admin/*` and
+the sheet forms, `musicGuard` sends logins without music access home, the menu hides what the
+user can't use, and write actions are hidden unless `AuthService.canWrite()` (the favourite
+star, personal to each login, shows for everyone); the server still answers 403 on its own.
 
 ---
 
 ### 6.2 Role matrices
 
-#### 6.2.1 Today — what's actually enforced
+#### 6.2.1 By role
 
 | Capability | `admin` | `music_librarian` | authenticated, no special role | unauthenticated + valid share token |
 |---|---|---|---|---|
-| Browse/search/read archive (sheets, collections, instrumentations, coverage) | ✅ | ✅ | ✅ | ➖ (only the one shared resource) |
+| Browse/search/read archive (sheets, collections, instrumentations, coverage) | ✅ | ✅ | ✅ (with released-only reading on: by tier, see 6.2.2) | ➖ (only the one shared resource) |
 | See `ADMINS_ONLY` (not released) collections (also their text items' attachments, read by ID) | ✅ | ✅ | ❌ (404; ✅ for the conductors of its ensemble) | ➖ (only through a share link to it) |
 | See someone else's `PRIVATE` collection (draft), its items and its text items' attachments (read by ID) | ✅ | ❌ (404; ✅ if no creator recorded) | ❌ (404) | ➖ (only through a share link to it) |
 | Create/edit/delete sheets, instrumentations, documents; run AI classify/apply/enrich | ✅ | ✅ | ❌ | ❌ |
@@ -743,21 +770,24 @@ stored but decides nothing.
 | See members' contact details, linked login, last invite, onboarding state, full archive access (also embedded in ensemble seats; sheets' composers are persons without personal data) | ✅ | ✅ | ❌ | ❌ |
 | Browse the upload inbox (`/documents/unlinked`) and open its documents by document ID (`/documents/{id}`); generate the GEMA setlist | ✅ | ✅ | ❌ (404) | ❌ |
 | View My Parts (own personalised view, if linked) | ✅ | ✅ | ✅ | ❌ |
+| Home page *Für Sie*, own and stand-in parts highlighted, "download my parts" of a collection (with an active seat) | ✅ | ✅ | ✅ | ❌ |
 | View event log (`GET /api/event-logs`) | ✅ | ❌ | ❌ | ❌ |
 | Access exactly the resource named by a share token | n/a | n/a | n/a | ✅ |
 
-The practical read model today is almost flat: **any login reads the music.** The
-differentiators are (a) the two write roles, both equally powerful except for user
-linking and the event log, (b) a few librarian reads (other people's personal data, the
-upload inbox, the GEMA setlist), and (c) the unauthenticated, token-scoped guest path.
+While released-only reading is off, the read model is flat: **any login reads the music.**
+The differentiators are then (a) the write roles, both equally powerful except for user
+linking and the event log, plus conductors for their ensembles' collections, (b) a few
+librarian reads (other people's personal data, the upload inbox, the GEMA setlist), and (c)
+the unauthenticated, token-scoped guest path. With the switch on, reads follow the tiers
+below.
 
-#### 6.2.2 Target — access model (ADR-0021)
+#### 6.2.2 Access model (ADR-0021)
 
-Decided 2026-11-29 in [ADR-0021](architecture/decisions/adr-0021-access-model.md); the task
-breakdown is the [access model plan](plans/access-model.md). The login provider keeps only
-the two administrative roles; everything about the band comes from the member profile linked
-to the login and its ensemble seats, which the music librarian manages in SAM. Collections
-are the only way to release music to members.
+Decided 2026-11-29 in [ADR-0021](architecture/decisions/adr-0021-access-model.md) and
+implemented (2026-12); the read restriction applies with released-only reading on. The login
+provider keeps only the two administrative roles; everything about the band comes from the
+member profile linked to the login and its ensemble seats, which the music librarian manages
+in SAM. Collections are the only way to release music to members.
 
 | Tier | Maps to | Defined by | Reads | Writes |
 |---|---|---|---|---|
@@ -773,19 +803,6 @@ are the only way to release music to members.
 New sheets that the whole ensemble should try out go into a standing collection per
 ensemble ("Zum Anspielen"); the band's repertoire is a collection too. Favourites are
 personal bookmarks without any effect on access.
-
----|---|---|---|
-| `ARCHIVE_ADMIN` | S4 Administrator | Everything `music_librarian` has, plus user/account linking | None — already `admin` today |
-| `ARCHIVE_MANAGER` | S1 Music librarian | Write: sheets, instrumentations, documents, classification, musicians, instruments, ensembles/voices/members. Read: everything | None — already `music_librarian` today |
-| `CONDUCTOR` | S2 Conductor | Read: everything. Write: collections/setlist items + trigger coverage compute only | New 3rd role (Keycloak realm role; Pocket ID group mapped through `sam.oidc.role-groups`); narrow `@RolesAllowed` on `SheetCollectionsResourceImpl`, `CollectionItemsResourceImpl`, and the ensemble coverage-compute endpoint to accept it alongside `music_librarian`/`admin` |
-| `MUSICIAN` | S3a Authenticated musician | Read: everything (unchanged). Own: My Parts | Formalizing this as an explicit role buys nothing functionally yet (it's already the default for any login) — only worth adding once read access needs to be *restricted* (e.g. per-ensemble), per Option C below |
-| `GUEST` | S5 / S3b | Read: exactly one resource per token, until expiry/revocation | None — already implemented as token-based access, deliberately not a login role |
-
-**Recommendation:** don't add `CONDUCTOR` speculatively. Add it only when a real Conductor
-needs to build setlists without also holding `music_librarian` — until then, give
-conductors the `music_librarian` role as a practical stand-in (it's a superset, just
-broader than strictly necessary). `MUSICIAN` as a distinct role is even lower priority
-since it changes nothing observable today.
 
 ---
 
@@ -813,13 +830,11 @@ one sheet instrumentation, with optional expiry and explicit revocation. More fl
 than a boolean flag (multiple links, independent expiry) at the cost of the librarian
 needing to actively generate and distribute each link (see UC-N6).
 
-**Option C — Ensemble-based scoping for musicians** — *(not implemented as a read
-restriction; partially realized as a different, additive feature)*. The plan was to
-*restrict* a `MUSICIAN` role to their ensemble's repertoire. What exists instead is **My
-Parts** (UC-M5): an *instrument-based*, *additive* personal view layered on top of
-unrestricted read access — it doesn't gate what a musician *can* see, only what's
-highlighted for them. Ensemble-scoped read restriction is decided as the target, through
-collections released to the ensemble rather than a per-sheet scope (see 6.2.2).
+**Option C — Ensemble-based scoping for musicians** — *(implemented, through collections;
+behind released-only reading)*. Not a `MUSICIAN` role but the member's ensemble seats: a
+member reads the collections released to their ensemble and the sheets in them, with all
+parts (see 6.2.2); substitutes only their instruments' parts. **My Parts** (UC-M5) and the
+highlighted own parts are the *additive*, instrument-based personal views on top.
 
 ---
 
@@ -844,8 +859,7 @@ is updated alongside feature work, so this doc intentionally doesn't duplicate i
 The two questions raised here (a real `CONDUCTOR` role; restricting read access per
 ensemble) are answered by [ADR-0021](architecture/decisions/adr-0021-access-model.md):
 conductors come from their ensemble seat, not a provider role, and members read only what
-is released to their ensemble. What's still open is listed in the
-[access model plan](plans/access-model.md#open-questions).
+is released to their ensemble.
 
 ---
 
@@ -875,4 +889,4 @@ is released to their ensemble. What's still open is listed in the
 | Share token / share link | Freigabe-Link | Resource-scoped, optionally time-limited token granting unauthenticated read access to exactly one sheet instrumentation or collection |
 | My Parts | Meine Stimmen | Personalised, read-only view for an authenticated musician showing only sheets containing an instrumentation for an instrument they play |
 | Event log | Zugriffsprotokoll | Write-once log of read events (downloads, exports, classification) not captured by the Envers audit trail |
-| Released collection | Freigegebene Sammlung | A collection visible to an ensemble's members; in the [target access model](#622-target--access-model-adr-0021) the only way members get to see a sheet |
+| Released collection | Freigegebene Sammlung | A collection visible to an ensemble's members; in the [access model](#622-access-model-adr-0021) the only way members get to see a sheet |
