@@ -2,7 +2,6 @@ package de.halbmann.sam.api.impl;
 
 import de.halbmann.sam.core.entity.ErrorResponse;
 import de.halbmann.sam.security.CurrentUserService;
-import de.halbmann.sam.security.Roles;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;
@@ -44,7 +43,7 @@ public class PageSizeLimitFilter implements ContainerRequestFilter {
         if (size >= 0 && size <= MAX_PAGE_SIZE) {
             return;
         }
-        if (currentUser.hasRole(Roles.MUSIC_LIBRARIAN) || currentUser.hasRole(Roles.ADMIN)) {
+        if (currentUser.isLibrarianOrAdmin()) {
             return;
         }
         ErrorResponse error = new ErrorResponse(

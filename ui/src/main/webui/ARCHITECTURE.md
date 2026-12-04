@@ -105,7 +105,8 @@ silent refresh, without a reload.
 - Menu: give an item in `app-menu.ts` `roles: AREA_ROLES.x`; `withRoles()` drops it, and a
   group left without items. `when: false` drops an item for another reason (the "Noten"
   browser without the whole archive, "Meine Freigaben" for those who can't create share links);
-  the home page applies the same rules to its cards.
+  the home page applies the same rules to its cards. Ask `MyAccessService` for them
+  (`showsArchive()`, `managesCollections()`) instead of repeating the rule.
 - Actions: inject `AuthService` as `protected readonly auth` and wrap create/edit/delete,
   upload, share, AI and reorder controls in `@if (auth.canWrite())` (`isAdmin()` for
   admin-only). Reading, downloading, favourites and own shares stay visible to everyone.

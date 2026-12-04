@@ -1,5 +1,8 @@
 package de.halbmann.sam.business.sheets.boundary;
 
+import static de.halbmann.sam.business.shared.boundary.QueryConditions.and;
+import static de.halbmann.sam.business.shared.boundary.QueryConditions.where;
+
 import de.halbmann.sam.api.entity.collections.CollectionType;
 import de.halbmann.sam.api.entity.ensembles.CoverageStatus;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
@@ -22,6 +25,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @ApplicationScoped
@@ -237,7 +241,7 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
         Map<String, Object> params = new HashMap<>();
         params.put("sheetId", sheetId);
         String readable = reader.condition("", params);
-        return count("id = :sheetId" + (readable == null ? "" : " and " + readable), params) > 0;
+        return count("id = :sheetId" + and(readable), params) > 0;
     }
 
     public Optional<SheetMusicEntity> findByTitle(String title) {
@@ -402,7 +406,7 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
             final SheetReader reader) {
         Map<String, Object> params = new HashMap<>(whereParams);
         String readable = reader.condition("", params);
-        String query = where + (readable == null ? "" : " and " + readable) + " order by " + orderBy;
+        String query = where + and(readable) + " order by " + orderBy;
         return find(query, params).page(0, limit).list();
     }
 
@@ -422,7 +426,7 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
                         "SELECT i.sheet.id FROM SheetCollectionEntity c"
                                 + " JOIN TREAT(c.items AS SheetCollectionItemEntity) i"
                                 + " WHERE c.type = :type AND c.date >= :since"
-                                + (readable == null ? "" : " AND " + readable)
+                                + and(readable)
                                 + " GROUP BY i.sheet.id ORDER BY COUNT(c.id) DESC",
                         UUID.class)
                 .setMaxResults(limit);
@@ -444,7 +448,7 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
                                 + " SELECT 1 FROM SheetCollectionEntity c"
                                 + " JOIN TREAT(c.items AS SheetCollectionItemEntity) i"
                                 + " WHERE i.sheet = s AND c.type = :type)"
-                                + (readable == null ? "" : " AND " + readable)
+                                + and(readable)
                                 + " ORDER BY s.created",
                         SheetMusicEntity.class)
                 .setMaxResults(limit);
@@ -472,7 +476,7 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
         String readable = reader.sqlCondition("t.sheetMusicEntity_id", params);
         var query = getEntityManager()
                 .createNativeQuery("select t.tag, count(*) as cnt from sheet_music_tags t"
-                        + (readable == null ? "" : " where " + readable)
+                        + where(readable)
                         + " group by t.tag order by cnt desc limit :limit");
         params.forEach(query::setParameter);
         List<Object[]> rows = query.getResultList();
@@ -490,10 +494,7 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
         String readable = reader.sqlCondition("s.id", params);
         var query = getEntityManager()
                 .createNativeQuery(
-                        "select s.id from sheets s"
-                                + (readable == null ? "" : " where " + readable)
-                                + " order by random() limit 1",
-                        UUID.class);
+                        "select s.id from sheets s" + where(readable) + " order by random() limit 1", UUID.class);
         params.forEach(query::setParameter);
         List<UUID> ids = query.getResultList();
         return ids.isEmpty() ? Optional.empty() : findByIdOptional(ids.get(0));
@@ -514,7 +515,7 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
         params.put("ids", instrumentIds);
         String readable = reader.condition("s.", params);
         String where = "EXISTS (SELECT 1 FROM InstrumentationEntity i WHERE i.sheet = s AND i.instrument.id IN :ids)"
-                + (readable == null ? "" : " AND " + readable);
+                + and(readable);
 
         var countQuery = getEntityManager().createQuery("SELECT COUNT(s) FROM SheetMusicEntity s WHERE " + where);
         params.forEach(countQuery::setParameter);
@@ -595,11 +596,18 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
         Map<String, Object> params = new HashMap<>();
         params.put("person", person);
         String readable = reader.condition("", params);
-        return list(
-                "(composer = :person or arranger = :person)"
-                        + (readable == null ? "" : " and " + readable)
-                        + " order by title",
-                params);
+        return list("(composer = :person or arranger = :person)" + and(readable) + " order by title", params);
+    }
+
+    /** Of these items, those whose sheet ({@code sheetId}) {@code reader} may read, in their order. */
+    public <T> List<T> readableOnly(final List<T> items, final Function<T, UUID> sheetId, final SheetReader reader) {
+        if (reader.wholeArchive() || items.isEmpty()) {
+            return items;
+        }
+        Set<UUID> readable = readableIds(items.stream().map(sheetId).toList(), reader);
+        return items.stream()
+                .filter(item -> readable.contains(sheetId.apply(item)))
+                .toList();
     }
 
     /** Which of the given sheets {@code reader} may read. */
@@ -611,10 +619,7 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
         params.put("sheetIds", sheetIds);
         String readable = reader.condition("s.", params);
         var query = getEntityManager()
-                .createQuery(
-                        "SELECT s.id FROM SheetMusicEntity s WHERE s.id IN :sheetIds"
-                                + (readable == null ? "" : " AND " + readable),
-                        UUID.class);
+                .createQuery("SELECT s.id FROM SheetMusicEntity s WHERE s.id IN :sheetIds" + and(readable), UUID.class);
         params.forEach(query::setParameter);
         return Set.copyOf(query.getResultList());
     }

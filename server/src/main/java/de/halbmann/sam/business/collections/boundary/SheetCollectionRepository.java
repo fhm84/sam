@@ -1,5 +1,7 @@
 package de.halbmann.sam.business.collections.boundary;
 
+import static de.halbmann.sam.business.shared.boundary.QueryConditions.and;
+
 import de.halbmann.sam.api.entity.collections.CollectionType;
 import de.halbmann.sam.api.entity.collections.CollectionVisibility;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
@@ -70,7 +72,7 @@ public class SheetCollectionRepository implements PanacheRepositoryBase<SheetCol
         String visible = reader == null ? null : reader.condition("sc.", params);
         String where =
                 " FROM SheetCollectionEntity sc JOIN sc.items cs WHERE TYPE(cs) = SheetCollectionItemEntity AND TREAT(cs AS SheetCollectionItemEntity).sheet.id = :sheetId"
-                        + (visible == null ? "" : " AND " + visible);
+                        + and(visible);
         var countQuery = getEntityManager().createQuery("SELECT COUNT(DISTINCT sc)" + where, Long.class);
         var pageQuery = getEntityManager()
                 .createQuery("SELECT DISTINCT sc" + where + " ORDER BY sc.name ASC", SheetCollectionEntity.class);
@@ -110,11 +112,8 @@ public class SheetCollectionRepository implements PanacheRepositoryBase<SheetCol
         if (ensembleIds.isEmpty()) {
             return List.of();
         }
-        return list(
-                "ensembleId in :ensembles and visibility = :released"
-                        + " and (visibleFrom is null or visibleFrom <= :today)"
-                        + " and (visibleUntil is null or visibleUntil >= :today)",
-                Map.of("ensembles", ensembleIds, "released", CollectionVisibility.WHOLE_ENSEMBLE, "today", today));
+        Map<String, Object> params = new HashMap<>();
+        return list(CollectionReader.releasedWithin("", ensembleIds, today, params, "released"), params);
     }
 
     /** An instrument with parts in a collection and the number of its pieces it has parts in. */

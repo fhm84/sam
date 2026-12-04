@@ -86,4 +86,9 @@ public class InstrumentationEntity extends AbstractEntity {
      */
     @ManyToOne
     SheetMusicEntity sheet;
+
+    /** The ID of the part's instrument; {@code null} for a part without one. */
+    public String instrumentId() {
+        return instrument != null ? instrument.getId() : null;
+    }
 }

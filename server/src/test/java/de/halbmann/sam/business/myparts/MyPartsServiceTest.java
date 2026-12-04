@@ -15,9 +15,9 @@ import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
-import de.halbmann.sam.business.sheets.controller.FavoriteService;
 import de.halbmann.sam.business.sheets.controller.InstrumentationMapper;
 import de.halbmann.sam.business.sheets.controller.SheetMusicMapper;
+import de.halbmann.sam.business.sheets.controller.SheetService;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.core.entity.PaginatedEntities;
@@ -50,7 +50,7 @@ class MyPartsServiceTest {
     InstrumentationMapper instrumentationMapper;
 
     @Mock
-    FavoriteService favoriteService;
+    SheetService sheetService;
 
     @Mock
     SheetAccessPolicy sheetAccessPolicy;

@@ -2,13 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { MyAccessService } from './my-access.service';
+import { provideAuthStub } from './auth.testing';
 
 describe('MyAccessService', () => {
   let service: MyAccessService;
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    // A login without a write role: conducting decides whether they manage collections
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideAuthStub([])] });
     service = TestBed.inject(MyAccessService);
     http = TestBed.inject(HttpTestingController);
   });
@@ -55,5 +57,21 @@ describe('MyAccessService', () => {
     loadWith(null, true);
     loadWith({ wholeArchive: false, activeSeat: false });
     expect(service.noMusic()).toBe(true);
+  });
+
+  it('offers the archive browser until loaded, and then only to those who read the whole archive', () => {
+    expect(service.showsArchive()).toBe(true);
+    loadWith({ wholeArchive: false, activeSeat: true });
+    expect(service.showsArchive()).toBe(false);
+  });
+
+  it('lets conductors manage collections, not plain members', () => {
+    loadWith({ wholeArchive: false, activeSeat: true, conductorOf: [] });
+    expect(service.managesCollections()).toBe(false);
+  });
+
+  it('lets a conductor manage collections without a write role', () => {
+    loadWith({ wholeArchive: true, activeSeat: true, conductorOf: ['ensemble-1'] });
+    expect(service.managesCollections()).toBe(true);
   });
 });

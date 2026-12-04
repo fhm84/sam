@@ -155,8 +155,7 @@ public class SheetService {
         if (filterRequest.getEnsemble() != null) {
             attachCoverage(response, filterRequest.getEnsemble());
         }
-        favoriteService.mark(response.getData());
-        sheetAccessPolicy.limitParts(response.getData());
+        forCaller(response.getData());
 
         return response;
     }
@@ -212,8 +211,7 @@ public class SheetService {
         if (ensembleId != null) {
             attachCoverage(all, ensembleId);
         }
-        favoriteService.mark(all);
-        sheetAccessPolicy.limitParts(all);
+        forCaller(all);
 
         return new ExploreShelves(
                 quickFillers, bigFinishes, recentlyAdded, crowdPleasers, hiddenGems, needsAttention, tagCloud);
@@ -232,20 +230,14 @@ public class SheetService {
             if (ensembleId != null) {
                 attachCoverage(List.of(result), ensembleId);
             }
-            favoriteService.mark(List.of(result));
-            sheetAccessPolicy.limitParts(List.of(result));
+            forCaller(result);
         });
         return pick;
     }
 
     /** The sheets {@code reader} may read, in their order. */
     private List<SheetMusicEntity> readable(final List<SheetMusicEntity> sheets, final SheetReader reader) {
-        if (reader.wholeArchive()) {
-            return sheets;
-        }
-        Set<UUID> readable = sheetRepository.readableIds(
-                sheets.stream().map(SheetMusicEntity::getId).toList(), reader);
-        return sheets.stream().filter(sheet -> readable.contains(sheet.getId())).toList();
+        return sheetRepository.readableOnly(sheets, SheetMusicEntity::getId, reader);
     }
 
     private List<SheetMusicSearchResult> mapToSearchResults(List<SheetMusicEntity> entities) {
@@ -327,17 +319,16 @@ public class SheetService {
         Optional<InstrumentationEntity> part = instrumentationRepository.findByAttachment(attachmentId);
         if (part.isPresent()) {
             return Optional.of(readable(part.get().getSheet().getId(), reader)
-                    && reader.readsPart(part.get())
                     && part.get().getAttachments().stream()
                             .anyMatch(document -> document.getId().equals(attachmentId)
-                                    && reader.readsPartDocument(document.getType())));
+                                    && reader.readsDocument(part.get(), document.getType())));
         }
         return sheetRepository
                 .findByAttachment(attachmentId)
                 .map(sheet -> readable(sheet.getId(), reader)
                         && sheet.getAttachments().stream()
                                 .anyMatch(document -> document.getId().equals(attachmentId)
-                                        && reader.readsSheetDocument(document.getType())));
+                                        && reader.readsDocument(null, document.getType())));
     }
 
     /** Whether the caller may read the sheet (ADR-0021); {@code false} also when it doesn't exist. */
@@ -362,13 +353,12 @@ public class SheetService {
         Set<UUID> readable = new HashSet<>();
         sheetRepository.findByIdOptional(UUID.fromString(sheetId)).ifPresent(sheet -> {
             sheet.getAttachments().stream()
-                    .filter(document -> reader.readsSheetDocument(document.getType()))
+                    .filter(document -> reader.readsDocument(null, document.getType()))
                     .forEach(document -> readable.add(document.getId()));
-            sheet.getInstrumentations().stream()
-                    .filter(reader::readsPart)
-                    .flatMap(part -> part.getAttachments().stream())
-                    .filter(document -> reader.readsPartDocument(document.getType()))
-                    .forEach(document -> readable.add(document.getId()));
+            sheet.getInstrumentations()
+                    .forEach(part -> part.getAttachments().stream()
+                            .filter(document -> reader.readsDocument(part, document.getType()))
+                            .forEach(document -> readable.add(document.getId())));
         });
         return readable::contains;
     }
@@ -376,6 +366,27 @@ public class SheetService {
     /** Whether the caller reads the whole archive (everyone, while released-only reading is off). */
     public boolean callerReadsWholeArchive() {
         return sheetAccessPolicy.reader().wholeArchive();
+    }
+
+    /**
+     * The sheets as the caller sees them: their own favourites marked, and without the parts and
+     * documents they don't read (substitutes, guests). Every sheet handed out to a caller goes
+     * through here.
+     */
+    public void forCaller(final Collection<? extends SheetMusic> sheets) {
+        favoriteService.mark(sheets);
+        sheetAccessPolicy.limitParts(sheets);
+    }
+
+    /** {@link #forCaller(Collection)} for one sheet. */
+    public <T extends SheetMusic> T forCaller(final T sheet) {
+        forCaller(List.of(sheet));
+        return sheet;
+    }
+
+    /** The sheet as the caller sees it ({@link #forCaller}); the caller checks that they may read it. */
+    public SheetMusic getSheetForCaller(final String sheetId) {
+        return forCaller(getSheet(sheetId));
     }
 
     public SheetMusic getSheet(final String sheetId) {

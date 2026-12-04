@@ -70,8 +70,7 @@ public class MyCollectionPartsService {
         }
         SheetReader reader = sheetAccessPolicy.reader();
         Map<UUID, Boolean> readableSheets = new HashMap<>();
-        Predicate<InstrumentationEntity> included = part -> part.getInstrument() != null
-                && instrumentIds.contains(part.getInstrument().getId())
+        Predicate<InstrumentationEntity> included = part -> instrumentIds.contains(part.instrumentId())
                 && reader.readsPart(part)
                 && readableSheets.computeIfAbsent(part.getSheet().getId(), sheetService::mayRead);
         Predicate<AttachmentEntity> document = attachment -> reader.readsPartDocument(attachment.getType());

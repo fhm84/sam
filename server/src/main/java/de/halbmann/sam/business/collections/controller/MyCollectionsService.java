@@ -10,15 +10,11 @@ import de.halbmann.sam.security.AccessContext;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import java.time.Duration;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -31,9 +27,6 @@ import java.util.stream.Collectors;
 @ApplicationScoped
 @Transactional
 public class MyCollectionsService {
-
-    /** Pieces added within this time are new to the members, as the collection view's badge. */
-    static final Duration NEW_PIECE_AGE = Duration.ofDays(14);
 
     @Inject
     AccessContext access;
@@ -49,15 +42,12 @@ public class MyCollectionsService {
 
     /** Upcoming dates first (soonest first), then the rest by name. */
     public List<MyCollection> list() {
-        LocalDate today = LocalDate.now();
-        Map<UUID, EnsembleEntity> ensembles = access.ensembleIds().stream()
-                .map(ensembleRepository::findByIdOptional)
-                .flatMap(Optional::stream)
+        LocalDate today = access.today();
+        Map<UUID, EnsembleEntity> ensembles = ensembleRepository.findByIds(access.ensembleIds()).stream()
                 .collect(Collectors.toMap(EnsembleEntity::getId, Function.identity()));
-        LocalDateTime newSince = LocalDateTime.now(ZoneOffset.UTC).minus(NEW_PIECE_AGE);
         return repository.findReleasedToWithin(ensembles.keySet(), today).stream()
                 .sorted(upcomingFirst(today))
-                .map(collection -> toDto(collection, ensembles.get(collection.getEnsembleId()), newSince))
+                .map(collection -> toDto(collection, ensembles.get(collection.getEnsembleId())))
                 .toList();
     }
 
@@ -69,20 +59,19 @@ public class MyCollectionsService {
                 .thenComparing(SheetCollectionEntity::getName, String.CASE_INSENSITIVE_ORDER);
     }
 
-    private MyCollection toDto(
-            final SheetCollectionEntity collection, final EnsembleEntity ensemble, final LocalDateTime newSince) {
+    private MyCollection toDto(final SheetCollectionEntity collection, final EnsembleEntity ensemble) {
         List<SheetCollectionItemEntity> pieces = collection.getItems().stream()
                 .filter(SheetCollectionItemEntity.class::isInstance)
                 .map(SheetCollectionItemEntity.class::cast)
                 .toList();
         MyCollection dto = new MyCollection();
-        dto.setCollection(mapper.toDto(collection));
+        // The home page needs no items: the counts below say enough
+        dto.setCollection(mapper.toDtoWithoutItems(collection));
         dto.setEnsembleName(ensemble == null ? null : ensemble.getName());
         dto.setTrial(ensemble != null && Objects.equals(ensemble.getTrialCollectionId(), collection.getId()));
         dto.setPieceCount(pieces.size());
         dto.setNewPieceCount((int) pieces.stream()
-                .filter(piece ->
-                        piece.getCreated() != null && piece.getCreated().isAfter(newSince))
+                .filter(piece -> CollectionItemMapper.isRecent(piece.getCreated()))
                 .count());
         return dto;
     }

@@ -45,7 +45,7 @@ export class AppMenu {
             icon: 'pi pi-file',
             routerLink: ['/sheets'],
             music: true,
-            when: this.myAccess.access()?.wholeArchive ?? true,
+            when: this.myAccess.showsArchive(),
           },
           {
             label: this.i18n.t('nav.collections'),
@@ -67,7 +67,7 @@ export class AppMenu {
             icon: 'pi pi-share-alt',
             routerLink: ['/shares'],
             music: true,
-            when: this.auth.canWrite() || this.myAccess.isConductor(),
+            when: this.myAccess.managesCollections(),
           },
           {
             label: this.i18n.t('nav.myParts'),

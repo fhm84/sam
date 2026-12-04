@@ -259,7 +259,11 @@ class SubstitutePartsTest {
                 .then()
                 .statusCode(200)
                 .body("data.find { it.id == '" + sheetId + "' }.instrumentations.id", contains(trumpetPart))
-                .body("data.find { it.id == '" + sheetId + "' }.myInstrumentations.id", contains(trumpetPart));
+                .body("data.find { it.id == '" + sheetId + "' }.myInstrumentations.id", contains(trumpetPart))
+                // Not the full score filed under their part, not even its name
+                .body(
+                        "data.find { it.id == '" + sheetId + "' }.myInstrumentations[0].attachments.id",
+                        contains(trumpetFile));
         given().get("/api/sheets/" + sheetId + "/documents")
                 .then()
                 .statusCode(200)

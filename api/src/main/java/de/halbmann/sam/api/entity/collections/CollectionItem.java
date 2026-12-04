@@ -28,6 +28,9 @@ public class CollectionItem {
     /** Read-only: when the item was added to the collection, for the members' "new" badge. */
     LocalDateTime addedAt;
 
+    /** Read-only: added within the last 14 days, so new to the members ("neu" badge). */
+    boolean recentlyAdded;
+
     @NotNull
     CollectionItemType type;
 

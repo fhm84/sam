@@ -154,7 +154,10 @@ class CollectionReaderTest {
     void conditionParameters_dontClashWithTheSheetRule() {
         Map<String, Object> params = new java.util.HashMap<>();
         reader(false, false, Set.of(own), Set.of(other)).condition("sc.", params);
-        assertEquals(Set.of(), intersection(params.keySet(), Set.of("releasedVisibility", "releasedTo")));
+        Map<String, Object> sheetParams = new java.util.HashMap<>();
+        de.halbmann.sam.business.sheets.boundary.SheetReader.releasedTo(Set.of(own), LocalDate.now())
+                .condition("s.", sheetParams);
+        assertEquals(Set.of(), intersection(params.keySet(), sheetParams.keySet()));
     }
 
     private static Set<String> intersection(Set<String> a, Set<String> b) {

@@ -6,6 +6,7 @@ import de.halbmann.sam.api.entity.ensembles.CoverageResult;
 import de.halbmann.sam.api.entity.sheets.Instrumentation;
 import de.halbmann.sam.api.entity.sheets.SheetMusic;
 import de.halbmann.sam.api.entity.sheets.SheetMusicSearchResult;
+import de.halbmann.sam.business.collections.boundary.CollectionReader;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.PartCountFilter;
 import java.time.LocalDate;
@@ -84,7 +85,16 @@ public record SheetReader(boolean wholeArchive, Set<UUID> ensembleIds, LocalDate
     }
 
     public boolean readsPart(final InstrumentationEntity part) {
-        return readsPartFor(part.getInstrument() != null ? part.getInstrument().getId() : null);
+        return readsPartFor(part.instrumentId());
+    }
+
+    /**
+     * Whether the caller reads a document of this type of a sheet they may read: attached to the
+     * sheet itself ({@code part} {@code null}) or to one of its parts. The one place of the rule for
+     * substitutes and guests (ADR-0021).
+     */
+    public boolean readsDocument(final InstrumentationEntity part, final AttachmentType type) {
+        return part == null ? readsSheetDocument(type) : readsPart(part) && readsPartDocument(type);
     }
 
     /** Whether the caller reads a document of this type attached to the sheet itself, not to a part. */
@@ -104,10 +114,7 @@ public record SheetReader(boolean wholeArchive, Set<UUID> ensembleIds, LocalDate
         }
         if (sheet.getInstrumentations() != null) {
             sheet.getInstrumentations().removeIf(part -> !readsPartFor(instrumentId(part)));
-            sheet.getInstrumentations().stream()
-                    .filter(part -> part.getAttachments() != null)
-                    .forEach(
-                            part -> part.getAttachments().removeIf(document -> !readsPartDocument(document.getType())));
+            sheet.getInstrumentations().forEach(this::limit);
         }
         if (sheet.getAttachments() != null) {
             sheet.getAttachments().removeIf(document -> !readsSheetDocument(document.getType()));
@@ -115,6 +122,14 @@ public record SheetReader(boolean wholeArchive, Set<UUID> ensembleIds, LocalDate
         if (sheet instanceof SheetMusicSearchResult result && result.getCoverage() != null) {
             result.getCoverage().setDetails(List.of());
         }
+    }
+
+    /** Leaves out of a part the caller reads the documents they don't read (a full score filed under it). */
+    public Instrumentation limit(final Instrumentation part) {
+        if (!readsAllParts() && part.getAttachments() != null) {
+            part.getAttachments().removeIf(document -> !readsPartDocument(document.getType()));
+        }
+        return part;
     }
 
     /**
@@ -163,16 +178,10 @@ public record SheetReader(boolean wholeArchive, Set<UUID> ensembleIds, LocalDate
         if (ensembleIds.isEmpty()) {
             return "1 = 0";
         }
-        params.put("releasedVisibility", CollectionVisibility.WHOLE_ENSEMBLE);
-        params.put("releasedTo", ensembleIds);
-        params.put("releaseDay", today);
         return path + "id in (select treat(released as SheetCollectionItemEntity).sheet.id"
                 + " from SheetCollectionEntity releasing join releasing.items released"
                 + " where type(released) = SheetCollectionItemEntity"
-                + " and releasing.visibility = :releasedVisibility"
-                + " and releasing.ensembleId in :releasedTo"
-                + " and (releasing.visibleFrom is null or releasing.visibleFrom <= :releaseDay)"
-                + " and (releasing.visibleUntil is null or releasing.visibleUntil >= :releaseDay))";
+                + " and " + CollectionReader.releasedWithin("releasing.", ensembleIds, today, params, "released") + ")";
     }
 
     /**

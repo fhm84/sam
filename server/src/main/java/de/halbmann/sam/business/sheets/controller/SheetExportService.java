@@ -11,7 +11,6 @@ import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.StreamWriter;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.shared.controller.FilenameUtils;
-import de.halbmann.sam.security.SheetAccessPolicy;
 import de.halbmann.storage.api.FileSystemWrapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -48,18 +47,9 @@ public class SheetExportService {
     @Inject
     Jsonb jsonb;
 
-    @Inject
-    FavoriteService favoriteService;
-
-    @Inject
-    SheetAccessPolicy sheetAccessPolicy;
-
     /** The sheet as the caller sees it, their own favourite flag included. */
     private SheetMusic sheet(final String sheetId) {
-        SheetMusic sheet = sheetService.getSheet(sheetId);
-        favoriteService.mark(List.of(sheet));
-        sheetAccessPolicy.limitParts(List.of(sheet));
-        return sheet;
+        return sheetService.getSheetForCaller(sheetId);
     }
 
     public ExportResult exportSheet(String sheetId, ExportFormat format) {

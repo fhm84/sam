@@ -10,9 +10,9 @@ import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
-import de.halbmann.sam.business.sheets.controller.FavoriteService;
 import de.halbmann.sam.business.sheets.controller.InstrumentationMapper;
 import de.halbmann.sam.business.sheets.controller.SheetMusicMapper;
+import de.halbmann.sam.business.sheets.controller.SheetService;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.core.entity.PaginatedEntities;
 import de.halbmann.sam.security.SheetAccessPolicy;
@@ -46,7 +46,7 @@ public class MyPartsService {
     InstrumentationMapper instrumentationMapper;
 
     @Inject
-    FavoriteService favoriteService;
+    SheetService sheetService;
 
     public PaginatedResponse<SheetWithMyParts> getMyParts(String userId, PaginationRequest filter) {
         if (userId == null) {
@@ -76,16 +76,15 @@ public class MyPartsService {
                 .map(sheet -> {
                     SheetMusic sheetDto = sheetMusicMapper.toDto(sheet);
                     List<Instrumentation> myInstrs = sheet.getInstrumentations().stream()
-                            .filter(i -> i.getInstrument() != null
-                                    && instrumentIdSet.contains(
-                                            i.getInstrument().getId()))
+                            .filter(i -> instrumentIdSet.contains(i.instrumentId()))
                             .map(instrumentationMapper::toDto)
+                            // Only the documents the caller reads (no full score for substitutes)
+                            .map(reader::limit)
                             .toList();
                     return new SheetWithMyParts(sheetDto, myInstrs);
                 })
                 .toList();
-        favoriteService.mark(items);
-        sheetAccessPolicy.limitParts(items);
+        sheetService.forCaller(items);
 
         PaginatedResponse<SheetWithMyParts> response = new PaginatedResponse<>();
         response.setData(items);

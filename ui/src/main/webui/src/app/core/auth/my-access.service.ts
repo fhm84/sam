@@ -3,6 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, shareReplay, tap } from 'rxjs';
 import { MyAccess } from '../../model/datamodels';
 import { SKIP_ERROR_TOAST } from '../error.interceptor';
+import { AuthService } from './auth.service';
 
 /**
  * What the logged-in user may read (ADR-0021), loaded once per page load from `/api/me/access`.
@@ -12,6 +13,7 @@ import { SKIP_ERROR_TOAST } from '../error.interceptor';
 @Injectable({ providedIn: 'root' })
 export class MyAccessService {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
 
   /** `null` until loaded, or when loading failed. */
   readonly access = signal<MyAccess | null>(null);
@@ -24,10 +26,16 @@ export class MyAccessService {
 
   /** The ensembles the user conducts: they change those ensembles' collections. */
   readonly conductorOf = computed<ReadonlySet<string>>(
-    () => new Set((this.access()?.conductorOf ?? []).map((id) => id as unknown as string)),
+    () => new Set(this.access()?.conductorOf ?? []),
   );
 
   readonly isConductor = computed(() => this.conductorOf().size > 0);
+
+  /** Librarian, admin or a conductor: they create collections and share links (ADR-0021). */
+  readonly managesCollections = computed(() => this.auth.canWrite() || this.isConductor());
+
+  /** Whether to offer the archive browser: not to those who read only what is released to them (offered until loaded). */
+  readonly showsArchive = computed(() => this.access()?.wholeArchive ?? true);
 
   /** The instruments of the user's active seats: their parts are highlighted as the user's own. */
   readonly ownInstruments = computed<ReadonlySet<string>>(() => new Set(this.access()?.ownInstrumentIds ?? []));

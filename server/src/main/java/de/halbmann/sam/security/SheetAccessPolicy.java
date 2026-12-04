@@ -6,7 +6,6 @@ import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import io.quarkus.arc.Arc;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import java.time.LocalDate;
 import java.util.Collection;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
@@ -52,9 +51,9 @@ public class SheetAccessPolicy {
             return SheetReader.WHOLE_ARCHIVE;
         }
         if (access.isOnlySubstitute()) {
-            return SheetReader.releasedTo(access.ensembleIds(), LocalDate.now(), access.seatInstrumentIds());
+            return SheetReader.releasedTo(access.ensembleIds(), access.today(), access.seatInstrumentIds());
         }
-        return SheetReader.releasedTo(access.ensembleIds(), LocalDate.now());
+        return SheetReader.releasedTo(access.ensembleIds(), access.today());
     }
 
     /** Leaves out the per-voice details for callers who don't read every part (substitutes, guests). */

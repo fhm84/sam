@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { saveDownload } from '../../shared/utils/download.utils';
 import { CreateCollectionItem, Ensemble } from '../../model/datamodels';
 import { MyAccessService } from '../../core/auth/my-access.service';
@@ -36,6 +37,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 @Component({
   selector: 'app-sheet-detail',
   imports: [
+    NgTemplateOutlet,
     TableModule,
     PrimeTemplate,
     Dialog,
@@ -89,7 +91,7 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
     this.ensembles().filter(
       (e) =>
         !!e.trialCollectionId
-        && (this.auth.canWrite() || this.myAccess.conductorOf().has(e.id as unknown as string)),
+        && (this.auth.canWrite() || this.myAccess.conductorOf().has(e.id!)),
     ),
   );
 
@@ -218,7 +220,7 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
   }
 
   private loadTrialTargets(): void {
-    if (this.ensembles().length > 0 || !(this.auth.canWrite() || this.myAccess.isConductor())) return;
+    if (this.ensembles().length > 0 || !this.myAccess.managesCollections()) return;
     this.ensemblesApi
       .find({ size: 200 })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -228,7 +230,7 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
   /** Adds this sheet to the ensemble's collection for trying out pieces. */
   protected addToTrial(ensemble: Ensemble): void {
     this.collectionsApi
-      .addItem(ensemble.trialCollectionId as unknown as string, {
+      .addItem(ensemble.trialCollectionId!, {
         type: 'SHEET',
         sheetId: this.sheetId as unknown as CreateCollectionItem['sheetId'],
       })

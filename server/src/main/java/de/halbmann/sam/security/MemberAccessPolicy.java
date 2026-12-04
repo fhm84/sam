@@ -33,7 +33,7 @@ public class MemberAccessPolicy {
             throw new IllegalStateException(
                     "No request, so no caller to limit members to; pass MemberReader.ALL in background jobs");
         }
-        if (access.isAdmin() || access.isLibrarian()) {
+        if (access.writesEverything()) {
             return MemberReader.ALL;
         }
         return MemberReader.inEnsembles(access.ensembleIds());
