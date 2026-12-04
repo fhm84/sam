@@ -7,10 +7,10 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
+import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.sheets.boundary.FavoriteRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
 import de.halbmann.sam.security.CurrentUserService;
 import io.quarkus.test.junit.QuarkusMock;
 import io.quarkus.test.junit.QuarkusTest;

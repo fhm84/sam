@@ -2,9 +2,9 @@ package de.halbmann.sam.business.ensembles.boundary;
 
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
+import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.boundary.Paging;
 import de.halbmann.sam.business.shared.boundary.UuidRepository;
-import de.halbmann.sam.core.entity.PaginatedEntities;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.Collection;
 import java.util.List;

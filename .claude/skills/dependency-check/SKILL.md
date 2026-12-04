@@ -11,7 +11,7 @@ description: Scan SAM's Maven dependencies and the Angular project's npm package
 
 Run the goal itself, not `verify -Pdependency-check`: the goal is not bound to the build. One
 report for all modules plus the UI's `package-lock.json` (about 230 Maven and 460 npm packages).
-The modules' own artifacts must be in the local repository: after changes to `api`, `core` or
+The modules' own artifacts must be in the local repository: after changes to `api` or
 `storage`, run `./mvnw install -DskipTests` first. To scan a checkout without installing its
 modules (e.g. while another branch's are installed), build them in the same run:
 `./mvnw package -DskipTests dependency-check:aggregate -Pdependency-check`.

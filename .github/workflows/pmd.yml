@@ -19,10 +19,10 @@ permissions:
 env:
   PMD_VERSION: '7.26.0'
   # Modules whose sources are scanned by PMD (kept in sync with the sourcePath below).
-  # storage-sdk/storage-local/storage-s3/core are only built to put their compiled
+  # storage-sdk/storage-local/storage-s3 are only built to put their compiled
   # classes and dependency jars on the aux-classpath for type resolution.
-  REACTOR_MODULES: 'api,core,storage/storage-sdk,storage/storage-local,storage/storage-s3,server,cli'
-  PMD_SOURCE_PATH: 'api/src/main/java core/src/main/java server/src/main/java cli/src/main/java'
+  REACTOR_MODULES: 'api,storage/storage-sdk,storage/storage-local,storage/storage-s3,server,cli'
+  PMD_SOURCE_PATH: 'api/src/main/java server/src/main/java cli/src/main/java'
 
 jobs:
   pmd-code-scan:

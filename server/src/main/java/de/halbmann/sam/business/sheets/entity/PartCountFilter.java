@@ -1,6 +1,6 @@
 package de.halbmann.sam.business.sheets.entity;
 
-import de.halbmann.sam.core.exception.ValidationException;
+import de.halbmann.sam.business.shared.exception.ValidationException;
 import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

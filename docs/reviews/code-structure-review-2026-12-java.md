@@ -109,6 +109,45 @@ access code. Tick ⬜ → ✅ when done. Effort: S (< 1 h), M (a few hours), L (
     but still marked open.
   - In [code-review-findings](code-review-findings.md), #4 and #5 move here (J10, J9).
 
+## Modules and packages (second pass)
+
+Which module and which business area each class belongs to. `api`, `storage-*`, `cli` and
+`migration` were fine: `api` holds contracts only, `cli` and `migration` depend on `api` alone.
+
+- ✅ **M1 `core` served only `server`** (L) — CLAUDE.md called it "shared business logic", but
+  no other module used it. It mixed REST exceptions, query helpers, the sheet fingerprint and
+  half of the upload policies (the other half lived in `server/storage/upload`). Folded into
+  `server`: exceptions and query helpers to `business/shared`, the fingerprint to
+  `business/sheets`, upload policies and the virus-scanner hook to `storage`.
+- ✅ **M2 `ErrorResponse` belongs to the contract** (S) — the body of every error lived in
+  `core`, so the UI typed it by hand and the `cli` couldn't read it: it printed "HTTP 409" without
+  the server's reason. Now in `api/entity/shared`; the `cli` prints the message.
+- ✅ **M3 `SheetEnrichment` sat at the root of `api/entity`** (S) — moved to `sheets`, along
+  with the package description of the sheet model.
+- ✅ **S1 Voice options lived in `sheets`** (S) — an option belongs to an ensemble's voice. Entity,
+  repository, service and mapper moved to `ensembles`.
+- ✅ **S2 `MatchingService` in `shared`** (S) — it matches voices to parts for the coverage;
+  moved to `ensembles`. `shared` no longer knows any area (`ArchitectureTest.sharedKnowsNoArea`).
+- ✅ **S3 `ExportResult` in `sheets`, `StreamWriter` in `documents`** (S) — used by three areas;
+  moved to `business/shared/controller`.
+- ✅ **S4 Downloads inside `documents`** (M) — `DocumentBundleService`, `DownloadNames` and
+  `MergedPdfEntry` knew sheets and collections, and collections called them back. New area
+  `business/downloads` on top (with `MyCollectionPartsService`); the instrument labels they
+  shared with collections and shares became `InstrumentEntity.label()` /
+  `InstrumentationEntity.label()`. Locked by `ArchitectureTest.downloadsSitOnTop`.
+- ✅ **S5 The collection export lived in `SheetExportService`** (S) — now
+  `CollectionExportService` in `collections`, next to the TOC and the GEMA list; it reuses the
+  sheet export's CSV and ZIP helpers.
+- ✅ **S6 Deleting a sheet called into collections** (S) — collections now observe the
+  `ResourcesDeleted` event like the share links do.
+- ✅ **S7 The `Classification` entity was unused** (S) — like `Publisher`: an AI
+  classification is computed and applied on request, nothing is stored. Removed; `V1.1.18` drops
+  its table while it's empty.
+
+Left: some two-way dependencies are the model itself (sheets ↔ documents: a sheet has
+attachments; members ↔ persons: one shared key; sheets → collections when a sheet is created
+straight into a collection).
+
 ## Looked at, left as is
 
 - The `cli` importers and exporters already share their flow (`AbstractImporter`,

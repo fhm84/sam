@@ -11,7 +11,7 @@ import de.halbmann.sam.api.entity.eventlog.EventType;
 import de.halbmann.sam.assistant.controller.SetlistAssistantService;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
-import de.halbmann.sam.core.exception.ValidationException;
+import de.halbmann.sam.business.shared.exception.ValidationException;
 import dev.langchain4j.model.output.TokenUsage;
 import java.util.Map;
 import java.util.UUID;

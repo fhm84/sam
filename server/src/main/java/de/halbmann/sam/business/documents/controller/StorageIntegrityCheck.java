@@ -3,7 +3,7 @@ package de.halbmann.sam.business.documents.controller;
 import de.halbmann.sam.api.entity.admin.StorageIntegrityReport;
 import de.halbmann.sam.api.entity.admin.StorageIntegrityReport.StorageIssue;
 import de.halbmann.sam.business.documents.boundary.DocumentRepository;
-import de.halbmann.sam.core.exception.StorageException;
+import de.halbmann.sam.business.shared.exception.StorageException;
 import de.halbmann.sam.storage.StorageReadinessCheck;
 import de.halbmann.storage.api.FileSystemWrapper;
 import io.quarkus.narayana.jta.QuarkusTransaction;

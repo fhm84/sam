@@ -1,7 +1,7 @@
 package de.halbmann.sam.api.impl;
 
 import de.halbmann.sam.api.entity.documents.DocumentDownload;
-import de.halbmann.sam.business.sheets.controller.ExportResult;
+import de.halbmann.sam.business.shared.controller.ExportResult;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.StreamingOutput;
 import java.io.InputStream;

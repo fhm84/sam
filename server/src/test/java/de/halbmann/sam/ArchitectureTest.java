@@ -1,5 +1,7 @@
 package de.halbmann.sam;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 
@@ -133,6 +135,37 @@ class ArchitectureTest {
             .dependOnClassesThat()
             .areAssignableTo(PanacheRepositoryBase.class)
             .because("resources go through the services, which apply the access rules and own the transaction");
+
+    // ── Business areas ──────────────────────────────────────────────────────────
+
+    /**
+     * {@code business.shared} is what every area builds on (repository base, paging, export types,
+     * exceptions, base entities): it knows none of them, else every area depends on every other.
+     */
+    @ArchTest
+    static final ArchRule sharedKnowsNoArea = noClasses()
+            .that()
+            .resideInAPackage("de.halbmann.sam.business.shared..")
+            .should()
+            .dependOnClassesThat(resideInAPackage("de.halbmann.sam.business..")
+                    .and(resideOutsideOfPackage("de.halbmann.sam.business.shared..")))
+            .because("business.shared is the base of every area and must not depend on one");
+
+    /**
+     * Downloads (bundles, merged PDFs, file names) sit on top of documents, sheets and collections;
+     * those don't call back up.
+     */
+    @ArchTest
+    static final ArchRule downloadsSitOnTop = noClasses()
+            .that()
+            .resideInAnyPackage(
+                    "de.halbmann.sam.business.documents..",
+                    "de.halbmann.sam.business.sheets..",
+                    "de.halbmann.sam.business.collections..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("de.halbmann.sam.business.downloads..")
+            .because("downloads build on documents, sheets and collections, not the other way round");
 
     // ── Access model (ADR-0021, docs/architecture/concepts/access-control.md) ──────────────
 

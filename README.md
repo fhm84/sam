@@ -80,7 +80,6 @@ See the [documentation map](docs/README.md) for the full docs — [module overvi
 ```
 sam (parent)
  +-- api            Contracts: JAX-RS interfaces, DTOs, enums
- +-- core           Shared business logic (exceptions, utilities)
  +-- storage        Storage abstraction (SPI + local/S3 impls)
  +-- server         Quarkus runtime: REST impls, JPA entities, services
  +-- ui             Angular frontend (served via Quarkus Quinoa)
@@ -174,8 +173,8 @@ This section is general information, not legal advice.
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <subject>`.
 
 - **Types:** `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`
-- **Scope:** optional, usually a module (`ui`, `core`, `api`, `server`, `cli`, `storage`) or area (`docs`, `arch`); comma-separated for multiple (`test(core,api): ...`)
-- Examples: `fix(ui): pin transitive deps to patch Dependabot security alerts`, `test(core,api): add plain JUnit tests for pure business logic`
+- **Scope:** optional, usually a module (`ui`, `api`, `server`, `cli`, `storage`, `migration`) or area (`docs`, `arch`); comma-separated for multiple (`test(server,api): ...`)
+- Examples: `fix(ui): pin transitive deps to patch Dependabot security alerts`, `test(server,api): add plain JUnit tests for pure business logic`
 
 Enable local validation once per clone:
 

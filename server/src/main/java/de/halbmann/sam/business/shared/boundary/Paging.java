@@ -2,8 +2,6 @@ package de.halbmann.sam.business.shared.boundary;
 
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.api.entity.shared.SortOrder;
-import de.halbmann.sam.core.controller.SortFieldValidator;
-import de.halbmann.sam.core.entity.PaginatedEntities;
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.panache.common.Sort;
 import java.util.Set;

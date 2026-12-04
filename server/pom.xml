@@ -41,8 +41,7 @@
 
         <dependency>
             <groupId>de.halbmann</groupId>
-            <artifactId>core</artifactId>
-            <version>${project.version}</version>
+            <artifactId>storage-sdk</artifactId>
         </dependency>
 
         <dependency>

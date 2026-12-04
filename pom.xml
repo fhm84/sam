@@ -19,7 +19,6 @@
     <modules>
         <module>api</module>
         <module>storage</module>
-        <module>core</module>
         <module>server</module>
         <module>ui</module>
         <module>cli</module>

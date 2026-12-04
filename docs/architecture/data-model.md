@@ -16,7 +16,6 @@ erDiagram
     sheets |o--o{ attachments : "sheet files"
     instrumentations |o--o{ attachments : "part files"
     documents ||--o{ attachments : "stored file"
-    attachments ||--o| classifications : "AI classification"
     sheet_collections ||--o{ collection_items : "ordered items"
     sheets |o--o{ collection_items : "SHEET item"
     attachments |o--o{ collection_items : "TEXT item file"
@@ -70,7 +69,6 @@ entities.
 | `ensemble_memberships` | UUID | member (FK), ensemble (FK), voice (FK, nullable), instrument (FK, nullable), **role** (MEMBER/GUEST/SUBSTITUTE/CONDUCTOR), **activeUntil** (date, nullable — a seat ends after it, e.g. a substitute's) — one row (seat) per member per voice per ensemble; a member's voice seats in one ensemble share the role, driving "My Parts" personalisation |
 | `shares` | UUID | creatorUserId, resourceType, resourceId, expiresAt, revokedAt, createdAt; `share_instruments` (shareId, instrumentId FK) limits a collection link to some instruments' parts |
 | `event_log` | UUID | occurredAt, userId, username, eventType, entityType, entityId, metadata (JSONB), shareTokenId |
-| `classifications` | UUID | attachment (FK, unique), status — AI classification request for an uploaded document not yet linked to a sheet |
 | `user_favorites` | (userId, sheetId) | userId (OIDC subject), sheetId (FK → sheets, ON DELETE CASCADE), created — each login's personal favourites ([ADR-0021](decisions/adr-0021-access-model.md)) |
 | `coverage_snapshots` | UUID | ensemble (FK), sheet (FK), score, status (COMPLETE/PLAYABLE/INCOMPLETE), missingRequired, details (JSONB) — one row per ensemble and sheet |
 

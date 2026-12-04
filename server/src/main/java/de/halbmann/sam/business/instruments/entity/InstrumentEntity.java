@@ -46,4 +46,9 @@ public class InstrumentEntity extends AbstractBaseEntity {
 
     @Enumerated(EnumType.STRING)
     InstrumentTransposing transposition;
+    /** The instrument as the UI shows it: display name (else name), the transposition in brackets. */
+    public String label() {
+        final String label = displayName != null && !displayName.isBlank() ? displayName : name;
+        return transposition != null ? label + " (" + transposition + ")" : label;
+    }
 }

@@ -1,7 +1,7 @@
 package de.halbmann.sam.enrichment.controller;
 
-import de.halbmann.sam.api.entity.*;
 import de.halbmann.sam.api.entity.sheets.DifficultyLevel;
+import de.halbmann.sam.api.entity.sheets.SheetEnrichment;
 import de.halbmann.sam.api.entity.sheets.SheetMusic;
 import de.halbmann.sam.api.entity.sheets.Style;
 import de.halbmann.sam.business.sheets.controller.SheetService;

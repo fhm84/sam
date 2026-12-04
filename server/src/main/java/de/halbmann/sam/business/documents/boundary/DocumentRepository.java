@@ -1,8 +1,8 @@
 package de.halbmann.sam.business.documents.boundary;
 
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
+import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.boundary.UuidRepository;
-import de.halbmann.sam.core.entity.PaginatedEntities;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.Optional;

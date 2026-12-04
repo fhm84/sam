@@ -1,10 +1,10 @@
 package de.halbmann.sam.business.sheets.controller;
 
 import de.halbmann.sam.api.entity.sheets.SheetMusic;
+import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
+import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.boundary.FavoriteRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
-import de.halbmann.sam.core.exception.ValidationException;
 import de.halbmann.sam.security.CurrentUserService;
 import de.halbmann.sam.security.SheetAccessPolicy;
 import io.quarkus.arc.Arc;
