@@ -61,6 +61,10 @@ public interface SamResources {
     @Path("me/access")
     MyAccessResource myAccess();
 
+    /** {@return the sub-resource with the collections released to the calling user's ensembles} */
+    @Path("me/collections")
+    MyCollectionsResource myCollections();
+
     /** {@return the sub-resource with the calling user's own event-log entries} */
     @Path("me/event-logs")
     MyEventLogResource myEventLogs();

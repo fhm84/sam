@@ -12,6 +12,63 @@
       <p class="text-[0.9375rem] text-[var(--sam-text-secondary)] m-0 max-w-[34rem] leading-[1.6]">{{ 'home.subtitle' | translate }}</p>
     </header>
 
+    @if (hasSeat()) {
+      <!-- For members: their collections, the pieces to try out, their parts -->
+      <section class="flex flex-col gap-4 w-full" data-testid="home-for-you">
+        <h2 class="home-section-title">{{ 'home.forYou.title' | translate }}</h2>
+        <div class="grid grid-cols-2 xs:grid-cols-1 gap-[0.875rem] w-full">
+          @for (trial of trialCollections(); track trial.collection!.id) {
+            <a class="home-card group" [routerLink]="['/collections', trial.collection!.id]" data-testid="home-trial">
+              <span class="home-card-icon"><i class="pi pi-sparkles"></i></span>
+              <span class="home-card-title">{{ 'home.forYou.trial' | translate }}</span>
+              <span class="home-card-text">
+                {{ trial.ensembleName }} ·
+                @if (trial.newPieceCount) {
+                  <strong class="text-[var(--sam-accent)]">{{ trial.newPieceCount }} {{ (trial.newPieceCount === 1 ? 'home.forYou.newPiece' : 'home.forYou.newPieces') | translate }}</strong>
+                } @else {
+                  {{ trial.pieceCount }} {{ (trial.pieceCount === 1 ? 'home.forYou.piece' : 'home.forYou.pieces') | translate }}
+                }
+              </span>
+            </a>
+          }
+          <a class="home-card group" routerLink="/my-parts" data-testid="home-my-parts">
+            <span class="home-card-icon"><i class="pi pi-book"></i></span>
+            <span class="home-card-title">{{ 'nav.myParts' | translate }}</span>
+            <span class="home-card-text">{{ 'home.forYou.myParts' | translate }}</span>
+          </a>
+        </div>
+
+        <div class="flex items-baseline justify-between gap-4">
+          <h3 class="home-subsection-title">{{ 'home.forYou.myCollections' | translate }}</h3>
+          <a class="home-more-link" routerLink="/collections">{{ 'home.forYou.allCollections' | translate }} <i class="pi pi-arrow-right text-[0.6875rem]"></i></a>
+        </div>
+        @if (collectionsLoaded() && shownCollections().length === 0) {
+          <p class="home-empty" data-testid="home-no-collections">{{ 'home.forYou.noCollections' | translate }}</p>
+        } @else {
+          <div class="home-collections-grid">
+            @for (mine of shownCollections(); track mine.collection!.id) {
+              <a class="home-collection" [routerLink]="['/collections', mine.collection!.id]" data-testid="home-collection">
+                <span class="home-collection-name">{{ mine.collection!.name }}</span>
+                <span class="home-collection-meta">
+                  @if (mine.collection!.date) {
+                    <span><i class="pi pi-calendar"></i> {{ formatDate(mine.collection!.date) }}</span>
+                  }
+                  <span>{{ mine.pieceCount }} {{ (mine.pieceCount === 1 ? 'home.forYou.piece' : 'home.forYou.pieces') | translate }}</span>
+                  @if (mine.newPieceCount) {
+                    <span class="home-new">{{ mine.newPieceCount }} {{ 'home.forYou.new' | translate }}</span>
+                  }
+                </span>
+                <span class="home-collection-ensemble">{{ mine.ensembleName }}</span>
+              </a>
+            }
+          </div>
+          @if (moreCollections()) {
+            <a class="home-more-link self-end" routerLink="/collections">{{ 'home.forYou.allCollections' | translate }} <i class="pi pi-arrow-right text-[0.6875rem]"></i></a>
+          }
+        }
+      </section>
+    }
+
     @if (noMusic()) {
       <!-- No seat yet: nothing is released to this login -->
       <section class="flex flex-col items-center gap-3 w-full max-w-[34rem] p-6 bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[14px] text-center" role="status">
@@ -26,6 +83,7 @@
     } @else {
     <!-- Main navigation cards -->
     <nav class="grid grid-cols-2 xs:grid-cols-1 gap-[0.875rem] w-full">
+      @if (showArchive()) {
       <a class="group relative overflow-hidden flex flex-col gap-[0.875rem] p-6 bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[14px] no-underline text-inherit transition-[border-color,box-shadow,transform] duration-200 hover:border-[var(--sam-accent)] hover:shadow-[0_6px_28px_rgba(0,0,0,0.07)] hover:-translate-y-0.5" routerLink="/sheets">
         <i class="pi pi-arrow-up-right absolute top-[1.125rem] right-[1.125rem] text-xs text-[var(--sam-accent)] opacity-0 -translate-x-1 translate-y-1 transition-[opacity,transform] duration-200 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0" aria-hidden="true"></i>
         <i class="pi pi-file absolute -bottom-[0.625rem] -right-[0.375rem] text-[5.5rem] leading-none text-[var(--sam-accent)] opacity-[0.05] pointer-events-none transition-opacity duration-200 group-hover:opacity-[0.085]" aria-hidden="true"></i>
@@ -33,6 +91,7 @@
         <span class="block text-[0.9375rem] font-semibold text-[var(--sam-text)]">{{ 'nav.sheets' | translate }}</span>
         <span class="block text-[0.8125rem] text-[var(--sam-text-muted)] leading-[1.55]">{{ 'home.cards.sheets' | translate }}</span>
       </a>
+      }
       <a class="group relative overflow-hidden flex flex-col gap-[0.875rem] p-6 bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[14px] no-underline text-inherit transition-[border-color,box-shadow,transform] duration-200 hover:border-[var(--sam-accent)] hover:shadow-[0_6px_28px_rgba(0,0,0,0.07)] hover:-translate-y-0.5" routerLink="/collections">
         <i class="pi pi-arrow-up-right absolute top-[1.125rem] right-[1.125rem] text-xs text-[var(--sam-accent)] opacity-0 -translate-x-1 translate-y-1 transition-[opacity,transform] duration-200 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0" aria-hidden="true"></i>
         <i class="pi pi-folder absolute -bottom-[0.625rem] -right-[0.375rem] text-[5.5rem] leading-none text-[var(--sam-accent)] opacity-[0.05] pointer-events-none transition-opacity duration-200 group-hover:opacity-[0.085]" aria-hidden="true"></i>
@@ -56,6 +115,7 @@
         <span class="block text-[0.9375rem] font-semibold text-[var(--sam-text)]">{{ 'nav.members' | translate }}</span>
         <span class="block text-[0.8125rem] text-[var(--sam-text-muted)] leading-[1.55]">{{ 'home.cards.members' | translate }}</span>
       </a>
+      @if (canShare()) {
       <a class="group relative overflow-hidden flex flex-col gap-[0.875rem] p-6 bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[14px] no-underline text-inherit transition-[border-color,box-shadow,transform] duration-200 hover:border-[var(--sam-accent)] hover:shadow-[0_6px_28px_rgba(0,0,0,0.07)] hover:-translate-y-0.5" routerLink="/shares">
         <i class="pi pi-arrow-up-right absolute top-[1.125rem] right-[1.125rem] text-xs text-[var(--sam-accent)] opacity-0 -translate-x-1 translate-y-1 transition-[opacity,transform] duration-200 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0" aria-hidden="true"></i>
         <i class="pi pi-share-alt absolute -bottom-[0.625rem] -right-[0.375rem] text-[5.5rem] leading-none text-[var(--sam-accent)] opacity-[0.05] pointer-events-none transition-opacity duration-200 group-hover:opacity-[0.085]" aria-hidden="true"></i>
@@ -63,6 +123,7 @@
         <span class="block text-[0.9375rem] font-semibold text-[var(--sam-text)]">{{ 'nav.shares' | translate }}</span>
         <span class="block text-[0.8125rem] text-[var(--sam-text-muted)] leading-[1.55]">{{ 'home.cards.shares' | translate }}</span>
       </a>
+      }
     </nav>
     }
 

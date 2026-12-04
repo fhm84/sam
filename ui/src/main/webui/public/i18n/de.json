@@ -73,6 +73,19 @@
       "title": "Noch keine Noten freigegeben",
       "text": "Dein Login ist noch keinem Ensemble zugeordnet, deshalb siehst du hier noch keine Noten. Bitte wende dich an den Notenwart: Sobald du einen Platz in einem Ensemble hast, siehst du die Noten, die für dein Ensemble freigegeben sind.",
       "myData": "Meine Daten ansehen"
+    },
+    "forYou": {
+      "title": "Für Sie",
+      "trial": "Zum Anspielen",
+      "newPieces": "neue Stücke",
+      "pieces": "Stücke",
+      "new": "neu",
+      "myParts": "Die Stimmen Ihrer Instrumente in allen Stücken",
+      "myCollections": "Meine Sammlungen",
+      "allCollections": "Alle Sammlungen",
+      "noCollections": "Für Ihr Ensemble ist noch keine Sammlung freigegeben.",
+      "piece": "Stück",
+      "newPiece": "neues Stück"
     }
   },
   "sheets": {

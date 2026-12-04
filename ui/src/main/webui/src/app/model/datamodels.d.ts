@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 4.2.1 on 2026-12-03 23:24:50.
+// Generated using typescript-generator version 4.2.1 on 2026-12-04 20:15:51.
 
 export interface SheetEnrichment {
     suggestedAdditionalNotes?: string;
@@ -155,6 +155,14 @@ export interface CreateCollectionItem {
 export interface CreateCollectionSheet {
     identifier: string;
     sheetId: string;
+}
+
+export interface MyCollection {
+    collection?: SheetCollection;
+    ensembleName?: string;
+    newPieceCount?: number;
+    pieceCount?: number;
+    trial?: boolean;
 }
 
 export interface SheetCollection {

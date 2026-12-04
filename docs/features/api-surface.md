@@ -29,6 +29,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | Event log | `/api/event-logs` | Read-only; `admin` only |
 | My parts | `/api/me/parts` | Authenticated; paginated sheets for the calling user's instruments |
 | My activity | `/api/me/event-logs` | Authenticated; paginated, the caller's own event-log entries (never share-link or other users' entries) |
+| My collections | `/api/me/collections` | Authenticated; the collections released to the ensembles of the caller's active seats, inside their visibility window, for the home page ([UI & Personalisation](ui-personalisation.md#home-page)) |
 | My access | `/api/me/access` | Authenticated; whether the caller reads the whole archive and has an active seat ([ADR-0021](../architecture/decisions/adr-0021-access-model.md)), for the UI's empty states, plus their own and stand-in instrument IDs for highlighting parts |
 | My member data | `/api/me/member` | Authenticated; the caller's own member profile with personal data and seats (404 without a linked member) |
 | App info | `/q/info` | Unauthenticated; management port (`:9000`), not `/api`. Git branch/commit, build timestamp, Quarkus/Java/OS versions |
@@ -84,6 +85,7 @@ Endpoints not listed (writes) keep their `@RolesAllowed` as today, except the pe
 | `/me/parts` | own | own; with released-only reading on, only released sheets | |
 | `/me/member` | own | own | |
 | `/me/access` | own | own | |
+| `/me/collections` | own | own | done |
 | `/me/event-logs` | own | own | done |
 | `/event-logs` | admin | admin | done |
 | `/admin/users` | admin | admin | |
@@ -94,7 +96,7 @@ UI routes, enforced by `roleGuard` and the menu's `roles` (sheet create/edit for
 
 | Route | Who |
 |---|---|
-| `sheets`, `collections`, `my-parts`, `shares`, `members`, `persons` | any with music access (`musicGuard`): with released-only reading on, a login without an active seat and without the whole archive goes home instead |
+| `sheets`, `collections`, `my-parts`, `shares`, `members`, `persons` | any with music access (`musicGuard`): with released-only reading on, a login without an active seat and without the whole archive goes home instead. The menu and home page leave out the `sheets` archive browser for those who don't read the whole archive, and `shares` for everyone but librarian, admin and conductors |
 | `user/preferences`, `user/my-data`, `user/my-activity` | any |
 | `uploads`, `admin/ensembles`, `admin/instruments` | librarian + admin |
 | `admin/configuration`, `admin/event-logs` | admin |

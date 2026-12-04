@@ -49,6 +49,16 @@ describe('withRoles', () => {
     expect(as()).toHaveLength(1);
   });
 
+  it('drops an item whose when is false, and keeps it when true or unset', () => {
+    const items = withRoles(
+      [{ label: 'Group', items: [{ label: 'Hidden', when: false }, { label: 'Shown', when: true }, { label: 'Plain' }] }],
+      () => true,
+    );
+
+    expect(items[0].items!.map((i) => i.label)).toEqual(['Shown', 'Plain']);
+    expect(items[0].items![0]).not.toHaveProperty('when');
+  });
+
   it('keeps an item’s own visible flag', () => {
     const items = withRoles([{ label: 'Beta', visible: false }], () => true);
 
