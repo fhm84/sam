@@ -30,7 +30,6 @@ Conventions:
 |---|---|---|---|
 | [Storage encryption](storage-encryption.md), phase A only | Encryption of stored documents (backup encryption) | [#162](https://github.com/fhm84/sam/issues/162) | — |
 | [Pocket ID as default OIDC provider](pocket-id-provider.md) | Pocket ID as default OIDC provider | [#210](https://github.com/fhm84/sam/issues/210) | — |
-| [Access model](access-model.md) | Full role-based access control (RBAC), phase 5 | [#341](https://github.com/fhm84/sam/issues/341) | — |
 
 ## Next: everyday use for the music librarian
 

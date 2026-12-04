@@ -32,9 +32,8 @@ unprioritised backlog.
 2. [Pocket ID as default OIDC provider](#pocket-id-as-default-oidc-provider--in-progress):
    lighter login stack with passkeys, Keycloak stays optional
    → [plan](plans/pocket-id-provider.md) · [#210](https://github.com/fhm84/sam/issues/210)
-3. [Access model](#full-role-based-access-control-rbac--in-progress): members see only the
-   collections released to their ensemble, access ends with their seat
-   → [plan](plans/access-model.md) · [#341](https://github.com/fhm84/sam/issues/341)
+3. ~~Access model~~ — [done](#full-role-based-access-control-rbac--done) (2026-12); switch
+   released-only reading on at go-live
 
 **Next: everyday use for the music librarian**
 
@@ -684,7 +683,7 @@ auth model.
 
 ---
 
-### Full role-based access control (RBAC) — `in progress`
+### Full role-based access control (RBAC) — `done`
 
 **Done (Phase 1–3):**
 - `EnsembleMembership` data model with `userId` on `Musician` for OIDC identity linking
@@ -709,11 +708,13 @@ used to be only in edit dialogs (#251). Phase 4 is complete (tracking issue
 [#129](https://github.com/fhm84/sam/issues/129)); who may read what is in
 [API surface](features/api-surface.md#read-access-by-role).
 
-**Remaining (Phase 5, access model):** members see only the collections released to their
+**Done (Phase 5, access model, 2026-12):** members see only the collections released to their
 ensemble, a flag on the member profile opens the whole archive, conductors write and share
 their ensemble's collections, substitutes get their own instrument's parts, logins without an
-active seat see only their own data, favourites become personal. Decided in
-[ADR-0021](architecture/decisions/adr-0021-access-model.md) → [plan](plans/access-model.md) · [#341](https://github.com/fhm84/sam/issues/341).
+active seat see only their own data, favourites are personal, own parts are highlighted and the
+home page gathers a member's collections. Decided in
+[ADR-0021](architecture/decisions/adr-0021-access-model.md) ([#341](https://github.com/fhm84/sam/issues/341));
+the read restriction goes live with `SAM_ACCESS_RELEASED_ONLY` at go-live.
 Also open, not part of that plan: a shared frontend ensemble context (today "ensemble" is
 only a filter in the sheets list), which a use-case-tailored UI would build on.
 
@@ -770,7 +771,7 @@ those instruments' parts; the programme (TOC) still lists every piece. See
 
 **Stakeholders:** S1 (music librarian), S3b (Guest musician)
 **Effort:** Low–Medium
-Part of the [access model](plans/access-model.md) (task 14, [#355](https://github.com/fhm84/sam/issues/355)): the default way to give substitutes their parts.
+Part of the [access model](architecture/decisions/adr-0021-access-model.md) (task 14, [#355](https://github.com/fhm84/sam/issues/355)): the default way to give substitutes their parts.
 
 **Depends on:** Shared document links (already done)
 

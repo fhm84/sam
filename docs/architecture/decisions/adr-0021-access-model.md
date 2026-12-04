@@ -60,4 +60,36 @@ seeing the rest.
   ([ADR-0008](adr-0008-assistant-ensemble-scoping.md)).
 - Every new read endpoint has to use the policy; the role enforcement test lists them all.
 
-Plan: [Access model](../../plans/access-model.md).
+## Details decided during implementation
+
+- **Released-only reading is a switch**, `sam.access.released-only` (`SAM_ACCESS_RELEASED_ONLY`,
+  off by default), so the code could ship task by task; it goes on once the librarian has
+  released the repertoire and the collections for trying out pieces (until then members would
+  see almost nothing).
+- **Only `ACTIVE` members' seats count**, and a seat past its optional end date doesn't: paused
+  and former members read nothing; setting a member active again restores access (2026-11-29).
+- **Releasing is an explicit, confirmed step** (2026-11-29): a new collection starts not
+  released (`ADMINS_ONLY`), and releasing it to its ensemble (`WHOLE_ENSEMBLE`, which needs an
+  ensemble) says how many pieces the members will see. Visibility stays the one place that
+  records it. "Not released" is visible to librarians, the admin and the conductors of the
+  collection's ensemble, so a conductor prepares a setlist before it is released.
+- **Visibility window** (`visibleFrom` / `visibleUntil`): outside it, members and substitutes
+  don't see a released collection; librarian, conductors and full-archive members do. Share
+  links keep their own expiry.
+- **Trying out pieces**: the ensemble names one of its collections as its trial collection
+  ("Zum Anspielen"); a "neu" badge marks pieces added to any collection within 14 days
+  (2026-11-30). The shared favourite flag became a "Repertoire" collection, not released by
+  the migration; favourites are personal (2026-11-30).
+- **Own and stand-in parts**: own instruments are those of the member's active seats; a
+  member seat without an instrument plays its voice's `PRIMARY` options (2026-12-04). The
+  `ALTERNATE` and `FALLBACK` options of their voices are stand-in parts, highlighted more
+  weakly (2026-12-03).
+- **Member home** (2026-12-04): every login with an active seat gets its released
+  collections, the trial collection and My Parts on the home page; the archive browser is left
+  out of menu and home for those who don't read the whole archive, "Meine Freigaben" for those
+  who can't create share links. The routes stay.
+
+Where it shows: [Stakeholders §6](../../stakeholders.md#6-access-control-model),
+[API surface](../../features/api-surface.md#read-access-by-role),
+[Collections](../../features/collections.md#releasing), [My Parts](../../features/my-parts.md),
+[Shares](../../features/shares.md), [Security](../concepts/security.md).
