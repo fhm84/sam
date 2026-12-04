@@ -119,4 +119,87 @@ class ArchitectureTest {
             .should()
             .callMethodWhere(QUERY)
             .because("queries belong in repository methods, where the access rules are applied");
+
+    // ── Access model (ADR-0021, docs/architecture/concepts/access-control.md) ──────────────
+
+    /**
+     * Sheets go out through {@code SheetService.forCaller}, which marks the caller's favourites and
+     * leaves out the parts and documents they don't read. Calling the two steps by hand is how a new
+     * read path forgets the second and shows substitutes the other parts.
+     */
+    @ArchTest
+    static final ArchRule sheetsGoOutThroughForCaller = noClasses()
+            .that()
+            .doNotHaveFullyQualifiedName("de.halbmann.sam.business.sheets.controller.SheetService")
+            .and()
+            .haveSimpleNameNotEndingWith("Test")
+            .should()
+            .callMethodWhere(DescribedPredicate.describe(
+                    "SheetAccessPolicy.limitParts or FavoriteService.mark",
+                    call -> (call.getTarget().getOwner().getName().equals("de.halbmann.sam.security.SheetAccessPolicy")
+                                    && call.getTarget().getName().equals("limitParts"))
+                            || (call.getTarget()
+                                            .getOwner()
+                                            .getName()
+                                            .equals("de.halbmann.sam.business.sheets.controller.FavoriteService")
+                                    && call.getTarget().getName().equals("mark"))))
+            .because("SheetService.forCaller does both steps; sheets handed out to a caller go through it");
+
+    /**
+     * Reading everything is the policies' decision: only they (and the readers that define the
+     * constants) use {@code SheetReader.WHOLE_ARCHIVE} and {@code MemberReader.ALL}. A background
+     * job that needs everything is added here on purpose, where a review sees it.
+     */
+    @ArchTest
+    static final ArchRule onlyThePoliciesReadEverything = noClasses()
+            .that()
+            .doNotHaveFullyQualifiedName("de.halbmann.sam.security.SheetAccessPolicy")
+            .and()
+            .doNotHaveFullyQualifiedName("de.halbmann.sam.security.MemberAccessPolicy")
+            .and()
+            .doNotHaveFullyQualifiedName("de.halbmann.sam.business.sheets.boundary.SheetReader")
+            .and()
+            .doNotHaveFullyQualifiedName("de.halbmann.sam.business.members.boundary.MemberReader")
+            .and()
+            .haveSimpleNameNotEndingWith("Test")
+            .should()
+            .accessField("de.halbmann.sam.business.sheets.boundary.SheetReader", "WHOLE_ARCHIVE")
+            .orShould()
+            .accessField("de.halbmann.sam.business.members.boundary.MemberReader", "ALL")
+            .because("the access policies decide who reads everything (ADR-0021)");
+
+    /**
+     * Role checks live in {@code security}: business code and resources ask {@code AccessContext}
+     * ({@code isAdmin()}, {@code writesEverything()}, {@code managesEnsemble(..)}) or {@code
+     * CurrentUserService.isLibrarianOrAdmin()}, so a rule like "the librarian or the admin" is
+     * written once. Endpoints keep their {@code @RolesAllowed}.
+     */
+    @ArchTest
+    static final ArchRule roleChecksOnlyInSecurity = noClasses()
+            .that()
+            .resideOutsideOfPackage("de.halbmann.sam.security..")
+            .and()
+            .haveSimpleNameNotEndingWith("Test")
+            .should()
+            .callMethod("de.halbmann.sam.security.CurrentUserService", "hasRole", "java.lang.String")
+            .orShould()
+            .callMethod("io.quarkus.security.identity.SecurityIdentity", "hasRole", "java.lang.String")
+            .because("role checks are named once in AccessContext / CurrentUserService");
+
+    /**
+     * What to do outside a request (startup, background jobs) is decided in a few places, each on
+     * purpose: the policies fail or read everything, personal data and favourites answer for no
+     * user. Elsewhere, ask them instead of checking the request context.
+     */
+    @ArchTest
+    static final ArchRule requestContextChecksOnlyInSecurity = noClasses()
+            .that()
+            .resideOutsideOfPackage("de.halbmann.sam.security..")
+            .and()
+            .doNotHaveFullyQualifiedName("de.halbmann.sam.business.sheets.controller.FavoriteService")
+            .and()
+            .haveSimpleNameNotEndingWith("Test")
+            .should()
+            .callMethod("io.quarkus.arc.ArcContainer", "requestContext")
+            .because("the access classes decide what happens without a caller");
 }

@@ -6,6 +6,7 @@ type DefaultMode = 'list' | 'cards';
 export class LayoutPreferenceService {
   getViewMode<T extends string = DefaultMode>(
     page: string,
+    // eslint-disable-next-line no-restricted-syntax -- the default fits the default mode type only
     validModes: readonly T[] = ['list', 'cards'] as unknown as readonly T[],
     defaultMode: T = 'cards' as T,
   ): T {

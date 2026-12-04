@@ -10,7 +10,6 @@ import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.security.CurrentUserService;
-import de.halbmann.sam.security.Roles;
 import jakarta.ws.rs.core.Response;
 import java.io.ByteArrayInputStream;
 import java.util.Optional;
@@ -63,7 +62,7 @@ class DocumentsResourceImplStreamTest {
     @BeforeEach
     void bareDocumentForALibrarian() {
         when(attachmentRepository.findByIdOptional(documentId)).thenReturn(Optional.empty());
-        when(currentUserService.hasRole(Roles.MUSIC_LIBRARIAN)).thenReturn(true);
+        when(currentUserService.isLibrarianOrAdmin()).thenReturn(true);
         when(documentStore.load(documentId))
                 .thenReturn(new DocumentDownload(stream, documentId, "scan.pdf", 8, "application/pdf", "abc"));
     }

@@ -51,15 +51,16 @@ flowchart TB
     clients["UI / CLI / share link"] -->|"REST /api"| rest
     subgraph server
         rest["api/impl<br/>*ResourceImpl, implements the api interfaces"]
-        security["security<br/>roles, CurrentUserService"]
+        security["security<br/>roles, AccessContext, access policies"]
         services["business/*/controller<br/>services, MapStruct mappers"]
         ai["classification · enrichment · assistant<br/>LangChain4j AI services"]
-        repos["business/*/boundary<br/>Panache repositories"]
+        repos["business/*/boundary<br/>Panache repositories, access readers"]
         entities["business/*/entity<br/>Hibernate entities, Envers"]
         rest --> security
         rest --> services
         rest --> ai
         ai --> services
+        services --> security
         services --> repos
         repos --> entities
     end
@@ -72,4 +73,5 @@ flowchart TB
 
 - [API Design](concepts/api-design.md) — how the shared-interface contract works
 - [Storage & Deduplication](concepts/storage-and-deduplication.md) — the storage SPI
+- [Access Control](concepts/access-control.md) — how reads are limited per caller (ADR-0021)
 - [Technology Stack](tech-stack.md)

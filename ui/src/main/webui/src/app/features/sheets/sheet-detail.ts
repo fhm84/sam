@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { saveDownload } from '../../shared/utils/download.utils';
-import { CreateCollectionItem, Ensemble } from '../../model/datamodels';
+import { Ensemble } from '../../model/datamodels';
 import { MyAccessService } from '../../core/auth/my-access.service';
 import { EnsemblesApiService, CollectionsApiService } from '../../core/api';
 import { Component, computed, EventEmitter, HostBinding, inject, Input, OnChanges, Output, signal, ChangeDetectionStrategy } from '@angular/core';
@@ -232,7 +232,7 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
     this.collectionsApi
       .addItem(ensemble.trialCollectionId!, {
         type: 'SHEET',
-        sheetId: this.sheetId as unknown as CreateCollectionItem['sheetId'],
+        sheetId: this.sheetId,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

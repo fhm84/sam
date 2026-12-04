@@ -347,6 +347,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   // ── Helpers ───────────────────────────────────────────
   /** The model types `LocalDate` as `Date`; on the wire it is the `2027-03-31` string. */
   private untilPayload(date: Date | null): Date | undefined {
+    // eslint-disable-next-line no-restricted-syntax -- the model types LocalDate as Date, the wire carries a 2027-03-31 string
     return date ? (toLocalDateString(date) as unknown as Date) : undefined;
   }
 

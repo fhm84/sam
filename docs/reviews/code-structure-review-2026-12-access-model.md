@@ -86,3 +86,12 @@ Tick ⬜ → ✅ when done. All 14 done on branch `refactor/access-structure`. E
   `my-access.service.ts:27`, `collection-access.ts:16`, `collection-form.ts:55`,
   `ensemble-form.ts:46` and `sheet-detail.ts:92/231` can go. `collection-sheets.ts:88` goes with
   S8; `sheet-form.ts:109` (`duration`) is a different case.
+
+## Follow-up: rules
+
+So the findings don't come back, the patterns are now rules (separate PR): four ArchUnit rules in
+`ArchitectureTest` (`sheetsGoOutThroughForCaller`, `onlyThePoliciesReadEverything`,
+`roleChecksOnlyInSecurity`, `requestContextChecksOnlyInSecurity`), an ESLint rule against `as
+unknown as` (U5), and the read path documented in
+[Access Control](../architecture/concepts/access-control.md) with a checklist for new read
+endpoints.

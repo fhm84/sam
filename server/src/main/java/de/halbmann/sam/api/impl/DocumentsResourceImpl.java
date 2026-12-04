@@ -429,7 +429,7 @@ public class DocumentsResourceImpl implements DocumentsResource {
         if (attachmentRepository.findByIdOptional(id).isPresent()) {
             return mayReadAttachment(id) ? documentStore.loadAttachment(id.toString()) : null;
         }
-        if (!currentUserService.hasRole(Roles.MUSIC_LIBRARIAN) && !currentUserService.hasRole(Roles.ADMIN)) {
+        if (!currentUserService.isLibrarianOrAdmin()) {
             return null;
         }
         return documentStore.load(id);

@@ -203,7 +203,15 @@ it at three different locations (top-level, under sheets, under instrumentations
 - **Components:** Standalone (no NgModules)
 - **Routing:** Lazy-loaded via `loadComponent` in `app.routes.ts`
 - **Styles:** Component SCSS + global `styles.scss` for tokens and resets
-- **Types:** Always use generated types from `model/datamodels` — no `any`
+- **Types:** Always use generated types from `model/datamodels` — no `any` and no `as unknown as`
+  (ESLint: UUIDs are already `string`). Where the model differs from the wire format — a
+  `LocalDate` typed `Date` but sent as `2027-03-31`, a `Duration` typed `long` but sent as an
+  ISO string — disable the rule on that line and say why.
+- **Dates:** a server `LocalDate` goes through `shared/utils/date.utils`:
+  `fromLocalDateString` for a date picker, `formatLocalDate` for display, `toLocalDateString`
+  back. Never `new Date(value)`: that is UTC midnight, the day before west of UTC.
+- **Read access** is the server's job ([access control](../../../../docs/architecture/concepts/access-control.md));
+  the UI only hides what a user can't use, through `AuthService` and `MyAccessService`.
 - **Panel header actions:** put buttons into `<ng-template pTemplate="icons">` (Optimus `Panel`
   has no other header slot; an unknown type such as `headeractions` silently becomes the
   content template and renders below the body). Import `PrimeTemplate` from
