@@ -340,6 +340,11 @@ public class SheetService {
                                         && reader.readsSheetDocument(document.getType())));
     }
 
+    /** Whether the caller may read the sheet (ADR-0021); {@code false} also when it doesn't exist. */
+    public boolean mayRead(final UUID sheetId) {
+        return readable(sheetId, sheetAccessPolicy.reader());
+    }
+
     private boolean readable(final UUID sheetId, final SheetReader reader) {
         return reader.wholeArchive() || sheetRepository.isReadable(sheetId, reader);
     }

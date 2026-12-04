@@ -116,7 +116,7 @@ class AttachmentVisibilityTest {
         item.setTextContent("programme note");
         collectionService.addItem(collectionId, item);
         String itemId = collectionService
-                .listItems(collectionId, new PaginationRequest(), false, null)
+                .listItems(collectionId, new PaginationRequest(), false)
                 .getData()
                 .getFirst()
                 .getId()

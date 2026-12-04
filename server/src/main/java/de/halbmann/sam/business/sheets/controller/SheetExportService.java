@@ -89,6 +89,11 @@ public class SheetExportService {
     public ExportResult exportCollection(
             String collectionId, ExportFormat format, boolean includeTextItems, boolean includeTextAttachments) {
         SheetCollection collection = collectionService.load(collectionId);
+        // A collection the caller sees can hold sheets they don't read (a private draft with
+        // unreleased sheets): those stay out of the export
+        collection.setItems(collection.getItems().stream()
+                .filter(item -> item.getType() != CollectionItemType.SHEET || sheetService.mayRead(item.getSheetId()))
+                .toList());
         String safeName = sanitizeFilename(collection.getName());
 
         if (format == ExportFormat.JSON) {

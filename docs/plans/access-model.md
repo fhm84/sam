@@ -64,6 +64,8 @@ count as theirs.
 - Parts that can stand in for the member's own get a weaker highlight: the alternate and
   fallback instrument options of the voices of their seats (e.g. the baritone part for a
   tenor horn player); a primary option played by someone else doesn't count (2026-12-03).
+  A member seat without an instrument plays its voice's primary options: those count as
+  their own parts (2026-12-04).
 - On the roadmap's Now list (2026-11-29): without it, every login reads the whole archive
   at go-live.
 - Substitutes and guests with a login (only `SUBSTITUTE` / `GUEST` seats) read their seats'

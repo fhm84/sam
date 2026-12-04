@@ -31,10 +31,10 @@ Route `/my-parts` — paginated table with columns: Sheet (title + subtitle, lin
 
 ## Own and stand-in parts elsewhere
 
-`GET /api/me/access` returns the caller's own instruments (those of their active seats) and their **stand-in** instruments: the `ALTERNATE` and `FALLBACK` options of their seats' voices, minus their own (a `PRIMARY` option played by someone else doesn't count). Substitutes and guests get none, as they don't read stand-in parts.
+`GET /api/me/access` returns the caller's own instruments (those of their active seats; for a seat without an instrument, its voice's `PRIMARY` options — decided 2026-12-04) and their **stand-in** instruments: the `ALTERNATE` and `FALLBACK` options of their seats' voices, minus their own (a `PRIMARY` option played by someone else doesn't count). Substitutes and guests get none, as they don't read stand-in parts.
 
 - **Sheet detail:** own parts are highlighted (accent stripe, "My part" tag), stand-in parts more weakly (dashed stripe, "Stand-in" tag); "Only my parts" filters the parts table to both.
-- **Collection view:** a chip column per piece and "Download my parts" — see [Collections](collections.md#actions).
+- **Collection view:** a chip column per piece; the "My parts" filter keeps the pieces with an own or stand-in part (the same definition); "Download my parts" — see [Collections](collections.md#actions).
 
 ## Related
 

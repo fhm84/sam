@@ -293,7 +293,8 @@
       "onlyMineTooltip": "Show only my instruments' parts and the parts that can stand in for them",
       "ownPart": "My part",
       "standInPart": "Stand-in",
-      "standInPartTooltip": "Can stand in for your own part (alternate or fallback option of the ensemble voice)"
+      "standInPartTooltip": "Can stand in for your own part (alternate or fallback option of the ensemble voice)",
+      "noneOfMine": "This piece has no part for your instruments."
     },
     "genres": {
       "MARCH": "March",
@@ -636,7 +637,8 @@
       "withStandIns": "With stand-in parts (ZIP)",
       "asPdf": "As one PDF",
       "none": "None of your parts in this collection has a file yet.",
-      "error": "Your parts could not be downloaded."
+      "error": "Your parts could not be downloaded.",
+      "zipInstead": "Not all parts are PDFs (or there are too many for one PDF): you get them as a ZIP."
     }
   },
   "uploads": {

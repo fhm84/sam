@@ -417,7 +417,7 @@
                   [outlined]="!onlyMine()"
                   [pTooltip]="t.t('sheets.instrumentations.onlyMineTooltip')"
                   tooltipPosition="top"
-                  (onClick)="onlyMine.set(!onlyMine())"
+                  (onClick)="toggleOnlyMine()"
                 />
               }
               @if (auth.canWrite()) {
@@ -585,7 +585,7 @@
               </ng-template>
               <ng-template #emptymessage>
                 <tr>
-                  <td colspan="4" class="!p-6 text-center text-[var(--sam-text-muted)]">{{ 'sheets.instrumentations.empty' | translate }}</td>
+                  <td colspan="4" class="!p-6 text-center text-[var(--sam-text-muted)]">{{ (onlyMine() && hasOwnParts() ? 'sheets.instrumentations.noneOfMine' : 'sheets.instrumentations.empty') | translate }}</td>
                 </tr>
               </ng-template>
             </p-table>
@@ -877,7 +877,7 @@
               [outlined]="!onlyMine()"
               [pTooltip]="t.t('sheets.instrumentations.onlyMineTooltip')"
               tooltipPosition="top"
-              (onClick)="onlyMine.set(!onlyMine())"
+              (onClick)="toggleOnlyMine()"
             />
           }
           @if (auth.canWrite()) {
@@ -1040,7 +1040,7 @@
           </ng-template>
           <ng-template #emptymessage>
             <tr>
-              <td colspan="6" class="!p-6 text-center text-[var(--sam-text-muted)]">{{ 'sheets.instrumentations.empty' | translate }}</td>
+              <td colspan="6" class="!p-6 text-center text-[var(--sam-text-muted)]">{{ (onlyMine() && hasOwnParts() ? 'sheets.instrumentations.noneOfMine' : 'sheets.instrumentations.empty') | translate }}</td>
             </tr>
           </ng-template>
         </p-table>

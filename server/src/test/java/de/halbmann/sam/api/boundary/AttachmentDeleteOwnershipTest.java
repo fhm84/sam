@@ -69,7 +69,7 @@ class AttachmentDeleteOwnershipTest {
         item.setTextContent("programme note");
         collectionService.addItem(draft, item);
         String itemId = collectionService
-                .listItems(draft, new PaginationRequest(), false, null)
+                .listItems(draft, new PaginationRequest(), false)
                 .getData()
                 .getFirst()
                 .getId()

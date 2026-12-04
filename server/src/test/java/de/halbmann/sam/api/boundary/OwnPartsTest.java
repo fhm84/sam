@@ -67,6 +67,7 @@ class OwnPartsTest {
 
     private static final String MEMBER = "sub-own-parts-member";
     private static final String SUBSTITUTE = "sub-own-parts-substitute";
+    private static final String NO_INSTRUMENT = "sub-own-parts-no-instrument";
     private static final String TRUMPET = "OWN_PARTS_TRUMPET";
     private static final String FLUGELHORN = "OWN_PARTS_FLUGELHORN";
     private static final String CLARINET = "OWN_PARTS_CLARINET";
@@ -112,6 +113,8 @@ class OwnPartsTest {
     private String ensembleId;
     private String collectionId;
     private String hiddenCollectionId;
+    private String draftCollectionId;
+    private String unreleasedSheetId;
     private String sheetId;
     private String tubaOnlySheetId;
     private String trumpetPart;
@@ -139,8 +142,10 @@ class OwnPartsTest {
         option(voiceId, CLARINET, VoiceOptionType.FALLBACK);
         // A primary option that isn't the seat's instrument is no stand-in
         option(voiceId, TUBA, VoiceOptionType.PRIMARY);
-        seat(MEMBER, EnsembleRole.MEMBER, voiceId);
-        seat(SUBSTITUTE, EnsembleRole.SUBSTITUTE, voiceId);
+        seat(MEMBER, EnsembleRole.MEMBER, voiceId, TRUMPET);
+        seat(SUBSTITUTE, EnsembleRole.SUBSTITUTE, voiceId, TRUMPET);
+        // A member seat without an instrument plays the voice's primary instruments
+        seat(NO_INSTRUMENT, EnsembleRole.MEMBER, voiceId, null);
 
         sheetId = sheet(tag);
         trumpetPart = part(sheetId, TRUMPET);
@@ -148,7 +153,7 @@ class OwnPartsTest {
         clarinetPart = part(sheetId, CLARINET);
         String tubaPart = part(sheetId, TUBA);
         link(pdf(), "trumpet.pdf", AttachmentType.PART, trumpetPart);
-        link(text("trumpet score"), "trumpet-score.txt", AttachmentType.FULL_SCORE, trumpetPart);
+        link(pdf(), "trumpet-score.pdf", AttachmentType.FULL_SCORE, trumpetPart);
         link(pdf(), "flugelhorn.pdf", AttachmentType.PART, flugelhornPart);
         link(text("tuba"), "tuba.txt", AttachmentType.PART, tubaPart);
         tubaOnlySheetId = sheet(tag + " tuba only");
@@ -157,6 +162,10 @@ class OwnPartsTest {
         collectionId = collection(tag, CollectionVisibility.WHOLE_ENSEMBLE, sheetId, tubaOnlySheetId);
         // Only librarians and the ensemble's conductors see it
         hiddenCollectionId = collection(tag + " hidden", CollectionVisibility.ADMINS_ONLY, sheetId);
+        // A private draft: its creator (the test's login) sees it, but not its unreleased sheet
+        unreleasedSheetId = sheet(tag + " unreleased");
+        link(pdf(), "unreleased-trumpet.pdf", AttachmentType.PART, part(unreleasedSheetId, TRUMPET));
+        draftCollectionId = collection(tag + " draft", CollectionVisibility.PRIVATE, unreleasedSheetId);
     }
 
     @AfterEach
@@ -175,16 +184,16 @@ class OwnPartsTest {
         voiceOptionService.addOption(voiceId, option);
     }
 
-    private void seat(String userId, EnsembleRole role, String voiceId) {
+    private void seat(String userId, EnsembleRole role, String voiceId, String instrumentId) {
         Member member = new Member();
-        member.setName(tag + " " + role);
+        member.setName(tag + " " + userId);
         String memberId = memberService.addMember(member).getId().toString();
         memberIds.add(memberId);
         memberService.linkUser(memberId, userId);
         CreateEnsembleMembership seat = new CreateEnsembleMembership();
         seat.setMemberId(UUID.fromString(memberId));
         seat.setVoiceId(UUID.fromString(voiceId));
-        seat.setInstrumentId(TRUMPET);
+        seat.setInstrumentId(instrumentId);
         seat.setRole(role);
         membershipService.addMember(ensembleId, seat);
     }
@@ -221,7 +230,13 @@ class OwnPartsTest {
         return id;
     }
 
-    private void link(byte[] content, String name, AttachmentType type, String part) throws Exception {
+    private void link(byte[] content, String name, AttachmentType type, String... parts) throws Exception {
+        for (String part : parts) {
+            linkOnce(content, name, type, part);
+        }
+    }
+
+    private void linkOnce(byte[] content, String name, AttachmentType type, String part) throws Exception {
         String attachment = documentStore
                 .save(name, new ByteArrayInputStream(content), type)
                 .attachment()
@@ -234,10 +249,12 @@ class OwnPartsTest {
         return (content + " " + UUID.randomUUID()).getBytes(StandardCharsets.UTF_8);
     }
 
+    /** A PDF of its own: uploads are de-duplicated by content. */
     private static byte[] pdf() throws Exception {
         try (PDDocument document = new PDDocument();
                 ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             document.addPage(new PDPage());
+            document.getDocumentInformation().setTitle(UUID.randomUUID().toString());
             document.save(out);
             return out.toByteArray();
         }
@@ -255,6 +272,16 @@ class OwnPartsTest {
 
     private List<String> myPartsZip(boolean standIn) throws Exception {
         return zipEntries(given().queryParam("standIn", standIn)
+                .get("/api/sheet-collections/" + collectionId + "/my-parts")
+                .then()
+                .statusCode(200)
+                .contentType("application/zip")
+                .extract()
+                .asByteArray());
+    }
+
+    private List<String> myPartsZip(String format) throws Exception {
+        return zipEntries(given().queryParam("format", format)
                 .get("/api/sheet-collections/" + collectionId + "/my-parts")
                 .then()
                 .statusCode(200)
@@ -316,6 +343,8 @@ class OwnPartsTest {
         List<String> own = myPartsZip(false);
         assertEquals(2, own.size(), own.toString());
         assertTrue(own.stream().allMatch(e -> e.contains("Trumpet")), own.toString());
+        // Numbered by setlist position, so they keep the order once unpacked
+        assertTrue(own.stream().allMatch(e -> e.startsWith("01 - ")), own.toString());
 
         List<String> withStandIns = myPartsZip(true);
         assertEquals(3, withStandIns.size(), withStandIns.toString());
@@ -373,5 +402,51 @@ class OwnPartsTest {
                 .then()
                 .statusCode(200)
                 .body("data.find { it.sheetId == '" + sheetId + "' }.myInstrumentations", empty());
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = NO_INSTRUMENT))
+    void seatWithoutInstrument_playsTheVoicesPrimaryInstruments() throws Exception {
+        given().get("/api/me/access")
+                .then()
+                .statusCode(200)
+                .body("ownInstrumentIds", containsInAnyOrder(TRUMPET, TUBA))
+                .body("standInInstrumentIds", containsInAnyOrder(CLARINET, FLUGELHORN));
+
+        // Tuba parts are text files: no merged PDF, the ZIP instead, with every part
+        List<String> own = myPartsZip("MERGED_PDF");
+        assertEquals(4, own.size(), own.toString());
+        assertTrue(own.stream().anyMatch(e -> e.startsWith("02 - ") && e.contains("Tuba")), own.toString());
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
+    void documentFiledUnderSeveralParts_isDownloadedOncePerPiece() throws Exception {
+        link(pdf(), "trumpet-and-flugelhorn.pdf", AttachmentType.PART, trumpetPart, flugelhornPart);
+
+        List<String> withStandIns = myPartsZip(true);
+        assertEquals(4, withStandIns.size(), withStandIns.toString());
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
+    void sheetsTheCallerDoesntRead_stayOutOfDraftDownloads() {
+        given().get("/api/sheet-collections/" + draftCollectionId + "/my-parts")
+                .then()
+                .statusCode(204);
+        given().queryParam("format", "JSON")
+                .get("/api/sheet-collections/" + draftCollectionId + "/export")
+                .then()
+                .statusCode(200)
+                .body("items", empty());
     }
 }

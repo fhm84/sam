@@ -85,11 +85,6 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
    * The ensembles whose collection for trying out pieces ("Zum Anspielen") the user may add to:
    * every one for the librarian and the admin, the ensembles they conduct for a conductor.
    */
-  /** Whether a part is for the user's own instrument, one that can stand in for it, or neither. */
-  protected partKind(instr: Instrumentation): 'own' | 'standIn' | null {
-    return this.myAccess.partKind(instr.instrument?.id);
-  }
-
   protected readonly trialTargets = computed(() =>
     this.ensembles().filter(
       (e) =>
@@ -97,6 +92,11 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
         && (this.auth.canWrite() || this.myAccess.conductorOf().has(e.id as unknown as string)),
     ),
   );
+
+  /** Whether a part is for the user's own instrument, one that can stand in for it, or neither. */
+  protected partKind(instr: Instrumentation): 'own' | 'standIn' | null {
+    return this.myAccess.partKind(instr.instrument?.id);
+  }
 
   @Input({ required: true }) sheetId!: string;
   @Input() autoEnrich = false;
@@ -166,14 +166,20 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
   // Cache of loaded docs per instrumentation (instrId → Attachment[])
   protected readonly instrDocsCache = signal<Map<string, Attachment[]>>(new Map());
 
+  // The loaded docs of the parts the table shows ("only my parts" hides the others)
+  private readonly shownDocsCache = computed(() => {
+    const shown = new Set(this.shownInstrumentations().map((i) => i.id!));
+    return new Map([...this.instrDocsCache()].filter(([instrId]) => shown.has(instrId)));
+  });
+
   // Selection state (instrId → Set of selected doc ids)
   protected readonly selectedDocMap = signal<Map<string, Set<string>>>(new Map());
 
-  // Flat list of all selected {doc, instrId} entries
+  // Flat list of all selected {doc, instrId} entries, of the shown parts only
   protected readonly allSelectedDocs = computed(() => {
     const result: { doc: Attachment; instrId: string }[] = [];
     for (const [instrId, docIds] of this.selectedDocMap()) {
-      const docs = this.instrDocsCache().get(instrId) ?? [];
+      const docs = this.shownDocsCache().get(instrId) ?? [];
       for (const doc of docs) {
         if (docIds.has(doc.id!)) result.push({ doc, instrId });
       }
@@ -187,10 +193,10 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
     return selected.length > 0 && selected.every(({ doc }) => doc.mimeType === 'application/pdf');
   });
 
-  // All attachment types present across loaded instrumentation docs
+  // All attachment types present across the shown parts' loaded docs
   protected readonly availableTypes = computed(() => {
     const types = new Set<AttachmentType>();
-    for (const docs of this.instrDocsCache().values()) {
+    for (const docs of this.shownDocsCache().values()) {
       for (const doc of docs) {
         if (doc.type) types.add(doc.type);
       }
@@ -516,7 +522,7 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
   protected selectAllByType(type: AttachmentType): void {
     this.selectedDocMap.update((m) => {
       const next = new Map(m);
-      for (const [instrId, docs] of this.instrDocsCache()) {
+      for (const [instrId, docs] of this.shownDocsCache()) {
         const matching = docs.filter((d) => d.type === type).map((d) => d.id!);
         if (matching.length > 0) {
           const existing = new Set(next.get(instrId) ?? []);
@@ -526,6 +532,13 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
       }
       return next;
     });
+  }
+
+  /** Turns "only my parts" on or off; files of parts it hides leave the selection. */
+  protected toggleOnlyMine(): void {
+    this.onlyMine.update((on) => !on);
+    const shown = new Set(this.shownInstrumentations().map((i) => i.id!));
+    this.selectedDocMap.update((m) => new Map([...m].filter(([instrId]) => shown.has(instrId))));
   }
 
   protected clearSelection(): void {
