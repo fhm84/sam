@@ -52,7 +52,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -143,9 +142,7 @@ public class SheetCollectionService {
      * endpoints; share links reach the same services without it.
      */
     public void requireVisible(final String id) {
-        SheetCollectionEntity entity = repository
-                .findByIdOptional(UUID.fromString(id))
-                .orElseThrow(() -> new EntityNotFoundException("SheetCollection", id));
+        SheetCollectionEntity entity = repository.require(id);
         if (!reader().maySee(entity)) {
             throw new EntityNotFoundException("SheetCollection", id);
         }
@@ -221,12 +218,8 @@ public class SheetCollectionService {
     public PaginatedResponse<SheetCollection> findCollections(final SheetCollectionFilterRequest filter) {
         PaginatedEntities<SheetCollectionEntity> result =
                 repository.findCollections(filter, filter.getName(), filter.getType(), reader());
-        PaginatedResponse<SheetCollection> response = new PaginatedResponse<>();
-        response.setData(result.data().stream().map(mapper::toDto).toList());
-        response.setPage(filter.getPage());
-        response.setSize(response.getData().size());
-        response.setTotalCount(result.totalCount());
-        return response;
+        return PaginatedResponse.of(
+                result.data().stream().map(mapper::toDto).toList(), filter.getPage(), result.totalCount());
     }
 
     public SheetCollection add(final SheetCollection dto) {
@@ -241,9 +234,7 @@ public class SheetCollectionService {
     }
 
     public SheetCollection load(final String id) {
-        SheetCollectionEntity entity = repository
-                .findByIdOptional(UUID.fromString(id))
-                .orElseThrow(() -> new EntityNotFoundException("SheetCollection", id));
+        SheetCollectionEntity entity = repository.require(id);
         return mapper.toDto(entity);
     }
 
@@ -263,9 +254,7 @@ public class SheetCollectionService {
     }
 
     public void update(final String id, final SheetCollection dto) {
-        SheetCollectionEntity entity = repository
-                .findByIdOptional(UUID.fromString(id))
-                .orElseThrow(() -> new EntityNotFoundException("SheetCollection", id));
+        SheetCollectionEntity entity = repository.require(id);
         CollectionVisibility previous = entity.getVisibility();
         mapper.update(entity, dto);
         if (entity.getVisibility() == null) {
@@ -293,9 +282,7 @@ public class SheetCollectionService {
     }
 
     public void delete(final String id) {
-        SheetCollectionEntity entity = repository
-                .findByIdOptional(UUID.fromString(id))
-                .orElseThrow(() -> new EntityNotFoundException("SheetCollection", id));
+        SheetCollectionEntity entity = repository.require(id);
         // Items aren't cascaded from the collection: delete them (and text items' attachments, so
         // their documents' ref counts drop) instead of leaving orphaned rows behind
         for (CollectionItemEntity item : new ArrayList<>(entity.getItems())) {
@@ -315,9 +302,7 @@ public class SheetCollectionService {
 
     public PaginatedResponse<CollectionItem> listItems(
             final String collectionId, final PaginationRequest pagination, final boolean myPartsOnly) {
-        SheetCollectionEntity collection = repository
-                .findByIdOptional(UUID.fromString(collectionId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetCollection", collectionId));
+        SheetCollectionEntity collection = repository.require(collectionId);
 
         List<CollectionItemEntity> source = collection.getItems();
 
@@ -343,12 +328,7 @@ public class SheetCollectionService {
                 items.add(dto);
             }
         }
-        PaginatedResponse<CollectionItem> response = new PaginatedResponse<>();
-        response.setData(items);
-        response.setPage(0);
-        response.setSize(items.size());
-        response.setTotalCount((long) items.size());
-        return response;
+        return PaginatedResponse.all(items);
     }
 
     /** The piece's parts the caller reads for these instruments, by instrument name and part label. */
@@ -360,9 +340,7 @@ public class SheetCollectionService {
         return item.getSheet().getInstrumentations().stream()
                 .filter(part -> instrumentIds.contains(part.instrumentId()))
                 .filter(reader::readsPart)
-                .sorted(Comparator.comparing((InstrumentationEntity part) ->
-                                part.getInstrument().getName())
-                        .thenComparing(part -> Objects.requireNonNullElse(part.getPartLabel(), "")))
+                .sorted(InstrumentationEntity.ORDER)
                 .map(instrumentationMapper::toDto)
                 // Only the documents the caller reads, as on the sheet (no full score for substitutes)
                 .map(reader::limit)
@@ -370,19 +348,14 @@ public class SheetCollectionService {
     }
 
     public void addItem(final String collectionId, final CreateCollectionItem createCollectionItem) {
-        SheetCollectionEntity collection = repository
-                .findByIdOptional(UUID.fromString(collectionId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetCollection", collectionId));
+        SheetCollectionEntity collection = repository.require(collectionId);
 
         CollectionItemEntity itemEntity;
         if (createCollectionItem.getType() == CollectionItemType.SHEET) {
             if (createCollectionItem.getSheetId() == null) {
                 throw new ValidationException("sheetId is required for SHEET items");
             }
-            SheetMusicEntity sheetEntity = sheetRepository
-                    .findByIdOptional(createCollectionItem.getSheetId())
-                    .orElseThrow(() -> new EntityNotFoundException(
-                            "Sheet", createCollectionItem.getSheetId().toString()));
+            SheetMusicEntity sheetEntity = sheetRepository.require(createCollectionItem.getSheetId());
             SheetCollectionItemEntity sheetItem = collectionItemMapper.fromSheetDto(createCollectionItem);
             sheetItem.setSheet(sheetEntity);
             itemEntity = sheetItem;
@@ -411,26 +384,22 @@ public class SheetCollectionService {
             final String sheetId, final PaginationRequest pagination) {
         UUID sheetUuid = UUID.fromString(sheetId);
         PaginatedEntities<SheetCollectionEntity> result = repository.findBySheetId(sheetUuid, pagination, reader());
-        PaginatedResponse<SheetCollection> response = new PaginatedResponse<>();
-        response.setData(result.data().stream()
-                .map(entity -> {
-                    SheetCollection dto = mapper.toDto(entity);
-                    dto.setItems(dto.getItems().stream()
-                            .filter(item -> sheetUuid.equals(item.getSheetId()))
-                            .toList());
-                    return dto;
-                })
-                .toList());
-        response.setPage(pagination.getPage());
-        response.setSize(response.getData().size());
-        response.setTotalCount(result.totalCount());
-        return response;
+        return PaginatedResponse.of(
+                result.data().stream()
+                        .map(entity -> {
+                            SheetCollection dto = mapper.toDto(entity);
+                            dto.setItems(dto.getItems().stream()
+                                    .filter(item -> sheetUuid.equals(item.getSheetId()))
+                                    .toList());
+                            return dto;
+                        })
+                        .toList(),
+                pagination.getPage(),
+                result.totalCount());
     }
 
     public void reorderItems(final String collectionId, final List<String> orderedIds) {
-        SheetCollectionEntity collection = repository
-                .findByIdOptional(UUID.fromString(collectionId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetCollection", collectionId));
+        SheetCollectionEntity collection = repository.require(collectionId);
         List<CollectionItemEntity> currentItems = collection.getItems();
         // Validate all IDs belong to this collection before touching anything
         orderedIds.forEach(id -> currentItems.stream()

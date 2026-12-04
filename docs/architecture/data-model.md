@@ -42,6 +42,7 @@ erDiagram
     ensembles ||--o{ coverage_snapshots : "evaluated for"
     sheets ||--o{ coverage_snapshots : "cached coverage"
     ensembles |o--o{ sheet_collections : "AI suggestion scope"
+    sheet_collections |o--o{ ensembles : "Zum Anspielen (trial collection)"
 ```
 
 Voice options are `PRIMARY`, `ALTERNATE`, or `FALLBACK`. `shares` and `event_log` have no
@@ -57,16 +58,16 @@ entities.
 | `instruments` | String | name, displayName, transposition, **family**, **defaultClef**, **catalogSection**, **catalogPosition** |
 | `instrument_aliases` | (instrument_id, alias_order) | alias strings for OCR matching; ordered list per instrument |
 | `persons` | UUID | name, birthYear, deathYear, ipi — everyone credited on sheets, band members included ([ADR-0015](decisions/adr-0015-person-catalogue-and-member-profile.md)) |
-| `members` | UUID (= the person's id, FK → persons) | **email**, **mobile**, **notes**, **membershipStatus** (ACTIVE/PAUSED/FORMER), **leftAt**, **lastInviteSentAt**, **userId** (OIDC subject, unique) — the personal data of a band member |
+| `members` | UUID (= the person's id, FK → persons) | **email**, **mobile**, **notes**, **membershipStatus** (ACTIVE/PAUSED/FORMER), **leftAt**, **lastInviteSentAt**, **userId** (OIDC subject, unique), **fullArchiveAccess** (reads the whole archive without a librarian role, [ADR-0021](decisions/adr-0021-access-model.md)) — the personal data of a band member |
 | `member_instruments` | UUID | member (FK), instrument (FK), isPrimary — instruments a member can play |
 | `documents` | UUID | filename, path, sha256, mimeType, size, refCount |
 | `attachments` | UUID | document (FK), type, displayName |
-| `sheet_collections` | UUID | name, description, type (FOLDER/SETLIST), date, **visibility**, **coverColor**, **coverImageId** (FK → documents), **ensembleId** (FK → ensembles, nullable, ON DELETE SET NULL — scopes coverage-aware AI suggestions), **createdBy** (OIDC `sub` of the creator, nullable for older collections — makes `PRIVATE` a creator's draft) |
+| `sheet_collections` | UUID | name, description, type (FOLDER/SETLIST), date, **visibility**, **coverColor**, **coverImageId** (FK → documents), **ensembleId** (FK → ensembles, nullable, ON DELETE SET NULL — scopes coverage-aware AI suggestions), **createdBy** (OIDC `sub` of the creator, nullable for older collections — makes `PRIVATE` a creator's draft), **visibleFrom** / **visibleUntil** (dates, nullable — the window in which a released collection shows to members) |
 | `collection_items` | UUID | item_type discriminator (SHEET/TEXT, single-table inheritance): SHEET rows carry sheet (FK), TEXT rows carry identifier, textContent, attachment (FK, nullable); ordered per collection via `sheet_collections_items` join table |
-| `ensembles` | UUID | name, description |
+| `ensembles` | UUID | name, description, **trialCollectionId** (FK → sheet_collections, nullable, ON DELETE SET NULL — the ensemble's "Zum Anspielen" collection) |
 | `ensemble_voices` | UUID | ensemble (FK), label, weight, required |
 | `voice_options` | UUID | voice (FK), instrument (FK), type, factor |
-| `ensemble_memberships` | UUID | member (FK), ensemble (FK), voice (FK, nullable), instrument (FK, nullable), **role** (MEMBER/GUEST/SUBSTITUTE/CONDUCTOR) — one row (seat) per member per voice per ensemble; a member's voice seats in one ensemble share the role, driving "My Parts" personalisation |
+| `ensemble_memberships` | UUID | member (FK), ensemble (FK), voice (FK, nullable), instrument (FK, nullable), **role** (MEMBER/GUEST/SUBSTITUTE/CONDUCTOR), **activeUntil** (date, nullable — a seat ends after it, e.g. a substitute's) — one row (seat) per member per voice per ensemble; a member's voice seats in one ensemble share the role, driving "My Parts" personalisation |
 | `shares` | UUID | creatorUserId, resourceType, resourceId, expiresAt, revokedAt, createdAt; `share_instruments` (shareId, instrumentId FK) limits a collection link to some instruments' parts |
 | `event_log` | UUID | occurredAt, userId, username, eventType, entityType, entityId, metadata (JSONB), shareTokenId |
 | `classifications` | UUID | attachment (FK, unique), status — AI classification request for an uploaded document not yet linked to a sheet |

@@ -40,6 +40,11 @@ public class AttachmentLinkService {
     @Inject
     PdfMetadataEnricher pdfMetadataEnricher;
 
+    /** Whether the ID is an attachment's (rather than a bare document's or nothing's). */
+    public boolean isAttachment(UUID id) {
+        return attachmentRepository.findByIdOptional(id).isPresent();
+    }
+
     public List<Attachment> loadAttachmentsByInstrumentation(String instrumentationId) {
         if (instrumentationId == null) {
             return List.of();
@@ -137,10 +142,7 @@ public class AttachmentLinkService {
                 .filter(a -> type == null || type == a.getType())
                 .forEach(result::add);
         sheet.getInstrumentations().stream()
-                .sorted(Comparator.comparing(
-                                (InstrumentationEntity i) -> i.getInstrument().getName())
-                        .thenComparing(
-                                i -> Optional.ofNullable(i.getPartLabel()).orElse("")))
+                .sorted(InstrumentationEntity.ORDER)
                 .flatMap(i -> i.getAttachments().stream())
                 .filter(a -> type == null || type == a.getType())
                 .forEach(result::add);
@@ -193,9 +195,7 @@ public class AttachmentLinkService {
     }
 
     public void deleteAttachment(String attachmentId) {
-        AttachmentEntity attachment = attachmentRepository
-                .findByIdOptional(UUID.fromString(attachmentId))
-                .orElseThrow(() -> new EntityNotFoundException("Attachment", UUID.fromString(attachmentId)));
+        AttachmentEntity attachment = attachmentRepository.require(attachmentId);
 
         instrumentationRepository.removeAttachment(attachment);
         sheetRepository.removeAttachment(attachment);
@@ -244,9 +244,7 @@ public class AttachmentLinkService {
             return attachmentMapper.toDto(attachment);
         }
 
-        DocumentEntity document = documentRepository
-                .findByIdOptional(docIdentifier)
-                .orElseThrow(() -> new EntityNotFoundException("Document", docIdentifier));
+        DocumentEntity document = documentRepository.require(docIdentifier);
 
         AttachmentEntity attachment = new AttachmentEntity();
         attachment.setType(Optional.ofNullable(documentLink.getAttachmentType()).orElse(AttachmentType.UNSPECIFIED));
@@ -264,15 +262,11 @@ public class AttachmentLinkService {
 
     private void linkToTarget(AttachmentEntity attachment, DocumentLinkRequest request) {
         if (request.getInstrumentationId() != null) {
-            InstrumentationEntity instrumentation = instrumentationRepository
-                    .findByIdOptional(request.getInstrumentationId())
-                    .orElseThrow(() -> new EntityNotFoundException("Instrumentation", request.getInstrumentationId()));
+            InstrumentationEntity instrumentation = instrumentationRepository.require(request.getInstrumentationId());
             instrumentation.getAttachments().add(attachment);
             instrumentationRepository.persist(instrumentation);
         } else if (request.getSheetId() != null) {
-            SheetMusicEntity sheet = sheetRepository
-                    .findByIdOptional(request.getSheetId())
-                    .orElseThrow(() -> new EntityNotFoundException("Sheet", request.getSheetId()));
+            SheetMusicEntity sheet = sheetRepository.require(request.getSheetId());
             sheet.getAttachments().add(attachment);
             sheetRepository.persist(sheet);
         }

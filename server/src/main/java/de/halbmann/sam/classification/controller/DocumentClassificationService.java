@@ -24,7 +24,6 @@ import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.classification.boundary.ClassificationAgent;
 import de.halbmann.sam.classification.boundary.ClassificationService;
 import de.halbmann.sam.classification.entity.SheetAnalyzerResult;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
 import de.halbmann.storage.api.FileSystemWrapper;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -102,9 +101,7 @@ public class DocumentClassificationService {
      * Runs AI classification on the stored document and pre-matches existing entities by name/title.
      */
     public SheetClassification classify(UUID documentId) {
-        DocumentEntity doc = documentRepository
-                .findByIdOptional(documentId)
-                .orElseThrow(() -> new EntityNotFoundException("Document", documentId));
+        DocumentEntity doc = documentRepository.require(documentId);
 
         log.info("Classifying document {} ({})", documentId, doc.getMimeType());
 
@@ -185,9 +182,7 @@ public class DocumentClassificationService {
      */
     @Transactional
     public ClassificationApplyResult apply(UUID documentId, ClassificationApplyRequest request) {
-        DocumentEntity document = documentRepository
-                .findByIdOptional(documentId)
-                .orElseThrow(() -> new EntityNotFoundException("Document", documentId));
+        DocumentEntity document = documentRepository.require(documentId);
 
         PersonEntity composer = personService.resolveOrCreate(request.getComposerId(), request.getComposerName());
         PersonEntity arranger = personService.resolveOrCreate(request.getArrangerId(), request.getArrangerName());
@@ -438,9 +433,7 @@ public class DocumentClassificationService {
     private SheetMusicEntity resolveSheet(
             ClassificationApplyRequest request, PersonEntity composer, PersonEntity arranger) {
         if (request.getSheetId() != null) {
-            return sheetRepository
-                    .findByIdOptional(request.getSheetId())
-                    .orElseThrow(() -> new EntityNotFoundException("Sheet", request.getSheetId()));
+            return sheetRepository.require(request.getSheetId());
         }
 
         SheetMusicEntity sheet = new SheetMusicEntity();

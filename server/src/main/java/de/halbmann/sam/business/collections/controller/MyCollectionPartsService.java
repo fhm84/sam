@@ -1,9 +1,8 @@
 package de.halbmann.sam.business.collections.controller;
 
 import de.halbmann.sam.api.entity.sheets.DownloadFormat;
-import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
-import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import de.halbmann.sam.business.documents.controller.DocumentBundleService;
+import de.halbmann.sam.business.documents.controller.DownloadNames;
 import de.halbmann.sam.business.documents.controller.MergedPdfEntry;
 import de.halbmann.sam.business.documents.controller.StreamWriter;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
@@ -47,7 +46,7 @@ public class MyCollectionPartsService {
     DocumentBundleService documentBundleService;
 
     @Inject
-    SheetCollectionRepository collectionRepository;
+    DownloadNames downloadNames;
 
     @Inject
     SheetService sheetService;
@@ -75,11 +74,8 @@ public class MyCollectionPartsService {
                 && readableSheets.computeIfAbsent(part.getSheet().getId(), sheetService::mayRead);
         Predicate<AttachmentEntity> document = attachment -> reader.readsPartDocument(attachment.getType());
 
-        String baseName = collectionRepository
-                        .findByIdOptional(UUID.fromString(collectionId))
-                        .map(SheetCollectionEntity::getName)
-                        .orElse("collection")
-                + " – " + (Locale.GERMAN.getLanguage().equals(locale.getLanguage()) ? "Meine Stimmen" : "My parts");
+        String baseName = downloadNames.forCollectionBundle(UUID.fromString(collectionId)) + " – "
+                + (Locale.GERMAN.getLanguage().equals(locale.getLanguage()) ? "Meine Stimmen" : "My parts");
         if (format == DownloadFormat.MERGED_PDF) {
             List<MergedPdfEntry> entries = documentBundleService.buildMergeEntriesForCollectionInstrumentations(
                     collectionId, included, document);

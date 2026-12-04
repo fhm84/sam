@@ -88,12 +88,7 @@ public class SheetService {
         final Optional<List<PartCountFilter>> limitedPartCounts =
                 reader.limit(toPartCountFilters(filterRequest.getPartCounts()));
         if (limitedPartCounts.isEmpty()) {
-            response = new PaginatedResponse<>();
-            response.setData(List.of());
-            response.setPage(filterRequest.getPage());
-            response.setSize(0);
-            response.setTotalCount(0);
-            return response;
+            return PaginatedResponse.of(List.of(), filterRequest.getPage(), 0);
         }
         final List<PartCountFilter> partCounts = limitedPartCounts.get();
 
@@ -109,28 +104,10 @@ public class SheetService {
             List<Object[]> results = sheetRepository.searchSheets(
                     filterRequest.getQuery(), filters, reader, filterRequest.getPage(), filterRequest.getSize());
 
-            response = new PaginatedResponse<>();
-            response.setData(results.stream()
-                    .map(r -> new SheetMusicSearchResult(
-                            sheetMusicMapper.toDto((SheetMusicEntity) r[0]),
-                            new SearchResultMetrics(
-                                    Optional.ofNullable((Number) r[1])
-                                            .map(Number::doubleValue)
-                                            .orElse(0.0),
-                                    Optional.ofNullable((Number) r[2])
-                                            .map(Number::doubleValue)
-                                            .orElse(0.0),
-                                    Optional.ofNullable((Number) r[3])
-                                            .map(Number::doubleValue)
-                                            .orElse(0.0),
-                                    (Boolean) r[4],
-                                    Optional.ofNullable((Number) r[5])
-                                            .map(Number::doubleValue)
-                                            .orElse(0.0))))
-                    .toList());
-            response.setPage(filterRequest.getPage());
-            response.setSize(response.getData().size());
-            response.setTotalCount(sheetRepository.countSearchResults(filterRequest.getQuery(), filters, reader));
+            response = PaginatedResponse.of(
+                    results.stream().map(this::toSearchResult).toList(),
+                    filterRequest.getPage(),
+                    sheetRepository.countSearchResults(filterRequest.getQuery(), filters, reader));
         } else {
             final Map<String, Object> parameters = new HashMap<>();
             if (filterRequest.getTitle() != null) {
@@ -144,12 +121,10 @@ public class SheetService {
             }
 
             PaginatedResponse<SheetMusic> sheets = listSheets(filterRequest, parameters, partCounts, reader);
-            response = new PaginatedResponse<>();
-            response.setPage(filterRequest.getPage());
-            response.setSize(sheets.getSize());
-            response.setTotalCount(sheets.getTotalCount());
-            response.setData(
-                    sheets.getData().stream().map(SheetMusicSearchResult::new).toList());
+            response = PaginatedResponse.of(
+                    sheets.getData().stream().map(SheetMusicSearchResult::new).toList(),
+                    sheets.getPage(),
+                    sheets.getTotalCount());
         }
 
         if (filterRequest.getEnsemble() != null) {
@@ -158,6 +133,17 @@ public class SheetService {
         forCaller(response.getData());
 
         return response;
+    }
+
+    /** A row of {@link SheetRepository#searchSheets}: the sheet, then its ranking signals. */
+    private SheetMusicSearchResult toSearchResult(final Object[] row) {
+        return new SheetMusicSearchResult(
+                sheetMusicMapper.toDto((SheetMusicEntity) row[0]),
+                new SearchResultMetrics(score(row[1]), score(row[2]), score(row[3]), (Boolean) row[4], score(row[5])));
+    }
+
+    private static double score(final Object value) {
+        return value == null ? 0.0 : ((Number) value).doubleValue();
     }
 
     private void attachCoverage(PaginatedResponse<SheetMusicSearchResult> response, String ensembleId) {
@@ -261,12 +247,10 @@ public class SheetService {
                 favoriteService.filter(filterRequest.getFavorite()),
                 reader);
 
-        PaginatedResponse<SheetMusic> response = new PaginatedResponse<>();
-        response.setData(result.data().stream().map(sheetMusicMapper::toDto).toList());
-        response.setPage(filterRequest.getPage());
-        response.setSize(response.getData().size());
-        response.setTotalCount(result.totalCount());
-        return response;
+        return PaginatedResponse.of(
+                result.data().stream().map(sheetMusicMapper::toDto).toList(),
+                filterRequest.getPage(),
+                result.totalCount());
     }
 
     /**
@@ -384,15 +368,26 @@ public class SheetService {
         return sheet;
     }
 
+    /**
+     * The ones of these sheets the caller reads, in this order and as they see them ({@link
+     * #forCaller}); the others are left out. Two queries, however many sheets.
+     */
+    public List<SheetMusic> getReadableSheetsForCaller(final List<UUID> sheetIds) {
+        final List<SheetMusicEntity> sheets =
+                readable(sheetRepository.findInOrder(sheetIds, SheetMusicEntity::getId), sheetAccessPolicy.reader());
+        final List<SheetMusic> dtos =
+                sheets.stream().map(sheetMusicMapper::toDto).toList();
+        forCaller(dtos);
+        return dtos;
+    }
+
     /** The sheet as the caller sees it ({@link #forCaller}); the caller checks that they may read it. */
     public SheetMusic getSheetForCaller(final String sheetId) {
         return forCaller(getSheet(sheetId));
     }
 
     public SheetMusic getSheet(final String sheetId) {
-        final SheetMusicEntity entity = sheetRepository
-                .findByIdOptional(UUID.fromString(sheetId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetMusic", sheetId));
+        final SheetMusicEntity entity = sheetRepository.require(sheetId);
         return sheetMusicMapper.toDto(entity);
     }
 
@@ -411,9 +406,7 @@ public class SheetService {
     }
 
     public void updateSheet(final String sheetId, final SheetMusic sheetMusic) {
-        final SheetMusicEntity entity = sheetRepository
-                .findByIdOptional(UUID.fromString(sheetId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetMusic", sheetId));
+        final SheetMusicEntity entity = sheetRepository.require(sheetId);
         sheetMusicMapper.update(entity, sheetMusic);
         entity.setComposer(resolveOrCreatePerson(sheetMusic.getComposer()));
         entity.setArranger(resolveOrCreatePerson(sheetMusic.getArranger()));
@@ -443,9 +436,7 @@ public class SheetService {
     }
 
     public void deleteSheet(final String sheetId) {
-        final SheetMusicEntity entity = sheetRepository
-                .findByIdOptional(UUID.fromString(sheetId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetMusic", sheetId));
+        final SheetMusicEntity entity = sheetRepository.require(sheetId);
         // Unlink sheet-level attachments
         if (entity.getAttachments() != null) {
             attachmentLinkService.unlinkAttachments(new ArrayList<>(entity.getAttachments()));
@@ -467,17 +458,13 @@ public class SheetService {
     }
 
     public void addTags(String sheetId, Set<String> newTags) {
-        final SheetMusicEntity entity = sheetRepository
-                .findByIdOptional(UUID.fromString(sheetId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetMusic", sheetId));
+        final SheetMusicEntity entity = sheetRepository.require(sheetId);
         entity.getTags().addAll(newTags);
         sheetRepository.persistAndFlush(entity);
     }
 
     public void removeTags(String sheetId, Set<String> tagsToRemove) {
-        final SheetMusicEntity entity = sheetRepository
-                .findByIdOptional(UUID.fromString(sheetId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetMusic", sheetId));
+        final SheetMusicEntity entity = sheetRepository.require(sheetId);
         entity.getTags().removeAll(tagsToRemove);
         sheetRepository.persistAndFlush(entity);
     }

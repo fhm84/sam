@@ -92,11 +92,11 @@ public class PdfMetadataEnricher {
 
     private String buildAuthor(SheetMusicEntity sheet) {
         List<String> parts = new ArrayList<>();
-        if (sheet.getComposer() != null && sheet.getComposer().getName() != null) {
-            parts.add(sheet.getComposer().getName());
+        if (sheet.composerName() != null) {
+            parts.add(sheet.composerName());
         }
-        if (sheet.getArranger() != null && sheet.getArranger().getName() != null) {
-            parts.add("arr. " + sheet.getArranger().getName());
+        if (sheet.arrangerName() != null) {
+            parts.add("arr. " + sheet.arrangerName());
         }
         return parts.isEmpty() ? null : String.join(", ", parts);
     }

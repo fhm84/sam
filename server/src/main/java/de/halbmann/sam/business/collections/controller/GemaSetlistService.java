@@ -67,7 +67,7 @@ public class GemaSetlistService {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             workbook.write(out);
 
-            String filename = FilenameUtils.sanitizeFilename(collection.getName(), "collection") + "-gema-setlist.xlsx";
+            String filename = FilenameUtils.safeName(collection.getName(), "collection") + "-gema-setlist.xlsx";
             return new ExportResult(os -> os.write(out.toByteArray()), filename, CONTENT_TYPE);
 
         } catch (Exception e) {

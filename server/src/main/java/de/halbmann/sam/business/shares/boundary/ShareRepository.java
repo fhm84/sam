@@ -1,7 +1,7 @@
 package de.halbmann.sam.business.shares.boundary;
 
+import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import de.halbmann.sam.business.shares.entity.ShareEntity;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.Collection;
 import java.util.List;
@@ -10,7 +10,11 @@ import java.util.UUID;
 
 /** Data-access layer for {@link ShareEntity}. */
 @ApplicationScoped
-public class ShareRepository implements PanacheRepositoryBase<ShareEntity, UUID> {
+public class ShareRepository implements UuidRepository<ShareEntity> {
+    @Override
+    public String entityName() {
+        return "Share";
+    }
 
     /** Returns all shares created by the given user, newest first. */
     public List<ShareEntity> findByCreator(String userId) {

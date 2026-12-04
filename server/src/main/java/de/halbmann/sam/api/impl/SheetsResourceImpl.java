@@ -27,7 +27,6 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.container.ResourceContext;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.StreamingOutput;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -183,9 +182,6 @@ public class SheetsResourceImpl implements SheetsResource {
                 "sheet",
                 UUID.fromString(sheetId),
                 Map.of("format", format.name(), "filename", result.filename()));
-        return Response.ok((StreamingOutput) result.body()::write)
-                .header("Content-Disposition", "attachment; filename=\"" + result.filename() + "\"")
-                .type(result.contentType())
-                .build();
+        return Downloads.attachment(result);
     }
 }

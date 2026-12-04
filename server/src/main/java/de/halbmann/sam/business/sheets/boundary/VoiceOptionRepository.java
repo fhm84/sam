@@ -1,14 +1,18 @@
 package de.halbmann.sam.business.sheets.boundary;
 
+import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import de.halbmann.sam.business.sheets.entity.VoiceOptionEntity;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.List;
 import java.util.UUID;
 
 @ApplicationScoped
-public class VoiceOptionRepository implements PanacheRepositoryBase<VoiceOptionEntity, UUID> {
+public class VoiceOptionRepository implements UuidRepository<VoiceOptionEntity> {
+    @Override
+    public String entityName() {
+        return "VoiceOption";
+    }
 
     /** The voice's instrument options, by instrument name. */
     public List<VoiceOptionEntity> findByVoice(final UUID voiceId) {

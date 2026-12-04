@@ -11,7 +11,6 @@ import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.business.sheets.entity.VoiceOptionEntity;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -36,13 +35,9 @@ public class CoverageEvaluationService {
     MatchingService matchingService;
 
     public CoverageResult evaluate(final String sheetId, final String ensembleId) {
-        final SheetMusicEntity sheet = sheetRepository
-                .findByIdOptional(UUID.fromString(sheetId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetMusic", sheetId));
+        final SheetMusicEntity sheet = sheetRepository.require(sheetId);
 
-        final EnsembleEntity ensemble = ensembleRepository
-                .findByIdOptional(UUID.fromString(ensembleId))
-                .orElseThrow(() -> new EntityNotFoundException("Ensemble", ensembleId));
+        final EnsembleEntity ensemble = ensembleRepository.require(ensembleId);
 
         return evaluate(sheet, ensemble);
     }

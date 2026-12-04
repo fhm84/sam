@@ -5,8 +5,8 @@ import de.halbmann.sam.api.entity.instruments.VoiceOptionType;
 import de.halbmann.sam.api.entity.members.MembershipStatus;
 import de.halbmann.sam.business.ensembles.entity.EnsembleMembershipEntity;
 import de.halbmann.sam.business.members.entity.MemberEntity;
+import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import de.halbmann.sam.security.Seat;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.LocalDate;
@@ -14,7 +14,11 @@ import java.util.List;
 import java.util.UUID;
 
 @ApplicationScoped
-public class EnsembleMembershipRepository implements PanacheRepositoryBase<EnsembleMembershipEntity, UUID> {
+public class EnsembleMembershipRepository implements UuidRepository<EnsembleMembershipEntity> {
+    @Override
+    public String entityName() {
+        return "EnsembleMembership";
+    }
 
     /**
      * The instruments a member plays across all their seats, each once. Seats without an

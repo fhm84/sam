@@ -57,9 +57,7 @@ public class InstrumentationService {
     }
 
     public Instrumentation getInstrumentation(final String instrumentationId) {
-        final InstrumentationEntity entity = instrumentationRepository
-                .findByIdOptional(UUID.fromString(instrumentationId))
-                .orElseThrow(() -> new EntityNotFoundException("Instrumentation", instrumentationId));
+        final InstrumentationEntity entity = instrumentationRepository.require(instrumentationId);
         return instrumentationMapper.toDto(entity);
     }
 
@@ -82,12 +80,8 @@ public class InstrumentationService {
     }
 
     public Instrumentation addInstrumentation(final String sheetId, final CreateInstrumentation instrumentation) {
-        final SheetMusicEntity sheet = sheetRepository
-                .findByIdOptional(UUID.fromString(sheetId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetMusic", sheetId));
-        final InstrumentEntity instrument = instrumentRepository
-                .findByIdOptional(instrumentation.getInstrumentId())
-                .orElseThrow(() -> new EntityNotFoundException("Instrument", instrumentation.getInstrumentId()));
+        final SheetMusicEntity sheet = sheetRepository.require(sheetId);
+        final InstrumentEntity instrument = instrumentRepository.require(instrumentation.getInstrumentId());
         final InstrumentationEntity entity = instrumentationMapper.fromDto(instrumentation);
         entity.setSheet(sheet);
         entity.setInstrument(instrument);
@@ -96,14 +90,10 @@ public class InstrumentationService {
     }
 
     public void addInstrumentations(final String sheetId, final List<CreateInstrumentation> instrumentations) {
-        final SheetMusicEntity sheet = sheetRepository
-                .findByIdOptional(UUID.fromString(sheetId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetMusic", sheetId));
+        final SheetMusicEntity sheet = sheetRepository.require(sheetId);
         List<InstrumentationEntity> instrumentationEntities = instrumentations.stream()
                 .map(dto -> {
-                    InstrumentEntity instrument = instrumentRepository
-                            .findByIdOptional(dto.getInstrumentId())
-                            .orElseThrow(() -> new EntityNotFoundException("Instrument", dto.getInstrumentId()));
+                    InstrumentEntity instrument = instrumentRepository.require(dto.getInstrumentId());
                     InstrumentationEntity entity = instrumentationMapper.fromDto(dto);
                     entity.setSheet(sheet);
                     entity.setInstrument(instrument);
@@ -114,16 +104,12 @@ public class InstrumentationService {
     }
 
     public void updateInstrumentation(final String instrumentationId, final Instrumentation instrumentation) {
-        final InstrumentationEntity entity = instrumentationRepository
-                .findByIdOptional(UUID.fromString(instrumentationId))
-                .orElseThrow(() -> new EntityNotFoundException("Instrumentation", instrumentationId));
+        final InstrumentationEntity entity = instrumentationRepository.require(instrumentationId);
         instrumentationMapper.update(entity, instrumentation);
     }
 
     public void deleteInstrumentation(final String instrumentationId) {
-        final InstrumentationEntity entity = instrumentationRepository
-                .findByIdOptional(UUID.fromString(instrumentationId))
-                .orElseThrow(() -> new EntityNotFoundException("Instrumentation", instrumentationId));
+        final InstrumentationEntity entity = instrumentationRepository.require(instrumentationId);
         if (entity.getAttachments() != null) {
             attachmentLinkService.unlinkAttachments(new ArrayList<>(entity.getAttachments()));
         }

@@ -5,7 +5,6 @@ import de.halbmann.sam.assistant.boundary.SetlistAssistant;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionItemEntity;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
 import dev.langchain4j.model.output.TokenUsage;
 import dev.langchain4j.service.Result;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -38,9 +37,7 @@ public class SetlistAssistantService {
     SheetCollectionRepository collectionRepository;
 
     public SuggestionOutcome suggestItems(String collectionId, UUID ensembleId, String goal) {
-        SheetCollectionEntity collection = collectionRepository
-                .findByIdOptional(UUID.fromString(collectionId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetCollection", collectionId));
+        SheetCollectionEntity collection = collectionRepository.require(collectionId);
 
         context.setEnsembleId(ensembleId);
 
@@ -85,8 +82,8 @@ public class SetlistAssistantService {
                 .filter(item -> item.getSheet() != null)
                 .map(item -> "- "
                         + item.getSheet().getTitle()
-                        + (item.getSheet().getComposer() != null
-                                ? " (" + item.getSheet().getComposer().getName() + ")"
+                        + (item.getSheet().composerName() != null
+                                ? " (" + item.getSheet().composerName() + ")"
                                 : ""))
                 .collect(Collectors.joining("\n"));
         return lines.isEmpty() ? "(none yet)" : lines;

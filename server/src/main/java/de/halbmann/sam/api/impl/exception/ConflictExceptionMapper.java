@@ -1,6 +1,5 @@
 package de.halbmann.sam.api.impl.exception;
 
-import de.halbmann.sam.core.entity.ErrorResponse;
 import de.halbmann.sam.core.exception.ConflictException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -14,8 +13,6 @@ public class ConflictExceptionMapper implements ExceptionMapper<ConflictExceptio
 
     @Override
     public Response toResponse(ConflictException exception) {
-        ErrorResponse error =
-                new ErrorResponse(Response.Status.CONFLICT.getStatusCode(), "Conflict", exception.getMessage());
-        return Response.status(Response.Status.CONFLICT).entity(error).build();
+        return ErrorResponses.of(Response.Status.CONFLICT, exception.getMessage());
     }
 }

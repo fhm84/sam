@@ -8,7 +8,6 @@ import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.sheets.boundary.VoiceOptionRepository;
 import de.halbmann.sam.business.sheets.entity.VoiceOptionEntity;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -38,12 +37,8 @@ public class VoiceOptionService {
     }
 
     public VoiceOption addOption(final String voiceId, final CreateVoiceOption option) {
-        final EnsembleVoiceEntity voice = ensembleVoiceRepository
-                .findByIdOptional(UUID.fromString(voiceId))
-                .orElseThrow(() -> new EntityNotFoundException("EnsembleVoice", voiceId));
-        final InstrumentEntity instrument = instrumentRepository
-                .findByIdOptional(option.getInstrumentId())
-                .orElseThrow(() -> new EntityNotFoundException("Instrument", option.getInstrumentId()));
+        final EnsembleVoiceEntity voice = ensembleVoiceRepository.require(voiceId);
+        final InstrumentEntity instrument = instrumentRepository.require(option.getInstrumentId());
         final VoiceOptionEntity entity = voiceOptionMapper.fromDto(option);
         entity.setVoice(voice);
         entity.setInstrument(instrument);
@@ -52,22 +47,16 @@ public class VoiceOptionService {
     }
 
     public void updateOption(final String optionId, final VoiceOption option) {
-        final VoiceOptionEntity entity = voiceOptionRepository
-                .findByIdOptional(UUID.fromString(optionId))
-                .orElseThrow(() -> new EntityNotFoundException("VoiceOption", optionId));
+        final VoiceOptionEntity entity = voiceOptionRepository.require(optionId);
         voiceOptionMapper.update(entity, option);
         if (option.getInstrumentId() != null) {
-            final InstrumentEntity instrument = instrumentRepository
-                    .findByIdOptional(option.getInstrumentId())
-                    .orElseThrow(() -> new EntityNotFoundException("Instrument", option.getInstrumentId()));
+            final InstrumentEntity instrument = instrumentRepository.require(option.getInstrumentId());
             entity.setInstrument(instrument);
         }
     }
 
     public void deleteOption(final String optionId) {
-        final VoiceOptionEntity entity = voiceOptionRepository
-                .findByIdOptional(UUID.fromString(optionId))
-                .orElseThrow(() -> new EntityNotFoundException("VoiceOption", optionId));
+        final VoiceOptionEntity entity = voiceOptionRepository.require(optionId);
         voiceOptionRepository.delete(entity);
     }
 }

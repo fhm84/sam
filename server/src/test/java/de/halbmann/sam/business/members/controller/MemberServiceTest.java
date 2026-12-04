@@ -12,6 +12,7 @@ import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.business.persons.boundary.PersonRepository;
 import de.halbmann.sam.business.persons.controller.PersonService;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
+import de.halbmann.sam.business.shared.boundary.RepositoryMocks;
 import de.halbmann.sam.business.sheets.controller.FavoriteService;
 import de.halbmann.sam.core.exception.ConflictException;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
@@ -21,6 +22,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -56,6 +58,11 @@ class MemberServiceTest {
 
     @InjectMocks
     MemberService service;
+
+    @BeforeEach
+    void lookupsAnswerFromTheStubs() {
+        RepositoryMocks.requireUsesFindByIdOptional(memberRepository, personRepository);
+    }
 
     private static MemberEntity member(UUID id) {
         PersonEntity person = new PersonEntity();

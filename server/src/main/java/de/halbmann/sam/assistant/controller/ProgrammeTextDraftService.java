@@ -16,7 +16,6 @@ import jakarta.inject.Inject;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -41,9 +40,7 @@ public class ProgrammeTextDraftService {
     SheetCollectionRepository collectionRepository;
 
     public DraftOutcome draft(String collectionId, String itemId, String language) {
-        SheetCollectionEntity collection = collectionRepository
-                .findByIdOptional(UUID.fromString(collectionId))
-                .orElseThrow(() -> new EntityNotFoundException("SheetCollection", collectionId));
+        SheetCollectionEntity collection = collectionRepository.require(collectionId);
 
         List<CollectionItemEntity> items = collection.getItems();
         int index = -1;
@@ -112,8 +109,8 @@ public class ProgrammeTextDraftService {
     private String describeSheet(SheetMusicEntity sheet) {
         StringBuilder sb = new StringBuilder();
         sb.append("Title: ").append(sheet.getTitle()).append("\n");
-        if (sheet.getComposer() != null) {
-            sb.append("Composer: ").append(sheet.getComposer().getName()).append("\n");
+        if (sheet.composerName() != null) {
+            sb.append("Composer: ").append(sheet.composerName()).append("\n");
         }
         if (sheet.getGenre() != null) {
             sb.append("Genre: ").append(sheet.getGenre()).append("\n");

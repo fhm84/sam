@@ -7,6 +7,8 @@ import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.shared.entity.AbstractEntity;
 import jakarta.persistence.*;
+import java.util.Comparator;
+import java.util.Objects;
 import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
@@ -86,6 +88,11 @@ public class InstrumentationEntity extends AbstractEntity {
      */
     @ManyToOne
     SheetMusicEntity sheet;
+
+    /** The order parts are listed in everywhere: by instrument name, then part label. */
+    public static final Comparator<InstrumentationEntity> ORDER = Comparator.comparing(
+                    (InstrumentationEntity part) -> part.getInstrument().getName())
+            .thenComparing(part -> Objects.requireNonNullElse(part.getPartLabel(), ""));
 
     /** The ID of the part's instrument; {@code null} for a part without one. */
     public String instrumentId() {

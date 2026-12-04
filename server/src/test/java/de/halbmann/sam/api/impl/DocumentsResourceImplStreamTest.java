@@ -3,16 +3,18 @@ package de.halbmann.sam.api.impl;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import de.halbmann.sam.api.entity.documents.DocumentDownload;
-import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
+import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
+import de.halbmann.sam.business.documents.controller.DownloadNames;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.security.CurrentUserService;
 import jakarta.ws.rs.core.Response;
 import java.io.ByteArrayInputStream;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,7 +34,10 @@ class DocumentsResourceImplStreamTest {
     DocumentStore documentStore;
 
     @Mock
-    AttachmentRepository attachmentRepository;
+    AttachmentLinkService attachmentLinkService;
+
+    @Mock
+    DownloadNames downloadNames;
 
     @Mock
     CurrentUserService currentUserService;
@@ -61,7 +66,9 @@ class DocumentsResourceImplStreamTest {
 
     @BeforeEach
     void bareDocumentForALibrarian() {
-        when(attachmentRepository.findByIdOptional(documentId)).thenReturn(Optional.empty());
+        when(attachmentLinkService.isAttachment(documentId)).thenReturn(false);
+        when(downloadNames.forAttachmentId(eq(documentId.toString()), eq("scan.pdf"), any()))
+                .thenReturn("scan.pdf");
         when(currentUserService.isLibrarianOrAdmin()).thenReturn(true);
         when(documentStore.load(documentId))
                 .thenReturn(new DocumentDownload(stream, documentId, "scan.pdf", 8, "application/pdf", "abc"));

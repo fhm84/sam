@@ -1,14 +1,18 @@
 package de.halbmann.sam.business.documents.boundary;
 
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
+import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import de.halbmann.sam.core.entity.PaginatedEntities;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.Optional;
-import java.util.UUID;
 
 @ApplicationScoped
-public class DocumentRepository implements PanacheRepositoryBase<DocumentEntity, UUID> {
+public class DocumentRepository implements UuidRepository<DocumentEntity> {
+    @Override
+    public String entityName() {
+        return "Document";
+    }
 
     public Optional<DocumentEntity> findBySha256(String sha256) {
         return find("sha256", sha256).firstResultOptional();
@@ -24,6 +28,11 @@ public class DocumentRepository implements PanacheRepositoryBase<DocumentEntity,
     }
 
     public PaginatedEntities<DocumentEntity> findUnlinked(int page, int size) {
-        return new PaginatedEntities<>(find("refCount = 0").page(page, size).list(), count("refCount = 0"));
+        // Oldest upload first, id as the tiebreaker: without an order, pages could repeat or skip documents
+        return new PaginatedEntities<>(
+                find("refCount = 0", Sort.ascending("created", "id"))
+                        .page(page, size)
+                        .list(),
+                count("refCount = 0"));
     }
 }

@@ -7,9 +7,10 @@ import de.halbmann.sam.api.entity.collections.CollectionVisibility;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
+import de.halbmann.sam.business.shared.boundary.Paging;
+import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import de.halbmann.sam.core.controller.LikePatterns;
 import de.halbmann.sam.core.entity.PaginatedEntities;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.LocalDate;
@@ -22,14 +23,18 @@ import java.util.Set;
 import java.util.UUID;
 
 @ApplicationScoped
-public class SheetCollectionRepository implements PanacheRepositoryBase<SheetCollectionEntity, UUID> {
+public class SheetCollectionRepository implements UuidRepository<SheetCollectionEntity> {
+    @Override
+    public String entityName() {
+        return "SheetCollection";
+    }
 
     public PaginatedEntities<SheetCollectionEntity> findCollections(
             final PaginationRequest paginationRequest,
             final String nameFilter,
             final CollectionType typeFilter,
             final CollectionReader reader) {
-        Sort sort = Sort.ascending("name");
+        Sort sort = Sort.ascending("name", "id");
         List<String> conditions = new ArrayList<>();
         Map<String, Object> params = new HashMap<>();
 
@@ -46,22 +51,9 @@ public class SheetCollectionRepository implements PanacheRepositoryBase<SheetCol
             params.put("type", typeFilter);
         }
 
-        long totalItems;
-        List<SheetCollectionEntity> entities;
-
-        if (params.isEmpty()) {
-            entities = findAll(sort)
-                    .page(paginationRequest.getPage(), paginationRequest.getSize())
-                    .list();
-            totalItems = count();
-        } else {
-            String filter = String.join(" and ", conditions);
-            entities = find(filter, sort, params)
-                    .page(paginationRequest.getPage(), paginationRequest.getSize())
-                    .list();
-            totalItems = count(filter, params);
-        }
-        return new PaginatedEntities<>(entities, totalItems);
+        return Paging.page(
+                conditions.isEmpty() ? findAll(sort) : find(String.join(" and ", conditions), sort, params),
+                paginationRequest);
     }
 
     /** Collections containing the sheet, limited to what {@code reader} may see ({@code null}: all of them). */

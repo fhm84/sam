@@ -6,19 +6,16 @@ import static de.halbmann.sam.business.shared.boundary.QueryConditions.where;
 import de.halbmann.sam.api.entity.collections.CollectionType;
 import de.halbmann.sam.api.entity.ensembles.CoverageStatus;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
-import de.halbmann.sam.api.entity.shared.SortOrder;
 import de.halbmann.sam.api.entity.sheets.Genre;
 import de.halbmann.sam.api.entity.sheets.TagCount;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
+import de.halbmann.sam.business.shared.boundary.Paging;
+import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import de.halbmann.sam.business.sheets.entity.PartCountFilter;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.core.controller.LikePatterns;
-import de.halbmann.sam.core.controller.SortFieldValidator;
 import de.halbmann.sam.core.entity.PaginatedEntities;
-import io.quarkus.hibernate.orm.panache.PanacheQuery;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
-import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -26,10 +23,13 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.*;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @ApplicationScoped
-public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, UUID> {
+public class SheetRepository implements UuidRepository<SheetMusicEntity> {
+    @Override
+    public String entityName() {
+        return "SheetMusic";
+    }
 
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
             "title",
@@ -338,31 +338,8 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
         String jpql = where.isEmpty()
                 ? "FROM SheetMusicEntity s"
                 : "FROM SheetMusicEntity s WHERE " + String.join(" AND ", where);
-        PanacheQuery<SheetMusicEntity> query = find(jpql, prepareSort(paginationRequest), params);
-        List<SheetMusicEntity> page = query.page(paginationRequest.getPage(), paginationRequest.getSize())
-                .list();
-        return new PaginatedEntities<>(page, query.count());
-    }
-
-    private Sort prepareSort(PaginationRequest paginationRequest) {
-        final Sort sort;
-        final Sort.Direction direction;
-        if (paginationRequest.getSortBy() != null) {
-            SortFieldValidator.validate(paginationRequest.getSortBy(), ALLOWED_SORT_FIELDS);
-            if (SortOrder.DESC == paginationRequest.getSortOrder()) {
-                sort = Sort.descending(paginationRequest.getSortBy());
-                direction = Sort.Direction.Descending;
-            } else {
-                sort = Sort.ascending(paginationRequest.getSortBy());
-                direction = Sort.Direction.Ascending;
-            }
-        } else {
-            sort = Sort.ascending("title");
-            direction = Sort.Direction.Ascending;
-        }
-        // Unique tiebreaker: otherwise LIMIT/OFFSET paging repeats or skips sheets with equal sort values.
-        // Same direction as the sort, so (title, id) either way can be read from sheets_title_id_idx.
-        return sort.and("id", direction);
+        return Paging.page(
+                find(jpql, Paging.sort(paginationRequest, ALLOWED_SORT_FIELDS, "title"), params), paginationRequest);
     }
 
     /**
@@ -458,12 +435,7 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
 
     /** Fetches the given sheets, preserving the order of {@code sheetIds}. */
     private List<SheetMusicEntity> findInOrder(List<UUID> sheetIds) {
-        if (sheetIds.isEmpty()) {
-            return List.of();
-        }
-        Map<UUID, SheetMusicEntity> byId = find("id IN :ids", Map.of("ids", sheetIds)).stream()
-                .collect(Collectors.toMap(SheetMusicEntity::getId, e -> e));
-        return sheetIds.stream().map(byId::get).filter(Objects::nonNull).toList();
+        return findInOrder(sheetIds, SheetMusicEntity::getId);
     }
 
     /**
@@ -527,16 +499,7 @@ public class SheetRepository implements PanacheRepositoryBase<SheetMusicEntity, 
                 .setMaxResults(size);
         params.forEach(idQuery::setParameter);
         List<UUID> sheetIds = idQuery.getResultList();
-
-        if (sheetIds.isEmpty()) {
-            return new PaginatedEntities<>(List.of(), count);
-        }
-
-        Map<UUID, SheetMusicEntity> byId = find("id IN :ids", Map.of("ids", sheetIds)).stream()
-                .collect(Collectors.toMap(SheetMusicEntity::getId, e -> e));
-        List<SheetMusicEntity> ordered =
-                sheetIds.stream().map(byId::get).filter(Objects::nonNull).toList();
-        return new PaginatedEntities<>(ordered, count);
+        return new PaginatedEntities<>(findInOrder(sheetIds), count);
     }
 
     /**

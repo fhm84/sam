@@ -56,7 +56,7 @@ class DocumentClassificationAgentFallbackTest {
         doc.setPath("ab/cd/ef/doc.png");
         doc.setMimeType("image/png");
         service.documentRepository = mock(DocumentRepository.class);
-        when(service.documentRepository.findByIdOptional(DOCUMENT_ID)).thenReturn(Optional.of(doc));
+        when(service.documentRepository.require(DOCUMENT_ID)).thenReturn(doc);
 
         service.filesystem = mock(FileSystemWrapper.class);
         when(service.filesystem.openForRead(anyString())).thenReturn(new ByteArrayInputStream(new byte[] {1}));

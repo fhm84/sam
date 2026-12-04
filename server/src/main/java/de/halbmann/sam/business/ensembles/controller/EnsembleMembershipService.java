@@ -65,14 +65,9 @@ public class EnsembleMembershipService {
     }
 
     public EnsembleMembership addMember(final String ensembleId, final CreateEnsembleMembership dto) {
-        final EnsembleEntity ensemble = ensembleRepository
-                .findByIdOptional(UUID.fromString(ensembleId))
-                .orElseThrow(() -> new EntityNotFoundException("Ensemble", ensembleId));
+        final EnsembleEntity ensemble = ensembleRepository.require(ensembleId);
 
-        final MemberEntity member = memberRepository
-                .findByIdOptional(dto.getMemberId())
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Member", dto.getMemberId().toString()));
+        final MemberEntity member = memberRepository.require(dto.getMemberId());
 
         final EnsembleMembershipEntity entity = membershipMapper.fromCreateDto(dto);
         entity.setEnsemble(ensemble);
@@ -168,17 +163,13 @@ public class EnsembleMembershipService {
         if (voiceId == null) {
             return null;
         }
-        return voiceRepository
-                .findByIdOptional(voiceId)
-                .orElseThrow(() -> new EntityNotFoundException("EnsembleVoice", voiceId.toString()));
+        return voiceRepository.require(voiceId);
     }
 
     private InstrumentEntity resolveInstrument(final String instrumentId) {
         if (instrumentId == null) {
             return null;
         }
-        return instrumentRepository
-                .findByIdOptional(instrumentId)
-                .orElseThrow(() -> new EntityNotFoundException("Instrument", instrumentId));
+        return instrumentRepository.require(instrumentId);
     }
 }

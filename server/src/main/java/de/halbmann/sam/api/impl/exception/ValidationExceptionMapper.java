@@ -1,6 +1,5 @@
 package de.halbmann.sam.api.impl.exception;
 
-import de.halbmann.sam.core.entity.ErrorResponse;
 import de.halbmann.sam.core.exception.ValidationException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -14,8 +13,6 @@ public class ValidationExceptionMapper implements ExceptionMapper<ValidationExce
 
     @Override
     public Response toResponse(ValidationException exception) {
-        ErrorResponse error =
-                new ErrorResponse(Response.Status.BAD_REQUEST.getStatusCode(), "Bad Request", exception.getMessage());
-        return Response.status(Response.Status.BAD_REQUEST).entity(error).build();
+        return ErrorResponses.of(Response.Status.BAD_REQUEST, exception.getMessage());
     }
 }

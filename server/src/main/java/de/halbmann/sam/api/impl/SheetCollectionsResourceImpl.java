@@ -31,9 +31,6 @@ import jakarta.ws.rs.container.ResourceContext;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.StreamingOutput;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -116,15 +113,13 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
         service.requireVisible(collectionId);
         byte[] pdf = tocService.generateToc(collectionId, includeTextItems);
         String filename = "toc-" + collectionId + ".pdf";
+        ExportResult result = new ExportResult(out -> out.write(pdf), filename, "application/pdf");
         eventLogService.log(
                 EventType.COLLECTION_TOC_GENERATED,
                 "collection",
                 UUID.fromString(collectionId),
                 Map.of("filename", filename));
-        return Response.ok(pdf)
-                .header("Content-Disposition", "attachment; filename=\"" + filename + "\"")
-                .header("Content-Length", pdf.length)
-                .build();
+        return Downloads.attachment(result);
     }
 
     @Override
@@ -137,10 +132,7 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
                 "collection",
                 UUID.fromString(collectionId),
                 Map.of("filename", result.filename()));
-        return Response.ok((StreamingOutput) result.body()::write)
-                .header("Content-Disposition", "attachment; filename=\"" + result.filename() + "\"")
-                .type(result.contentType())
-                .build();
+        return Downloads.attachment(result);
     }
 
     @Override
@@ -157,10 +149,7 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
                 "collection",
                 UUID.fromString(collectionId),
                 Map.of("format", format.name(), "filename", result.filename()));
-        return Response.ok((StreamingOutput) result.body()::write)
-                .header("Content-Disposition", "attachment; filename=\"" + result.filename() + "\"")
-                .type(result.contentType())
-                .build();
+        return Downloads.attachment(result);
     }
 
     @Override
@@ -176,13 +165,7 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
                 "collection",
                 UUID.fromString(collectionId),
                 Map.of("format", format.name(), "myParts", true, "standIn", standIn));
-        String filename = URLEncoder.encode(result.get().filename(), StandardCharsets.UTF_8)
-                .replace("+", "%20");
-        return Response.ok((StreamingOutput) result.get().body()::write)
-                .type(result.get().contentType())
-                .header("Content-Disposition", "attachment; filename*=utf-8''" + filename)
-                .header("Cache-Control", "no-store")
-                .build();
+        return Downloads.attachment(result.get());
     }
 
     @Override

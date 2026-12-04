@@ -1,6 +1,5 @@
 package de.halbmann.sam.api.impl.exception;
 
-import de.halbmann.sam.core.entity.ErrorResponse;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
@@ -18,16 +17,10 @@ public class IllegalArgumentExceptionMapper implements ExceptionMapper<IllegalAr
     @Override
     public Response toResponse(IllegalArgumentException exception) {
         if (isMalformedUuid(exception)) {
-            ErrorResponse error = new ErrorResponse(
-                    Response.Status.BAD_REQUEST.getStatusCode(),
-                    "Bad Request",
-                    "Malformed ID: " + exception.getMessage());
-            return Response.status(Response.Status.BAD_REQUEST).entity(error).build();
+            return ErrorResponses.of(Response.Status.BAD_REQUEST, "Malformed ID: " + exception.getMessage());
         }
         log.atError().setCause(exception).log("Unhandled IllegalArgumentException");
-        ErrorResponse error =
-                new ErrorResponse(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), "Internal Server Error", null);
-        return Response.serverError().entity(error).build();
+        return ErrorResponses.of(Response.Status.INTERNAL_SERVER_ERROR, null);
     }
 
     private static boolean isMalformedUuid(IllegalArgumentException exception) {

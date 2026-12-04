@@ -71,12 +71,8 @@ public class MemberService {
 
     public PaginatedResponse<Member> findMembers(final MemberFilterRequest filterRequest) {
         PaginatedEntities<MemberEntity> result = memberRepository.findPage(filterRequest, memberAccessPolicy.reader());
-        PaginatedResponse<Member> response = new PaginatedResponse<>();
-        response.setData(result.data().stream().map(memberMapper::toDto).toList());
-        response.setPage(filterRequest.getPage());
-        response.setSize(response.getData().size());
-        response.setTotalCount(result.totalCount());
-        return response;
+        return PaginatedResponse.of(
+                result.data().stream().map(memberMapper::toDto).toList(), filterRequest.getPage(), result.totalCount());
     }
 
     /**
@@ -136,10 +132,7 @@ public class MemberService {
     public Member addMember(final Member member) {
         final PersonEntity person;
         if (member.getId() != null) {
-            person = personRepository
-                    .findByIdOptional(member.getId())
-                    .orElseThrow(() ->
-                            new EntityNotFoundException("Person", member.getId().toString()));
+            person = personRepository.require(member.getId());
             if (memberRepository.findByIdOptional(person.getId()).isPresent()) {
                 throw new ConflictException("Person '" + person.getName() + "' is already a member");
             }
@@ -250,9 +243,7 @@ public class MemberService {
             return;
         }
         for (MemberInstrument mi : instruments) {
-            final InstrumentEntity instrumentEntity = instrumentRepository
-                    .findByIdOptional(mi.getInstrumentId())
-                    .orElseThrow(() -> new EntityNotFoundException("Instrument", mi.getInstrumentId()));
+            final InstrumentEntity instrumentEntity = instrumentRepository.require(mi.getInstrumentId());
             final MemberInstrumentEntity mie = new MemberInstrumentEntity();
             mie.setMember(entity);
             mie.setInstrument(instrumentEntity);
@@ -262,8 +253,6 @@ public class MemberService {
     }
 
     private MemberEntity find(final String memberId) {
-        return memberRepository
-                .findByIdOptional(UUID.fromString(memberId))
-                .orElseThrow(() -> new EntityNotFoundException("Member", memberId));
+        return memberRepository.require(memberId);
     }
 }

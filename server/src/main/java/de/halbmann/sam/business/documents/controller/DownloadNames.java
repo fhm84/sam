@@ -1,9 +1,12 @@
 package de.halbmann.sam.business.documents.controller;
 
 import de.halbmann.sam.api.entity.documents.AttachmentType;
+import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
+import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
+import de.halbmann.sam.business.shared.controller.FilenameUtils;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
@@ -15,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import org.apache.tika.mime.MimeTypeException;
 import org.apache.tika.mime.MimeTypes;
 
@@ -49,6 +53,52 @@ public class DownloadNames {
 
     @Inject
     SheetRepository sheetRepository;
+
+    @Inject
+    AttachmentRepository attachmentRepository;
+
+    @Inject
+    SheetCollectionRepository collectionRepository;
+
+    /**
+     * The download name of the attachment a path names; {@code fallback} when the identifier is a
+     * document that isn't attached (the upload inbox) or no ID at all.
+     */
+    public String forAttachmentId(String identifier, String fallback, Locale locale) {
+        try {
+            return attachmentRepository
+                    .findByIdOptional(UUID.fromString(identifier))
+                    .map(attachment -> forAttachment(attachment, locale))
+                    .orElse(fallback);
+        } catch (IllegalArgumentException notAnId) {
+            return fallback;
+        }
+    }
+
+    /** A bundle of the sheet's documents, of one type if given: see {@link #forBundle}. */
+    public String forSheetBundle(UUID sheetId, AttachmentType type, Locale locale) {
+        return sheetRepository
+                .findByIdOptional(sheetId)
+                .map(sheet -> forBundle(sheet, null, type, locale))
+                .orElse("sheet-" + sheetId);
+    }
+
+    /** A bundle of one part's documents: see {@link #forBundle}. */
+    public String forPartBundle(UUID instrumentationId, Locale locale) {
+        return instrumentationRepository
+                .findByIdOptional(instrumentationId)
+                .filter(part -> part.getSheet() != null)
+                .map(part -> forBundle(part.getSheet(), part, null, locale))
+                .orElse("instrumentation-" + instrumentationId);
+    }
+
+    /** A bundle of a collection's parts: the collection's name. */
+    public String forCollectionBundle(UUID collectionId) {
+        return collectionRepository
+                .findByIdOptional(collectionId)
+                .map(collection -> safe(collection.getName(), "collection"))
+                .orElse("collection");
+    }
 
     /** The download name of an attachment, wherever it is linked; the file name if nowhere. */
     public String forAttachment(AttachmentEntity attachment, Locale locale) {
@@ -167,20 +217,8 @@ public class DownloadNames {
         return "";
     }
 
-    /**
-     * Keeps letters (umlauts included), digits, spaces and punctuation; replaces what Windows, macOS
-     * or Linux reject in file names ({@code / \ : * ? " < > |} and control characters), collapses
-     * whitespace and drops trailing dots.
-     */
     static String safe(String name, String fallback) {
-        if (name == null) {
-            return fallback;
-        }
-        String s = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_")
-                .replaceAll("\\s+", " ")
-                .strip()
-                .replaceAll("[. ]+$", "");
-        return s.isEmpty() ? fallback : s;
+        return FilenameUtils.safeName(name, fallback);
     }
 
     /** Attachment type labels as the UI shows them ({@code uploads.attachmentTypes} in the i18n files). */

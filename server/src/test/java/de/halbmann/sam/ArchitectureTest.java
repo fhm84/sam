@@ -120,6 +120,20 @@ class ArchitectureTest {
             .callMethodWhere(QUERY)
             .because("queries belong in repository methods, where the access rules are applied");
 
+    /**
+     * Resources call services and never repositories: the services own the transaction, apply the
+     * access rules and name the files, so a second resource doing the same (the share links) can't
+     * drift from the first.
+     */
+    @ArchTest
+    static final ArchRule resourcesDoNotUseRepositories = noClasses()
+            .that()
+            .resideInAPackage("de.halbmann.sam.api.impl..")
+            .should()
+            .dependOnClassesThat()
+            .areAssignableTo(PanacheRepositoryBase.class)
+            .because("resources go through the services, which apply the access rules and own the transaction");
+
     // ── Access model (ADR-0021, docs/architecture/concepts/access-control.md) ──────────────
 
     /**

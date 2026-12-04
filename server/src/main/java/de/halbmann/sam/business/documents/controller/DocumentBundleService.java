@@ -1,6 +1,7 @@
 package de.halbmann.sam.business.documents.controller;
 
 import de.halbmann.sam.api.entity.documents.AttachmentType;
+import de.halbmann.sam.api.entity.sheets.DownloadFormat;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
 import de.halbmann.sam.business.collections.entity.CollectionItemEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
@@ -10,6 +11,7 @@ import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.shared.controller.FilenameUtils;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
+import de.halbmann.sam.business.sheets.controller.ExportResult;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.core.exception.ConflictException;
@@ -95,12 +97,9 @@ public class DocumentBundleService {
 
         if (includeInstrumentations) {
             sheet.getInstrumentations().stream()
-                    .sorted(Comparator.comparing((InstrumentationEntity i) ->
-                                    i.getInstrument().getName())
-                            .thenComparing(
-                                    i -> Optional.ofNullable(i.getPartLabel()).orElse("")))
+                    .sorted(InstrumentationEntity.ORDER)
                     .forEach(instr -> {
-                        String label = instrumentLabel(instr);
+                        String label = DownloadNames.instrumentLabel(instr);
                         instr.getAttachments().stream()
                                 .filter(a -> type == null || type == a.getType())
                                 .map(a -> new MergedPdfEntry(a, label))
@@ -116,7 +115,7 @@ public class DocumentBundleService {
         if (instr == null) {
             return List.of();
         }
-        String label = instrumentLabel(instr);
+        String label = DownloadNames.instrumentLabel(instr);
         return instr.getAttachments().stream()
                 .filter(a -> type == null || type == a.getType())
                 .map(a -> new MergedPdfEntry(a, label))
@@ -181,7 +180,7 @@ public class DocumentBundleService {
                         a.getDocument().getPath()))
                 .toList();
         List<NamedFile> instrumentationFiles = sheet.getInstrumentations().stream()
-                .sorted(INSTRUMENTATION_ORDER)
+                .sorted(InstrumentationEntity.ORDER)
                 .flatMap(instr -> instr.getAttachments().stream()
                         .filter(a -> type == null || type == a.getType())
                         .filter(a -> a.getDocument() != null)
@@ -212,7 +211,7 @@ public class DocumentBundleService {
         // Numbered like the collection export, so the files keep the setlist order once unpacked
         List<NamedFile> files = collectionPartFiles(collectionId, included, document).stream()
                 .map(file -> new NamedFile(
-                        FilenameUtils.sanitizeFilename(file.position()) + " - "
+                        FilenameUtils.safeName(file.position(), "") + " - "
                                 + downloadNames.forInstrumentation(
                                         file.sheet(), file.part(), file.attachment(), locale),
                         file.attachment().getDocument().getPath()))
@@ -232,7 +231,8 @@ public class DocumentBundleService {
             String collectionId, Predicate<InstrumentationEntity> included, Predicate<AttachmentEntity> document) {
         return collectionPartFiles(collectionId, included, document).stream()
                 .map(file -> new MergedPdfEntry(
-                        file.attachment(), file.sheet().getTitle() + " – " + instrumentLabel(file.part())))
+                        file.attachment(),
+                        file.sheet().getTitle() + " – " + DownloadNames.instrumentLabel(file.part())))
                 .toList();
     }
 
@@ -266,7 +266,7 @@ public class DocumentBundleService {
             Set<UUID> documents = new HashSet<>();
             sheet.getInstrumentations().stream()
                     .filter(included)
-                    .sorted(INSTRUMENTATION_ORDER)
+                    .sorted(InstrumentationEntity.ORDER)
                     .forEach(part -> part.getAttachments().stream()
                             .filter(document)
                             .filter(a -> a.getDocument() != null)
@@ -274,6 +274,23 @@ public class DocumentBundleService {
                             .forEach(a -> files.add(new CollectionPartFile(position, sheet, part, a))));
         }
         return files;
+    }
+
+    /**
+     * The entries as one merged PDF when {@code format} asks for it and they include PDFs, else as a
+     * ZIP; named {@code baseName} plus the extension.
+     */
+    public ExportResult bundle(List<MergedPdfEntry> entries, DownloadFormat format, String baseName, Locale locale) {
+        if (format == DownloadFormat.MERGED_PDF) {
+            StreamWriter pdf = buildMergedPdf(entries);
+            if (pdf != null) {
+                return new ExportResult(pdf, baseName + ".pdf", "application/pdf");
+            }
+            log.info("No PDF attachments found for merged-pdf request — falling back to ZIP");
+        }
+        List<AttachmentEntity> attachments =
+                entries.stream().map(MergedPdfEntry::attachment).toList();
+        return new ExportResult(buildZip(attachments, locale), baseName + ".zip", "application/zip");
     }
 
     public StreamWriter buildMergedPdf(List<MergedPdfEntry> entries) {
@@ -387,12 +404,4 @@ public class DocumentBundleService {
             }
         }
     }
-
-    private String instrumentLabel(InstrumentationEntity instr) {
-        return DownloadNames.instrumentLabel(instr);
-    }
-
-    private static final Comparator<InstrumentationEntity> INSTRUMENTATION_ORDER = Comparator.comparing(
-                    (InstrumentationEntity i) -> i.getInstrument().getName())
-            .thenComparing(i -> Optional.ofNullable(i.getPartLabel()).orElse(""));
 }

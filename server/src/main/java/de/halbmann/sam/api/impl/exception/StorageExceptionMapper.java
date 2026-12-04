@@ -1,6 +1,5 @@
 package de.halbmann.sam.api.impl.exception;
 
-import de.halbmann.sam.core.entity.ErrorResponse;
 import de.halbmann.sam.core.exception.StorageException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -17,10 +16,6 @@ public class StorageExceptionMapper implements ExceptionMapper<StorageException>
     @Override
     public Response toResponse(StorageException exception) {
         log.error("Storage error", exception);
-        ErrorResponse error = new ErrorResponse(
-                Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), "Internal Server Error", exception.getMessage());
-        return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                .entity(error)
-                .build();
+        return ErrorResponses.of(Response.Status.INTERNAL_SERVER_ERROR, exception.getMessage());
     }
 }

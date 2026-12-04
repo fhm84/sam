@@ -10,21 +10,14 @@ import de.halbmann.sam.api.entity.shared.PaginatedResponse;
 import de.halbmann.sam.api.entity.sheets.BatchDownloadRequest;
 import de.halbmann.sam.api.entity.sheets.DownloadFormat;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
-import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentBundleService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
 import de.halbmann.sam.business.documents.controller.DownloadNames;
 import de.halbmann.sam.business.documents.controller.MergedPdfEntry;
-import de.halbmann.sam.business.documents.controller.StreamWriter;
-import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
-import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
-import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.controller.InstrumentationService;
 import de.halbmann.sam.business.sheets.controller.SheetService;
-import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
-import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.classification.controller.DocumentClassificationService;
 import de.halbmann.sam.security.CurrentUserService;
 import de.halbmann.sam.security.Roles;
@@ -37,11 +30,8 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.StreamingOutput;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
@@ -72,15 +62,6 @@ public class DocumentsResourceImpl implements DocumentsResource {
 
     @Inject
     DownloadNames downloadNames;
-
-    @Inject
-    AttachmentRepository attachmentRepository;
-
-    @Inject
-    SheetRepository sheetRepository;
-
-    @Inject
-    InstrumentationRepository instrumentationRepository;
 
     @Inject
     SheetCollectionService collectionService;
@@ -130,51 +111,40 @@ public class DocumentsResourceImpl implements DocumentsResource {
             attachments = new ArrayList<>();
         }
         // TODO: maybe we could/should also implement the filter to not only show unlinked documents?
-        PaginatedResponse<Attachment> response = new PaginatedResponse<>();
-        response.setData(attachments);
-        response.setPage(filterRequest.getPage());
-        response.setSize(response.getData().size());
-        response.setTotalCount(response.getData().size());
-        return response;
+        return PaginatedResponse.all(attachments);
     }
 
     @Override
     @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
     public PaginatedResponse<DocumentDownload> listUnlinkedDocuments(DocumentFilterRequest filterRequest) {
         var result = documentStore.listUnlinkedDocuments(filterRequest.getPage(), filterRequest.getSize());
-        PaginatedResponse<DocumentDownload> response = new PaginatedResponse<>();
-        response.setData(result.data().stream()
-                .map(d -> new DocumentDownload(
-                        null, d.getId(), d.getFilename(), d.getSize(), d.getMimeType(), d.getSha256()))
-                .toList());
-        response.setPage(filterRequest.getPage());
-        response.setSize(result.data().size());
-        response.setTotalCount(result.totalCount());
-        return response;
+        return PaginatedResponse.of(
+                result.data().stream()
+                        .map(d -> new DocumentDownload(
+                                null, d.getId(), d.getFilename(), d.getSize(), d.getMimeType(), d.getSha256()))
+                        .toList(),
+                filterRequest.getPage(),
+                result.totalCount());
     }
 
     @Override
     public Response downloadBatch(AttachmentType type, boolean includeInstrumentations, DownloadFormat format) {
         requirePartOnSheet();
         List<MergedPdfEntry> entries;
-        String zipName;
+        String baseName;
 
         if (instrumentationId != null) {
             Predicate<UUID> readable = readableOnSheet();
             entries = documentBundleService.buildMergeEntriesForInstrumentation(instrumentationId, type).stream()
                     .filter(entry -> readable.test(entry.attachment().getId()))
                     .toList();
-            InstrumentationEntity instr = instrumentationRepository.findById(UUID.fromString(instrumentationId));
-            zipName = instr != null && instr.getSheet() != null
-                    ? downloadNames.forBundle(instr.getSheet(), instr, null, locale())
-                    : "instrumentation-" + instrumentationId;
+            baseName = downloadNames.forPartBundle(UUID.fromString(instrumentationId), locale());
         } else if (sheetId != null) {
             Predicate<UUID> readable = sheetService.readableAttachmentsOf(sheetId);
             entries = documentBundleService.buildMergeEntriesForSheet(sheetId, type, includeInstrumentations).stream()
                     .filter(entry -> readable.test(entry.attachment().getId()))
                     .toList();
-            SheetMusicEntity sheet = sheetRepository.findById(UUID.fromString(sheetId));
-            zipName = sheet != null ? downloadNames.forBundle(sheet, null, type, locale()) : "sheet-" + sheetId;
+            baseName = downloadNames.forSheetBundle(UUID.fromString(sheetId), type, locale());
         } else {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
@@ -189,7 +159,7 @@ public class DocumentsResourceImpl implements DocumentsResource {
                 instrumentationId != null ? UUID.fromString(instrumentationId) : UUID.fromString(sheetId),
                 Map.of("count", entries.size(), "format", format.name()));
 
-        return buildResponse(entries, format, zipName);
+        return Downloads.attachment(documentBundleService.bundle(entries, format, baseName, locale()));
     }
 
     @Override
@@ -218,35 +188,7 @@ public class DocumentsResourceImpl implements DocumentsResource {
 
         String baseName =
                 request.getBaseName() != null && !request.getBaseName().isBlank() ? request.getBaseName() : "documents";
-        return buildResponse(entries, request.getFormat(), baseName);
-    }
-
-    private Response buildResponse(List<MergedPdfEntry> entries, DownloadFormat format, String baseName) {
-        if (format == DownloadFormat.MERGED_PDF) {
-            StreamWriter pdf = documentBundleService.buildMergedPdf(entries);
-            if (pdf != null) {
-                String filename = URLEncoder.encode(baseName + ".pdf", StandardCharsets.UTF_8)
-                        .replace("+", "%20");
-                return Response.ok((StreamingOutput) pdf::write)
-                        .type("application/pdf")
-                        .header("Content-Disposition", "attachment; filename*=utf-8''" + filename)
-                        .header("Cache-Control", "no-store")
-                        .build();
-            }
-            // Fall through to ZIP if no PDFs found
-            log.info("No PDF attachments found for merged-pdf request — falling back to ZIP");
-        }
-
-        List<AttachmentEntity> attachments =
-                entries.stream().map(MergedPdfEntry::attachment).toList();
-        StreamWriter zip = documentBundleService.buildZip(attachments, locale());
-        String filename =
-                URLEncoder.encode(baseName + ".zip", StandardCharsets.UTF_8).replace("+", "%20");
-        return Response.ok((StreamingOutput) zip::write)
-                .type("application/zip")
-                .header("Content-Disposition", "attachment; filename*=utf-8''" + filename)
-                .header("Cache-Control", "no-store")
-                .build();
+        return Downloads.attachment(documentBundleService.bundle(entries, request.getFormat(), baseName, locale()));
     }
 
     @Override
@@ -275,7 +217,7 @@ public class DocumentsResourceImpl implements DocumentsResource {
         }
 
         String etagValue = "\"sha256:" + attachment.checksumSha256() + "\"";
-        String downloadName = downloadName(docIdentifier, attachment.filename());
+        String downloadName = downloadNames.forAttachmentId(docIdentifier, attachment.filename(), locale());
 
         // If-None-Match handling. The file was opened already, and a 304 doesn't send it: close it
         // here, or every revalidation leaks a file handle (with S3, a pooled connection)
@@ -288,22 +230,14 @@ public class DocumentsResourceImpl implements DocumentsResource {
                 EventType.DOCUMENT_DOWNLOAD, "document", attachment.id(), Map.of("filename", attachment.filename()));
 
         try {
-            final StreamingOutput streamingOutput = output -> {
-                try (InputStream in = attachment.stream()) {
-                    in.transferTo(output);
-                }
-            };
-            final String encodedFilename = URLEncoder.encode(downloadName, StandardCharsets.UTF_8);
-            return Response.ok(streamingOutput)
+            return Response.ok(Downloads.stream(attachment))
                     .type(attachment.mimeType())
                     .header("Content-Length", attachment.size())
                     .header("X-Checksum-SHA256", attachment.checksumSha256())
                     .header("Cache-Control", "private, max-age=3600")
                     // The file name's type label follows the language: don't reuse it across languages
                     .header("Vary", "Accept-Language")
-                    .header(
-                            "Content-Disposition",
-                            "inline; filename*=utf-8''" + encodedFilename.replaceAll("\\+", "%20"))
+                    .header("Content-Disposition", Downloads.disposition("inline", downloadName))
                     .tag(etagValue)
                     .build();
         } catch (final Exception ex) {
@@ -426,7 +360,7 @@ public class DocumentsResourceImpl implements DocumentsResource {
      * {@code null} (404) otherwise, as if it didn't exist.
      */
     private DocumentDownload loadTopLevel(UUID id) {
-        if (attachmentRepository.findByIdOptional(id).isPresent()) {
+        if (attachmentLinkService.isAttachment(id)) {
             return mayReadAttachment(id) ? documentStore.loadAttachment(id.toString()) : null;
         }
         if (!currentUserService.isLibrarianOrAdmin()) {
@@ -473,20 +407,5 @@ public class DocumentsResourceImpl implements DocumentsResource {
     /** The language for download names: the app's language, sent as {@code Accept-Language}. */
     private Locale locale() {
         return DownloadNames.locale(headers != null ? headers.getAcceptableLanguages() : null);
-    }
-
-    /**
-     * The name a document is downloaded under: by its attachment's sheet and instrument; the stored
-     * file name for a document that isn't attached (the identifier is then a document ID).
-     */
-    private String downloadName(String identifier, String fallback) {
-        try {
-            return attachmentRepository
-                    .findByIdOptional(UUID.fromString(identifier))
-                    .map(a -> downloadNames.forAttachment(a, locale()))
-                    .orElse(fallback);
-        } catch (IllegalArgumentException notAnId) {
-            return fallback;
-        }
     }
 }

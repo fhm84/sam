@@ -4,15 +4,19 @@ import de.halbmann.sam.api.entity.ensembles.CoverageResult;
 import de.halbmann.sam.api.entity.ensembles.CoverageStatus;
 import de.halbmann.sam.business.ensembles.entity.CoverageSnapshotEntity;
 import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
+import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class CoverageSnapshotRepository implements PanacheRepositoryBase<CoverageSnapshotEntity, UUID> {
+public class CoverageSnapshotRepository implements UuidRepository<CoverageSnapshotEntity> {
+    @Override
+    public String entityName() {
+        return "CoverageSnapshot";
+    }
 
     public void upsert(EnsembleEntity ensemble, SheetMusicEntity sheet, CoverageResult result, String detailsJson) {
         getEntityManager()
