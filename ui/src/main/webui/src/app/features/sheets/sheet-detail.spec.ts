@@ -75,6 +75,12 @@ describe('SheetDetail', () => {
     fixture.detectChanges();
   });
 
+  /** Cached docs per part, with the parts as table rows (the batch toolbar covers the shown rows). */
+  function setDocs(docs: Map<string, Attachment[]>): void {
+    (component as any).instrumentations.set([...docs.keys()].map((id) => makeInstr(id, id)));
+    (component as any).instrDocsCache.set(docs);
+  }
+
   // ── pct ───────────────────────────────────────────────
 
   it('pct converts decimal to percentage string', () => {
@@ -226,14 +232,14 @@ describe('SheetDetail', () => {
   });
 
   it('instrDocCount returns the cached doc count', () => {
-    (component as any).instrDocsCache.set(new Map([['i1', [makeDoc('d1', 'PART'), makeDoc('d2', 'FULL_SCORE')]]]));
+    setDocs(new Map([['i1', [makeDoc('d1', 'PART'), makeDoc('d2', 'FULL_SCORE')]]]));
     expect((component as any).instrDocCount('i1')).toBe(2);
   });
 
   // ── instrDocBadges ─────────────────────────────────────
 
   it('instrDocBadges groups documents by type with counts', () => {
-    (component as any).instrDocsCache.set(new Map([
+    setDocs(new Map([
       ['i1', [makeDoc('d1', 'PART'), makeDoc('d2', 'PART'), makeDoc('d3', 'FULL_SCORE')]],
     ]));
     const badges = (component as any).instrDocBadges('i1');
@@ -243,7 +249,7 @@ describe('SheetDetail', () => {
   });
 
   it('instrDocBadges uses correct icon for each type', () => {
-    (component as any).instrDocsCache.set(new Map([['i1', [makeDoc('d1', 'AUDIO')]]]));
+    setDocs(new Map([['i1', [makeDoc('d1', 'AUDIO')]]]));
     const badges = (component as any).instrDocBadges('i1');
     expect(badges[0].icon).toBe('pi pi-volume-up');
   });
@@ -255,7 +261,7 @@ describe('SheetDetail', () => {
   // ── availableTypes ─────────────────────────────────────
 
   it('availableTypes collects distinct types from all cached docs', () => {
-    (component as any).instrDocsCache.set(new Map([
+    setDocs(new Map([
       ['i1', [makeDoc('d1', 'PART')]],
       ['i2', [makeDoc('d2', 'PART'), makeDoc('d3', 'FULL_SCORE')]],
     ]));
@@ -272,13 +278,13 @@ describe('SheetDetail', () => {
   });
 
   it('allSelectedArePdf is true when all selected docs are PDF', () => {
-    (component as any).instrDocsCache.set(new Map([['i1', [makeDoc('d1', 'PART', 'application/pdf')]]]));
+    setDocs(new Map([['i1', [makeDoc('d1', 'PART', 'application/pdf')]]]));
     (component as any).selectedDocMap.set(new Map([['i1', new Set(['d1'])]]));
     expect((component as any).allSelectedArePdf()).toBe(true);
   });
 
   it('allSelectedArePdf is false when a non-PDF is selected', () => {
-    (component as any).instrDocsCache.set(new Map([
+    setDocs(new Map([
       ['i1', [makeDoc('d1', 'PART', 'application/pdf'), makeDoc('d2', 'AUDIO', 'audio/mp3')]],
     ]));
     (component as any).selectedDocMap.set(new Map([['i1', new Set(['d1', 'd2'])]]));
@@ -288,7 +294,7 @@ describe('SheetDetail', () => {
   // ── selectAllByType ────────────────────────────────────
 
   it('selectAllByType adds matching docs across all instrumentations', () => {
-    (component as any).instrDocsCache.set(new Map([
+    setDocs(new Map([
       ['i1', [makeDoc('d1', 'PART'), makeDoc('d2', 'FULL_SCORE')]],
       ['i2', [makeDoc('d3', 'PART')]],
     ]));
@@ -300,7 +306,7 @@ describe('SheetDetail', () => {
   });
 
   it('selectAllByType merges with existing selection', () => {
-    (component as any).instrDocsCache.set(new Map([['i1', [makeDoc('d1', 'PART'), makeDoc('d2', 'FULL_SCORE')]]]));
+    setDocs(new Map([['i1', [makeDoc('d1', 'PART'), makeDoc('d2', 'FULL_SCORE')]]]));
     (component as any).selectedDocMap.set(new Map([['i1', new Set(['d2'])]]));
     (component as any).selectAllByType('PART');
     const set = (component as any).selectedDocMap().get('i1');
@@ -311,7 +317,7 @@ describe('SheetDetail', () => {
   // ── clearSelection ─────────────────────────────────────
 
   it('clearSelection empties the selection map', () => {
-    (component as any).instrDocsCache.set(new Map([['i1', [makeDoc('d1', 'PART')]]]));
+    setDocs(new Map([['i1', [makeDoc('d1', 'PART')]]]));
     (component as any).selectedDocMap.set(new Map([['i1', new Set(['d1'])]]));
     (component as any).clearSelection();
     expect((component as any).selectedDocMap().size).toBe(0);
@@ -379,6 +385,21 @@ describe('SheetDetail', () => {
       expect((component as any).shownInstrumentations().map((i: Instrumentation) => i.id)).toEqual(['t', 'f', 'b']);
       (component as any).onlyMine.set(true);
       expect((component as any).shownInstrumentations().map((i: Instrumentation) => i.id)).toEqual(['t', 'f']);
+    });
+
+    it('"only mine" limits selection and quick-select types to the shown parts', () => {
+      const c = component as any;
+      c.instrDocsCache.set(new Map([
+        ['t', [makeDoc('dt', 'PART')]],
+        ['b', [makeDoc('db', 'PART'), makeDoc('ds', 'FULL_SCORE')]],
+      ]));
+      c.selectAllByType('PART');
+      expect(c.allSelectedDocs()).toHaveLength(2);
+
+      c.toggleOnlyMine();
+      expect(c.allSelectedDocs().map((e: { doc: Attachment }) => e.doc.id)).toEqual(['dt']);
+      expect(c.availableTypes()).toEqual(['PART']);
+      expect(c.selectedDocMap().has('b')).toBe(false);
     });
 
     it('shows every part to users without own instruments, even with "only mine" left on', () => {

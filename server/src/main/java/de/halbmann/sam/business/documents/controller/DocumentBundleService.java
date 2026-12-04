@@ -2,6 +2,7 @@ package de.halbmann.sam.business.documents.controller;
 
 import de.halbmann.sam.api.entity.documents.AttachmentType;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
+import de.halbmann.sam.business.collections.entity.CollectionItemEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionItemEntity;
 import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
@@ -49,7 +50,7 @@ import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlin
 public class DocumentBundleService {
 
     /** Far more than any real selection (a set of parts is a few dozen files); keeps a request bounded. */
-    static final int MAX_BATCH_DOCUMENTS = 200;
+    public static final int MAX_BATCH_DOCUMENTS = 200;
 
     /**
      * Merged PDFs built at the same time. Each one copies its parts and the result through temp files;
@@ -208,9 +209,12 @@ public class DocumentBundleService {
             Predicate<InstrumentationEntity> included,
             Predicate<AttachmentEntity> document,
             Locale locale) {
+        // Numbered like the collection export, so the files keep the setlist order once unpacked
         List<NamedFile> files = collectionPartFiles(collectionId, included, document).stream()
                 .map(file -> new NamedFile(
-                        downloadNames.forInstrumentation(file.sheet(), file.part(), file.attachment(), locale),
+                        FilenameUtils.sanitizeFilename(file.position()) + " - "
+                                + downloadNames.forInstrumentation(
+                                        file.sheet(), file.part(), file.attachment(), locale),
                         file.attachment().getDocument().getPath()))
                 .toList();
         if (files.isEmpty()) {
@@ -232,29 +236,44 @@ public class DocumentBundleService {
                 .toList();
     }
 
+    /** A part's stored file, with the piece's position in the setlist (its identifier, or its number). */
     private record CollectionPartFile(
-            SheetMusicEntity sheet, InstrumentationEntity part, AttachmentEntity attachment) {}
+            String position, SheetMusicEntity sheet, InstrumentationEntity part, AttachmentEntity attachment) {}
 
-    /** The collection's pieces in order, their accepted parts by instrument, the parts' stored files. */
+    /**
+     * The collection's pieces in order, their accepted parts by instrument, the parts' stored
+     * files: each document once per piece, also when it is filed under several parts (a combined
+     * "Trumpet 1+2" scan).
+     */
     private List<CollectionPartFile> collectionPartFiles(
             String collectionId, Predicate<InstrumentationEntity> included, Predicate<AttachmentEntity> document) {
         SheetCollectionEntity collection = sheetCollectionRepository.findById(UUID.fromString(collectionId));
         if (collection == null) {
             return List.of();
         }
-        return collection.getItems().stream()
-                .filter(SheetCollectionItemEntity.class::isInstance)
-                .map(SheetCollectionItemEntity.class::cast)
-                .map(SheetCollectionItemEntity::getSheet)
-                .filter(Objects::nonNull)
-                .flatMap(sheet -> sheet.getInstrumentations().stream()
-                        .filter(included)
-                        .sorted(INSTRUMENTATION_ORDER)
-                        .flatMap(part -> part.getAttachments().stream()
-                                .filter(document)
-                                .filter(a -> a.getDocument() != null)
-                                .map(a -> new CollectionPartFile(sheet, part, a))))
-                .toList();
+        List<CollectionPartFile> files = new ArrayList<>();
+        int number = 0;
+        for (CollectionItemEntity item : collection.getItems()) {
+            if (!(item instanceof SheetCollectionItemEntity sheetItem) || sheetItem.getSheet() == null) {
+                continue;
+            }
+            number++;
+            SheetMusicEntity sheet = sheetItem.getSheet();
+            String position = sheetItem.getIdentifier() != null
+                            && !sheetItem.getIdentifier().isBlank()
+                    ? sheetItem.getIdentifier()
+                    : String.format("%02d", number);
+            Set<UUID> documents = new HashSet<>();
+            sheet.getInstrumentations().stream()
+                    .filter(included)
+                    .sorted(INSTRUMENTATION_ORDER)
+                    .forEach(part -> part.getAttachments().stream()
+                            .filter(document)
+                            .filter(a -> a.getDocument() != null)
+                            .filter(a -> documents.add(a.getDocument().getId()))
+                            .forEach(a -> files.add(new CollectionPartFile(position, sheet, part, a))));
+        }
+        return files;
     }
 
     public StreamWriter buildMergedPdf(List<MergedPdfEntry> entries) {

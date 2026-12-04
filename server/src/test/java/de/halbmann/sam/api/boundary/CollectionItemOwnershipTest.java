@@ -108,7 +108,7 @@ class CollectionItemOwnershipTest {
         item.setTextContent(text);
         collectionService.addItem(collectionId, item);
         return collectionService
-                .listItems(collectionId, new PaginationRequest(), false, null)
+                .listItems(collectionId, new PaginationRequest(), false)
                 .getData()
                 .getFirst()
                 .getId()

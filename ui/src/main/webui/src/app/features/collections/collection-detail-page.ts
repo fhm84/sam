@@ -87,18 +87,21 @@ export class CollectionDetailPage implements OnInit {
   /** "Download my parts" only for users who play an instrument somewhere. */
   protected readonly hasOwnParts = this.myAccess.hasOwnParts;
 
-  protected readonly myPartsMenuItems = [
-    {
-      label: this.t.t('collections.myParts.withStandIns'),
-      icon: 'pi pi-users',
-      command: () => this.downloadMyParts(true, 'ZIP'),
-    },
+  // A computed, so the labels follow the language toggle; stand-ins only for those who have some
+  protected readonly myPartsMenuItems = computed(() => [
+    ...(this.myAccess.standInInstruments().size > 0
+      ? [{
+          label: this.t.t('collections.myParts.withStandIns'),
+          icon: 'pi pi-users',
+          command: () => this.downloadMyParts(true, 'ZIP'),
+        }]
+      : []),
     {
       label: this.t.t('collections.myParts.asPdf'),
       icon: 'pi pi-file-pdf',
       command: () => this.downloadMyParts(false, 'MERGED_PDF'),
     },
-  ];
+  ]);
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id')!;
@@ -243,7 +246,12 @@ export class CollectionDetailPage implements OnInit {
             this.messageService.add({ severity: 'info', summary: this.t.t('collections.myParts.none') });
             return;
           }
-          saveDownload(response, format === 'MERGED_PDF' ? 'my-parts.pdf' : 'my-parts.zip');
+          // The server sends the ZIP instead of one PDF when a part isn't a PDF (or there are too many)
+          const zipInstead = format === 'MERGED_PDF' && !!response.headers.get('Content-Type')?.includes('zip');
+          if (zipInstead) {
+            this.messageService.add({ severity: 'info', summary: this.t.t('collections.myParts.zipInstead') });
+          }
+          saveDownload(response, format === 'MERGED_PDF' && !zipInstead ? 'my-parts.pdf' : 'my-parts.zip');
         },
         error: () => {
           this.messageService.add({ severity: 'error', summary: this.t.t('collections.myParts.error') });

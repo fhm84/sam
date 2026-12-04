@@ -69,6 +69,27 @@ public class EnsembleMembershipRepository implements PanacheRepositoryBase<Ensem
                 .getResultList();
     }
 
+    /**
+     * The {@code PRIMARY} instruments of the voices of this login's active seats that have no
+     * instrument of their own (same rules as {@link #activeSeatsOf}), each once: such a seat plays
+     * its voice's primary instruments.
+     */
+    public List<String> primaryInstrumentIdsOfSeatsWithoutInstrument(final String userId, final LocalDate today) {
+        return getEntityManager()
+                .createQuery(
+                        "select distinct o.instrument.id from VoiceOptionEntity o, EnsembleMembershipEntity em"
+                                + " where o.voice = em.voice and o.instrument is not null and o.type = :primary"
+                                + " and em.instrument is null"
+                                + " and em.member.userId = :userId and em.member.membershipStatus = :active"
+                                + " and (em.activeUntil is null or em.activeUntil >= :today)",
+                        String.class)
+                .setParameter("primary", VoiceOptionType.PRIMARY)
+                .setParameter("userId", userId)
+                .setParameter("active", MembershipStatus.ACTIVE)
+                .setParameter("today", today)
+                .getResultList();
+    }
+
     /** All seats of the member, in every ensemble. */
     public List<EnsembleMembershipEntity> findByMember(final MemberEntity member) {
         return list("member", member);

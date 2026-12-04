@@ -106,7 +106,7 @@
           data-testid="btn-download-my-parts"
           icon="pi pi-user"
           [label]="t.t('collections.myParts.download')"
-          [model]="myPartsMenuItems"
+          [model]="myPartsMenuItems()"
           size="small"
           (onClick)="downloadMyParts(false, 'ZIP')"
         />

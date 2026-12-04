@@ -13,7 +13,6 @@ import de.halbmann.sam.assistant.controller.ProgrammeTextDraftService;
 import de.halbmann.sam.assistant.controller.TokenUsages;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
-import de.halbmann.sam.security.CurrentUserService;
 import de.halbmann.sam.security.Roles;
 import io.quarkus.security.Authenticated;
 import jakarta.annotation.security.RolesAllowed;
@@ -39,9 +38,6 @@ public class CollectionItemsResourceImpl implements CollectionItemsResource {
     SheetCollectionService service;
 
     @Inject
-    CurrentUserService currentUserService;
-
-    @Inject
     ProgrammeTextDraftService programmeTextDraftService;
 
     @Inject
@@ -51,7 +47,7 @@ public class CollectionItemsResourceImpl implements CollectionItemsResource {
     public PaginatedResponse<CollectionItem> listAll(
             final PaginationRequest paginationRequest, final boolean myPartsOnly) {
         service.requireVisible(collectionId);
-        return service.listItems(collectionId, paginationRequest, myPartsOnly, currentUserService.getUserId());
+        return service.listItems(collectionId, paginationRequest, myPartsOnly);
     }
 
     @Override

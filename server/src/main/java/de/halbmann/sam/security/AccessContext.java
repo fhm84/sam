@@ -6,6 +6,7 @@ import de.halbmann.sam.business.members.boundary.MemberRepository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -36,6 +37,8 @@ public class AccessContext {
     private List<Seat> seats;
 
     private Boolean fullArchiveAccess;
+
+    private Set<String> ownInstrumentIds;
 
     private Set<String> standInInstrumentIds;
 
@@ -119,6 +122,26 @@ public class AccessContext {
     }
 
     /**
+     * The instruments the caller plays, for highlighting and "my parts": those of their active
+     * seats, and for a seat without an instrument its voice's {@code PRIMARY} options (decided
+     * 2026-12-04). Substitute and guest seats always have an instrument.
+     */
+    public Set<String> ownInstrumentIds() {
+        if (ownInstrumentIds == null) {
+            String userId = userId();
+            boolean seatWithoutInstrument = seats().stream().anyMatch(seat -> seat.instrumentId() == null);
+            if (userId == null || !seatWithoutInstrument) {
+                ownInstrumentIds = seatInstrumentIds();
+            } else {
+                Set<String> own = new HashSet<>(seatInstrumentIds());
+                own.addAll(membershipRepository.primaryInstrumentIdsOfSeatsWithoutInstrument(userId, LocalDate.now()));
+                ownInstrumentIds = Set.copyOf(own);
+            }
+        }
+        return ownInstrumentIds;
+    }
+
+    /**
      * The instruments whose parts can stand in for the caller's own: the {@code ALTERNATE} and
      * {@code FALLBACK} options of their active seats' voices, without their own instruments
      * (decided 2026-12-03). Empty for substitutes and guests, who read only their own parts.
@@ -129,7 +152,7 @@ public class AccessContext {
             if (userId == null || !hasActiveSeat() || isOnlySubstitute()) {
                 standInInstrumentIds = Set.of();
             } else {
-                Set<String> own = seatInstrumentIds();
+                Set<String> own = ownInstrumentIds();
                 standInInstrumentIds = membershipRepository.standInInstrumentIdsOf(userId, LocalDate.now()).stream()
                         .filter(id -> !own.contains(id))
                         .collect(Collectors.toUnmodifiableSet());

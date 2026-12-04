@@ -26,10 +26,8 @@ import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
 import de.halbmann.sam.business.documents.controller.DownloadNames;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
-import de.halbmann.sam.business.ensembles.boundary.EnsembleMembershipRepository;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
 import de.halbmann.sam.business.instruments.controller.InstrumentMapper;
-import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
@@ -90,12 +88,6 @@ public class SheetCollectionService {
 
     @Inject
     AttachmentRepository attachmentRepository;
-
-    @Inject
-    MemberRepository memberRepository;
-
-    @Inject
-    EnsembleMembershipRepository membershipRepository;
 
     @Inject
     Event<ResourcesDeleted> resourcesDeleted;
@@ -323,39 +315,32 @@ public class SheetCollectionService {
     }
 
     public PaginatedResponse<CollectionItem> listItems(
-            final String collectionId,
-            final PaginationRequest pagination,
-            final boolean myPartsOnly,
-            final String userId) {
+            final String collectionId, final PaginationRequest pagination, final boolean myPartsOnly) {
         SheetCollectionEntity collection = repository
                 .findByIdOptional(UUID.fromString(collectionId))
                 .orElseThrow(() -> new EntityNotFoundException("SheetCollection", collectionId));
 
         List<CollectionItemEntity> source = collection.getItems();
-        Set<String> myInstrumentIds = myPartsOnly && userId != null ? resolveInstrumentIds(userId) : null;
 
+        // The caller's own and stand-in parts (active seats), shown per piece in the collection
+        // view; "my parts only" keeps the pieces with one of them, the same definition
         SheetReader reader = sheetAccessPolicy.reader();
-        Set<String> ownInstrumentIds = access.seatInstrumentIds();
+        Set<String> ownInstrumentIds = access.ownInstrumentIds();
         Set<String> standInInstrumentIds = access.standInInstrumentIds();
 
         List<CollectionItem> items = new ArrayList<>();
         for (int i = 0; i < source.size(); i++) {
             CollectionItemEntity entity = source.get(i);
-            boolean matchesFilter = myInstrumentIds == null
-                    || (entity instanceof SheetCollectionItemEntity sheetItem
-                            && sheetItem.getSheet() != null
-                            && sheetItem.getSheet().getInstrumentations().stream()
-                                    .anyMatch(inst -> inst.getInstrument() != null
-                                            && myInstrumentIds.contains(
-                                                    inst.getInstrument().getId())));
+            CollectionItem dto = collectionItemMapper.toDto(entity);
+            dto.setOrderNumber(i);
+            if (entity instanceof SheetCollectionItemEntity sheetItem && sheetItem.getSheet() != null) {
+                dto.setMyInstrumentations(partsFor(sheetItem, ownInstrumentIds, reader));
+                dto.setStandInInstrumentations(partsFor(sheetItem, standInInstrumentIds, reader));
+            }
+            boolean matchesFilter = !myPartsOnly
+                    || !dto.getMyInstrumentations().isEmpty()
+                    || !dto.getStandInInstrumentations().isEmpty();
             if (matchesFilter) {
-                CollectionItem dto = collectionItemMapper.toDto(entity);
-                dto.setOrderNumber(i);
-                if (entity instanceof SheetCollectionItemEntity sheetItem && sheetItem.getSheet() != null) {
-                    // The caller's own and stand-in parts, highlighted in the collection view
-                    dto.setMyInstrumentations(partsFor(sheetItem, ownInstrumentIds, reader));
-                    dto.setStandInInstrumentations(partsFor(sheetItem, standInInstrumentIds, reader));
-                }
                 items.add(dto);
             }
         }
@@ -381,16 +366,14 @@ public class SheetCollectionService {
                                 part.getInstrument().getName())
                         .thenComparing(part -> Objects.requireNonNullElse(part.getPartLabel(), "")))
                 .map(instrumentationMapper::toDto)
+                // Only the documents the caller reads, as on the sheet (no full score for substitutes)
+                .map(part -> {
+                    if (part.getAttachments() != null) {
+                        part.getAttachments().removeIf(document -> !reader.readsPartDocument(document.getType()));
+                    }
+                    return part;
+                })
                 .collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    private Set<String> resolveInstrumentIds(final String userId) {
-        return memberRepository
-                .findByUserId(userId)
-                .map(member -> sheetAccessPolicy
-                        .reader()
-                        .readablePartInstruments(membershipRepository.instrumentIdsOf(member)))
-                .orElse(Set.of());
     }
 
     public void addItem(final String collectionId, final CreateCollectionItem createCollectionItem) {
