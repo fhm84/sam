@@ -37,6 +37,8 @@ describe('Home (rendered per role)', () => {
             access: accessSignal,
             noMusic: signal(access !== null && !access.wholeArchive && !access.activeSeat),
             isConductor: signal(conductor),
+            managesCollections: signal(conductor || roles.some((role) => role === Roles.MUSIC_LIBRARIAN || role === Roles.ADMIN)),
+            showsArchive: signal(access?.wholeArchive ?? true),
             load: () => of(access),
           },
         },

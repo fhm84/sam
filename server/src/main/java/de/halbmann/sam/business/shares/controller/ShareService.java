@@ -396,10 +396,7 @@ public class ShareService {
 
     /** Whether the link covers the part: a link limited to instruments covers only theirs. */
     public static boolean covers(ShareEntity share, InstrumentationEntity instrumentation) {
-        return share.coversInstrument(
-                instrumentation.getInstrument() != null
-                        ? instrumentation.getInstrument().getId()
-                        : null);
+        return share.coversInstrument(instrumentation.instrumentId());
     }
 
     private PublicShareInstrumentationItem toInstrumentationItem(InstrumentationEntity instr) {

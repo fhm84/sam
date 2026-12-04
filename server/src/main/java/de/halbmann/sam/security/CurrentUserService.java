@@ -48,6 +48,11 @@ public class CurrentUserService {
     }
 
     /** Returns {@code true} if the current user holds the given realm role. */
+    /** The music librarian or the admin: they write the whole archive and see personal data. */
+    public boolean isLibrarianOrAdmin() {
+        return hasRole(Roles.MUSIC_LIBRARIAN) || hasRole(Roles.ADMIN);
+    }
+
     public boolean hasRole(String role) {
         return identity.hasRole(role);
     }

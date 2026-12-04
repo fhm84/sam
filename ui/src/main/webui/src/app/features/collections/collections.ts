@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { formatLocalDate } from '../../shared/utils/date.utils';
 import { Router } from '@angular/router';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Dialog } from '@openng/optimus-ui/dialog';
@@ -59,7 +60,7 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
   private readonly myAccess = inject(MyAccessService);
 
   /** Librarian and admin, and conductors (for their ensembles' collections). */
-  protected readonly canCreate = computed(() => this.auth.canWrite() || this.myAccess.isConductor());
+  protected readonly canCreate = this.myAccess.managesCollections;
 
   protected canEdit(collection: SheetCollection): boolean {
     return mayEditCollection(collection, this.auth.canWrite(), this.myAccess.conductorOf());
@@ -123,9 +124,5 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
     this.router.navigate(['/collections', collection.id]);
   }
 
-  protected formatDate(date?: Date): string {
-    if (!date) return '';
-    const d = new Date(date);
-    return d.toLocaleDateString();
-  }
+  protected readonly formatDate = formatLocalDate;
 }

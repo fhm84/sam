@@ -2,7 +2,6 @@ package de.halbmann.sam.business.sheets.controller;
 
 import de.halbmann.sam.api.entity.sheets.SheetMusic;
 import de.halbmann.sam.business.sheets.boundary.FavoriteRepository;
-import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.core.exception.EntityNotFoundException;
 import de.halbmann.sam.core.exception.ValidationException;
@@ -69,15 +68,8 @@ public class FavoriteService {
     /** The user's favourites the caller may read, by title, and how many more name sheets they can't. */
     public Own own(final String userId) {
         List<FavoriteRepository.FavoriteSheet> all = favoriteRepository.findWithTitles(userId);
-        SheetReader reader = sheetAccessPolicy.reader();
-        if (reader.wholeArchive()) {
-            return new Own(all, 0);
-        }
-        Set<UUID> readable = sheetRepository.readableIds(
-                all.stream().map(FavoriteRepository.FavoriteSheet::sheetId).toList(), reader);
-        List<FavoriteRepository.FavoriteSheet> listed = all.stream()
-                .filter(favorite -> readable.contains(favorite.sheetId()))
-                .toList();
+        List<FavoriteRepository.FavoriteSheet> listed = sheetRepository.readableOnly(
+                all, FavoriteRepository.FavoriteSheet::sheetId, sheetAccessPolicy.reader());
         return new Own(listed, all.size() - listed.size());
     }
 

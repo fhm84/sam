@@ -81,10 +81,7 @@ public class SheetsResourceImpl implements SheetsResource {
     @Override
     public SheetMusic load(final String sheetId) {
         sheetService.requireReadable(sheetId);
-        SheetMusic sheet = sheetService.getSheet(sheetId);
-        favoriteService.mark(List.of(sheet));
-        sheetAccessPolicy.limitParts(List.of(sheet));
-        return sheet;
+        return sheetService.getSheetForCaller(sheetId);
     }
 
     @Override

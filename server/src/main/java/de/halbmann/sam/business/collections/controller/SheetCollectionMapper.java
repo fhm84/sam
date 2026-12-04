@@ -12,6 +12,11 @@ public interface SheetCollectionMapper {
 
     SheetCollection toDto(SheetCollectionEntity entity);
 
+    /** The collection without its items, e.g. for a list of collections. */
+    @Named("withoutItems")
+    @Mapping(target = "items", ignore = true)
+    SheetCollection toDtoWithoutItems(SheetCollectionEntity entity);
+
     @AfterMapping
     default void assignOrderNumbers(@MappingTarget SheetCollection dto) {
         var items = dto.getItems();

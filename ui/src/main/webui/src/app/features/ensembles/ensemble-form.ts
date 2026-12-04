@@ -43,7 +43,7 @@ export class EnsembleForm extends BaseForm<Ensemble> {
     this.form.patchValue({
       name: e.name,
       description: e.description ?? '',
-      trialCollectionId: (e.trialCollectionId as unknown as string) ?? null,
+      trialCollectionId: e.trialCollectionId ?? null,
     });
     this.collectionsApi
       .find({ size: FETCH_ALL_SIZE })

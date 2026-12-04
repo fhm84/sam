@@ -17,6 +17,14 @@ export function fromLocalDateString(value: Date | string | null | undefined): Da
   return new Date(y, m - 1, d);
 }
 
+/**
+ * A `LocalDate` from the server for display, e.g. "31.3.2027" (in `locale`, else the browser's);
+ * empty for none. Not `new Date(value)`, which reads it as UTC midnight: the day before west of UTC.
+ */
+export function formatLocalDate(value: Date | string | null | undefined, locale?: string): string {
+  return fromLocalDateString(value)?.toLocaleDateString(locale) ?? '';
+}
+
 /** Today, as a `LocalDate` string. */
 export function todayLocalDateString(): string {
   return toLocalDateString(new Date());

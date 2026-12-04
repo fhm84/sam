@@ -13,7 +13,7 @@ import java.util.UUID;
  * Who reads collections, and so which of them they may see (ADR-0021):
  *
  * <ul>
- *   <li>{@code WHOLE_ENSEMBLE} (released) or unset: with released-only reading off, every login;
+ *   <li>{@code WHOLE_ENSEMBLE} (released): with released-only reading off, every login;
  *       with it on, the music librarian, everyone who reads the whole archive (conductors,
  *       members with full archive access), and active seats in the collection's ensemble while
  *       {@code today} is within the collection's visibility window (if it has one)
@@ -54,7 +54,7 @@ public record CollectionReader(
         }
         UUID ensemble = collection.getEnsembleId();
         CollectionVisibility visibility = collection.getVisibility();
-        if (visibility == null || visibility == CollectionVisibility.WHOLE_ENSEMBLE) {
+        if (visibility == CollectionVisibility.WHOLE_ENSEMBLE) {
             return !releasedOnly
                     || librarian
                     || wholeArchive
@@ -74,6 +74,32 @@ public record CollectionReader(
     }
 
     /**
+     * JPQL condition: the collection ({@code path} prefixes its fields, e.g. {@code "sc."} or
+     * {@code ""}) is released to one of {@code ensembleIds} and {@code today} is inside its
+     * visibility window. The one JPQL form of that rule: {@link #maySee} states it in Java,
+     * {@code SheetReader#sqlCondition} in native SQL. Its parameters, named {@code paramPrefix} +
+     * {@code Visibility} / {@code Ensembles} / {@code Day}, are added to {@code params}: callers
+     * whose conditions end up in one query use different prefixes.
+     */
+    public static String releasedWithin(
+            final String path,
+            final Set<UUID> ensembleIds,
+            final LocalDate today,
+            final Map<String, Object> params,
+            final String paramPrefix) {
+        String visibility = paramPrefix + "Visibility";
+        String ensembles = paramPrefix + "Ensembles";
+        String day = paramPrefix + "Day";
+        params.put(visibility, CollectionVisibility.WHOLE_ENSEMBLE);
+        params.put(ensembles, ensembleIds);
+        params.put(day, today);
+        return path + "visibility = :" + visibility
+                + " and " + path + "ensembleId in :" + ensembles
+                + " and (" + path + "visibleFrom is null or " + path + "visibleFrom <= :" + day + ")"
+                + " and (" + path + "visibleUntil is null or " + path + "visibleUntil >= :" + day + ")";
+    }
+
+    /**
      * JPQL condition limiting a query to the collections this reader may see, or {@code null} when
      * they see all. {@code path} prefixes the fields ({@code "sc."}, or {@code ""} in Panache
      * queries); the parameters it uses are added to {@code params}.
@@ -87,17 +113,11 @@ public record CollectionReader(
         String createdBy = path + "createdBy";
         List<String> visible = new ArrayList<>();
 
-        String released = "(" + visibility + " is null or " + visibility + " = :released)";
         if (!releasedOnly || librarian || wholeArchive) {
             params.put("released", CollectionVisibility.WHOLE_ENSEMBLE);
-            visible.add(released);
+            visible.add(visibility + " = :released");
         } else if (!ensembleIds.isEmpty()) {
-            params.put("released", CollectionVisibility.WHOLE_ENSEMBLE);
-            params.put("readerEnsembles", ensembleIds);
-            params.put("readerToday", today);
-            visible.add("(" + released + " and " + ensemble + " in :readerEnsembles"
-                    + " and (" + path + "visibleFrom is null or " + path + "visibleFrom <= :readerToday)"
-                    + " and (" + path + "visibleUntil is null or " + path + "visibleUntil >= :readerToday))");
+            visible.add("(" + releasedWithin(path, ensembleIds, today, params, "reader") + ")");
         }
 
         if (librarian || !conductorOf.isEmpty()) {

@@ -13,6 +13,6 @@ export function mayEditCollection(
   if (!collection) return false;
   if (canWrite) return true;
   if (conductorOf.size === 0) return false;
-  if (collection.ensembleId) return conductorOf.has(collection.ensembleId as unknown as string);
+  if (collection.ensembleId) return conductorOf.has(collection.ensembleId);
   return collection.visibility === 'PRIVATE';
 }

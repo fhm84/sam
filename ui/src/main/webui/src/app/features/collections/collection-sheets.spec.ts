@@ -342,15 +342,4 @@ describe('CollectionSheets', () => {
       expect(c().isTextExpanded('a')).toBe(false);
     });
   });
-
-  describe('new badge', () => {
-    it('marks pieces added within the last 14 days', () => {
-      const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-      const isNew = (addedAt?: string) => (component as any).isNew({ type: 'SHEET', addedAt });
-      expect(isNew(daysAgo(1))).toBe(true);
-      expect(isNew(daysAgo(13))).toBe(true);
-      expect(isNew(daysAgo(15))).toBe(false);
-      expect(isNew(undefined)).toBe(false);
-    });
-  });
 });

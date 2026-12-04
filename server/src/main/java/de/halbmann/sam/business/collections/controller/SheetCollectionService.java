@@ -48,7 +48,6 @@ import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.NoSuchAlgorithmException;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -120,7 +119,7 @@ public class SheetCollectionService {
                 releasedOnly && access.readsWholeArchive(),
                 releasedOnly ? access.ensembleIds() : Set.of(),
                 access.conductorOf(),
-                LocalDate.now());
+                access.today());
     }
 
     /**
@@ -359,20 +358,14 @@ public class SheetCollectionService {
             return new ArrayList<>();
         }
         return item.getSheet().getInstrumentations().stream()
-                .filter(part -> part.getInstrument() != null
-                        && instrumentIds.contains(part.getInstrument().getId()))
+                .filter(part -> instrumentIds.contains(part.instrumentId()))
                 .filter(reader::readsPart)
                 .sorted(Comparator.comparing((InstrumentationEntity part) ->
                                 part.getInstrument().getName())
                         .thenComparing(part -> Objects.requireNonNullElse(part.getPartLabel(), "")))
                 .map(instrumentationMapper::toDto)
                 // Only the documents the caller reads, as on the sheet (no full score for substitutes)
-                .map(part -> {
-                    if (part.getAttachments() != null) {
-                        part.getAttachments().removeIf(document -> !reader.readsPartDocument(document.getType()));
-                    }
-                    return part;
-                })
+                .map(reader::limit)
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 

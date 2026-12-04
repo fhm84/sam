@@ -123,7 +123,9 @@ class EnsembleTrialCollectionTest {
             given().get("/api/sheet-collections/" + ownCollection + "/items")
                     .then()
                     .statusCode(200)
-                    .body("data[0].addedAt", notNullValue());
+                    .body("data[0].addedAt", notNullValue())
+                    // Just added: new to the members, the server decides ("neu" badge)
+                    .body("data[0].recentlyAdded", equalTo(true));
         } finally {
             collectionService.delete(ownCollection);
             ownCollection = null;

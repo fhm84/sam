@@ -52,7 +52,7 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
   protected readonly ensembles = computed(() =>
     this.auth.canWrite()
       ? this.allEnsembles()
-      : this.allEnsembles().filter((e) => this.myAccess.conductorOf().has(e.id as unknown as string)),
+      : this.allEnsembles().filter((e) => this.myAccess.conductorOf().has(e.id!)),
   );
 
   @Input() collection: SheetCollection | null = null;

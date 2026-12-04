@@ -20,6 +20,6 @@ public class PersonalDataAccess {
             // Startup and background jobs return nothing to a user
             return true;
         }
-        return currentUserService.hasRole(Roles.MUSIC_LIBRARIAN) || currentUserService.hasRole(Roles.ADMIN);
+        return currentUserService.isLibrarianOrAdmin();
     }
 }

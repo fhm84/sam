@@ -84,7 +84,7 @@
         <td>
           @if (item.type === 'SHEET') {
             <a class="text-[var(--p-primary-color)] no-underline font-medium hover:underline" [routerLink]="['/sheets', item.sheetId]">{{ item.title }}</a>
-            @if (isNew(item)) {
+            @if (item.recentlyAdded) {
               <p-tag [value]="'collections.items.new' | translate" severity="info" styleClass="ml-1" data-testid="item-new" />
             }
             @if (item.subtitle) {

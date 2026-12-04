@@ -9,6 +9,7 @@ import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -59,6 +60,10 @@ public class EnsembleRepository implements PanacheRepositoryBase<EnsembleEntity,
     }
 
     /** The ensembles that use this collection for trying out pieces. */
+    public List<EnsembleEntity> findByIds(final Collection<UUID> ids) {
+        return ids.isEmpty() ? List.of() : list("id in ?1", ids);
+    }
+
     public List<EnsembleEntity> findByTrialCollection(final UUID collectionId) {
         return list("trialCollectionId", collectionId);
     }

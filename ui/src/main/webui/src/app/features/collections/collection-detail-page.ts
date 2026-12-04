@@ -1,5 +1,5 @@
 import { saveDownload } from '../../shared/utils/download.utils';
-import { fromLocalDateString } from '../../shared/utils/date.utils';
+import { formatLocalDate } from '../../shared/utils/date.utils';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -219,9 +219,7 @@ export class CollectionDetailPage implements OnInit {
     });
   }
 
-  protected formatDate(date?: Date): string {
-    return fromLocalDateString(date)?.toLocaleDateString() ?? '';
-  }
+  protected readonly formatDate = formatLocalDate;
 
   protected exportCollection(format: 'ZIP' | 'JSON' | 'CSV', includeTextAttachments = false): void {
     this.api.export(this.collectionId(), format, true, includeTextAttachments)

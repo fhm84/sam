@@ -6,6 +6,9 @@ import de.halbmann.sam.business.collections.entity.CollectionItemEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionItemEntity;
 import de.halbmann.sam.business.collections.entity.TextCollectionItemEntity;
 import de.halbmann.sam.business.documents.controller.AttachmentMapper;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import org.mapstruct.*;
 
 @Mapper(
@@ -13,6 +16,15 @@ import org.mapstruct.*;
         unmappedTargetPolicy = ReportingPolicy.ERROR,
         uses = {AttachmentMapper.class})
 public interface CollectionItemMapper {
+
+    /** Pieces added within this time are new to the members (ADR-0021). */
+    Duration RECENT = Duration.ofDays(14);
+
+    /** Whether an item created at {@code created} (UTC, as {@code AbstractBaseEntity} stores it) is new. */
+    static boolean isRecent(final LocalDateTime created) {
+        return created != null
+                && created.isAfter(LocalDateTime.now(ZoneOffset.UTC).minus(RECENT));
+    }
 
     default CollectionItem toDto(final CollectionItemEntity entity) {
         if (entity instanceof SheetCollectionItemEntity sheet) {
@@ -34,6 +46,7 @@ public interface CollectionItemMapper {
     @Mapping(target = "attachment", ignore = true)
     @Mapping(target = "orderNumber", ignore = true)
     @Mapping(target = "addedAt", source = "created")
+    @Mapping(target = "recentlyAdded", expression = "java(CollectionItemMapper.isRecent(entity.getCreated()))")
     @Mapping(target = "myInstrumentations", ignore = true)
     @Mapping(target = "standInInstrumentations", ignore = true)
     CollectionItem toSheetItemDto(SheetCollectionItemEntity entity);
@@ -47,6 +60,7 @@ public interface CollectionItemMapper {
     @Mapping(target = "duration", ignore = true)
     @Mapping(target = "orderNumber", ignore = true)
     @Mapping(target = "addedAt", source = "created")
+    @Mapping(target = "recentlyAdded", expression = "java(CollectionItemMapper.isRecent(entity.getCreated()))")
     @Mapping(target = "myInstrumentations", ignore = true)
     @Mapping(target = "standInInstrumentations", ignore = true)
     CollectionItem toTextItemDto(TextCollectionItemEntity entity);

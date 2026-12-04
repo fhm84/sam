@@ -34,6 +34,8 @@ public class AccessContext {
     @Inject
     MemberRepository memberRepository;
 
+    private LocalDate today;
+
     private List<Seat> seats;
 
     private Boolean fullArchiveAccess;
@@ -55,11 +57,19 @@ public class AccessContext {
         return currentUserService.getUserId();
     }
 
+    /** The day seats and visibility windows are checked against: one per request, also across midnight. */
+    public LocalDate today() {
+        if (today == null) {
+            today = LocalDate.now();
+        }
+        return today;
+    }
+
     /** The active seats of the member linked to the login; empty without a linked member. */
     public List<Seat> seats() {
         if (seats == null) {
             String userId = userId();
-            seats = userId == null ? List.of() : membershipRepository.activeSeatsOf(userId, LocalDate.now());
+            seats = userId == null ? List.of() : membershipRepository.activeSeatsOf(userId, today());
         }
         return seats;
     }
@@ -83,7 +93,7 @@ public class AccessContext {
 
     /** Writes everything: the music librarian and the admin. */
     public boolean writesEverything() {
-        return isAdmin() || isLibrarian();
+        return currentUserService.isLibrarianOrAdmin();
     }
 
     /** The librarian, the admin, or a conductor of this ensemble. */
@@ -92,7 +102,7 @@ public class AccessContext {
     }
 
     public boolean isConductor() {
-        return seats().stream().anyMatch(seat -> seat.role() == EnsembleRole.CONDUCTOR);
+        return !conductorOf().isEmpty();
     }
 
     /** A member with an active seat whom the librarian gave the whole archive. */
@@ -128,13 +138,12 @@ public class AccessContext {
      */
     public Set<String> ownInstrumentIds() {
         if (ownInstrumentIds == null) {
-            String userId = userId();
-            boolean seatWithoutInstrument = seats().stream().anyMatch(seat -> seat.instrumentId() == null);
-            if (userId == null || !seatWithoutInstrument) {
+            // No seats without a user, so no seat without an instrument either
+            if (seats().stream().noneMatch(seat -> seat.instrumentId() == null)) {
                 ownInstrumentIds = seatInstrumentIds();
             } else {
                 Set<String> own = new HashSet<>(seatInstrumentIds());
-                own.addAll(membershipRepository.primaryInstrumentIdsOfSeatsWithoutInstrument(userId, LocalDate.now()));
+                own.addAll(membershipRepository.primaryInstrumentIdsOfSeatsWithoutInstrument(userId(), today()));
                 ownInstrumentIds = Set.copyOf(own);
             }
         }
@@ -148,12 +157,11 @@ public class AccessContext {
      */
     public Set<String> standInInstrumentIds() {
         if (standInInstrumentIds == null) {
-            String userId = userId();
-            if (userId == null || !hasActiveSeat() || isOnlySubstitute()) {
+            if (!hasActiveSeat() || isOnlySubstitute()) {
                 standInInstrumentIds = Set.of();
             } else {
                 Set<String> own = ownInstrumentIds();
-                standInInstrumentIds = membershipRepository.standInInstrumentIdsOf(userId, LocalDate.now()).stream()
+                standInInstrumentIds = membershipRepository.standInInstrumentIdsOf(userId(), today()).stream()
                         .filter(id -> !own.contains(id))
                         .collect(Collectors.toUnmodifiableSet());
             }

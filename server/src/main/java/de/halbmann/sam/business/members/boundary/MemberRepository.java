@@ -1,5 +1,7 @@
 package de.halbmann.sam.business.members.boundary;
 
+import static de.halbmann.sam.business.shared.boundary.QueryConditions.and;
+
 import de.halbmann.sam.api.entity.members.MemberFilterRequest;
 import de.halbmann.sam.api.entity.members.MembershipStatus;
 import de.halbmann.sam.api.entity.shared.SortOrder;
@@ -59,7 +61,7 @@ public class MemberRepository implements PanacheRepositoryBase<MemberEntity, UUI
         final Map<String, Object> params = new HashMap<>();
         params.put("memberId", memberId);
         final String visible = reader.condition("", params);
-        return count("id = :memberId" + (visible == null ? "" : " and " + visible), params) > 0;
+        return count("id = :memberId" + and(visible), params) > 0;
     }
 
     private PaginatedEntities<MemberEntity> findPageWithoutNameSearch(
@@ -88,7 +90,7 @@ public class MemberRepository implements PanacheRepositoryBase<MemberEntity, UUI
         final String visible = reader.sqlCondition("m.id", readerParams);
         final String where = PersonRepository.nameMatches("p.name", "p.name_phonetic")
                 + (filter.getStatus() != null ? " AND m.membershipStatus = :status" : "")
-                + (visible == null ? "" : " AND " + visible);
+                + and(visible);
         final String from = " FROM members m JOIN persons p ON p.id = m.id WHERE " + where;
 
         final long total = ((Number) withSearchParameters(

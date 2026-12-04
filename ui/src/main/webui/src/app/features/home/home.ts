@@ -8,7 +8,7 @@ import { AREA_ROLES } from '../../core/auth/roles';
 import { MyAccessService } from '../../core/auth/my-access.service';
 import { MyCollection } from '../../model/datamodels';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
-import { fromLocalDateString } from '../../shared/utils/date.utils';
+import { formatLocalDate } from '../../shared/utils/date.utils';
 
 type Area = keyof typeof AREA_ROLES;
 
@@ -34,10 +34,10 @@ export class Home {
   protected readonly hasSeat = computed(() => !!this.myAccess.access()?.activeSeat);
 
   /** The archive browser, for those who read the whole archive (shown until access is known). */
-  protected readonly showArchive = computed(() => this.myAccess.access()?.wholeArchive ?? true);
+  protected readonly showArchive = this.myAccess.showsArchive;
 
   /** Share links are created by the librarian, the admin and conductors: only they get "Freigaben". */
-  protected readonly canShare = computed(() => this.auth.canWrite() || this.myAccess.isConductor());
+  protected readonly canShare = this.myAccess.managesCollections;
 
   private readonly myCollections = signal<MyCollection[] | null>(null);
   protected readonly collectionsLoaded = computed(() => this.myCollections() !== null);
@@ -60,9 +60,7 @@ export class Home {
     return this.auth.hasAnyRole(AREA_ROLES[area]);
   }
 
-  protected formatDate(date?: Date): string {
-    return fromLocalDateString(date)?.toLocaleDateString() ?? '';
-  }
+  protected readonly formatDate = formatLocalDate;
 
   protected readonly showAdminLinks = computed(() =>
     (['ensembles', 'instruments', 'configuration', 'eventLogs'] as const).some((area) => this.mayOpen(area)),
