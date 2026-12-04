@@ -39,7 +39,7 @@
         <dependency-check-maven.version>13.0.0</dependency-check-maven.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
 
-        <quarkus.platform.version>3.40.1.2</quarkus.platform.version>
+        <quarkus.platform.version>4.0.1</quarkus.platform.version>
         <lombok.version>1.18.48</lombok.version>
         <org.mapstruct.version>1.6.3</org.mapstruct.version>
 
