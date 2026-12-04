@@ -16,7 +16,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 /** Lists keep their sort when filtered, and paging never repeats or skips rows with equal names. */
@@ -51,8 +50,18 @@ class ListSortingTest {
 
     @Test
     void personPages_coverEveryPersonOnceWhenNamesRepeat() throws Exception {
-        String name = "Paging Twin " + UUID.randomUUID();
+        // Letters only, and deleted afterwards: the name searches of other tests see them otherwise
+        // (a random UUID's digits can match a fuzzy search)
+        String name = "Paging Twin Quokka";
         Set<String> created = new HashSet<>();
+        try {
+            walkPages(name, created);
+        } finally {
+            created.forEach(id -> given().delete("/api/persons/" + id));
+        }
+    }
+
+    private static void walkPages(final String name, final Set<String> created) throws Exception {
         try (Jsonb jsonb = JsonbBuilder.newBuilder().build()) {
             for (int i = 0; i < 6; i++) {
                 Person person = new Person();
