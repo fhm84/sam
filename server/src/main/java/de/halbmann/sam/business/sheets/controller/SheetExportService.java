@@ -22,9 +22,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -54,7 +56,7 @@ public class SheetExportService {
 
     public ExportResult exportSheet(String sheetId, ExportFormat format) {
         SheetMusic sheet = sheet(sheetId);
-        String safeName = sanitizeFilename(sheet.getTitle());
+        String safeName = FilenameUtils.safeName(sheet.getTitle(), "sheet");
 
         if (format == ExportFormat.JSON) {
             String json = jsonb.toJson(sheet);
@@ -80,11 +82,18 @@ public class SheetExportService {
             String collectionId, ExportFormat format, boolean includeTextItems, boolean includeTextAttachments) {
         SheetCollection collection = collectionService.load(collectionId);
         // A collection the caller sees can hold sheets they don't read (a private draft with
-        // unreleased sheets): those stay out of the export
+        // unreleased sheets): those stay out of the export. All sheets in one go, not one by one.
+        Map<UUID, SheetMusic> sheets = sheetService
+                .getReadableSheetsForCaller(collection.getItems().stream()
+                        .filter(item -> item.getType() == CollectionItemType.SHEET)
+                        .map(CollectionItem::getSheetId)
+                        .toList())
+                .stream()
+                .collect(Collectors.toMap(SheetMusic::getId, sheet -> sheet));
         collection.setItems(collection.getItems().stream()
-                .filter(item -> item.getType() != CollectionItemType.SHEET || sheetService.mayRead(item.getSheetId()))
+                .filter(item -> item.getType() != CollectionItemType.SHEET || sheets.containsKey(item.getSheetId()))
                 .toList());
-        String safeName = sanitizeFilename(collection.getName());
+        String safeName = FilenameUtils.safeName(collection.getName(), "collection");
 
         if (format == ExportFormat.JSON) {
             SheetCollection exported = includeTextItems ? collection : withoutTextItems(collection);
@@ -94,11 +103,10 @@ public class SheetExportService {
         }
 
         if (format == ExportFormat.CSV) {
-            List<SheetMusic> sheets = collection.getItems().stream()
+            String csv = buildCsv(collection.getItems().stream()
                     .filter(i -> i.getType() == CollectionItemType.SHEET)
-                    .map(cs -> sheet(cs.getSheetId().toString()))
-                    .toList();
-            String csv = buildCsv(sheets);
+                    .map(cs -> sheets.get(cs.getSheetId()))
+                    .toList());
             return new ExportResult(
                     out -> out.write(csv.getBytes(StandardCharsets.UTF_8)),
                     safeName + ".csv",
@@ -107,7 +115,8 @@ public class SheetExportService {
 
         List<TextItemAttachment> textAttachments =
                 includeTextAttachments ? collectionService.getTextItemAttachments(collectionId) : List.of();
-        return new ExportResult(buildCollectionZip(collection, textAttachments), safeName + ".zip", "application/zip");
+        return new ExportResult(
+                buildCollectionZip(collection, sheets, textAttachments), safeName + ".zip", "application/zip");
     }
 
     private static SheetCollection withoutTextItems(SheetCollection collection) {
@@ -136,7 +145,8 @@ public class SheetExportService {
         };
     }
 
-    private StreamWriter buildCollectionZip(SheetCollection collection, List<TextItemAttachment> textAttachments) {
+    private StreamWriter buildCollectionZip(
+            SheetCollection collection, Map<UUID, SheetMusic> sheets, List<TextItemAttachment> textAttachments) {
         record SheetExport(String folder, String metadataJson, List<AttachmentEntity> attachments) {}
 
         String collectionJson = jsonb.toJson(collection);
@@ -146,12 +156,12 @@ public class SheetExportService {
             if (cs.getType() != CollectionItemType.SHEET) {
                 continue;
             }
-            SheetMusic sheet = sheet(cs.getSheetId().toString());
+            SheetMusic sheet = sheets.get(cs.getSheetId());
             String identifier =
                     cs.getIdentifier() != null && !cs.getIdentifier().isBlank()
                             ? cs.getIdentifier()
                             : String.format("%02d", index);
-            String folder = sanitizeFilename(identifier + " - " + sheet.getTitle());
+            String folder = FilenameUtils.safeName(identifier + " - " + sheet.getTitle(), identifier);
             List<AttachmentEntity> attachments =
                     collectSheetAttachments(cs.getSheetId().toString());
             exports.add(new SheetExport(folder, jsonb.toJson(sheet), attachments));
@@ -179,7 +189,8 @@ public class SheetExportService {
                         if (ta.attachment().getDocument() == null) {
                             continue;
                         }
-                        String prefix = ta.identifier().isBlank() ? "" : sanitizeFilename(ta.identifier()) + " - ";
+                        String prefix =
+                                ta.identifier().isBlank() ? "" : FilenameUtils.safeName(ta.identifier(), "_") + " - ";
                         String entryName = "Programmnotizen/"
                                 + FilenameUtils.uniqueZipName(
                                         prefix + ta.attachment().getDisplayName(), usedNames);
@@ -283,9 +294,5 @@ public class SheetExportService {
             return "\"" + cell.replace("\"", "\"\"") + "\"";
         }
         return cell;
-    }
-
-    private static String sanitizeFilename(String name) {
-        return FilenameUtils.sanitizeFilename(name);
     }
 }

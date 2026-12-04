@@ -12,7 +12,6 @@ import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import dev.langchain4j.service.Result;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -47,8 +46,7 @@ class SetlistAssistantServiceTest {
     @Test
     @SuppressWarnings("unchecked")
     void dropsSuggestionsTheToolNeverServed() {
-        when(collectionRepository.findByIdOptional(UUID.fromString(collectionId)))
-                .thenReturn(Optional.of(new SheetCollectionEntity()));
+        when(collectionRepository.require(collectionId)).thenReturn(new SheetCollectionEntity());
 
         UUID servedId = UUID.randomUUID();
         UUID hallucinatedId = UUID.randomUUID();
@@ -75,8 +73,7 @@ class SetlistAssistantServiceTest {
     @Test
     @SuppressWarnings("unchecked")
     void keepsAllSuggestions_whenEveryIdWasServed() {
-        when(collectionRepository.findByIdOptional(UUID.fromString(collectionId)))
-                .thenReturn(Optional.of(new SheetCollectionEntity()));
+        when(collectionRepository.require(collectionId)).thenReturn(new SheetCollectionEntity());
 
         UUID first = UUID.randomUUID();
         UUID second = UUID.randomUUID();

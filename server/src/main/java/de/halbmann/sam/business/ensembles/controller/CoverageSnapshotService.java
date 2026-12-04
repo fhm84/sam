@@ -11,7 +11,6 @@ import de.halbmann.sam.business.ensembles.entity.CoverageSnapshotEntity;
 import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.json.bind.Jsonb;
@@ -43,22 +42,20 @@ public class CoverageSnapshotService {
     Jsonb jsonb;
 
     public EnsembleCoverageStatus compute(final String ensembleId) {
-        final EnsembleEntity ensemble = ensembleRepository
-                .findByIdOptional(UUID.fromString(ensembleId))
-                .orElseThrow(() -> new EntityNotFoundException("Ensemble", ensembleId));
+        final EnsembleEntity ensemble = ensembleRepository.require(ensembleId);
 
-        log.atInfo().log(() -> "compute coverage snapshot for " + ensemble.getName());
-
+        // Every sheet: coverage answers "can the ensemble play it" for the whole archive
         final List<SheetMusicEntity> sheets = sheetRepository.listAll();
 
         for (SheetMusicEntity sheet : sheets) {
-            log.atInfo().log(
+            log.atDebug().log(
                     () -> "compute coverage for ensemble " + ensemble.getName() + ", sheet " + sheet.getTitle());
             CoverageResult result = coverageEvaluationService.evaluate(sheet, ensemble);
             String detailsJson = serializeDetails(result.getDetails());
             coverageSnapshotRepository.upsert(ensemble, sheet, result, detailsJson);
         }
 
+        log.atInfo().log(() -> "computed coverage of " + sheets.size() + " sheets for " + ensemble.getName());
         EnsembleCoverageStatus status = new EnsembleCoverageStatus();
         status.setSheetCount(sheets.size());
         status.setComputedAt(Instant.now());

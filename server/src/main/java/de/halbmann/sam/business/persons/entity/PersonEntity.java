@@ -4,6 +4,7 @@ import de.halbmann.sam.business.shared.entity.AbstractEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.envers.Audited;
 
 /**
@@ -15,6 +16,7 @@ import org.hibernate.envers.Audited;
 @Entity
 @Audited
 @Cacheable
+@BatchSize(size = 50)
 @Table(name = "persons")
 public class PersonEntity extends AbstractEntity {
 

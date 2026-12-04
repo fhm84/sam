@@ -7,7 +7,6 @@ import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
 import de.halbmann.sam.core.entity.PaginatedEntities;
 import de.halbmann.sam.core.exception.ConflictException;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
 import de.halbmann.sam.core.exception.StorageException;
 import de.halbmann.sam.core.storage.malware.VirusScanner;
 import de.halbmann.sam.core.storage.upload.UploadContext;
@@ -97,9 +96,7 @@ public class DocumentStore {
     }
 
     public DocumentDownload load(UUID documentId) {
-        DocumentEntity doc = documentRepository
-                .findByIdOptional(documentId)
-                .orElseThrow(() -> new EntityNotFoundException("Document", documentId));
+        DocumentEntity doc = documentRepository.require(documentId);
 
         if (!filesystem.exists(doc.getPath())) {
             throw new StorageException("Physical file missing: " + doc.getPath());
@@ -131,9 +128,7 @@ public class DocumentStore {
     }
 
     public void deleteIfUnlinked(UUID documentId) {
-        DocumentEntity doc = documentRepository
-                .findByIdOptional(documentId)
-                .orElseThrow(() -> new EntityNotFoundException("Document", documentId));
+        DocumentEntity doc = documentRepository.require(documentId);
 
         if (doc.getRefCount() > 0) {
             throw new ConflictException("Document is still linked to " + doc.getRefCount() + " attachment(s)");

@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -80,7 +81,7 @@ public class SetlistCandidateTool {
                 "id=%s, title=%s, composer=%s, genre=%s, difficulty=%s, durationMinutes=%s, coverage=%s",
                 s.getId(),
                 s.getTitle(),
-                s.getComposer() != null ? s.getComposer().getName() : "unknown",
+                Objects.requireNonNullElse(s.composerName(), "unknown"),
                 s.getGenre() != null ? s.getGenre() : "unknown",
                 s.getDifficultyLevel() != null ? s.getDifficultyLevel() : "unknown",
                 s.getDuration() != null ? s.getDuration().toMinutes() : "unknown",

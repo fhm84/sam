@@ -1,6 +1,5 @@
 package de.halbmann.sam.api.impl.exception;
 
-import de.halbmann.sam.core.entity.ErrorResponse;
 import jakarta.json.bind.JsonbException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -21,16 +20,10 @@ public class JsonbExceptionMapper implements ExceptionMapper<JsonbException> {
     @Override
     public Response toResponse(JsonbException exception) {
         if (isReadingRequestBody(exception)) {
-            ErrorResponse error = new ErrorResponse(
-                    Response.Status.BAD_REQUEST.getStatusCode(),
-                    "Bad Request",
-                    "Malformed request body: " + exception.getMessage());
-            return Response.status(Response.Status.BAD_REQUEST).entity(error).build();
+            return ErrorResponses.of(Response.Status.BAD_REQUEST, "Malformed request body: " + exception.getMessage());
         }
         log.atError().setCause(exception).log("Unhandled JsonbException");
-        ErrorResponse error =
-                new ErrorResponse(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), "Internal Server Error", null);
-        return Response.serverError().entity(error).build();
+        return ErrorResponses.of(Response.Status.INTERNAL_SERVER_ERROR, null);
     }
 
     static boolean isReadingRequestBody(Throwable exception) {

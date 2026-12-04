@@ -67,11 +67,7 @@ public class EventLogService {
     }
 
     private PaginatedResponse<EventLogEntry> toResponse(EventLogRepository.PagedResult result, int page) {
-        PaginatedResponse<EventLogEntry> response = new PaginatedResponse<>();
-        response.setData(result.data().stream().map(eventLogMapper::toDto).toList());
-        response.setPage(page);
-        response.setSize(response.getData().size());
-        response.setTotalCount(result.totalCount());
-        return response;
+        return PaginatedResponse.of(
+                result.data().stream().map(eventLogMapper::toDto).toList(), page, result.totalCount());
     }
 }

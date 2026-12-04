@@ -7,11 +7,12 @@ import de.halbmann.sam.api.entity.members.MembershipStatus;
 import de.halbmann.sam.api.entity.shared.SortOrder;
 import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.business.persons.boundary.PersonRepository;
+import de.halbmann.sam.business.shared.boundary.Paging;
+import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import de.halbmann.sam.core.controller.LikePatterns;
 import de.halbmann.sam.core.controller.SortFieldValidator;
 import de.halbmann.sam.core.entity.PaginatedEntities;
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.Query;
@@ -20,14 +21,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @ApplicationScoped
-public class MemberRepository implements PanacheRepositoryBase<MemberEntity, UUID> {
+public class MemberRepository implements UuidRepository<MemberEntity> {
+    @Override
+    public String entityName() {
+        return "Member";
+    }
 
     /** Members are sorted by the person's name only. */
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("name");
@@ -66,7 +69,9 @@ public class MemberRepository implements PanacheRepositoryBase<MemberEntity, UUI
 
     private PaginatedEntities<MemberEntity> findPageWithoutNameSearch(
             final MemberFilterRequest filter, final boolean descending, final MemberReader reader) {
-        final Sort sort = descending ? Sort.descending("person.name") : Sort.ascending("person.name");
+        final Sort.Direction direction = descending ? Sort.Direction.Descending : Sort.Direction.Ascending;
+        // id as the tiebreaker, as in the name search: members may share a name
+        final Sort sort = Sort.by("person.name", direction).and("id", direction);
         final List<String> where = new ArrayList<>();
         final Map<String, Object> params = new HashMap<>();
         if (filter.getStatus() != null) {
@@ -79,8 +84,7 @@ public class MemberRepository implements PanacheRepositoryBase<MemberEntity, UUI
         }
         final PanacheQuery<MemberEntity> query =
                 where.isEmpty() ? findAll(sort) : find(String.join(" and ", where), sort, params);
-        return new PaginatedEntities<>(
-                query.page(filter.getPage(), filter.getSize()).list(), query.count());
+        return Paging.page(query, filter);
     }
 
     @SuppressWarnings("unchecked")
@@ -106,13 +110,7 @@ public class MemberRepository implements PanacheRepositoryBase<MemberEntity, UUI
                 .setParameter("limit", filter.getSize())
                 .setParameter("offset", (long) filter.getPage() * filter.getSize())
                 .getResultList();
-        if (ids.isEmpty()) {
-            return new PaginatedEntities<>(List.of(), total);
-        }
-        final Map<UUID, MemberEntity> byId =
-                find("id IN :ids", Map.of("ids", ids)).stream().collect(Collectors.toMap(MemberEntity::getId, e -> e));
-        return new PaginatedEntities<>(
-                ids.stream().map(byId::get).filter(Objects::nonNull).toList(), total);
+        return new PaginatedEntities<>(findInOrder(ids, MemberEntity::getId), total);
     }
 
     private static Query withSearchParameters(

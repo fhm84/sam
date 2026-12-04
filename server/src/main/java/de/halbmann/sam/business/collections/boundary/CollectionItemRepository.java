@@ -1,13 +1,17 @@
 package de.halbmann.sam.business.collections.boundary;
 
 import de.halbmann.sam.business.collections.entity.CollectionItemEntity;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class CollectionItemRepository implements PanacheRepositoryBase<CollectionItemEntity, UUID> {
+public class CollectionItemRepository implements UuidRepository<CollectionItemEntity> {
+    @Override
+    public String entityName() {
+        return "CollectionItem";
+    }
 
     /** The item, if it belongs to this collection. */
     public Optional<CollectionItemEntity> findInCollection(UUID collectionId, UUID itemId) {

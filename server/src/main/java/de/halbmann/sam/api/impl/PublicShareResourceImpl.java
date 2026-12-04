@@ -5,10 +5,8 @@ import de.halbmann.sam.api.entity.documents.AttachmentType;
 import de.halbmann.sam.api.entity.documents.DocumentDownload;
 import de.halbmann.sam.api.entity.shares.PublicShareInfo;
 import de.halbmann.sam.api.entity.shares.ShareType;
-import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
+import de.halbmann.sam.api.entity.sheets.DownloadFormat;
 import de.halbmann.sam.business.collections.controller.CollectionTocService;
-import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
-import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentBundleService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
@@ -18,10 +16,7 @@ import de.halbmann.sam.business.documents.controller.StreamWriter;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.shares.controller.ShareService;
 import de.halbmann.sam.business.shares.entity.ShareEntity;
-import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
-import de.halbmann.sam.business.sheets.boundary.SheetRepository;
-import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
-import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
+import de.halbmann.sam.business.sheets.controller.ExportResult;
 import jakarta.annotation.security.PermitAll;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -29,10 +24,6 @@ import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.StreamingOutput;
-import java.io.InputStream;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -59,19 +50,7 @@ public class PublicShareResourceImpl implements PublicShareResource {
     CollectionTocService collectionTocService;
 
     @Inject
-    SheetCollectionRepository sheetCollectionRepository;
-
-    @Inject
-    InstrumentationRepository instrumentationRepository;
-
-    @Inject
-    SheetRepository sheetRepository;
-
-    @Inject
     DownloadNames downloadNames;
-
-    @Inject
-    AttachmentRepository attachmentRepository;
 
     @Context
     HttpHeaders headers;
@@ -113,11 +92,7 @@ public class PublicShareResourceImpl implements PublicShareResource {
         shareService.logAccess(share.getId(), "collection", share.getResourceId());
 
         byte[] pdf = collectionTocService.generateToc(share.getResourceId().toString(), true);
-        return Response.ok(pdf)
-                .type("application/pdf")
-                .header("Content-Disposition", "attachment; filename*=utf-8''collection-toc.pdf")
-                .header("Cache-Control", "no-store")
-                .build();
+        return Downloads.attachment(new ExportResult(out -> out.write(pdf), "collection-toc.pdf", "application/pdf"));
     }
 
     @Override
@@ -152,22 +127,8 @@ public class PublicShareResourceImpl implements PublicShareResource {
         if (dl == null) {
             return Response.noContent().build();
         }
-        String name = attachmentRepository
-                .findByIdOptional(attachmentId)
-                .map(a -> downloadNames.forAttachment(a, locale()))
-                .orElse(dl.filename());
-        String encodedFilename = URLEncoder.encode(name, StandardCharsets.UTF_8).replace("+", "%20");
-        final StreamingOutput streamingOutput = output -> {
-            try (InputStream in = dl.stream()) {
-                in.transferTo(output);
-            }
-        };
-        return Response.ok(streamingOutput)
-                .type(dl.mimeType())
-                .header("Content-Length", dl.size())
-                .header("Content-Disposition", "attachment; filename*=utf-8''" + encodedFilename)
-                .header("Cache-Control", "no-store")
-                .build();
+        return Downloads.attachment(
+                dl, downloadNames.forAttachmentId(attachmentId.toString(), dl.filename(), locale()));
     }
 
     private Response buildSheetAllResponse(UUID sheetId, AttachmentType type) {
@@ -176,16 +137,10 @@ public class PublicShareResourceImpl implements PublicShareResource {
         if (attachments.isEmpty()) {
             return Response.noContent().build();
         }
-        SheetMusicEntity sheet = sheetRepository.findById(sheetId);
-        String title = sheet != null ? sheet.getTitle() : "sheet";
-        String encodedFilename =
-                URLEncoder.encode(title + ".zip", StandardCharsets.UTF_8).replace("+", "%20");
         StreamWriter zip = documentBundleService.buildZipForSheetInstrumentations(sheetId.toString(), type, locale());
-        return Response.ok((StreamingOutput) zip::write)
-                .type("application/zip")
-                .header("Content-Disposition", "attachment; filename*=utf-8''" + encodedFilename)
-                .header("Cache-Control", "no-store")
-                .build();
+        // Named as when logged in: the title and the type
+        return Downloads.attachment(new ExportResult(
+                zip, downloadNames.forSheetBundle(sheetId, type, locale()) + ".zip", "application/zip"));
     }
 
     private Response buildCollectionAllResponse(ShareEntity share, AttachmentType type) {
@@ -195,15 +150,8 @@ public class PublicShareResourceImpl implements PublicShareResource {
         if (zip == null) {
             return Response.noContent().build();
         }
-        SheetCollectionEntity collection = sheetCollectionRepository.findById(collectionId);
-        String name = collection != null ? collection.getName() : "collection";
-        String encodedFilename =
-                URLEncoder.encode(name + ".zip", StandardCharsets.UTF_8).replace("+", "%20");
-        return Response.ok((StreamingOutput) zip::write)
-                .type("application/zip")
-                .header("Content-Disposition", "attachment; filename*=utf-8''" + encodedFilename)
-                .header("Cache-Control", "no-store")
-                .build();
+        return Downloads.attachment(
+                new ExportResult(zip, downloadNames.forCollectionBundle(collectionId) + ".zip", "application/zip"));
     }
 
     private Response buildInstrumentationResponse(UUID instrumentationId) {
@@ -212,42 +160,15 @@ public class PublicShareResourceImpl implements PublicShareResource {
         if (entries.isEmpty()) {
             return Response.noContent().build();
         }
-
         if (entries.size() == 1) {
             AttachmentEntity only = entries.get(0).attachment();
             DocumentDownload dl = documentStore.loadAttachment(only.getId().toString());
             if (dl == null) {
                 return Response.noContent().build();
             }
-            String encodedFilename = URLEncoder.encode(
-                            downloadNames.forAttachment(only, locale()), StandardCharsets.UTF_8)
-                    .replace("+", "%20");
-            final StreamingOutput streamingOutput = output -> {
-                try (InputStream in = dl.stream()) {
-                    in.transferTo(output);
-                }
-            };
-            return Response.ok(streamingOutput)
-                    .type(dl.mimeType())
-                    .header("Content-Length", dl.size())
-                    .header("Content-Disposition", "attachment; filename*=utf-8''" + encodedFilename)
-                    .header("Cache-Control", "no-store")
-                    .build();
+            return Downloads.attachment(dl, downloadNames.forAttachment(only, locale()));
         }
-
-        List<AttachmentEntity> attachments =
-                entries.stream().map(MergedPdfEntry::attachment).toList();
-        InstrumentationEntity instr = instrumentationRepository.findById(instrumentationId);
-        String baseName = instr != null && instr.getSheet() != null
-                ? downloadNames.forBundle(instr.getSheet(), instr, null, locale())
-                : "instrumentation";
-        StreamWriter zip = documentBundleService.buildZip(attachments, locale());
-        String encodedFilename =
-                URLEncoder.encode(baseName + ".zip", StandardCharsets.UTF_8).replace("+", "%20");
-        return Response.ok((StreamingOutput) zip::write)
-                .type("application/zip")
-                .header("Content-Disposition", "attachment; filename*=utf-8''" + encodedFilename)
-                .header("Cache-Control", "no-store")
-                .build();
+        return Downloads.attachment(documentBundleService.bundle(
+                entries, DownloadFormat.ZIP, downloadNames.forPartBundle(instrumentationId, locale()), locale()));
     }
 }

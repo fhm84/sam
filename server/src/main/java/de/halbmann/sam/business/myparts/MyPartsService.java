@@ -86,20 +86,10 @@ public class MyPartsService {
                 .toList();
         sheetService.forCaller(items);
 
-        PaginatedResponse<SheetWithMyParts> response = new PaginatedResponse<>();
-        response.setData(items);
-        response.setPage(filter.getPage());
-        response.setSize(items.size());
-        response.setTotalCount(result.totalCount());
-        return response;
+        return PaginatedResponse.of(items, filter.getPage(), result.totalCount());
     }
 
     private PaginatedResponse<SheetWithMyParts> emptyResponse(PaginationRequest filter) {
-        PaginatedResponse<SheetWithMyParts> response = new PaginatedResponse<>();
-        response.setData(List.of());
-        response.setPage(filter.getPage());
-        response.setSize(0);
-        response.setTotalCount(0);
-        return response;
+        return PaginatedResponse.of(List.of(), filter.getPage(), 0);
     }
 }

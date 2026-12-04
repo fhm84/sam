@@ -6,6 +6,7 @@ import dev.langchain4j.agent.tool.Tool;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @ApplicationScoped
@@ -28,9 +29,7 @@ public class SheetSearchTool {
         return results.stream()
                 .map(s -> String.format(
                         "id=%s, title=%s, composer=%s",
-                        s.getId(),
-                        s.getTitle(),
-                        s.getComposer() != null ? s.getComposer().getName() : "unknown"))
+                        s.getId(), s.getTitle(), Objects.requireNonNullElse(s.composerName(), "unknown")))
                 .collect(Collectors.joining("\n"));
     }
 }

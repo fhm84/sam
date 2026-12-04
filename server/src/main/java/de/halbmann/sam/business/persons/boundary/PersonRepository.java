@@ -2,24 +2,25 @@ package de.halbmann.sam.business.persons.boundary;
 
 import de.halbmann.sam.api.entity.persons.PersonMatch;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
-import de.halbmann.sam.api.entity.shared.SortOrder;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
+import de.halbmann.sam.business.shared.boundary.Paging;
+import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import de.halbmann.sam.core.controller.LikePatterns;
-import de.halbmann.sam.core.controller.SortFieldValidator;
 import de.halbmann.sam.core.entity.PaginatedEntities;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
-import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @ApplicationScoped
-public class PersonRepository implements PanacheRepositoryBase<PersonEntity, UUID> {
+public class PersonRepository implements UuidRepository<PersonEntity> {
+    @Override
+    public String entityName() {
+        return "Person";
+    }
 
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("name", "birthYear", "deathYear", "ipi");
 
@@ -95,15 +96,7 @@ public class PersonRepository implements PanacheRepositoryBase<PersonEntity, UUI
                 .getResultList();
 
         List<UUID> ids = rows.stream().map(r -> (UUID) r[0]).toList();
-        if (ids.isEmpty()) {
-            return new PaginatedEntities<>(List.of(), total);
-        }
-
-        Map<UUID, PersonEntity> byId =
-                find("id IN :ids", Map.of("ids", ids)).stream().collect(Collectors.toMap(PersonEntity::getId, e -> e));
-        List<PersonEntity> ordered =
-                ids.stream().map(byId::get).filter(Objects::nonNull).toList();
-        return new PaginatedEntities<>(ordered, total);
+        return new PaginatedEntities<>(findInOrder(ids, PersonEntity::getId), total);
     }
 
     /**
@@ -131,21 +124,6 @@ public class PersonRepository implements PanacheRepositoryBase<PersonEntity, UUI
     }
 
     public PaginatedEntities<PersonEntity> findPage(final PaginationRequest paginationRequest) {
-        final List<PersonEntity> persons = findAll(prepareSort(paginationRequest))
-                .page(paginationRequest.getPage(), paginationRequest.getSize())
-                .list();
-        return new PaginatedEntities<>(persons, count());
-    }
-
-    private Sort prepareSort(PaginationRequest paginationRequest) {
-        if (paginationRequest.getSortBy() != null) {
-            SortFieldValidator.validate(paginationRequest.getSortBy(), ALLOWED_SORT_FIELDS);
-            if (SortOrder.DESC == paginationRequest.getSortOrder()) {
-                return Sort.descending(paginationRequest.getSortBy());
-            } else {
-                return Sort.ascending(paginationRequest.getSortBy());
-            }
-        }
-        return Sort.ascending("name");
+        return Paging.page(findAll(Paging.sort(paginationRequest, ALLOWED_SORT_FIELDS, "name")), paginationRequest);
     }
 }

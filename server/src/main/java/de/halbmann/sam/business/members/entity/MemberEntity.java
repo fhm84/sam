@@ -30,8 +30,12 @@ public class MemberEntity extends AbstractBaseEntity {
     @Setter(AccessLevel.NONE)
     UUID id;
 
-    /** Read-only view of the shared primary key; set with {@link #setPerson(PersonEntity)}. */
-    @OneToOne(optional = false)
+    /**
+     * Read-only view of the shared primary key; set with {@link #setPerson(PersonEntity)}. Lazy: the
+     * login's member is looked up on every request, its name only now and then; lists load the
+     * persons in batches ({@code PersonEntity}'s {@code @BatchSize}).
+     */
+    @OneToOne(optional = false, fetch = FetchType.LAZY)
     @PrimaryKeyJoinColumn
     @NotAudited
     @Setter(AccessLevel.NONE)

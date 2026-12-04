@@ -17,7 +17,6 @@ import dev.langchain4j.model.output.TokenUsage;
 import dev.langchain4j.service.Result;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,8 +42,7 @@ class ProgrammeTextDraftServiceTest {
     void itemNotInCollection_throwsEntityNotFound() {
         SheetCollectionEntity collection = new SheetCollectionEntity();
         collection.setItems(new ArrayList<>());
-        when(collectionRepository.findByIdOptional(UUID.fromString(collectionId)))
-                .thenReturn(Optional.of(collection));
+        when(collectionRepository.require(collectionId)).thenReturn(collection);
 
         assertThrows(
                 EntityNotFoundException.class,
@@ -57,8 +55,7 @@ class ProgrammeTextDraftServiceTest {
         sheetItem.setId(UUID.randomUUID());
         SheetCollectionEntity collection = new SheetCollectionEntity();
         collection.setItems(new ArrayList<>(List.of(sheetItem)));
-        when(collectionRepository.findByIdOptional(UUID.fromString(collectionId)))
-                .thenReturn(Optional.of(collection));
+        when(collectionRepository.require(collectionId)).thenReturn(collection);
 
         assertThrows(
                 ValidationException.class,
@@ -71,8 +68,7 @@ class ProgrammeTextDraftServiceTest {
         textItem.setId(UUID.randomUUID());
         SheetCollectionEntity collection = new SheetCollectionEntity();
         collection.setItems(new ArrayList<>(List.of(textItem)));
-        when(collectionRepository.findByIdOptional(UUID.fromString(collectionId)))
-                .thenReturn(Optional.of(collection));
+        when(collectionRepository.require(collectionId)).thenReturn(collection);
 
         assertThrows(
                 ValidationException.class,
@@ -97,8 +93,7 @@ class ProgrammeTextDraftServiceTest {
 
         SheetCollectionEntity collection = new SheetCollectionEntity();
         collection.setItems(new ArrayList<>(List.of(previousItem, textItem, nextItem)));
-        when(collectionRepository.findByIdOptional(UUID.fromString(collectionId)))
-                .thenReturn(Optional.of(collection));
+        when(collectionRepository.require(collectionId)).thenReturn(collection);
 
         TokenUsage tokenUsage = new TokenUsage(10, 20);
         when(drafter.draft(contains("Next Piece"), eq("de")))
@@ -127,8 +122,7 @@ class ProgrammeTextDraftServiceTest {
         nextItem.setSheet(sheet("Some Piece"));
         SheetCollectionEntity collection = new SheetCollectionEntity();
         collection.setItems(new ArrayList<>(List.of(textItem, nextItem)));
-        when(collectionRepository.findByIdOptional(UUID.fromString(collectionId)))
-                .thenReturn(Optional.of(collection));
+        when(collectionRepository.require(collectionId)).thenReturn(collection);
         when(drafter.draft(anyString(), eq("en")))
                 .thenReturn(Result.<String>builder().content("Draft text").build());
 

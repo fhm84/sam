@@ -42,9 +42,13 @@ flowchart LR
 ## Inside the Server
 
 The `server` module is layered per domain area: `business/<area>/` (sheets, collections,
-documents, ensembles, instruments, members, persons, shares, eventlog, myparts) has `boundary/`
+documents, ensembles, instruments, members, persons, shares, eventlog) has `boundary/`
 for Panache repositories, `controller/` for services and MapStruct mappers, and `entity/`
-for the Hibernate entities. The REST layer and the cross-cutting packages sit around it:
+for the Hibernate entities. `business/myparts/` is a single service on top of the others, and
+`business/shared/` holds what every area uses: the `EntityRepository` / `UuidRepository`
+base interfaces (`require(id)` = find or 404, `findInOrder`, paging via `Paging`), the base
+entities, `FilenameUtils` and the delete events. The REST layer and the cross-cutting packages
+sit around it:
 
 ```mermaid
 flowchart TB
@@ -53,11 +57,12 @@ flowchart TB
         rest["api/impl<br/>*ResourceImpl, implements the api interfaces"]
         security["security<br/>roles, AccessContext, access policies"]
         services["business/*/controller<br/>services, MapStruct mappers"]
-        ai["classification · enrichment · assistant<br/>LangChain4j AI services"]
+        ai["classification · enrichment · assistant<br/>boundary = LangChain4j AI services"]
         repos["business/*/boundary<br/>Panache repositories, access readers"]
         entities["business/*/entity<br/>Hibernate entities, Envers"]
         rest --> security
         rest --> services
+        rest -. "never (ArchitectureTest)" .-> repos
         rest --> ai
         ai --> services
         services --> security
@@ -68,6 +73,16 @@ flowchart TB
     entities --> db[(PostgreSQL)]
     ai --> llm["LLM provider"]
 ```
+
+Next to these:
+
+| Package | Holds |
+|---------|-------|
+| `api/impl/exception` | the exception mappers (404, 400, 409, 502 …), all answering with `ErrorResponses` |
+| `branding` | `BrandingResource` (`/api/public/branding`, public): the band's name, colours and logo from config |
+| `OidcConfigResource` | `/api/oidc-config.json` (public), read by the UI at startup |
+| `storage` | picks the storage backend (`FileSystemWrapperResolver`), its readiness check, upload type policies |
+| `metrics` | token usage and request metrics of the LLM calls (a LangChain4j listener) |
 
 ## Related
 

@@ -34,7 +34,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -121,10 +120,7 @@ public class ShareService {
             if (id == null || id.isBlank()) {
                 throw new ValidationException("instrumentIds must not contain blank IDs");
             }
-            if (instrumentRepository.findByIdOptional(id).isEmpty()) {
-                throw new EntityNotFoundException("instrument", id);
-            }
-            instrumentIds.add(id);
+            instrumentIds.add(instrumentRepository.require(id).getId());
         }
         return instrumentIds;
     }
@@ -164,15 +160,10 @@ public class ShareService {
     }
 
     private void requireResourceExists(ShareType type, UUID id) {
-        boolean exists =
-                switch (type) {
-                    case INSTRUMENTATION ->
-                        instrumentationRepository.findByIdOptional(id).isPresent();
-                    case SHEET -> sheetRepository.findByIdOptional(id).isPresent();
-                    case COLLECTION -> collectionRepository.findByIdOptional(id).isPresent();
-                };
-        if (!exists) {
-            throw new EntityNotFoundException(type.name().toLowerCase(Locale.ROOT), id);
+        switch (type) {
+            case INSTRUMENTATION -> instrumentationRepository.require(id);
+            case SHEET -> sheetRepository.require(id);
+            case COLLECTION -> collectionRepository.require(id);
         }
     }
 
@@ -266,12 +257,7 @@ public class ShareService {
     }
 
     private static PaginatedResponse<ShareResponse> page(List<ShareResponse> items) {
-        PaginatedResponse<ShareResponse> response = new PaginatedResponse<>();
-        response.setData(items);
-        response.setPage(0);
-        response.setSize(items.size());
-        response.setTotalCount(items.size());
-        return response;
+        return PaginatedResponse.all(items);
     }
 
     private String resolveResourceLabel(ShareEntity entity) {
@@ -304,8 +290,7 @@ public class ShareService {
      */
     @Transactional
     public PublicShareInfo getPublicInfo(UUID token) {
-        ShareEntity share =
-                shareRepository.findByIdOptional(token).orElseThrow(() -> new EntityNotFoundException("share", token));
+        ShareEntity share = shareRepository.require(token);
 
         PublicShareInfo info = new PublicShareInfo();
         info.setTokenId(share.getId());
@@ -351,10 +336,7 @@ public class ShareService {
         }
         SheetMusicEntity sheet = instr.getSheet();
         info.setSheetTitle(sheet != null ? sheet.getTitle() : null);
-        info.setComposerName(
-                sheet != null && sheet.getComposer() != null
-                        ? sheet.getComposer().getName()
-                        : null);
+        info.setComposerName(sheet != null ? sheet.composerName() : null);
         info.setInstrumentName(instrumentLabel(instr));
         info.setPartLabel(instr.getPartLabel());
         info.setAttachments(attachmentLinkService.loadAttachmentsByInstrumentation(instrumentationId.toString()));
@@ -386,7 +368,7 @@ public class ShareService {
         item.setSheetId(sheet.getId());
         item.setTitle(sheet.getTitle());
         item.setSubtitle(sheet.getSubtitle());
-        item.setComposerName(sheet.getComposer() != null ? sheet.getComposer().getName() : null);
+        item.setComposerName(sheet.composerName());
         item.setInstrumentations(sheet.getInstrumentations().stream()
                 .filter(instr -> covers(share, instr))
                 .map(this::toInstrumentationItem)
@@ -415,12 +397,9 @@ public class ShareService {
             return;
         }
         info.setSheetTitle(sheet.getTitle());
-        info.setComposerName(sheet.getComposer() != null ? sheet.getComposer().getName() : null);
+        info.setComposerName(sheet.composerName());
         List<PublicShareInstrumentationItem> items = sheet.getInstrumentations().stream()
-                .sorted(Comparator.comparing(
-                                (InstrumentationEntity i) -> i.getInstrument().getName())
-                        .thenComparing(
-                                i -> Optional.ofNullable(i.getPartLabel()).orElse("")))
+                .sorted(InstrumentationEntity.ORDER)
                 .map(this::toInstrumentationItem)
                 .toList();
         info.setInstrumentations(items);
@@ -433,10 +412,7 @@ public class ShareService {
      */
     @Transactional
     public boolean isInstrumentationInSheet(UUID sheetId, UUID instrumentationId) {
-        SheetMusicEntity sheet = sheetRepository.findById(sheetId);
-        if (sheet == null) {
-            throw new EntityNotFoundException("sheet", sheetId);
-        }
+        SheetMusicEntity sheet = sheetRepository.require(sheetId);
         return sheet.getInstrumentations().stream().anyMatch(i -> i.getId().equals(instrumentationId));
     }
 
@@ -446,10 +422,7 @@ public class ShareService {
      */
     @Transactional
     public boolean isAttachmentOnSheet(UUID sheetId, UUID attachmentId) {
-        SheetMusicEntity sheet = sheetRepository.findById(sheetId);
-        if (sheet == null) {
-            throw new EntityNotFoundException("sheet", sheetId);
-        }
+        SheetMusicEntity sheet = sheetRepository.require(sheetId);
         return sheet.getAttachments() != null
                 && sheet.getAttachments().stream().anyMatch(a -> a.getId().equals(attachmentId));
     }
@@ -460,10 +433,7 @@ public class ShareService {
      */
     @Transactional
     public boolean isInstrumentationInCollection(ShareEntity share, UUID instrumentationId) {
-        SheetCollectionEntity collection = collectionRepository.findById(share.getResourceId());
-        if (collection == null) {
-            throw new EntityNotFoundException("collection", share.getResourceId());
-        }
+        SheetCollectionEntity collection = collectionRepository.require(share.getResourceId());
         return collection.getItems().stream()
                 .filter(SheetCollectionItemEntity.class::isInstance)
                 .map(SheetCollectionItemEntity.class::cast)

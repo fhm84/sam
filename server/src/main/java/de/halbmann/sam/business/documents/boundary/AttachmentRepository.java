@@ -1,9 +1,13 @@
 package de.halbmann.sam.business.documents.boundary;
 
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import jakarta.enterprise.context.ApplicationScoped;
-import java.util.UUID;
 
 @ApplicationScoped
-public class AttachmentRepository implements PanacheRepositoryBase<AttachmentEntity, UUID> {}
+public class AttachmentRepository implements UuidRepository<AttachmentEntity> {
+    @Override
+    public String entityName() {
+        return "Attachment";
+    }
+}

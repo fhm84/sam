@@ -9,7 +9,6 @@ import de.halbmann.sam.business.collections.controller.SheetCollectionService;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
 import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.core.entity.PaginatedEntities;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
 import de.halbmann.sam.core.exception.ValidationException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -46,18 +45,14 @@ public class EnsembleService {
         PaginatedEntities<EnsembleEntity> result =
                 ensembleRepository.findEnsembleEntities(paginationRequest, parameters);
 
-        PaginatedResponse<Ensemble> response = new PaginatedResponse<>();
-        response.setData(result.data().stream().map(ensembleMapper::toDto).toList());
-        response.setPage(paginationRequest.getPage());
-        response.setSize(response.getData().size());
-        response.setTotalCount(result.totalCount());
-        return response;
+        return PaginatedResponse.of(
+                result.data().stream().map(ensembleMapper::toDto).toList(),
+                paginationRequest.getPage(),
+                result.totalCount());
     }
 
     public Ensemble getEnsemble(final String ensembleId) {
-        EnsembleEntity entity = ensembleRepository
-                .findByIdOptional(UUID.fromString(ensembleId))
-                .orElseThrow(() -> new EntityNotFoundException("Ensemble", ensembleId));
+        EnsembleEntity entity = ensembleRepository.require(ensembleId);
         return ensembleMapper.toDto(entity);
     }
 
@@ -68,9 +63,7 @@ public class EnsembleService {
     }
 
     public void updateEnsemble(final String ensembleId, final Ensemble ensemble) {
-        final EnsembleEntity entity = ensembleRepository
-                .findByIdOptional(UUID.fromString(ensembleId))
-                .orElseThrow(() -> new EntityNotFoundException("Ensemble", ensembleId));
+        final EnsembleEntity entity = ensembleRepository.require(ensembleId);
         ensembleMapper.update(entity, ensemble);
         checkTrialCollection(entity);
     }
@@ -84,9 +77,7 @@ public class EnsembleService {
     }
 
     public void deleteEnsemble(final String ensembleId) {
-        final EnsembleEntity entity = ensembleRepository
-                .findByIdOptional(UUID.fromString(ensembleId))
-                .orElseThrow(() -> new EntityNotFoundException("Ensemble", ensembleId));
+        final EnsembleEntity entity = ensembleRepository.require(ensembleId);
         // Its collections stay without the ensemble: released ones can't stay released
         collectionService.withdrawReleases(entity.getId());
         ensembleRepository.delete(entity);

@@ -12,7 +12,6 @@ import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.core.entity.PaginatedEntities;
 import de.halbmann.sam.core.exception.ConflictException;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
 import de.halbmann.sam.core.exception.ValidationException;
 import de.halbmann.sam.security.SheetAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -49,12 +48,8 @@ public class PersonService {
                         ? personRepository.searchByName(
                                 filterRequest.getName(), filterRequest.getPage(), filterRequest.getSize())
                         : personRepository.findPage(filterRequest);
-        PaginatedResponse<Person> response = new PaginatedResponse<>();
-        response.setData(result.data().stream().map(personMapper::toDto).toList());
-        response.setPage(filterRequest.getPage());
-        response.setSize(response.getData().size());
-        response.setTotalCount(result.totalCount());
-        return response;
+        return PaginatedResponse.of(
+                result.data().stream().map(personMapper::toDto).toList(), filterRequest.getPage(), result.totalCount());
     }
 
     public Person getPerson(final String personId) {
@@ -185,8 +180,6 @@ public class PersonService {
     }
 
     private PersonEntity find(final String personId) {
-        return personRepository
-                .findByIdOptional(UUID.fromString(personId))
-                .orElseThrow(() -> new EntityNotFoundException("Person", personId));
+        return personRepository.require(personId);
     }
 }

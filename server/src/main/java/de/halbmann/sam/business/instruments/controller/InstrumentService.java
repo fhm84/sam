@@ -9,7 +9,6 @@ import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.shared.event.InstrumentDeleting;
 import de.halbmann.sam.core.entity.PaginatedEntities;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -46,18 +45,14 @@ public class InstrumentService {
         PaginatedEntities<InstrumentEntity> result =
                 instrumentRepository.findInstrumentEntities(paginationRequest, parameters);
 
-        PaginatedResponse<Instrument> response = new PaginatedResponse<>();
-        response.setData(result.data().stream().map(instrumentMapper::toDto).toList());
-        response.setPage(paginationRequest.getPage());
-        response.setSize(response.getData().size());
-        response.setTotalCount(result.totalCount());
-        return response;
+        return PaginatedResponse.of(
+                result.data().stream().map(instrumentMapper::toDto).toList(),
+                paginationRequest.getPage(),
+                result.totalCount());
     }
 
     public Instrument getInstrument(final String instrumentId) {
-        InstrumentEntity entity = instrumentRepository
-                .findByIdOptional(instrumentId)
-                .orElseThrow(() -> new EntityNotFoundException("Instrument", instrumentId));
+        InstrumentEntity entity = instrumentRepository.require(instrumentId);
         return instrumentMapper.toDto(entity);
     }
 
@@ -68,16 +63,12 @@ public class InstrumentService {
     }
 
     public void updateInstrument(final String instrumentId, final Instrument instrument) {
-        final InstrumentEntity entity = instrumentRepository
-                .findByIdOptional(instrumentId)
-                .orElseThrow(() -> new EntityNotFoundException("Instrument", instrumentId));
+        final InstrumentEntity entity = instrumentRepository.require(instrumentId);
         instrumentMapper.update(entity, instrument);
     }
 
     public void deleteInstrument(final String instrumentId) {
-        final InstrumentEntity entity = instrumentRepository
-                .findByIdOptional(instrumentId)
-                .orElseThrow(() -> new EntityNotFoundException("Instrument", instrumentId));
+        final InstrumentEntity entity = instrumentRepository.require(instrumentId);
         instrumentDeleting.fire(new InstrumentDeleting(instrumentId));
         instrumentRepository.delete(entity);
     }

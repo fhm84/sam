@@ -1,8 +1,8 @@
 package de.halbmann.sam.business.sheets.boundary;
 
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
+import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.List;
@@ -11,7 +11,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class InstrumentationRepository implements PanacheRepositoryBase<InstrumentationEntity, UUID> {
+public class InstrumentationRepository implements UuidRepository<InstrumentationEntity> {
+    @Override
+    public String entityName() {
+        return "Instrumentation";
+    }
 
     public void removeAttachment(AttachmentEntity attachment) {
         find(

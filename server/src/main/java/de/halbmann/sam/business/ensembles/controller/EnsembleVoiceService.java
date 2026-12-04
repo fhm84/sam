@@ -6,7 +6,6 @@ import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleVoiceRepository;
 import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.business.ensembles.entity.EnsembleVoiceEntity;
-import de.halbmann.sam.core.exception.EntityNotFoundException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -33,16 +32,12 @@ public class EnsembleVoiceService {
     }
 
     public EnsembleVoice getVoice(final String voiceId) {
-        final EnsembleVoiceEntity entity = ensembleVoiceRepository
-                .findByIdOptional(UUID.fromString(voiceId))
-                .orElseThrow(() -> new EntityNotFoundException("EnsembleVoice", voiceId));
+        final EnsembleVoiceEntity entity = ensembleVoiceRepository.require(voiceId);
         return ensembleVoiceMapper.toDto(entity);
     }
 
     public EnsembleVoice addVoice(final String ensembleId, final CreateEnsembleVoice voice) {
-        final EnsembleEntity ensemble = ensembleRepository
-                .findByIdOptional(UUID.fromString(ensembleId))
-                .orElseThrow(() -> new EntityNotFoundException("Ensemble", ensembleId));
+        final EnsembleEntity ensemble = ensembleRepository.require(ensembleId);
         final EnsembleVoiceEntity entity = ensembleVoiceMapper.fromDto(voice);
         entity.setEnsemble(ensemble);
         ensembleVoiceRepository.persistAndFlush(entity);
@@ -50,16 +45,12 @@ public class EnsembleVoiceService {
     }
 
     public void updateVoice(final String voiceId, final EnsembleVoice voice) {
-        final EnsembleVoiceEntity entity = ensembleVoiceRepository
-                .findByIdOptional(UUID.fromString(voiceId))
-                .orElseThrow(() -> new EntityNotFoundException("EnsembleVoice", voiceId));
+        final EnsembleVoiceEntity entity = ensembleVoiceRepository.require(voiceId);
         ensembleVoiceMapper.update(entity, voice);
     }
 
     public void deleteVoice(final String voiceId) {
-        final EnsembleVoiceEntity entity = ensembleVoiceRepository
-                .findByIdOptional(UUID.fromString(voiceId))
-                .orElseThrow(() -> new EntityNotFoundException("EnsembleVoice", voiceId));
+        final EnsembleVoiceEntity entity = ensembleVoiceRepository.require(voiceId);
         ensembleVoiceRepository.delete(entity);
     }
 }

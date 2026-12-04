@@ -201,6 +201,16 @@ public class SheetMusicEntity extends AbstractEntity {
     @Embedded
     FingerprintEntity fingerprint;
 
+    /** The composer's name; {@code null} without a composer. */
+    public String composerName() {
+        return composer != null ? composer.getName() : null;
+    }
+
+    /** The arranger's name; {@code null} without an arranger. */
+    public String arrangerName() {
+        return arranger != null ? arranger.getName() : null;
+    }
+
     @PrePersist
     void onSheetCreate() {
         this.fingerprint = FingerprintFactory.forSheet(this);

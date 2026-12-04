@@ -2,7 +2,7 @@ package de.halbmann.sam.business.eventlog.boundary;
 
 import de.halbmann.sam.api.entity.eventlog.EventLogFilterRequest;
 import de.halbmann.sam.business.eventlog.entity.EventLogEntity;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import io.quarkus.panache.common.Page;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -11,10 +11,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @ApplicationScoped
-public class EventLogRepository implements PanacheRepositoryBase<EventLogEntity, UUID> {
+public class EventLogRepository implements UuidRepository<EventLogEntity> {
+    @Override
+    public String entityName() {
+        return "EventLog";
+    }
 
     /** The user ID that replaces an erased member's ID in their entries (the same for everyone). */
     public static final String ERASED_USER_ID = "erased";

@@ -56,6 +56,8 @@ Living reference of the current feature set — one page per domain area.
 Point-in-time review backlogs; tick items off as they're resolved.
 
 - [Architecture review 2026-07](reviews/architecture-review-findings.md)
+- [Code structure review 2026-12: access model](reviews/code-structure-review-2026-12-access-model.md)
+- [Code structure review 2026-12: the whole Java code base](reviews/code-structure-review-2026-12-java.md)
 - Code review 2026-06 (`reviews/code-review-findings.md` — local-only, gitignored)
 - Code review 2026-10 (`reviews/code-review-findings-2026-10.md` — local-only, gitignored)
 - Security review 2026-06 (`reviews/security-review-findings.md` — local-only, gitignored)

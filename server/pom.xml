@@ -46,6 +46,12 @@
         </dependency>
 
         <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-core</artifactId>
+            <version>${tika-core.version}</version>
+        </dependency>
+
+        <dependency>
             <groupId>de.halbmann</groupId>
             <artifactId>storage-local</artifactId>
         </dependency>
