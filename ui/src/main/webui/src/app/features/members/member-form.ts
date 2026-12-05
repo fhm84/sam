@@ -14,9 +14,14 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { AdminUsersApiService, InstrumentsApiService, MembersApiService, PersonsApiService } from '../../core/api';
 import { convertEmptyStringsToNull } from '../../shared/utils/object.utils';
 import { Instrument, Member, MemberContact, MemberInstrument, MembershipStatus, Person, UserInfo } from '../../model/datamodels';
-import { debounceTime, distinctUntilChanged, filter, forkJoin, map, Observable, of, switchMap } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, forkJoin, map, Observable, of, shareReplay, switchMap } from 'rxjs';
 import { BaseForm } from '../../shared/base/base-form';
 import { AuthService } from '../../core/auth/auth.service';
+import { instrumentLabel } from '../../shared/utils/format.utils';
+import { FETCH_ALL_SIZE } from '../../shared/constants';
+
+/** An autocomplete suggestion: the instrument with its label incl. transposition. */
+type LabelledInstrument = Instrument & { label: string };
 
 const STATUSES: MembershipStatus[] = ['ACTIVE', 'PAUSED', 'FORMER'];
 
@@ -58,7 +63,13 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
   readonly userSearchAvailable = signal(true);
   manualUserId = '';
 
-  readonly instrumentSuggestions = signal<Instrument[]>([]);
+  readonly instrumentSuggestions = signal<LabelledInstrument[]>([]);
+  // All instruments, loaded on the first search: the server's name filter matches only exactly, so the
+  // suggestions are filtered here, as in the other instrument pickers
+  private readonly allInstruments$ = this.instrumentsApi.find({ size: FETCH_ALL_SIZE }).pipe(
+    map((result) => (result.data ?? []).map((i) => ({ ...i, label: instrumentLabel(i) }))),
+    shareReplay(1),
+  );
 
   // On create: an existing person (e.g. a credited arranger) who gets the profile, instead of a new one
   readonly personSuggestions = signal<Person[]>([]);
@@ -243,23 +254,28 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
   }
 
   onInstrumentSearch(event: AutoCompleteCompleteEvent): void {
-    if (!event.query.trim()) {
+    const query = event.query.trim().toLowerCase();
+    if (!query) {
       this.instrumentSuggestions.set([]);
       return;
     }
-    this.instrumentsApi.find({ name: event.query, size: 20 })
+    const matches = (text?: string) => !!text && text.toLowerCase().includes(query);
+    this.allInstruments$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((result) => this.instrumentSuggestions.set(result.data ?? []));
+      .subscribe((all) =>
+        this.instrumentSuggestions.set(all.filter((i) => matches(i.label) || i.aliases?.some(matches))),
+      );
   }
 
-  onInstrumentSelect(instrument: Instrument): void {
+  onInstrumentSelect(instrument: LabelledInstrument): void {
     const current = this.form.controls.instruments.value;
     if (current.some((mi) => mi.instrumentId === instrument.id)) {
       return;
     }
     const mi: MemberInstrument = {
       instrumentId: instrument.id,
-      instrumentName: instrument.name ?? instrument.displayName,
+      // Same label the server sends ("Tenorhorn (Bb)"), so variants of an instrument stay apart
+      instrumentName: instrument.label,
       primary: current.length === 0,
     };
     this.form.controls.instruments.setValue([...current, mi]);

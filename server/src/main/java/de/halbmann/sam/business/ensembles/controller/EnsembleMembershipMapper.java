@@ -15,7 +15,10 @@ public interface EnsembleMembershipMapper {
     @Mapping(target = "voiceId", source = "voice.id")
     @Mapping(target = "voiceLabel", source = "voice.label")
     @Mapping(target = "instrumentId", source = "instrument.id")
-    @Mapping(target = "instrumentName", source = "instrument.name")
+    // The label as everywhere in the UI ("Tenorhorn (Bb)"): the bare name can't tell variants apart
+    @Mapping(
+            target = "instrumentName",
+            expression = "java(entity.getInstrument() != null ? entity.getInstrument().label() : null)")
     EnsembleMembership toDto(EnsembleMembershipEntity entity);
 
     @Mapping(target = "id", ignore = true)
