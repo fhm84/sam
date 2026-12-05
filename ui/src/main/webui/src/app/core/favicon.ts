@@ -15,14 +15,20 @@ let faviconSvg: Promise<string | null> | undefined;
 /** Counts calls, so a slow fetch can't overwrite the icon of a later scheme change. */
 let latestCall = 0;
 
-/** Returns the favicon SVG with its square in {@code color}. */
+/** Returns the favicon SVG with its square in `color` (the base colour matched in any case). */
 export function recolorFavicon(svg: string, color: string): string {
-  return svg.replaceAll(FAVICON_BASE_COLOR, color);
+  return svg.replace(new RegExp(FAVICON_BASE_COLOR, 'gi'), () => color);
+}
+
+/** The SVG text, or null when the answer isn't one (e.g. the SPA fallback's index.html). */
+async function svgOrNull(response: Response): Promise<string | null> {
+  const type = response.headers.get('content-type') ?? '';
+  return response.ok && type.includes('svg') ? response.text() : null;
 }
 
 /**
- * Points the SVG icon link at the favicon in {@code color}. The default colour uses the file
- * itself, so most users never fetch it twice; a failed fetch leaves the current icon alone.
+ * Points the SVG icon link at the favicon in `color`. The default colour uses the file itself,
+ * so most users never fetch it twice; a failed fetch leaves the current icon alone.
  */
 export async function applyFavicon(color: string, doc: Document = document): Promise<void> {
   const call = ++latestCall;
@@ -33,7 +39,7 @@ export async function applyFavicon(color: string, doc: Document = document): Pro
     return;
   }
   faviconSvg ??= fetch(FAVICON_URL)
-    .then((r) => (r.ok ? r.text() : null))
+    .then(svgOrNull)
     .catch(() => null);
   const svg = await faviconSvg;
   if (svg === null) {
