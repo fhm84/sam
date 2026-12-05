@@ -35,11 +35,16 @@ public class InstrumentationParser {
                     + "(?:\\s+in\\s+(?<transposition>[a-z]{1,3}))?\\s*$",
             Pattern.CASE_INSENSITIVE);
 
-    /** Legacy names that mean another instrument (lower case). */
+    /**
+     * Legacy names that mean another instrument (lower case): SAM has no way to merge two
+     * instruments later, so synonyms are folded into one name here.
+     */
     private static final Map<String, String> NAME_ALIASES = Map.of(
             "kleine flöte", "Piccolo-Flöte",
             "große flöte", "Flöte",
-            "grosse flöte", "Flöte");
+            "grosse flöte", "Flöte",
+            "bass-gitarre", "E-Bass",
+            "timpani", "Pauken");
 
     /**
      * Whole legacy parts the pattern cannot express (lower case), mapped to a parsable part. The
