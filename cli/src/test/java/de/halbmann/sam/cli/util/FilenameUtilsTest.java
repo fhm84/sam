@@ -56,4 +56,38 @@ class FilenameUtilsTest {
         assertNotEquals(first, second);
         assertEquals("Marsch-" + secondId.toString().substring(0, 8) + ".json", second);
     }
+
+    @Test
+    void uniqueFilenameIgnoresCaseLikeWindowsAndMacOs() {
+        Set<String> used = new HashSet<>();
+
+        String first = FilenameUtils.uniqueFilename("Zwei Weisse Rosen", "aaaa1111", used);
+        String second = FilenameUtils.uniqueFilename("Zwei weiße Rosen", "bbbb2222", used);
+
+        assertEquals("Zwei_Weisse_Rosen.json", first);
+        assertEquals("Zwei_weisse_Rosen-bbbb2222.json", second, "would overwrite the first on NTFS/APFS");
+    }
+
+    @Test
+    void uniqueFilenameCountsOnWhenTheDisambiguatedNameIsTakenToo() {
+        Set<String> used = new HashSet<>();
+
+        String first = FilenameUtils.uniqueFilename("TROMPETE_BB", "TROMPETE_BB", used);
+        String second = FilenameUtils.uniqueFilename("Trompete_Bb", "Trompete_Bb", used);
+        String third = FilenameUtils.uniqueFilename("trompete_bb", "TROMPETE_BB", used);
+
+        assertEquals("TROMPETE_BB.json", first);
+        assertEquals("Trompete_Bb-Trompete_Bb.json", second);
+        assertEquals("trompete_bb-TROMPETE_BB-2.json", third);
+    }
+
+    @Test
+    void uniqueFilenameHidesNoFile() {
+        Set<String> used = new HashSet<>();
+
+        assertEquals(
+                "einen_bessern_findst_du_nicht.json",
+                FilenameUtils.uniqueFilename("... einen bessern findst du nicht", "aaaa1111", used));
+        assertEquals("aaaa1111.json", FilenameUtils.uniqueFilename("...", "aaaa1111", used));
+    }
 }
