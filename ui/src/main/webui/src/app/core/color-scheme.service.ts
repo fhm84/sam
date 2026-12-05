@@ -1,6 +1,7 @@
 import { effect, inject, Injectable, signal } from '@angular/core';
 import { definePreset, Theme } from '@openng/optimus-ui-themes';
 import Aura from '@openng/optimus-ui-themes/aura';
+import { applyFavicon } from './favicon';
 import { ThemeService } from './theme.service';
 
 export type ColorSchemeKey = 'indigo' | 'blue' | 'emerald' | 'amber' | 'rose' | 'slate';
@@ -63,12 +64,15 @@ export class ColorSchemeService {
     this.current.set(key);
     Theme.setPreset(PRESETS[key]);
     this.applyCssVars(key, this.themeService.dark());
+    void applyFavicon(CSS_VARS[key].accentLight);
   }
 
   apply(key: ColorSchemeKey): void {
     this.current.set(key);
     Theme.setPreset(PRESETS[key]);
     localStorage.setItem(STORAGE_KEY, key);
+    // The tab icon takes the scheme's colour, the same in light and dark mode
+    void applyFavicon(CSS_VARS[key].accentLight);
   }
 
   private applyCssVars(key: ColorSchemeKey, dark: boolean): void {
