@@ -94,6 +94,16 @@ if grep -q "can't mix post-quantum and classic" "$log"; then pass "and says why"
 is "and leaves nothing behind" "$(find "$BACKUP_DIR" -mindepth 1 2>/dev/null | wc -l)" 0
 expect "backup with a classic key" ok env BACKUP_AGE_RECIPIENT="$classic" "${BACKUP[@]}"
 expect "which the classic key opens" ok age -d -i "$work/classic-key.txt" -o /dev/null "$(newest)/env.age"
+# A second run in the same second: a stand-in `date` hands out the newest backup's name
+classic_backup="$(newest)"
+before="$(names "$classic_backup")"
+mkdir "$work/bin"
+printf '#!/bin/sh\nbasename "%s"\n' "$classic_backup" >"$work/bin/date"
+chmod +x "$work/bin/date"
+expect "a run whose backup name is taken fails" fail env PATH="$work/bin:$PATH" BACKUP_AGE_RECIPIENT="$classic" "${BACKUP[@]}"
+is "and leaves the other backup as it was" "$(names "$classic_backup")" "$before"
+is "and no temporary directory" "$(find "$BACKUP_DIR" -maxdepth 1 -name '.tmp-*' | wc -l)" 0
+sleep 1 # backup directories are named by the second: the next run needs its own
 expect "backup with a post-quantum key" ok env BACKUP_GROUP="$(id -gn)" "${BACKUP[@]}"
 encrypted="$(newest)"
 is "holds only encrypted files and the checksums" "$(names "$encrypted")" \
