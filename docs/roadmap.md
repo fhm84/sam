@@ -27,7 +27,8 @@ unprioritised backlog.
 
 **Now: before go-live** (real musicians will log in, and the event log will hold personal data)
 
-1. Encrypted backups (phase A of [encryption of stored documents](#encryption-of-stored-documents--planned))
+1. ~~Encrypted backups~~ — done (2026-12): phase A of [encryption of stored documents](#encryption-of-stored-documents--planned),
+   backups to a post-quantum age key, disk encryption documented as an option
    → [plan](plans/storage-encryption.md) · [#162](https://github.com/fhm84/sam/issues/162)
 2. [Pocket ID as default OIDC provider](#pocket-id-as-default-oidc-provider--in-progress):
    lighter login stack with passkeys, Keycloak stays optional
