@@ -106,7 +106,7 @@ public class MemberService {
                     own.setEnsembleName(seat.getEnsemble().getName());
                     own.setVoiceLabel(seat.getVoice() != null ? seat.getVoice().getLabel() : null);
                     own.setInstrumentName(
-                            seat.getInstrument() != null ? seat.getInstrument().getName() : null);
+                            seat.getInstrument() != null ? seat.getInstrument().label() : null);
                     own.setRole(seat.getRole());
                     return own;
                 })
