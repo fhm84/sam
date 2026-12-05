@@ -59,3 +59,7 @@ Alternatives considered:
 - The S3 provider's local upload buffer now holds ciphertext instead of plaintext.
 - `documents.size` stays the plaintext size, so downloads and `Content-Length` are unchanged.
   The CPU cost of AES-GCM is negligible for PDFs.
+- The scheme is symmetric only (AES-256, no public-key step), so it is already resistant
+  to quantum computers: a copy taken today can't be decrypted later by one. The backups'
+  public-key encryption needs post-quantum age keys for that (see
+  [production setup](../production-setup.md#5-backups-a-second-machine-pulls-from-the-server)).

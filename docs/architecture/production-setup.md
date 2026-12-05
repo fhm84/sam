@@ -150,19 +150,27 @@ The backup machine **pulls**; the server never has credentials for it. A comprom
 - Keeps the newest 7 backups locally; the backup machine keeps its own longer history.
 - `.env` contains secrets, so the backup directory is readable only by root and the `sam-backup` group.
 - **Encryption (recommended; required for any copy outside your own machines):** with `BACKUP_AGE_RECIPIENT` set, every file of the backup is encrypted with [age](https://age-encryption.org/) to that public key and stored as `<name>.age`. `SHA256SUMS` covers the encrypted files, so a copy can be checked without the key. Without the setting the backup holds the databases, the files and `.env` in plain form, and the script says so on every run.
+- **Use a post-quantum key** (`age-keygen -pq`, public key `age1pq1…`): a backup encrypted to a classic `age1…` key could be decrypted by a future quantum computer, by anyone who keeps a copy until then ("harvest now, decrypt later"; see age's [post-quantum notes](https://age-encryption.org/pq-warning)). Post-quantum keys need **age 1.3 or later** wherever a backup is encrypted or opened. Debian 13 and Ubuntu 24.04 package older versions, so install the release. age refuses to mix post-quantum and classic keys in one file: several recipients must all be post-quantum.
 
 ```bash
-# On your own computer, not on the server: create the key pair
-age-keygen -o sam-backup-key.txt          # prints the public key (age1…)
+# On your own computer, not on the server: create the key pair (age 1.3 or later)
+age-keygen -pq -o sam-backup-key.txt      # prints the public key (age1pq1…)
 # Keep sam-backup-key.txt in a password manager and nowhere near the server.
 
-# On the server
-sudo apt install age
-echo 'BACKUP_AGE_RECIPIENT=age1…' >> /opt/sam/.env   # the public key; several: comma-separated
-sudo systemctl start sam-backup.service               # the new backup holds only *.age files
+# On the server (amd64): age from its release, the version and checksum the CI workflow
+# .github/workflows/scripts.yml tests with
+cd /tmp
+curl -fsSLO https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  age-v1.4.0-linux-amd64.tar.gz" | sha256sum -c -
+tar xzf age-v1.4.0-linux-amd64.tar.gz
+sudo install -m 755 age/age age/age-keygen /usr/local/bin/   # found before /usr/bin, also by systemd
+sudo apt remove age 2>/dev/null; hash -r; age --version     # drop an older packaged age
+
+echo 'BACKUP_AGE_RECIPIENT=age1pq1…' >> /opt/sam/.env   # the public key; several: comma-separated
+sudo systemctl start sam-backup.service                 # the new backup holds only *.age files
 ```
 
-The server can then write backups but not read them: whoever copies them, or takes over the server later, gets nothing out of them. **Without the private key the backups are worthless**, so keep it in two places (a second recipient, for example a second person's key, is a simple way) and prove it with a restore test. Backups made before the setting stay unencrypted until they are pruned. To change the key, or if it may have leaked, see [Rotating the backup key](#rotating-the-backup-key).
+The server can then write backups but not read them: whoever copies them, or takes over the server later, gets nothing out of them. **Without the private key the backups are worthless**, so keep it in two places (a second recipient, for example a second person's post-quantum key, is a simple way) and prove it with a restore test. Backups made before the setting stay unencrypted until they are pruned. To change the key, or if it may have leaked, see [Rotating the backup key](#rotating-the-backup-key).
 
 ```bash
 # one-time setup on the server (repo checked out at /opt/sam, see step 3)
@@ -183,9 +191,9 @@ rsync -a --exclude='.tmp-*' -e "ssh -i ~/.ssh/sam_backup -o IdentitiesOnly=yes" 
 - No `--delete`: the backup machine keeps backups after the server has pruned them. Prune its copy yourself (for example keep 30 dailies and a few monthlies).
 - Put the backup user's **public** key in `/home/sam-backup/.ssh/authorized_keys` on the server, restricted to read-only rsync: `restrict,command="rrsync -ro /var/backups/sam" ssh-ed25519 AAAA… backup`. (`rrsync` ships with the `rsync` package; on Debian/Ubuntu it may need to be enabled or copied from the package docs.) In that case use `sam-backup@…:/` as the source path.
 
-**Restore** — `scripts/backup/restore.sh <backup-dir> --yes` (for an encrypted backup with `BACKUP_AGE_IDENTITY=/path/to/sam-backup-key.txt` in front and `age` installed; it first checks that the key opens every file) verifies the checksums, stops the app, replaces the databases in the backup, Pocket ID's data (`pocket-id import`, if the backup has it) and the files, and starts the stack again. On a fresh server, first do steps 2 and 3 (up to a running stack), copy a backup directory over from the backup machine, then run it. The server's `.env` is in the backup too (`env`, or `age -d -i sam-backup-key.txt <backup-dir>/env.age > .env`). Delete the key file from the server afterwards. **Restore test:** do it once before go-live on a scratch machine, and again now and then.
+**Restore** — `scripts/backup/restore.sh <backup-dir> --yes` (for an encrypted backup with `BACKUP_AGE_IDENTITY=/path/to/sam-backup-key.txt` in front and `age` installed, 1.3 or later for a post-quantum key; it first checks that the key opens every file) verifies the checksums, stops the app, replaces the databases in the backup, Pocket ID's data (`pocket-id import`, if the backup has it) and the files, and starts the stack again. On a fresh server, first do steps 2 and 3 (up to a running stack), copy a backup directory over from the backup machine, then run it. The server's `.env` is in the backup too (`env`, or `age -d -i sam-backup-key.txt <backup-dir>/env.age > .env`). Delete the key file from the server afterwards. **Restore test:** do it once before go-live on a scratch machine, and again now and then.
 
-**Opening a backup by hand** — to look into an encrypted backup without restoring it, or to check that the private key works, on any computer that has the key file and `age` (Debian/Ubuntu: `apt install age`; macOS: `brew install age`; Windows: `winget install FiloSottile.age`):
+**Opening a backup by hand** — to look into an encrypted backup without restoring it, or to check that the private key works, on any computer that has the key file and `age` 1.3 or later (Debian/Ubuntu: the release as above, their packages are older; macOS: `brew install age`; Windows: `winget install FiloSottile.age`):
 
 ```bash
 age -d -i sam-backup-key.txt -o sam_music.dump sam_music.dump.age   # one file
@@ -204,7 +212,7 @@ unzip -l pocket-id.zip               # Pocket ID's export
 
 A provider's snapshots are not a backup — they live in the same account.
 
-**Verified locally** (Docker Desktop, test databases and volume): backup, pruning to the newest N, wiping the data, and restoring database rows, files and Pocket ID users from the backup. **Tested on every change** by `scripts/backup/test.sh` (CI workflow *Scripts*; run it yourself on Linux with Docker and `age`): on a throwaway database, Pocket ID and file volume it checks the encrypted backup (only `*.age` files, checksums, group permissions), a restore that refuses a missing key, a wrong key or a damaged file before it stops anything, the restore with the right key, the unencrypted backup and restore, and pruning. The test doesn't cover starting the whole stack after a restore, or what Pocket ID holds after its import. The systemd timer and the backup run on a Debian 13 server. **Not verified:** the `rrsync`-restricted key and the pull task, which need a backup machine.
+**Verified locally** (Docker Desktop, test databases and volume): backup, pruning to the newest N, wiping the data, and restoring database rows, files and Pocket ID users from the backup. **Tested on every change** by `scripts/backup/test.sh` (CI workflow *Scripts*; run it yourself on Linux with Docker and `age`): on a throwaway database, Pocket ID and file volume it checks the encrypted backup with a post-quantum key (only `*.age` files, checksums, group permissions), that a classic key still works and that mixing both kinds fails before any dump, a restore that refuses a missing key, a wrong key or a damaged file before it stops anything, the restore with the right key, the unencrypted backup and restore, and pruning. The test doesn't cover starting the whole stack after a restore, or what Pocket ID holds after its import. The systemd timer and the backup run on a Debian 13 server. **Not verified:** the `rrsync`-restricted key and the pull task, which need a backup machine.
 
 ## 6. Logs and alerts
 
@@ -257,13 +265,15 @@ Most secrets follow the same steps: create the new one, put it into `/opt/sam/.e
 **Routine:**
 
 ```bash
-# On your own computer: a new key pair (prints the new public key)
-age-keygen -o sam-backup-key-new.txt
+# On your own computer: a new post-quantum key pair (prints the new public key)
+age-keygen -pq -o sam-backup-key-new.txt
 # On the server: replace BACKUP_AGE_RECIPIENT in /opt/sam/.env with the new public key, then
 sudo systemctl start sam-backup.service
 ```
 
 Check that the new backup opens with the new key ([Opening a backup by hand](#5-backups-a-second-machine-pulls-from-the-server)). Keep the old private key until the backup machine has pruned the last backup encrypted to it: restoring one of those still needs the old key.
+
+**From a classic key to a post-quantum one** (an `age1…` key without `pq`; age 1.4 and later warn on every use of one): rotate as above, with age 1.3 or later on the server. The new backups are quantum-safe, but the older ones stay open to a future quantum computer, wherever a copy lies. Re-encrypt them as in step 2 below, or let them be pruned if that is soon enough for you.
 
 **If the private key may have leaked**, the new key only protects new backups. Every backup made before opens with the old key, wherever a copy of it lies (server, backup machine, further copies):
 
@@ -274,7 +284,7 @@ Check that the new backup opens with the new key ([Opening a backup by hand](#5-
    set -o pipefail
    cd /path/to/backups/sam/<timestamp>
    for f in *.age; do
-     age -d -i old-key.txt "$f" | age -r age1NEW… -o "$f.new" && mv "$f.new" "$f" \
+     age -d -i old-key.txt "$f" | age -r age1pq1NEW… -o "$f.new" && mv "$f.new" "$f" \
        || { echo "FAILED: $f" >&2; rm -f "$f.new"; }
    done
    sha256sum $(awk '{print $2}' SHA256SUMS) > SHA256SUMS.new && mv SHA256SUMS.new SHA256SUMS

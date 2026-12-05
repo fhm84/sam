@@ -54,8 +54,18 @@ jobs:
         if: matrix.userns
         run: .github/workflows/scripts/docker-userns.sh
 
+      # The release, not Ubuntu's package: post-quantum keys need age 1.3 or later. Keep version
+      # and checksum in step with docs/architecture/production-setup.md ("Backups").
       - name: Install age
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+        env:
+          AGE_VERSION: v1.4.0
+          AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/age.tar.gz" \
+            "https://github.com/FiloSottile/age/releases/download/$AGE_VERSION/age-$AGE_VERSION-linux-amd64.tar.gz"
+          echo "$AGE_SHA256  $RUNNER_TEMP/age.tar.gz" | sha256sum -c -
+          sudo tar -xzf "$RUNNER_TEMP/age.tar.gz" -C /usr/local/bin --strip-components=1 age/age age/age-keygen
+          age --version
 
       - name: Backup and restore test
         run: scripts/backup/test.sh

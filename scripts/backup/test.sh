@@ -13,6 +13,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 for c in docker age age-keygen; do
   command -v "$c" >/dev/null || { echo "$c is missing" >&2; exit 2; }
 done
+age-keygen -pq >/dev/null 2>&1 || { echo "age $(age --version) is too old: post-quantum keys need 1.3 or later" >&2; exit 2; }
 
 work="$(mktemp -d)"
 log="$work/log"
@@ -30,8 +31,11 @@ trap cleanup EXIT
 
 # Before any container mounts it: Docker would create the missing directory as root
 mkdir "$BACKUP_DIR"
-age-keygen -o "$work/key.txt" 2>/dev/null
-age-keygen -o "$work/other-key.txt" 2>/dev/null
+# Post-quantum keys, as recommended; the classic one stands for installs from before
+age-keygen -pq -o "$work/key.txt" 2>/dev/null
+age-keygen -pq -o "$work/other-key.txt" 2>/dev/null
+age-keygen -pq=false -o "$work/classic-key.txt" 2>/dev/null # plain age-keygen: post-quantum since 1.4
+classic="$(age-keygen -y "$work/classic-key.txt")"
 cat >"$ENV_FILE" <<EOF
 COMPOSE_PROJECT_NAME=sam-backup-test-$$
 SAM_DOMAIN=sam.localhost
@@ -74,7 +78,7 @@ markers() { # "<database marker> <file marker>"
 }
 newest() { find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name '20*' | sort | tail -n 1; }
 names() { find "$1" -mindepth 1 -printf '%f\n' | sort | tr '\n' ' '; }
-running() { "${COMPOSE[@]}" ps --status running --services 2>/dev/null | grep -qx "$1"; }
+running() { grep -qx "$1" < <("${COMPOSE[@]}" ps --status running --services 2>/dev/null); }
 start() { "${COMPOSE[@]}" up -d --wait database pocket-id >"$log" 2>&1; }
 
 echo "Starting the test stack"
@@ -84,7 +88,13 @@ set_markers A
 echo "Encrypted backup"
 expect "an invalid public key fails the run" fail env BACKUP_AGE_RECIPIENT=age1notakey "${BACKUP[@]}"
 is "and leaves nothing behind" "$(find "$BACKUP_DIR" -mindepth 1 2>/dev/null | wc -l)" 0
-expect "backup with a public key" ok env BACKUP_GROUP="$(id -gn)" "${BACKUP[@]}"
+expect "a post-quantum and a classic key together fail the run" fail \
+  env BACKUP_AGE_RECIPIENT="$(age-keygen -y "$work/key.txt"),$classic" "${BACKUP[@]}"
+if grep -q "can't mix post-quantum and classic" "$log"; then pass "and says why"; else fail "and says why"; fi
+is "and leaves nothing behind" "$(find "$BACKUP_DIR" -mindepth 1 2>/dev/null | wc -l)" 0
+expect "backup with a classic key" ok env BACKUP_AGE_RECIPIENT="$classic" "${BACKUP[@]}"
+expect "which the classic key opens" ok age -d -i "$work/classic-key.txt" -o /dev/null "$(newest)/env.age"
+expect "backup with a post-quantum key" ok env BACKUP_GROUP="$(id -gn)" "${BACKUP[@]}"
 encrypted="$(newest)"
 is "holds only encrypted files and the checksums" "$(names "$encrypted")" \
   "SHA256SUMS env.age pocket-id.zip.age sam-data.tar.gz.age sam_music.dump.age "
@@ -102,7 +112,7 @@ expect "without a key: refuses" fail "${RESTORE[@]}" "$encrypted" --yes
 expect "with another key: refuses" fail env BACKUP_AGE_IDENTITY="$work/other-key.txt" "${RESTORE[@]}" "$encrypted" --yes
 is "the data is untouched" "$(markers)" "B B"
 expect "Pocket ID was not stopped" ok running pocket-id
-cp -r "$encrypted" "$work/damaged"
+cp -R "$encrypted" "$work/damaged"
 printf 'x' | dd of="$work/damaged/sam_music.dump.age" bs=1 seek=300 conv=notrunc 2>/dev/null
 expect "a damaged file fails the checksum" fail env BACKUP_AGE_IDENTITY="$work/key.txt" "${RESTORE[@]}" "$work/damaged" --yes
 expect "without --yes: refuses" fail env BACKUP_AGE_IDENTITY="$work/key.txt" "${RESTORE[@]}" "$encrypted"

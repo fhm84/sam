@@ -11,7 +11,8 @@
 #   BACKUP_AGE_RECIPIENT  age public key(s), separated by commas or spaces; here or in the env
 #                         file. Every file of the backup is then encrypted to them (<name>.age)
 #                         and only the matching private key, which is not on this machine,
-#                         opens it. Needs the `age` command.
+#                         opens it. Needs the `age` command; post-quantum keys (age1pq1…, from
+#                         `age-keygen -pq`, recommended) need age 1.3 or later.
 set -euo pipefail
 
 # ROOT, ENV_FILE and setting()
@@ -30,7 +31,14 @@ recipients="$(setting BACKUP_AGE_RECIPIENT)"
 for r in ${recipients//,/ }; do age_args+=(-r "$r"); done
 if [ ${#age_args[@]} -gt 0 ]; then
   command -v age >/dev/null || { echo "ERROR: BACKUP_AGE_RECIPIENT is set, but the age command is missing" >&2; exit 1; }
-  age "${age_args[@]}" </dev/null >/dev/null || { echo "ERROR: BACKUP_AGE_RECIPIENT is not a valid age public key" >&2; exit 1; }
+  # age's own reason: an invalid key, a post-quantum key (age1pq1…) for an age older than 1.3,
+  # or post-quantum and classic keys mixed (age refuses: the file would not be quantum-safe)
+  if ! reason="$(age "${age_args[@]}" 2>&1 </dev/null >/dev/null)"; then
+    echo "ERROR: age $(age --version) rejects BACKUP_AGE_RECIPIENT: $(sed -n 's/^age: error: //p' <<<"$reason" | head -n 1)" >&2
+    # age before 1.3 takes age1pq1… for a plugin's key and asks for a plugin instead
+    echo "       Post-quantum keys (age1pq1…) need age 1.3 or later, and can't be mixed with classic ones." >&2
+    exit 1
+  fi
 else
   echo "NOTE: BACKUP_AGE_RECIPIENT is not set, the backup stays unencrypted" >&2
 fi
