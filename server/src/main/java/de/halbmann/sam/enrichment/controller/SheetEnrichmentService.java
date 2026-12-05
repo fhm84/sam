@@ -28,14 +28,19 @@ public class SheetEnrichmentService {
     @Inject
     MeterRegistry registry;
 
-    public SheetEnrichment enrich(String sheetId) {
+    /**
+     * @param language the language the suggested notes are written in, the caller's app language
+     *     (tags stay English, see {@link SheetEnricher})
+     */
+    public SheetEnrichment enrich(String sheetId, Locale language) {
         SheetMusic sheet = sheetService.getSheet(sheetId);
         String metadata = buildMetadataText(sheet);
+        String languageCode = language.getLanguage();
         Timer timer = Timer.builder("sam.enrichment.duration")
                 .description("Time spent on AI-based sheet enrichment")
                 .register(registry);
         registry.counter("sam.enrichment.requests").increment();
-        SheetEnrichmentResult result = timer.record(() -> enricher.enrich(metadata));
+        SheetEnrichmentResult result = timer.record(() -> enricher.enrich(metadata, languageCode));
         return toEnrichment(result, sheet);
     }
 

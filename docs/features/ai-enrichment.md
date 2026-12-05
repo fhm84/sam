@@ -14,6 +14,11 @@ Suggests missing or complementary metadata for an **existing** sheet, based on i
 | Year of composition | Only when year is not yet set |
 | Additional notes | Only when notes are empty |
 
+**Language:** the notes are written in the app's language, which the UI sends as
+`Accept-Language` (German or English, else English), like the programme text drafts and
+download names. Tags stay English whatever the language, so the archive's tags don't split
+into "christmas" and "weihnachten".
+
 ## Enrichment dialog (UI)
 
 - Opened via the **"Enrich with AI"** (sparkles) button in the sheet detail header.
