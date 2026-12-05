@@ -110,7 +110,9 @@ interface's class name; it would be ignored):
 - **Pointing at another environment** (packaged jar runs under the `prod`
   profile): set `OIDC_SERVER_URL` (issuer URL, same variable the server uses),
   `SAM_CLI_CLIENT_ID` (default `sam-cli`), and `SAM_CLI_CLIENT_SECRET`
-  (required, no default). The issuer defaults to the local dev provider
+  (required, no default: without it, every command except `--help` and
+  `--version` stops with exit code 2 instead of sending token requests without
+  client authentication). The issuer defaults to the local dev provider
   (`localhost:1411` for Pocket ID, `localhost:8180/realms/sam` for Keycloak);
   the dev-only secrets are `sam-cli-dev-secret-0000` (Pocket ID) and
   `sam-cli-secret` (Keycloak).
@@ -118,9 +120,14 @@ interface's class name; it would be ignored):
 ```bash
 OIDC_SERVER_URL=https://login.example.org \
 SAM_CLI_CLIENT_SECRET=***** \
-java -jar cli/target/quarkus-app/quarkus-run.jar \
-  -Dquarkus.rest-client.\"sam-api\".url=https://sam.example.org/api list
+java -Dquarkus.rest-client.sam-api.url=https://sam.example.org/api \
+  -jar cli/target/quarkus-app/quarkus-run.jar list
 ```
+
+System properties go before `-jar`: after it they reach the CLI as arguments
+("Unknown option"). Behind a private CA (e.g. Caddy's `local_certs`) on
+Windows, `-Djavax.net.ssl.trustStoreType=Windows-ROOT` lets Java trust the
+roots in the Windows certificate store.
 
 ## Known limitations
 

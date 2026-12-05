@@ -4,6 +4,8 @@ import io.quarkus.runtime.Quarkus;
 import io.quarkus.runtime.QuarkusApplication;
 import io.quarkus.runtime.annotations.QuarkusMain;
 import jakarta.inject.Inject;
+import java.util.Optional;
+import org.eclipse.microprofile.config.ConfigProvider;
 import picocli.CommandLine;
 
 /**
@@ -31,6 +33,19 @@ public class CliLauncher implements QuarkusApplication {
         commandLine.setExecutionExceptionHandler((e, cmd, parseResult) -> {
             errorReporter.printError("Unexpected error", e);
             return 1;
+        });
+        // Every command calls SAM; help and version don't, so they work without a secret
+        commandLine.setExecutionStrategy(parseResult -> {
+            boolean helpOnly = parseResult.asCommandLineList().stream()
+                    .anyMatch(cmd -> cmd.isUsageHelpRequested() || cmd.isVersionHelpRequested());
+            if (!helpOnly && parseResult.hasSubcommand()) {
+                Optional<String> problem = ClientSecretCheck.problem(ConfigProvider.getConfig());
+                if (problem.isPresent()) {
+                    System.err.println(problem.get());
+                    return CommandLine.ExitCode.USAGE;
+                }
+            }
+            return new CommandLine.RunLast().execute(parseResult);
         });
         return commandLine.execute(args);
     }
