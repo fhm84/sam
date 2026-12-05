@@ -1,5 +1,6 @@
 package de.halbmann.sam.cli.util;
 
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -29,18 +30,37 @@ public final class FilenameUtils {
 
     /**
      * Builds a filename for the given title that is unique within {@code usedNames}, disambiguating
-     * collisions with the given discriminator rather than failing or overwriting another record's
-     * file.
+     * collisions with the given discriminator (and a counter, should that collide too) rather than
+     * failing or overwriting another record's file. Names are compared ignoring case, as Windows
+     * and macOS file systems do: "Zwei Weisse Rosen" and "Zwei weisse Rosen" would otherwise end up
+     * in one file. Leading dots are dropped, so no file is hidden.
+     *
+     * @param usedNames the names handed out so far, in lower case; this method adds the new one
      */
     public static String uniqueFilename(final String title, final String discriminator, final Set<String> usedNames) {
-        String base = sanitize(title);
-        String candidate = base + ".json";
-        if (usedNames.add(candidate)) {
-            return candidate;
+        String base = withoutLeadingDots(sanitize(title));
+        String suffix = withoutLeadingDots(sanitize(discriminator));
+        if (base.isEmpty()) {
+            base = suffix.isEmpty() ? "unnamed" : suffix;
         }
-        candidate = base + "-" + sanitize(discriminator) + ".json";
-        usedNames.add(candidate);
+        if (claim(base + ".json", usedNames)) {
+            return base + ".json";
+        }
+        String disambiguated = suffix.isEmpty() ? base : base + "-" + suffix;
+        String candidate = disambiguated + ".json";
+        for (int i = 2; !claim(candidate, usedNames); i++) {
+            candidate = disambiguated + "-" + i + ".json";
+        }
         return candidate;
+    }
+
+    private static boolean claim(final String candidate, final Set<String> usedNames) {
+        return usedNames.add(candidate.toLowerCase(Locale.ROOT));
+    }
+
+    private static String withoutLeadingDots(final String name) {
+        // "... and so on" becomes "..._and_so_on": drop the underscores the dots leave, too
+        return name.replaceFirst("^[._]+", "");
     }
 
     /** UUID convenience: uses the first 8 characters of the UUID as discriminator. */
