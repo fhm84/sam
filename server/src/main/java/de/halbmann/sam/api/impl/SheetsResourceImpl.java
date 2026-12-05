@@ -11,6 +11,7 @@ import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.api.entity.sheets.*;
 import de.halbmann.sam.api.entity.sheets.SheetEnrichment;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
+import de.halbmann.sam.business.downloads.controller.DownloadNames;
 import de.halbmann.sam.business.ensembles.controller.CoverageEvaluationService;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.business.shared.controller.ExportResult;
@@ -26,6 +27,7 @@ import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.container.ResourceContext;
 import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +40,9 @@ public class SheetsResourceImpl implements SheetsResource {
 
     @Context
     ResourceContext resourceContext;
+
+    @Context
+    HttpHeaders headers;
 
     @Inject
     SheetService sheetService;
@@ -163,7 +168,9 @@ public class SheetsResourceImpl implements SheetsResource {
     @Override
     @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
     public SheetEnrichment enrich(final String sheetId) {
-        return sheetEnrichmentService.enrich(sheetId);
+        // Suggested notes in the app's language, sent as Accept-Language as for download names
+        return sheetEnrichmentService.enrich(
+                sheetId, DownloadNames.locale(headers != null ? headers.getAcceptableLanguages() : null));
     }
 
     @Override
