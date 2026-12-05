@@ -25,7 +25,8 @@ import java.util.function.Function;
  * first entry, since it matches sheets on title and publisher.
  *
  * <p>Copies that disagree on anything the conversion sets besides parts and notes are not
- * merged silently: {@link #merge} throws, and the export needs fixing.
+ * merged silently: {@link #merge} throws, and the export needs fixing. A composer or arranger
+ * only one copy names is no disagreement: the merged sheet takes it.
  */
 public final class DuplicateSheets {
 
@@ -71,8 +72,17 @@ public final class DuplicateSheets {
             requireSame(target, copy, "genre", SheetMusic::getGenre);
             requireSame(target, copy, "style", SheetMusic::getStyle);
             requireSame(target, copy, "tags", SheetMusic::getTags);
-            requireSame(target, copy, "composer", s -> name(s.getComposer()));
-            requireSame(target, copy, "arranger", s -> name(s.getArranger()));
+            // A copy whose legacy entry names nobody does not disagree: it lacks the information
+            if (target.getComposer() == null) {
+                target.setComposer(copy.getComposer());
+            } else if (copy.getComposer() != null) {
+                requireSame(target, copy, "composer", s -> name(s.getComposer()));
+            }
+            if (target.getArranger() == null) {
+                target.setArranger(copy.getArranger());
+            } else if (copy.getArranger() != null) {
+                requireSame(target, copy, "arranger", s -> name(s.getArranger()));
+            }
         }
 
         Set<String> parts = new HashSet<>();

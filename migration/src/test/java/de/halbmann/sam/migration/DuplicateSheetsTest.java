@@ -62,14 +62,44 @@ class DuplicateSheetsTest {
     void refusesToMergeCopiesThatDisagree() {
         SheetMusic first = sheet("Garten-Polka", "Verlag A", null, "1. Trompete in b");
         SheetMusic second = sheet("Garten-Polka", "Verlag A", null, "1. Trompete in b");
-        Person composer = new Person();
-        composer.setName("Erika Muster");
-        second.setComposer(composer);
         second.setTags(Set.of("Fest"));
 
         IllegalStateException e =
                 assertThrows(IllegalStateException.class, () -> DuplicateSheets.merge(List.of(first, second)));
         assertTrue(e.getMessage().contains("Garten-Polka"), e.getMessage());
+    }
+
+    @Test
+    void refusesToMergeCopiesNamingDifferentPersons() {
+        SheetMusic first = sheet("Garten-Polka", "Verlag A", null, "1. Trompete in b");
+        SheetMusic second = sheet("Garten-Polka", "Verlag A", null, "1. Trompete in b");
+        first.setArranger(person("Erika Muster"));
+        second.setArranger(person("Max Muster"));
+
+        IllegalStateException e =
+                assertThrows(IllegalStateException.class, () -> DuplicateSheets.merge(List.of(first, second)));
+        assertTrue(e.getMessage().contains("arranger"), e.getMessage());
+    }
+
+    @Test
+    void takesPersonsOnlyOneCopyNames() {
+        SheetMusic first = sheet("Garten-Polka", "Verlag A", null, "1. Trompete in b");
+        SheetMusic second = sheet("Garten-Polka", "Verlag A", null, "2. Trompete in b");
+        first.setArranger(person("Max Muster"));
+        second.setComposer(person("Erika Muster"));
+        second.setArranger(person("Max Muster"));
+
+        DuplicateSheets.merge(List.of(first, second));
+
+        assertEquals("Erika Muster", first.getComposer().getName());
+        assertEquals("Max Muster", first.getArranger().getName());
+        assertEquals(2, first.getInstrumentations().size());
+    }
+
+    private static Person person(String name) {
+        Person person = new Person();
+        person.setName(name);
+        return person;
     }
 
     private static SheetMusic sheet(String title, String publisher, String notes, String... parts) {

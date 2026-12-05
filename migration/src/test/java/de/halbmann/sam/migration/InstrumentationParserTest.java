@@ -61,6 +61,10 @@ class InstrumentationParserTest {
         assertEquals(
                 "Piccolo-Flöte", single("kleine Flöte in c").getInstrument().getName());
         assertEquals("Flöte", single("große Flöte in c").getInstrument().getName());
+        assertEquals("E-BASS_C", single("1. Bass-Gitarre in c").getInstrument().getId());
+        assertEquals(NotationType.STANDARD, single("Bass-Gitarre").getNotationType(), "as E-Bass, not tablature");
+        assertEquals("PAUKEN_C", single("Timpani").getInstrument().getId());
+        assertEquals(NotationType.PERCUSSION, single("Timpani").getNotationType());
     }
 
     @ParameterizedTest
