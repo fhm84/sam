@@ -24,6 +24,11 @@ COMPOSE=(docker compose -f "$ROOT/docker-compose.prod.yml" --env-file "$ENV_FILE
 stamp="$(date +%Y-%m-%d_%H%M%S)"
 tmp="$BACKUP_DIR/.tmp-$stamp"
 final="$BACKUP_DIR/$stamp"
+# Two runs in the same second: the rename below would otherwise move this one into the other
+if [ -e "$final" ] || [ -e "$tmp" ]; then
+  echo "ERROR: a backup named $stamp exists already; run again" >&2
+  exit 1
+fi
 
 # Before any work: a wrong key or a missing `age` must not show up after the dumps are taken
 age_args=()
@@ -106,7 +111,9 @@ if [ -n "${BACKUP_GROUP:-}" ]; then
   chmod 640 "$tmp"/*
 fi
 
-mv "$tmp" "$final" # atomic: a puller never sees a half-written backup
+# Atomic: a puller never sees a half-written backup. -T: fail rather than move into an
+# existing directory of the same name
+mv -T "$tmp" "$final"
 echo "Backup written to $final"
 
 # Prune: keep the newest $KEEP (timestamped names sort chronologically)
