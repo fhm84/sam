@@ -1158,8 +1158,15 @@ navigate to the existing entry.
 Prevents the archive from accumulating near-duplicate entries due to slight spelling
 differences or different edition names for the same work.
 
+The same for **persons**: a new composer or arranger — typed on the sheet form or created
+on the people page — today reuses an existing person only on an exact name match, so "W.A.
+Mozart" next to "Mozart, Wolfgang Amadeus" becomes a second record that has to be merged
+later. Suggest similar persons (trigram + phonetic, as the person search already does)
+before a new one is created; the member form's "Is it the same person?" hint is the model,
+but it only matches the name exactly.
+
 **Stakeholders:** S1 (music librarian)
-**Effort:** Low (trigram query already exists; add a pre-create check endpoint + UI warning)
+**Effort:** Low (trigram/phonetic queries already exist; add a pre-create check endpoint + UI warning)
 
 ---
 
