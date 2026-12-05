@@ -38,6 +38,29 @@ stay untouched. If the zone has CAA records, they must allow `letsencrypt.org`.
 - Add a 2 GB swapfile as an OOM safety net.
 - Install Docker from Docker's own apt repository (includes the Compose plugin).
 - Before the stack's first start, turn on user namespaces: `"userns-remap": "default"` in `/etc/docker/daemon.json`, then restart Docker, and check that `dockremap`'s range in `/etc/subuid` and `/etc/subgid` overlaps no other user's. Root in a container is then no root on the host ([Deployment](deployment.md#networks-and-container-hardening)); switching later means moving the data.
+- Optional: disk encryption, decided before installing (below).
+
+### Disk encryption (optional)
+
+The Docker volumes hold the sheet music, the databases and Pocket ID's data in plain form; `.env` holds every secret. The [backups](#5-backups-a-second-machine-pulls-from-the-server) are encrypted on their own, the server's disk isn't. Encrypting it is an extra layer, not a replacement for anything else here:
+
+| It protects against | It doesn't protect against |
+|---|---|
+| A disk that leaves your hands: a repair, a returned or sold disk, a disposal | Anyone on the running server: the disk is unlocked while it runs |
+| A stolen machine, **if** it can't unlock itself (see the options below) | Copies the app hands out: downloads, share links |
+| Provider-side copies of a rented server's disk, if you hold the key | The backups: they have their own [age key](#5-backups-a-second-machine-pulls-from-the-server) |
+
+**Rented server:** turn on the provider's volume or disk encryption if it offers one (often an option when the volume is created). The provider then usually holds the key, so it protects against lost or discarded disks in the data centre, not against the provider. Full-disk encryption with your own key needs a custom install and someone to unlock it after every reboot, as below.
+
+**Own hardware:** LUKS for the whole disk, chosen in the installer (Debian: *Guided – use entire disk and set up encrypted LVM*; the swapfile then sits on the encrypted disk as well). Adding it afterwards means reinstalling, so decide first. The question is who unlocks the disk after a reboot or a power cut:
+
+| Unlock | After a power cut | A thief who takes the whole machine |
+|---|---|---|
+| Passphrase over SSH during boot (`dropbear-initramfs`) | Waits until you log in and type it: the app stays down until then | Gets nothing |
+| A key server on your network ([Clevis](https://github.com/latchset/clevis) with Tang, for example on the NAS) | Unlocks by itself while the key server answers | Gets nothing, unless the key server goes too |
+| The machine's TPM (`systemd-cryptenroll --tpm2-device=auto`; check that your distribution's initramfs supports it) | Unlocks by itself | Boots it, so only the login and the firewall stand in the way |
+
+Keep the LUKS passphrase in the password manager as well: TPM and key server can fail (a firmware update, a new board, a lost NAS), and without the passphrase the data is gone; the backups are then the only copy. [In-app encryption](../plans/storage-encryption.md) (planned, [ADR-0011](decisions/adr-0011-stored-document-encryption.md)) would protect the sheet music on any disk and in any bucket, but not the databases.
 
 ## 3. Deploy the stack
 
