@@ -23,6 +23,12 @@ export const routes: Routes = [
           import('./features/sheets/sheets.routes').then((m) => m.SHEETS_ROUTES),
       },
       {
+        // Next to the sheets list, not under /sheets: the menu marks /sheets active for every path below it
+        path: 'explore',
+        canMatch: [musicGuard],
+        loadComponent: () => import('./features/sheets/explore/explore-page').then((m) => m.ExplorePage),
+      },
+      {
         path: 'collections',
         canMatch: [musicGuard],
         loadChildren: () =>

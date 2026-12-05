@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
-import { Subject, catchError, debounceTime, of, switchMap } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, catchError, debounceTime, distinctUntilChanged, map, of, skip, switchMap } from 'rxjs';
 import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
 import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
@@ -36,7 +36,6 @@ import { GENRES, PAGE_SIZE_LIMIT, STYLES } from '../../shared/constants';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { SheetDetail } from './sheet-detail';
 import { SheetCollections } from './sheet-collections';
-import { ExploreView } from './explore/explore-view';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { AuthService } from '../../core/auth/auth.service';
 import { PartCountFilter, PartCountRow, partCountParams } from './part-count-filter';
@@ -59,7 +58,6 @@ import { PartCountFilter, PartCountRow, partCountParams } from './part-count-fil
     TranslatePipe,
     SheetDetail,
     SheetCollections,
-    ExploreView,
     Drawer,
     Dialog,
     Toolbar,
@@ -83,6 +81,7 @@ export class Sheets implements OnInit {
   private readonly ensemblesApi = inject(EnsemblesApiService);
   private readonly instrumentsApi = inject(InstrumentsApiService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
@@ -93,7 +92,7 @@ export class Sheets implements OnInit {
   protected readonly sheets = signal<SheetMusicSearchResult[]>([]);
   protected readonly totalRecords = signal(0);
   protected readonly loading = signal(true);
-  protected readonly viewMode = signal<'list' | 'cards' | 'explore'>('cards');
+  protected readonly viewMode = signal<'list' | 'cards'>('cards');
   protected readonly filterPanelOpen = signal(false);
   protected readonly genreOptions = computed(() =>
     GENRES.map((g) => ({ label: this.t.t(`sheets.genres.${g}`), value: g })),
@@ -107,6 +106,7 @@ export class Sheets implements OnInit {
   protected readonly selectedLetter = signal<string | null>(null);
   protected readonly availableLetters = signal<string[]>([]);
   protected readonly hasTextSearch = signal(false);
+  /** A tag from the URL (`?tag=`), set by the Explore page's tag cloud. */
   protected readonly tagFilter = signal<string | null>(null);
   /** Only the caller's own favourites (personal, ADR-0021). */
   protected readonly favoritesOnly = signal(false);
@@ -144,7 +144,6 @@ export class Sheets implements OnInit {
   protected readonly viewOptions = [
     { icon: 'pi pi-th-large', value: 'cards' },
     { icon: 'pi pi-list', value: 'list' },
-    { icon: 'pi pi-compass', value: 'explore' },
   ];
 
   protected currentPage = 0;
@@ -202,11 +201,24 @@ export class Sheets implements OnInit {
         this.loading.set(false);
       });
 
-    this.viewMode.set(this.layoutPref.getViewMode('sheets', ['list', 'cards', 'explore'] as const, 'cards'));
+    // A stored "explore" (once a view mode here, now a page of its own) falls back to the cards
+    this.viewMode.set(this.layoutPref.getViewMode('sheets', ['list', 'cards'] as const, 'cards'));
+    this.tagFilter.set(this.route.snapshot.queryParamMap.get('tag'));
+    // Later changes of the tag in the URL (back/forward, clearing it); the first one is loaded below
+    this.route.queryParamMap
+      .pipe(
+        map((params) => params.get('tag')),
+        distinctUntilChanged(),
+        skip(1),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((tag) => {
+        this.tagFilter.set(tag);
+        this.currentPage = 0;
+        this.loadData();
+      });
     this.loadAvailableLetters();
-    if (this.viewMode() !== 'explore') {
-      this.loadData();
-    }
+    this.loadData();
     this.loadEnsembles();
   }
 
@@ -305,27 +317,12 @@ export class Sheets implements OnInit {
   protected onViewModeChange(): void {
     this.layoutPref.setViewMode('sheets', this.viewMode());
     this.currentPage = 0;
-    if (this.viewMode() !== 'explore') {
-      this.loadData();
-    }
-  }
-
-  protected onExploreTagSelected(tag: string): void {
-    this.tagFilter.set(tag);
-    this.viewMode.set('cards');
-    this.layoutPref.setViewMode('sheets', 'cards');
-    this.currentPage = 0;
     this.loadData();
   }
 
-  protected onExploreOpenSheet(sheet: SheetMusicSearchResult): void {
-    this.openDetail(sheet);
-  }
-
+  /** Drops the tag from the URL; the query param subscription reloads the list. */
   protected clearTagFilter(): void {
-    this.tagFilter.set(null);
-    this.currentPage = 0;
-    this.loadData();
+    this.router.navigate([], { relativeTo: this.route, queryParams: { tag: null }, queryParamsHandling: 'merge' });
   }
 
   protected toggleFavoritesOnly(): void {
@@ -478,9 +475,7 @@ export class Sheets implements OnInit {
     if (ensemble?.id) {
       this.loadCoverageStatus(ensemble.id);
     }
-    if (this.viewMode() !== 'explore') {
-      this.loadData();
-    }
+    this.loadData();
   }
 
   private loadCoverageStatus(ensembleId: string): void {

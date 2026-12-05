@@ -1,0 +1,40 @@
+<div class="flex flex-col gap-4" data-testid="explore-page">
+  <p-toolbar>
+    <ng-template #start>
+      <div class="flex flex-col gap-0.5">
+        <h1 class="m-0 text-2xl font-semibold text-[var(--sam-text)]">{{ 'nav.explore' | translate }}</h1>
+        <p class="m-0 text-[0.85rem] text-[var(--sam-text-muted)]">{{ 'sheets.explore.subtitle' | translate }}</p>
+      </div>
+    </ng-template>
+    <ng-template #end>
+      <p-select
+        data-testid="explore-ensemble"
+        [options]="ensembles()"
+        optionLabel="name"
+        [ngModel]="selectedEnsemble()"
+        (ngModelChange)="selectedEnsemble.set($event ?? null)"
+        [placeholder]="t.t('sheets.ensemble.placeholder')"
+        [showClear]="true"
+        [style]="{ minWidth: '180px' }"
+      />
+    </ng-template>
+  </p-toolbar>
+
+  <app-explore-view
+    [ensembleId]="selectedEnsemble()?.id ?? null"
+    (tagSelected)="onTagSelected($event)"
+    (openSheet)="openSheet($event)"
+  />
+</div>
+
+<p-drawer [(visible)]="detailDrawerVisible" position="right" [style]="{ width: '42rem' }">
+  @if (detailDrawerVisible && selectedSheet(); as sheet) {
+    <app-sheet-detail
+      [sheetId]="sheet.id!"
+      [coverage]="sheet.coverage ?? null"
+      [ensembleName]="selectedEnsemble()?.name"
+      (edit)="onDetailEdit($event)"
+      (deleted)="onDetailDeleted()"
+    />
+  }
+</p-drawer>

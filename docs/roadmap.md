@@ -588,6 +588,8 @@ Claude Design `Hi-Fi Shell (PrimeNG).html`. Task breakdown: [plan](plans/home-da
 - Coverage KPI row (complete / playable / incomplete counts + total repertoire)
 - Most-missing voices card (gap report across full repertoire)
 - One-voice-away card (sheets within N% of PLAYABLE threshold)
+- One or two Explore shelves as a teaser (e.g. "Needs attention") with a link to the
+  Explore page (`/explore`, [search & discovery](features/search-discovery.md#explore-view))
 
 **New data model fields required:**
 - `venue` (String) on `SheetCollection`

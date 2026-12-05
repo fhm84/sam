@@ -5,6 +5,7 @@
   "nav": {
     "main": "Main",
     "sheets": "Sheets",
+    "explore": "Explore",
     "collections": "Collections",
     "uploads": "Uploads",
     "members": "Members",
@@ -439,6 +440,7 @@
     "save": "Save",
     "cancel": "Cancel",
     "explore": {
+      "subtitle": "Rediscover pieces: a surprise pick, tags and shelves with ideas for the next programme.",
       "surprise": {
         "title": "Surprise pick",
         "shuffle": "Shuffle",

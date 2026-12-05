@@ -5,6 +5,7 @@
   "nav": {
     "main": "Hauptmenü",
     "sheets": "Noten",
+    "explore": "Entdecken",
     "collections": "Sammlungen",
     "uploads": "Uploads",
     "members": "Mitglieder",
@@ -439,6 +440,7 @@
     "save": "Speichern",
     "cancel": "Abbrechen",
     "explore": {
+      "subtitle": "Stücke wiederentdecken: ein Überraschungstipp, Tags und Regale mit Ideen fürs nächste Programm.",
       "surprise": {
         "title": "Überraschungstipp",
         "shuffle": "Neu mischen",

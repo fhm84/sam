@@ -48,13 +48,18 @@ match every sheet). Each value becomes a correlated count subquery, which the
 
 ## Browse
 
-The sheets list supports **table view**, **card view**, and **explore view** (user preference). Each row/card shows coverage badges for all ensembles that have a computed snapshot.
+The sheets list supports **table view** and **card view** (user preference). Each row/card shows coverage badges for all ensembles that have a computed snapshot.
 
 ## Explore view
 
-A query-less discovery mode on the Sheets Overview: horizontal shelves of curated
-groupings, a frequency-weighted tag cloud (click-through to the tag-filtered card view),
-and a random "surprise pick" with a shuffle button. Served by `GET /sheets/explore`
+A query-less discovery page of its own, **Entdecken** (`/explore`) in the sidebar right
+below the sheets list, for the same users: horizontal shelves of curated groupings, a
+frequency-weighted tag cloud, and a random "surprise pick" with a shuffle button. It used
+to be a third view mode of the sheets list, but it ignores the list's search and filters,
+so it got a page of its own. A tag opens the sheets list filtered by it (`/sheets?tag=…`, a
+link that can be shared; "Filter zurücksetzen" drops it from the URL); a piece opens in
+the detail drawer (on narrow screens its page). An ensemble picker in the page header adds
+the "Needs attention" shelf and coverage badges. Served by `GET /sheets/explore`
 (combined shelves response) and `GET /sheets/explore/surprise`; both accept an optional
 `ensemble` parameter that attaches coverage badges.
 
