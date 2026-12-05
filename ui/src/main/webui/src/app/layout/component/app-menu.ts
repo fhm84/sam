@@ -47,6 +47,14 @@ export class AppMenu {
             music: true,
             when: this.myAccess.showsArchive(),
           },
+          // Discovering pieces in the whole archive: for the same people as the sheets list
+          {
+            label: this.i18n.t('nav.explore'),
+            icon: 'pi pi-compass',
+            routerLink: ['/explore'],
+            music: true,
+            when: this.myAccess.showsArchive(),
+          },
           {
             label: this.i18n.t('nav.collections'),
             icon: 'pi pi-folder',

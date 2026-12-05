@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
@@ -336,6 +336,41 @@ describe('Sheets', () => {
 
       expect((component as any).partCountRows()).toEqual([]);
       expect(requestedPartCounts()).toBeUndefined();
+    });
+  });
+
+  // ── Tag filter from the URL (set by the Explore page) ───
+
+  describe('tag filter', () => {
+    const lastTag = () => sheetsApi.find.mock.calls.at(-1)![0].tag;
+
+    it('loads the list filtered by the tag in the URL', async () => {
+      await TestBed.inject(Router).navigateByUrl('/?tag=polka');
+      sheetsApi.find.mockClear();
+      const fixture = TestBed.createComponent(Sheets);
+      fixture.detectChanges();
+
+      expect(sheetsApi.find).toHaveBeenCalledTimes(1);
+      expect(lastTag()).toBe('polka');
+      expect((fixture.componentInstance as any).tagFilter()).toBe('polka');
+    });
+
+    it('follows a later change of the tag in the URL', async () => {
+      await TestBed.inject(Router).navigateByUrl('/?tag=marsch');
+
+      expect(lastTag()).toBe('marsch');
+      expect((component as any).tagFilter()).toBe('marsch');
+    });
+
+    it('clearing the tag drops it from the URL and reloads without it', async () => {
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl('/?tag=polka');
+      (component as any).clearTagFilter();
+      await new Promise((resolve) => setTimeout(resolve));
+
+      expect(router.url).toBe('/');
+      expect((component as any).tagFilter()).toBeNull();
+      expect(lastTag()).toBeUndefined();
     });
   });
 });

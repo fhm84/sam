@@ -58,6 +58,12 @@ export class ExploreView implements OnInit, OnChanges {
     }
   }
 
+  /** Loads shelves and surprise pick again, e.g. after a sheet was deleted. */
+  reload(): void {
+    this.loadShelves();
+    this.loadSurprise();
+  }
+
   protected shuffle(): void {
     this.loadSurprise();
   }

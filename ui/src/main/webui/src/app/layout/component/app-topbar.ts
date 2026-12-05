@@ -28,6 +28,7 @@ export class AppTopbar {
 
   private readonly routeMap: Record<string, string[]> = {
     '/sheets': ['nav.sheets'],
+    '/explore': ['nav.explore'],
     '/collections': ['nav.collections'],
     '/uploads': ['nav.uploads'],
     '/members': ['nav.members'],
