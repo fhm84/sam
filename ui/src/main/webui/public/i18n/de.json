@@ -44,23 +44,23 @@
   "userPreferences": {
     "title": "Benutzereinstellungen",
     "layoutTitle": "Übersichts-Layout",
-    "layoutDescription": "Wählen Sie den Standard-Anzeigemodus für jede Übersichtsseite.",
+    "layoutDescription": "Wähle den Standard-Anzeigemodus für jede Übersichtsseite.",
     "list": "Liste",
     "cards": "Kacheln",
     "themeTitle": "Erscheinungsbild",
-    "themeDescription": "Wählen Sie Ihr bevorzugtes Farbschema.",
+    "themeDescription": "Wähle dein bevorzugtes Farbschema.",
     "light": "Hell",
     "dark": "Dunkel",
     "languageTitle": "Sprache",
-    "languageDescription": "Wählen Sie Ihre bevorzugte Anzeigesprache.",
+    "languageDescription": "Wähle deine bevorzugte Anzeigesprache.",
     "languageEn": "English",
     "languageDe": "Deutsch",
     "colorSchemeTitle": "Farbpalette",
-    "colorSchemeDescription": "Wählen Sie eine Akzentfarbe für die Benutzeroberfläche."
+    "colorSchemeDescription": "Wähle eine Akzentfarbe für die Benutzeroberfläche."
   },
   "home": {
     "greeting": "Willkommen bei SAM",
-    "subtitle": "Ihr Notenarchiv – Stücke durchsuchen, verwalten und organisieren.",
+    "subtitle": "Dein Notenarchiv – alle Noten und Stimmen an einem Ort.",
     "cards": {
       "sheets": "Alle Stücke des Archivs durchsuchen und verwalten",
       "collections": "Noten in Ordner und Setlists organisieren",
@@ -69,29 +69,29 @@
       "shares": "Geteilte Links zu Noten, Stimmen und Sammlungen"
     },
     "adminTitle": "Verwaltung",
-    "disclaimer": "SAM dient ausschließlich der Archivierung und Verwaltung von Noten im Rahmen Ihrer rechtlichen Rahmenbedingungen. Die Vervielfältigung oder Weitergabe urheberrechtlich geschützter Noten ist nur mit den entsprechenden Rechten oder Lizenzen gestattet.",
+    "disclaimer": "SAM dient ausschließlich der Archivierung und Verwaltung von Noten im Rahmen eurer rechtlichen Rahmenbedingungen. Die Vervielfältigung oder Weitergabe urheberrechtlich geschützter Noten ist nur mit den entsprechenden Rechten oder Lizenzen gestattet.",
     "noMusic": {
       "title": "Noch keine Noten freigegeben",
       "text": "Dein Login ist noch keinem Ensemble zugeordnet, deshalb siehst du hier noch keine Noten. Bitte wende dich an den Notenwart: Sobald du einen Platz in einem Ensemble hast, siehst du die Noten, die für dein Ensemble freigegeben sind.",
       "myData": "Meine Daten ansehen"
     },
     "forYou": {
-      "title": "Für Sie",
+      "title": "Für dich",
       "trial": "Zum Anspielen",
       "newPieces": "neue Stücke",
       "pieces": "Stücke",
       "new": "neu",
-      "myParts": "Die Stimmen Ihrer Instrumente in allen Stücken",
+      "myParts": "Die Stimmen deiner Instrumente in allen Stücken",
       "myCollections": "Meine Sammlungen",
       "allCollections": "Alle Sammlungen",
-      "noCollections": "Für Ihr Ensemble ist noch keine Sammlung freigegeben.",
+      "noCollections": "Für dein Ensemble ist noch keine Sammlung freigegeben.",
       "piece": "Stück",
       "newPiece": "neues Stück"
     }
   },
   "sheets": {
     "title": "Noten",
-    "subtitle": "Alle Stücke Ihres Archivs – durchsuchen, filtern und verwalten.",
+    "subtitle": "Alle Stücke deines Archivs – durchsuchen, filtern und verwalten.",
     "new": "Neues Notenblatt",
     "edit": "Notenblatt bearbeiten",
     "shareSheet": "Stück teilen",
@@ -170,7 +170,7 @@
       "arrangementRightsUntilTooltip": "Jahr, bis zu dem die Bearbeitungsrechte bestehen, z.B. bei Leihmaterial."
     },
     "delete": {
-      "confirm": "Möchten Sie das Notenblatt \"{title}\" wirklich löschen?",
+      "confirm": "Möchtest du das Notenblatt \"{title}\" wirklich löschen?",
       "header": "Löschen bestätigen"
     },
     "messages": {
@@ -216,7 +216,7 @@
       "noDocuments": "Keine Dokumente vorhanden",
       "upload": "Hochladen",
       "deleteDocument": {
-        "confirm": "Möchten Sie dieses Dokument wirklich löschen?",
+        "confirm": "Möchtest du dieses Dokument wirklich löschen?",
         "header": "Löschen bestätigen"
       },
       "documentDeleted": "Dokument gelöscht",
@@ -243,7 +243,7 @@
       },
       "uploadComplete": "Upload abgeschlossen",
       "dropFiles": "Dateien hierher ziehen oder klicken zum Durchsuchen",
-      "documentsAfterSave": "Speichern Sie das Notenblatt, um Dokumente anzuhängen.",
+      "documentsAfterSave": "Speichere das Notenblatt, um Dokumente anzuhängen.",
       "backToList": "Zurück zur Liste"
     },
     "instrumentations": {
@@ -281,7 +281,7 @@
         "LOST": "Verloren"
       },
       "delete": {
-        "confirm": "Möchten Sie die Instrumentierung für \"{instrument}\" wirklich löschen?",
+        "confirm": "Möchtest du die Instrumentierung für \"{instrument}\" wirklich löschen?",
         "header": "Löschen bestätigen"
       },
       "messages": {
@@ -308,7 +308,7 @@
       "ownPart": "Meine Stimme",
       "standInPart": "Ersatzstimme",
       "standInPartTooltip": "Kann die eigene Stimme ersetzen (Alternativ- oder Notbesetzung der Ensemble-Stimme)",
-      "noneOfMine": "Für Ihre Instrumente gibt es in diesem Stück keine Stimme."
+      "noneOfMine": "Für deine Instrumente gibt es in diesem Stück keine Stimme."
     },
     "genres": {
       "MARCH": "Marsch",
@@ -448,7 +448,7 @@
       },
       "tagCloud": {
         "title": "Nach Tag durchsuchen",
-        "empty": "Noch keine Tags — fügen Sie Ihren Noten Tags hinzu, um nach Stimmung oder Anlass zu stöbern."
+        "empty": "Noch keine Tags — füge deinen Noten Tags hinzu, um nach Stimmung oder Anlass zu stöbern."
       },
       "shelves": {
         "needsAttention": {
@@ -488,7 +488,7 @@
   },
   "collections": {
     "title": "Notensammlungen",
-    "subtitle": "Organisieren Sie Ihre Noten in Ordnern oder Setlisten.",
+    "subtitle": "Organisiere deine Noten in Ordnern oder Setlisten.",
     "new": "Neue Sammlung",
     "edit": "Sammlung bearbeiten",
     "columns": {
@@ -526,7 +526,7 @@
       "PRIVATE": "Entwurf (nur ich)"
     },
     "delete": {
-      "confirm": "Möchten Sie die Sammlung \"{name}\" wirklich löschen?",
+      "confirm": "Möchtest du die Sammlung \"{name}\" wirklich löschen?",
       "header": "Löschen bestätigen"
     },
     "messages": {
@@ -611,7 +611,7 @@
       },
       "assistant": {
         "open": "KI-Assistent",
-        "needsEnsembleTooltip": "Ordnen Sie dieser Sammlung ein Ensemble zu, um den Assistenten zu nutzen",
+        "needsEnsembleTooltip": "Ordne dieser Sammlung ein Ensemble zu, um den Assistenten zu nutzen",
         "title": "KI-Programmassistent",
         "goal": "Ziel / Vorgaben",
         "goalPlaceholder": "z.B. 45 Min. Eröffnung, schwungvoll, nicht zwei Märsche hintereinander…",
@@ -651,9 +651,9 @@
       "download": "Meine Stimmen herunterladen",
       "withStandIns": "Mit Ersatzstimmen (ZIP)",
       "asPdf": "Als ein PDF",
-      "none": "Für Ihre Stimmen gibt es in dieser Sammlung noch keine Dateien.",
-      "error": "Ihre Stimmen konnten nicht heruntergeladen werden.",
-      "zipInstead": "Nicht alle Stimmen sind PDFs (oder es sind zu viele für ein PDF): Sie erhalten sie als ZIP."
+      "none": "Für deine Stimmen gibt es in dieser Sammlung noch keine Dateien.",
+      "error": "Deine Stimmen konnten nicht heruntergeladen werden.",
+      "zipInstead": "Nicht alle Stimmen sind PDFs (oder es sind zu viele für ein PDF): Du erhältst sie als ZIP."
     }
   },
   "uploads": {
@@ -715,7 +715,7 @@
       "actions": "Aktionen"
     },
     "delete": {
-      "confirm": "Möchten Sie dieses Dokument wirklich löschen?",
+      "confirm": "Möchtest du dieses Dokument wirklich löschen?",
       "header": "Löschen bestätigen"
     },
     "messages": {
@@ -774,7 +774,7 @@
       "FORMER": "Ausgeschieden"
     },
     "delete": {
-      "confirm": "Möchten Sie das Mitglied \"{name}\" wirklich löschen? Kontaktdaten, Instrumente, Ensemble-Plätze und deren Verlauf werden gelöscht. Ist die Person in Noten genannt, bleibt sie dort erhalten.",
+      "confirm": "Möchtest du das Mitglied \"{name}\" wirklich löschen? Kontaktdaten, Instrumente, Ensemble-Plätze und deren Verlauf werden gelöscht. Ist die Person in Noten genannt, bleibt sie dort erhalten.",
       "header": "Löschen bestätigen"
     },
     "messages": {
@@ -793,7 +793,7 @@
   },
   "persons": {
     "title": "Personen",
-    "subtitle": "Komponisten, Arrangeure und andere Beteiligte, die in Ihren Noten genannt werden.",
+    "subtitle": "Komponisten, Arrangeure und andere Beteiligte, die in deinen Noten genannt werden.",
     "new": "Neue Person",
     "edit": "Person bearbeiten",
     "columns": {
@@ -818,7 +818,7 @@
       "ARRANGER": "Arrangeur"
     },
     "delete": {
-      "confirm": "Möchten Sie die Person \"{name}\" wirklich löschen?",
+      "confirm": "Möchtest du die Person \"{name}\" wirklich löschen?",
       "header": "Löschen bestätigen"
     },
     "merge": {
@@ -881,7 +881,7 @@
       "trialCollectionTooltip": "Eine Sammlung dieses Ensembles, in die neue Stücke zum Ausprobieren kommen. Auf der Seite eines Stücks fügt ein Klick es hinzu. Freigeben wie jede Sammlung, damit die Mitglieder sie sehen."
     },
     "delete": {
-      "confirm": "Möchten Sie das Ensemble \"{name}\" wirklich löschen?",
+      "confirm": "Möchtest du das Ensemble \"{name}\" wirklich löschen?",
       "header": "Löschen bestätigen"
     },
     "messages": {
@@ -919,7 +919,7 @@
         "requiredTooltip": "Pflicht-Stimmen müssen bei der Besetzungsplanung eines Stücks belegt werden."
       },
       "delete": {
-        "confirm": "Möchten Sie die Stimme \"{label}\" wirklich löschen?",
+        "confirm": "Möchtest du die Stimme \"{label}\" wirklich löschen?",
         "header": "Löschen bestätigen"
       },
       "messages": {
@@ -955,7 +955,7 @@
           "factorTooltip": "Gewichtungsfaktor für diese Option (0,0–1,0). Eine primäre Option hat typischerweise den Wert 1,0; Alternativen und Fallbacks erhalten niedrigere Werte, z.B. 0,8 oder 0,4."
         },
         "delete": {
-          "confirm": "Möchten Sie diese Stimmoption wirklich löschen?",
+          "confirm": "Möchtest du diese Stimmoption wirklich löschen?",
           "header": "Löschen bestätigen"
         },
         "messages": {
@@ -998,7 +998,7 @@
         "CONDUCTOR": "Dirigent"
       },
       "delete": {
-        "confirm": "Möchten Sie \"{name}\" wirklich aus diesem Ensemble entfernen?",
+        "confirm": "Möchtest du \"{name}\" wirklich aus diesem Ensemble entfernen?",
         "header": "Entfernen bestätigen"
       },
       "messages": {
@@ -1055,7 +1055,7 @@
       "cancel": "Abbrechen"
     },
     "delete": {
-      "confirm": "Möchten Sie das Instrument \"{name}\" wirklich löschen?",
+      "confirm": "Möchtest du das Instrument \"{name}\" wirklich löschen?",
       "header": "Löschen bestätigen"
     },
     "messages": {
@@ -1456,7 +1456,7 @@
     "subtitle": "Noten mit Stimmen für deine Instrumente in deinen Ensembles.",
     "empty": "Keine Noten für deine Instrumente gefunden. Stelle sicher, dass dein Musikerkonto im Ensemble-Besetzungsplan verknüpft ist.",
     "columns": {
-      "title": "Note",
+      "title": "Stück",
       "composer": "Komponist",
       "genre": "Genre",
       "myParts": "Meine Stimmen"

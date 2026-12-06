@@ -60,7 +60,7 @@
   },
   "home": {
     "greeting": "Welcome to SAM",
-    "subtitle": "Your sheet music archive — browse, manage, and organize your collection.",
+    "subtitle": "Your sheet music archive — all sheets and parts in one place.",
     "cards": {
       "sheets": "Browse and manage all pieces in your archive",
       "collections": "Organize sheets into folders and setlists",
@@ -1456,7 +1456,7 @@
     "subtitle": "Sheet music containing parts for your instruments across your ensembles.",
     "empty": "No sheets found for your instruments. Make sure your musician account is linked in the ensemble roster.",
     "columns": {
-      "title": "Sheet",
+      "title": "Piece",
       "composer": "Composer",
       "genre": "Genre",
       "myParts": "My Parts"

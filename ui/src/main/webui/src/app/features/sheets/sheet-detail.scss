@@ -47,6 +47,17 @@
   .detail-meta {
     grid-template-columns: 1fr 1fr 1fr;
   }
+
+  // Phone: the panels one below the other, else they push the page wider than the screen
+  @media (max-width: 640px) {
+    .detail-top-row {
+      grid-template-columns: 1fr;
+    }
+
+    .detail-meta {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
 }
 
 // ─── Table column widths — must be applied to th/td directly ─────────────────

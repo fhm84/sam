@@ -1004,7 +1004,8 @@
         <th class="expand-col"></th>
         <th>{{ 'sheets.instrumentations.columns.instrument' | translate }}</th>
         @if (!compact) {
-          <th>{{ 'sheets.instrumentations.columns.clef' | translate }}</th>
+          <!-- Left out on a phone, so the parts and their files fit -->
+          <th class="xs:hidden">{{ 'sheets.instrumentations.columns.clef' | translate }}</th>
         }
         <th class="docs-col">{{ 'sheets.instrumentations.columns.documents' | translate }}</th>
         @if (auth.canWrite()) {
@@ -1037,7 +1038,7 @@
           }
         </td>
         @if (!compact) {
-          <td>{{ instr.clef ? ('instruments.clef.' + instr.clef | translate) : '' }}</td>
+          <td class="xs:hidden">{{ instr.clef ? ('instruments.clef.' + instr.clef | translate) : '' }}</td>
         }
         <td class="docs-col">
           <div class="doc-badges">

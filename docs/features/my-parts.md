@@ -27,13 +27,13 @@ A personalised, read-only view for members with a login showing only the sheets 
 
 ## Angular UI
 
-Route `/my-parts` — paginated table with columns: Sheet (title + subtitle, links to sheet detail), Composer, Genre, My Parts (instrument+partLabel chips for each matching instrumentation). Translated as "Meine Stimmen" in German.
+Route `/my-parts` — paginated table with columns: Piece (title + subtitle, links to sheet detail), Composer, Genre (translated), My Parts (instrument+partLabel chips for each matching instrumentation, in part order: 1st, 2nd, 3rd). On a phone only the piece and the parts are shown. Translated as "Meine Stimmen" in German.
 
 ## Own and stand-in parts elsewhere
 
 `GET /api/me/access` returns the caller's own instruments (those of their active seats; for a seat without an instrument, its voice's `PRIMARY` options — decided 2026-12-04) and their **stand-in** instruments: the `ALTERNATE` and `FALLBACK` options of their seats' voices, minus their own (a `PRIMARY` option played by someone else doesn't count). Substitutes and guests get none, as they don't read stand-in parts.
 
-- **Sheet detail:** own parts are highlighted (accent stripe, "My part" tag), stand-in parts more weakly (dashed stripe, "Stand-in" tag); "Only my parts" filters the parts table to both.
+- **Sheet detail:** own parts are highlighted (accent stripe, "My part" tag), stand-in parts more weakly (dashed stripe, "Stand-in" tag); "Only my parts" filters the parts table to both; it starts on for musicians and off for the librarian and the admin. The piece's export of every part (*Als ZIP exportieren*) is left out for a musician with own parts, as on a collection.
 - **Collection view:** a chip column per piece; the "My parts" filter keeps the pieces with an own or stand-in part (the same definition); "Download my parts" — see [Collections](collections.md#actions).
 
 ## Related

@@ -14,6 +14,7 @@ import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.controller.InstrumentationMapper;
 import de.halbmann.sam.business.sheets.controller.SheetMusicMapper;
 import de.halbmann.sam.business.sheets.controller.SheetService;
+import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.security.SheetAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -77,6 +78,8 @@ public class MyPartsService {
                     SheetMusic sheetDto = sheetMusicMapper.toDto(sheet);
                     List<Instrumentation> myInstrs = sheet.getInstrumentations().stream()
                             .filter(i -> instrumentIdSet.contains(i.instrumentId()))
+                            // 1st, 2nd, 3rd part, as everywhere else, not in the order they were added
+                            .sorted(InstrumentationEntity.ORDER)
                             .map(instrumentationMapper::toDto)
                             // Only the documents the caller reads (no full score for substitutes)
                             .map(reader::limit)

@@ -10,6 +10,7 @@ import { TranslationService } from '../../core/translation.service';
 import { SheetsApiService } from '../../core/api';
 import { SheetMusic } from '../../model/datamodels';
 import { SheetDetail } from './sheet-detail';
+import { MyAccessService } from '../../core/auth/my-access.service';
 
 @Component({
   selector: 'app-sheet-detail-page',
@@ -36,15 +37,19 @@ import { SheetDetail } from './sheet-detail';
           }
         </ng-template>
         <ng-template #end>
-          <p-splitButton
-            icon="pi pi-download"
-            [label]="t.t('sheets.export.zip')"
-            [model]="exportMenuItems"
-            severity="secondary"
-            [outlined]="true"
-            size="small"
-            (onClick)="exportSheet('ZIP')"
-          />
+          <!-- Every part of the piece: not for a musician, who takes their own part below -->
+          @if (showsFullExport()) {
+            <p-splitButton
+              data-testid="btn-export-sheet"
+              icon="pi pi-download"
+              [label]="t.t('sheets.export.zip')"
+              [model]="exportMenuItems"
+              severity="secondary"
+              [outlined]="true"
+              size="small"
+              (onClick)="exportSheet('ZIP')"
+            />
+          }
         </ng-template>
       </p-toolbar>
       <app-sheet-detail
@@ -70,6 +75,9 @@ export class SheetDetailPage implements OnInit {
   private readonly api = inject(SheetsApiService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly myAccess = inject(MyAccessService);
+
+  protected readonly showsFullExport = this.myAccess.showsFullExport;
 
   protected readonly sheetId = signal('');
   protected readonly autoEnrich = signal(false);

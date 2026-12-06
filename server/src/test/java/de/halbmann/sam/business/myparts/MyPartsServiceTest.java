@@ -189,6 +189,40 @@ class MyPartsServiceTest {
         assertEquals(2, result.getData().get(0).getMyInstrumentations().size());
     }
 
+    // ── parts in their usual order, not the order they were added in ─────
+
+    @Test
+    void parts_inPartOrder() {
+        MemberEntity member = member("user-5");
+        when(memberRepository.findByUserId("user-5")).thenReturn(Optional.of(member));
+        when(membershipRepository.instrumentIdsOf(member)).thenReturn(List.of("tenorhorn-bb"));
+
+        InstrumentEntity tenorhorn = instrument("tenorhorn-bb");
+        SheetMusicEntity sheet = new SheetMusicEntity();
+        for (String label : List.of("2.", "3.", "1.")) {
+            InstrumentationEntity part = new InstrumentationEntity();
+            part.setInstrument(tenorhorn);
+            part.setPartLabel(label);
+            sheet.getInstrumentations().add(part);
+        }
+        when(sheetRepository.findSheetsForInstruments(List.of("tenorhorn-bb"), SheetReader.WHOLE_ARCHIVE, 0, 10))
+                .thenReturn(new PaginatedEntities<>(List.of(sheet), 1L));
+        when(sheetMusicMapper.toDto(sheet)).thenReturn(new SheetMusic());
+        when(instrumentationMapper.toDto(any())).thenAnswer(call -> {
+            Instrumentation dto = new Instrumentation();
+            dto.setPartLabel(call.<InstrumentationEntity>getArgument(0).getPartLabel());
+            return dto;
+        });
+
+        PaginatedResponse<SheetWithMyParts> result = service.getMyParts("user-5", new PaginationRequest());
+
+        assertEquals(
+                List.of("1.", "2.", "3."),
+                result.getData().get(0).getMyInstrumentations().stream()
+                        .map(Instrumentation::getPartLabel)
+                        .toList());
+    }
+
     // ── helpers ────────────────────────────────────────────────────────────
 
     private MemberEntity member(String userId) {
@@ -200,6 +234,7 @@ class MyPartsServiceTest {
     private InstrumentEntity instrument(String id) {
         InstrumentEntity i = new InstrumentEntity();
         i.setId(id);
+        i.setName(id);
         return i;
     }
 }

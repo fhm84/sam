@@ -68,7 +68,14 @@ export class AppMenu {
             roles: AREA_ROLES.uploads,
           },
           { label: this.i18n.t('nav.members'), icon: 'pi pi-users', routerLink: ['/members'], music: true },
-          { label: this.i18n.t('nav.persons'), icon: 'pi pi-user', routerLink: ['/persons'], music: true },
+          // Composers and arrangers of the archive: for those who browse it
+          {
+            label: this.i18n.t('nav.persons'),
+            icon: 'pi pi-user',
+            routerLink: ['/persons'],
+            music: true,
+            when: this.myAccess.showsArchive(),
+          },
           // Share links are created by the librarian, the admin and conductors
           {
             label: this.i18n.t('nav.shares'),

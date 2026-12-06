@@ -10,6 +10,7 @@ import { CollectionsApiService, EnsemblesApiService } from '../../core/api';
 import { TranslationService } from '../../core/translation.service';
 import { SheetCollection } from '../../model/datamodels';
 import { provideAuthStub } from '../../core/auth/auth.testing';
+import { MyAccessService } from '../../core/auth/my-access.service';
 
 function makeCollection(overrides: Partial<SheetCollection> = {}): SheetCollection {
   return { id: 'col-1' as any, name: 'Test', type: 'SETLIST', ...overrides };
@@ -38,6 +39,11 @@ describe('CollectionDetailPage', () => {
       update: vi.fn().mockReturnValue(of(undefined)),
     };
 
+    await create();
+  });
+
+  /** The page for a user with `roles` (the music librarian by default). */
+  async function create(roles?: readonly string[]): Promise<void> {
     await TestBed.overrideComponent(CollectionDetailPage, {
       set: {
         imports: [],
@@ -48,7 +54,7 @@ describe('CollectionDetailPage', () => {
       .configureTestingModule({
         imports: [CollectionDetailPage],
         providers: [
-          provideAuthStub(),
+          provideAuthStub(roles),
           provideNoopAnimations(),
           provideRouter([]),
           MessageService,
@@ -69,6 +75,32 @@ describe('CollectionDetailPage', () => {
     (component as any).collectionId.set('col-1'); // override after init
     messageService = TestBed.inject(MessageService);
     confirmationService = TestBed.inject(ConfirmationService);
+  }
+
+  // ── who gets the table of contents and the export of every part ──
+
+  describe('full export', () => {
+    const playsTrumpet = () =>
+      TestBed.inject(MyAccessService).access.set({ ownInstrumentIds: ['TRUMPET'], standInInstrumentIds: [] });
+
+    it('is there for the librarian, also one who plays', () => {
+      playsTrumpet();
+      expect((component as any).showsFullExport()).toBe(true);
+    });
+
+    it('is left out for a musician, who downloads their own parts', async () => {
+      TestBed.resetTestingModule();
+      await create([]);
+      playsTrumpet();
+      expect((component as any).showsFullExport()).toBe(false);
+    });
+
+    it('stays for a user without a part of their own', async () => {
+      TestBed.resetTestingModule();
+      await create([]);
+      TestBed.inject(MyAccessService).access.set({ ownInstrumentIds: [], standInInstrumentIds: [] });
+      expect((component as any).showsFullExport()).toBe(true);
+    });
   });
 
   // ── isSetlist ──────────────────────────────────────────
