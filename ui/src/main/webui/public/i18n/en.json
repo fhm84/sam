@@ -12,21 +12,21 @@
     "persons": "People",
     "myData": "My data",
     "myActivity": "My activity",
-    "shares": "My Shares",
-    "myParts": "My Parts",
+    "shares": "My shares",
+    "myParts": "My parts",
     "profile": "Profile",
-    "userPreferences": "User Preferences",
-    "logout": "Logout",
+    "userPreferences": "User preferences",
+    "logout": "Log out",
     "admin": {
       "title": "Admin",
       "ensembles": "Ensembles",
       "instruments": "Instruments",
       "configuration": "Configuration",
-      "eventLogs": "Event Logs"
+      "eventLogs": "Event logs"
     }
   },
   "layout": {
-    "menuMode": "Menu Mode",
+    "menuMode": "Menu mode",
     "static": "Static",
     "overlay": "Overlay",
     "slim": "Slim"
@@ -42,8 +42,8 @@
     "openUserMenu": "Open user menu"
   },
   "userPreferences": {
-    "title": "User Preferences",
-    "layoutTitle": "Overview Layout",
+    "title": "User preferences",
+    "layoutTitle": "Overview layout",
     "layoutDescription": "Choose the default display mode for each overview page.",
     "list": "List",
     "cards": "Cards",
@@ -55,7 +55,7 @@
     "languageDescription": "Choose your preferred display language.",
     "languageEn": "English",
     "languageDe": "Deutsch",
-    "colorSchemeTitle": "Colour Palette",
+    "colorSchemeTitle": "Colour palette",
     "colorSchemeDescription": "Choose an accent colour for the interface."
   },
   "home": {
@@ -63,13 +63,13 @@
     "subtitle": "Your sheet music archive — all sheets and parts in one place.",
     "cards": {
       "sheets": "Browse and manage all pieces in your archive",
-      "collections": "Organize sheets into folders and setlists",
+      "collections": "Organise sheets into folders and setlists",
       "uploads": "Manage documents not yet linked to a sheet",
       "members": "The band's members: contact details, instruments and login",
       "shares": "Shared links to sheets, parts, and collections"
     },
     "adminTitle": "Administration",
-    "disclaimer": "SAM is intended solely for archiving and managing sheet music within your legal environment. Reproducing or distributing copyrighted music is only permitted if you hold the appropriate rights or licenses.",
+    "disclaimer": "SAM is intended solely for archiving and managing sheet music within your legal environment. Reproducing or distributing copyrighted music is only permitted if you hold the appropriate rights or licences.",
     "noMusic": {
       "title": "No sheet music released to you yet",
       "text": "Your login isn’t assigned to an ensemble yet, so there is no sheet music for you here. Please contact the music librarian: once you have a seat in an ensemble, you’ll see the sheet music released to it.",
@@ -131,11 +131,11 @@
       "genreTooltip": "The formal/structural category of the piece, e.g. March, Suite, Overture.",
       "style": "Style",
       "styleTooltip": "The musical period or idiom, e.g. Classical, Swing, Pop.",
-      "yearOfComposition": "Year of Composition",
+      "yearOfComposition": "Year of composition",
       "publisher": "Publisher",
       "edition": "Edition",
       "editionTooltip": "The specific publisher edition or print run, e.g. 'Revised Edition 2010' or 'Score & Parts'.",
-      "difficultyLevel": "Difficulty Level",
+      "difficultyLevel": "Difficulty level",
       "difficultyLevelTooltip": "Overall difficulty rating of the piece for the ensemble.",
       "duration": "Duration",
       "durationMinutes": "Min",
@@ -146,15 +146,15 @@
       "copyright": "Copyright",
       "source": "Source",
       "sourceTooltip": "Where the piece came from, e.g. a publisher, a donation, or a partner ensemble.",
-      "collection": "Add to Collection",
+      "collection": "Add to collection",
       "collectionTooltip": "Optionally add the new sheet to an existing collection right away.",
-      "additionalNotes": "Additional Notes",
+      "additionalNotes": "Additional notes",
       "tags": "Tags",
       "tagsTooltip": "Free-form labels to help find and group pieces, e.g. 'outdoor', 'christmas', 'easy'. Separate with Enter or comma.",
-      "rightsSection": "Rights & Identifiers",
-      "rightsStatus": "Rights Status",
-      "rightsStatusTooltip": "Legal status with respect to archiving, digitization, and distribution.",
-      "gemaReportable": "GEMA Reportable",
+      "rightsSection": "Rights & identifiers",
+      "rightsStatus": "Rights status",
+      "rightsStatusTooltip": "Legal status with respect to archiving, digitisation, and distribution.",
+      "gemaReportable": "GEMA reportable",
       "gemaReportableTooltip": "Whether this piece must be reported to GEMA when performed.",
       "originalBy": "Original by",
       "originalByTooltip": "Original composer or work this piece is based on or arranged from.",
@@ -164,9 +164,9 @@
       "gemaWorkNumberTooltip": "The GEMA work number for rights reporting in Germany.",
       "iswc": "ISWC",
       "iswcTooltip": "International Standard Musical Work Code, e.g. T-034.524.680-1.",
-      "arrangementPublisher": "Arrangement Publisher",
+      "arrangementPublisher": "Arrangement publisher",
       "arrangementPublisherTooltip": "Publisher holding the rights to this specific arrangement, if different from the original publisher.",
-      "arrangementRightsUntil": "Arrangement Rights Until",
+      "arrangementRightsUntil": "Arrangement rights until",
       "arrangementRightsUntilTooltip": "Year until which the arrangement rights are held, e.g. for rental/hire-only material."
     },
     "delete": {
@@ -185,7 +185,7 @@
         "instrumentations": "Instrumentations",
         "coverage": "Coverage"
       },
-      "baseData": "Base Data",
+      "baseData": "Base data",
       "documents": "Documents",
       "legalMisc": "Legal / Misc",
       "composer": "Composer",
@@ -199,8 +199,8 @@
       "source": "Source",
       "difficulty": "Difficulty",
       "copyright": "Copyright",
-      "rightsStatus": "Rights Status",
-      "gemaReportable": "GEMA Reportable",
+      "rightsStatus": "Rights status",
+      "gemaReportable": "GEMA reportable",
       "gemaWorkNumber": "GEMA Work No.",
       "iswc": "ISWC",
       "originalBy": "Original by",
@@ -209,8 +209,8 @@
       "duration": "Duration",
       "tempo": "Tempo",
       "tonality": "Key",
-      "arrangementPublisher": "Arrangement Publisher",
-      "arrangementRightsUntil": "Arrangement Rights Until",
+      "arrangementPublisher": "Arrangement publisher",
+      "arrangementRightsUntil": "Arrangement rights until",
       "notes": "Notes",
       "noNotes": "No notes",
       "noDocuments": "No documents attached",
@@ -252,26 +252,26 @@
       "edit": "Edit instrumentation",
       "columns": {
         "instrument": "Instrument",
-        "partLabel": "Part Label",
+        "partLabel": "Part label",
         "clef": "Clef",
-        "physicalLocation": "Archive Location",
+        "physicalLocation": "Archive location",
         "documents": "Attachments",
         "actions": "Actions"
       },
       "form": {
         "instrument": "Instrument",
         "instrumentPlaceholder": "Select instrument",
-        "partLabel": "Part Label",
+        "partLabel": "Part label",
         "partLabelTooltip": "Distinguishes parts when multiple players use the same instrument, e.g. '1st Trumpet' or 'Solo'.",
         "pages": "Pages",
         "pagesTooltip": "Number of pages of the printed part, e.g. '1-2' or '6'.",
         "clef": "Clef",
         "clefPlaceholder": "Select clef",
-        "notationType": "Notation Type",
+        "notationType": "Notation type",
         "notationTypePlaceholder": "Select notation type",
         "notationTypeTooltip": "How the music is written: Standard (staff notation), Tablature (strings/fretted), Percussion, Lead Sheet (melody + chords), or Graphic.",
         "notes": "Notes",
-        "physicalLocation": "Archive Location",
+        "physicalLocation": "Archive location",
         "physicalCondition": "Condition"
       },
       "physicalCondition": {
@@ -312,8 +312,8 @@
     },
     "genres": {
       "MARCH": "March",
-      "MARCHING_SHOW": "Marching Show",
-      "CONCERT_WORK": "Concert Work",
+      "MARCHING_SHOW": "Marching show",
+      "CONCERT_WORK": "Concert work",
       "OVERTURE": "Overture",
       "SUITE": "Suite",
       "SYMPHONY": "Symphony",
@@ -322,16 +322,16 @@
       "DANCE": "Dance",
       "WALTZ": "Waltz",
       "POLKA": "Polka",
-      "FOLK_SONG": "Folk Song",
+      "FOLK_SONG": "Folk song",
       "HYMN_CHORALE": "Hymn / Chorale",
-      "FILM_MUSIC": "Film Music",
-      "SHOW_MUSIC": "Show Music",
+      "FILM_MUSIC": "Film music",
+      "SHOW_MUSIC": "Show music",
       "POP_ROCK": "Pop / Rock",
       "JAZZ": "Jazz",
       "LATIN": "Latin",
       "CHRISTMAS": "Christmas",
       "SACRED": "Sacred",
-      "SOLO_WITH_BAND": "Solo with Band"
+      "SOLO_WITH_BAND": "Solo with band"
     },
     "styles": {
       "CLASSICAL": "Classical",
@@ -348,20 +348,20 @@
       "EXPERIMENTAL": "Experimental"
     },
     "difficultyLevels": {
-      "VERY_EASY": "Very Easy",
+      "VERY_EASY": "Very easy",
       "EASY": "Easy",
       "MEDIUM": "Medium",
       "ADVANCED": "Advanced",
       "DIFFICULT": "Difficult",
-      "VERY_DIFFICULT": "Very Difficult"
+      "VERY_DIFFICULT": "Very difficult"
     },
     "rightsStatuses": {
       "UNKNOWN": "Unknown",
-      "PUBLIC_DOMAIN": "Public Domain",
+      "PUBLIC_DOMAIN": "Public domain",
       "LICENSED": "Licensed",
-      "PERMITTED_ARCHIVE": "Archiving Permitted",
+      "PERMITTED_ARCHIVE": "Archiving permitted",
       "RESTRICTED": "Restricted",
-      "NO_DIGITALIZATION": "No Digitization"
+      "NO_DIGITALIZATION": "No digitisation"
     },
     "gemaReportableValues": {
       "UNKNOWN": "Unknown",
@@ -369,36 +369,36 @@
       "NO": "No"
     },
     "tonalities": {
-      "C_MAJOR": "C Major",
-      "G_MAJOR": "G Major",
-      "D_MAJOR": "D Major",
-      "A_MAJOR": "A Major",
-      "E_MAJOR": "E Major",
-      "B_MAJOR": "B Major",
-      "F_SHARP_MAJOR": "F♯ Major",
-      "C_SHARP_MAJOR": "C♯ Major",
-      "F_MAJOR": "F Major",
-      "B_FLAT_MAJOR": "B♭ Major",
-      "E_FLAT_MAJOR": "E♭ Major",
-      "A_FLAT_MAJOR": "A♭ Major",
-      "D_FLAT_MAJOR": "D♭ Major",
-      "G_FLAT_MAJOR": "G♭ Major",
-      "C_FLAT_MAJOR": "C♭ Major",
-      "A_MINOR": "A Minor",
-      "E_MINOR": "E Minor",
-      "B_MINOR": "B Minor",
-      "F_SHARP_MINOR": "F♯ Minor",
-      "C_SHARP_MINOR": "C♯ Minor",
-      "G_SHARP_MINOR": "G♯ Minor",
-      "D_SHARP_MINOR": "D♯ Minor",
-      "A_SHARP_MINOR": "A♯ Minor",
-      "D_MINOR": "D Minor",
-      "G_MINOR": "G Minor",
-      "C_MINOR": "C Minor",
-      "F_MINOR": "F Minor",
-      "B_FLAT_MINOR": "B♭ Minor",
-      "E_FLAT_MINOR": "E♭ Minor",
-      "A_FLAT_MINOR": "A♭ Minor",
+      "C_MAJOR": "C major",
+      "G_MAJOR": "G major",
+      "D_MAJOR": "D major",
+      "A_MAJOR": "A major",
+      "E_MAJOR": "E major",
+      "B_MAJOR": "B major",
+      "F_SHARP_MAJOR": "F♯ major",
+      "C_SHARP_MAJOR": "C♯ major",
+      "F_MAJOR": "F major",
+      "B_FLAT_MAJOR": "B♭ major",
+      "E_FLAT_MAJOR": "E♭ major",
+      "A_FLAT_MAJOR": "A♭ major",
+      "D_FLAT_MAJOR": "D♭ major",
+      "G_FLAT_MAJOR": "G♭ major",
+      "C_FLAT_MAJOR": "C♭ major",
+      "A_MINOR": "A minor",
+      "E_MINOR": "E minor",
+      "B_MINOR": "B minor",
+      "F_SHARP_MINOR": "F♯ minor",
+      "C_SHARP_MINOR": "C♯ minor",
+      "G_SHARP_MINOR": "G♯ minor",
+      "D_SHARP_MINOR": "D♯ minor",
+      "A_SHARP_MINOR": "A♯ minor",
+      "D_MINOR": "D minor",
+      "G_MINOR": "G minor",
+      "C_MINOR": "C minor",
+      "F_MINOR": "F minor",
+      "B_FLAT_MINOR": "B♭ minor",
+      "E_FLAT_MINOR": "E♭ minor",
+      "A_FLAT_MINOR": "A♭ minor",
       "ATONAL": "Atonal"
     },
     "filters": {
@@ -487,8 +487,8 @@
     }
   },
   "collections": {
-    "title": "Sheet Collections",
-    "subtitle": "Organize your sheets into folders or setlists.",
+    "title": "Sheet collections",
+    "subtitle": "Organise your sheets into folders or setlists.",
     "new": "New collection",
     "edit": "Edit collection",
     "columns": {
@@ -506,8 +506,8 @@
       "date": "Date",
       "visibility": "Visibility",
       "visibilityTooltip": "Who sees this collection. Not released: the music librarian, the admin and the ensemble’s conductors. Draft: only you (and the admin). To release it to the members: “Release” on the collection’s page.",
-      "coverColor": "Cover Color",
-      "coverColorClear": "Clear color",
+      "coverColor": "Cover colour",
+      "coverColorClear": "Clear colour",
       "ensemble": "Ensemble",
       "ensembleTooltip": "Links this collection to an ensemble — required for the AI setlist assistant and coverage-aware suggestions.",
       "releasedHint": "Released to the ensemble’s members. To change the visibility or the ensemble, withdraw the release first (on the collection’s page).",
@@ -545,28 +545,29 @@
     "save": "Save",
     "cancel": "Cancel",
     "detail": {
-      "backToList": "Back to Collections",
+      "backToList": "Back to collections",
       "notFound": "This collection doesn't exist, or it isn't visible to you.",
       "actions": {
         "label": "Actions",
-        "generateToc": "Generate Table of Contents",
-        "generateGemaSetlist": "GEMA Setlist",
-        "gemaSetlistError": "Failed to generate GEMA setlist"
+        "generateToc": "Generate table of contents",
+        "generateGemaSetlist": "GEMA setlist",
+        "gemaSetlistError": "Failed to generate GEMA setlist",
+        "tocError": "Failed to generate table of contents"
       }
     },
     "export": {
       "zip": "Export ZIP",
-      "zipWithNotes": "Export ZIP (incl. Programme Notes)",
+      "zipWithNotes": "Export ZIP (incl. programme notes)",
       "error": "Export failed"
     },
     "items": {
       "showMore": "Show more",
       "showLess": "Show less",
       "title": "Programme",
-      "addSheet": "Add Sheet",
-      "addTextBlock": "Add Text Block",
-      "editSheet": "Edit Sheet Entry",
-      "editTextBlock": "Edit Text Block",
+      "addSheet": "Add sheet",
+      "addTextBlock": "Add text block",
+      "editSheet": "Edit sheet entry",
+      "editTextBlock": "Edit text block",
       "columns": {
         "nr": "Nr.",
         "identifier": "No.",
@@ -578,7 +579,7 @@
       },
       "types": {
         "SHEET": "Sheet",
-        "TEXT": "Text Block"
+        "TEXT": "Text block"
       },
       "form": {
         "sheet": "Sheet",
@@ -610,9 +611,9 @@
         "removeHeader": "Remove attachment"
       },
       "assistant": {
-        "open": "AI Assistant",
+        "open": "AI assistant",
         "needsEnsembleTooltip": "Assign an ensemble to this collection to use the assistant",
-        "title": "AI Setlist Assistant",
+        "title": "AI setlist assistant",
         "goal": "Goal / constraints",
         "goalPlaceholder": "e.g. 45 min opener, upbeat, avoid two marches in a row…",
         "suggest": "Suggest pieces",
@@ -622,7 +623,7 @@
         "draftSuccess": "Draft inserted — review and save",
         "draftError": "Failed to draft text"
       },
-      "myPartsFilter": "My Parts",
+      "myPartsFilter": "My parts",
       "myPartsFilterTooltip": "Show only sheets where you have a part",
       "empty": "No items in this collection yet",
       "preview": "View sheet details",
@@ -684,7 +685,7 @@
       "targets": "targets linked"
     },
     "attachmentTypes": {
-      "FULL_SCORE": "Full Score",
+      "FULL_SCORE": "Full score",
       "PART": "Part",
       "COVER": "Cover",
       "LYRICS": "Lyrics",
@@ -694,9 +695,9 @@
       "IMAGE": "Image",
       "ANALYSIS": "Analysis",
       "TRANSCRIPTION": "Transcription",
-      "EXTERNAL_LINK": "External Link",
+      "EXTERNAL_LINK": "External link",
       "MUSIC_XML": "MusicXML",
-      "PROGRAM_NOTE": "Programme Note",
+      "PROGRAM_NOTE": "Programme note",
       "OTHER": "Other",
       "UNSPECIFIED": "Unspecified"
     },
@@ -726,7 +727,7 @@
       "downloadError": "Failed to download document"
     },
     "empty": "No unlinked documents found",
-    "activeUploads": "Active Uploads"
+    "activeUploads": "Active uploads"
   },
   "members": {
     "title": "Members",
@@ -799,8 +800,8 @@
     "columns": {
       "name": "Name",
       "ipi": "IPI",
-      "birthYear": "Birth Year",
-      "deathYear": "Death Year",
+      "birthYear": "Birth year",
+      "deathYear": "Death year",
       "actions": "Actions"
     },
     "form": {
@@ -808,8 +809,8 @@
       "ipi": "IPI",
       "ipiHint": "Interested Parties Information code",
       "ipiTooltip": "Interested Parties Information — a unique 9-digit code assigned to music rights holders. Leave empty if unknown.",
-      "birthYear": "Birth Year",
-      "deathYear": "Death Year",
+      "birthYear": "Birth year",
+      "deathYear": "Death year",
       "credits": "Credited on",
       "noCredits": "Not credited on any sheet"
     },
@@ -895,7 +896,7 @@
     "save": "Save",
     "cancel": "Cancel",
     "detail": {
-      "backToList": "Back to Ensembles"
+      "backToList": "Back to ensembles"
     },
     "voices": {
       "title": "Voices",
@@ -1025,7 +1026,7 @@
     "columns": {
       "id": "ID",
       "name": "Name",
-      "displayName": "Display Name",
+      "displayName": "Display name",
       "transposition": "Transposition",
       "actions": "Actions"
     },
@@ -1035,22 +1036,22 @@
       "idTooltip": "A unique slug used internally, e.g. 'trumpet-bb'. Cannot be changed after creation.",
       "name": "Name",
       "nameTooltip": "The canonical name used in system references, e.g. 'Bb Trumpet'.",
-      "displayName": "Display Name",
+      "displayName": "Display name",
       "displayNameTooltip": "An optional shorter name shown in the UI instead of the canonical name.",
       "transposition": "Transposition",
       "transpositionTooltip": "The concert-pitch key this instrument sounds in. E.g. a Bb instrument sounds a major 2nd lower than written.",
       "transpositionPlaceholder": "Select transposition",
       "family": "Family",
       "familyTooltip": "The instrument family this instrument belongs to.",
-      "defaultClef": "Default Clef",
+      "defaultClef": "Default clef",
       "defaultClefTooltip": "The clef this instrument typically uses when reading sheet music.",
-      "aliases": "OCR Aliases",
+      "aliases": "OCR aliases",
       "aliasesTooltip": "Alternative names used to match this instrument during document import, e.g. 'Flh.', 'Flügelhorn'.",
-      "catalogSection": "Catalog Section",
+      "catalogSection": "Catalogue section",
       "catalogSectionTooltip": "The section this instrument appears in, e.g. 'Brass · High'.",
       "catalogPosition": "Position",
-      "catalogPositionTooltip": "Numeric ordering position within the catalog section.",
-      "catalogOrderHeader": "Catalog Order",
+      "catalogPositionTooltip": "Numeric ordering position within the catalogue section.",
+      "catalogOrderHeader": "Catalogue order",
       "save": "Save",
       "cancel": "Cancel"
     },
@@ -1090,7 +1091,7 @@
       "STANDARD": "Standard",
       "TABLATURE": "Tablature",
       "PERCUSSION": "Percussion",
-      "LEAD_SHEET": "Lead Sheet",
+      "LEAD_SHEET": "Lead sheet",
       "GRAPHIC": "Graphic"
     }
   },
@@ -1137,38 +1138,38 @@
     }
   },
   "eventLogs": {
-    "title": "Event Logs",
+    "title": "Event logs",
     "subtitle": "Audit trail of document access, exports, and AI classification events.",
     "empty": "No events recorded yet.",
     "viaShareLink": "via share link",
     "columns": {
       "occurredAt": "Time",
       "eventType": "Event",
-      "entityType": "Entity Type",
+      "entityType": "Entity type",
       "entityId": "Entity ID",
       "username": "User",
       "metadata": "Details"
     },
     "filters": {
-      "eventType": "Event Type",
+      "eventType": "Event type",
       "userId": "User ID",
-      "entityType": "Entity Type",
-      "clear": "Clear Filters"
+      "entityType": "Entity type",
+      "clear": "Clear filters"
     },
     "eventTypes": {
-      "DOCUMENT_DOWNLOAD": "Document Download",
-      "DOCUMENT_BATCH_DOWNLOAD": "Batch Download",
-      "SHEET_EXPORT": "Sheet Export",
-      "COLLECTION_EXPORT": "Collection Export",
-      "COLLECTION_TOC_GENERATED": "TOC Generated",
-      "GEMA_SETLIST_GENERATED": "GEMA Setlist",
-      "DOCUMENT_CLASSIFIED": "AI Classification",
-      "DOCUMENT_CLASSIFICATION_APPLIED": "Classification Applied",
-      "SHARE_CREATED": "Share Created",
-      "SHARE_ACCESSED": "Share Accessed",
-      "SHARE_REVOKED": "Share Revoked",
-      "SETLIST_AI_SUGGESTION_GENERATED": "AI Setlist Suggestions",
-      "SETLIST_AI_TEXT_DRAFTED": "AI Text Draft"
+      "DOCUMENT_DOWNLOAD": "Document download",
+      "DOCUMENT_BATCH_DOWNLOAD": "Batch download",
+      "SHEET_EXPORT": "Sheet export",
+      "COLLECTION_EXPORT": "Collection export",
+      "COLLECTION_TOC_GENERATED": "TOC generated",
+      "GEMA_SETLIST_GENERATED": "GEMA setlist",
+      "DOCUMENT_CLASSIFIED": "AI classification",
+      "DOCUMENT_CLASSIFICATION_APPLIED": "Classification applied",
+      "SHARE_CREATED": "Share created",
+      "SHARE_ACCESSED": "Share accessed",
+      "SHARE_REVOKED": "Share revoked",
+      "SETLIST_AI_SUGGESTION_GENERATED": "AI setlist suggestions",
+      "SETLIST_AI_TEXT_DRAFTED": "AI text draft"
     }
   },
   "optimus": {
@@ -1253,15 +1254,15 @@
     "gt": "Greater than",
     "gte": "Greater than or equal to",
     "startsWith": "Starts with",
-    "matchAll": "Match All",
-    "matchAny": "Match Any",
-    "addRule": "Add Rule",
-    "removeRule": "Remove Rule",
+    "matchAll": "Match all",
+    "matchAny": "Match any",
+    "addRule": "Add rule",
+    "removeRule": "Remove rule",
     "apply": "Apply",
     "aria": {
       "trueLabel": "True",
       "falseLabel": "False",
-      "nullLabel": "Not Selected",
+      "nullLabel": "Not selected",
       "star": "1 star",
       "stars": "{star} stars",
       "selectAll": "All items selected",
@@ -1270,52 +1271,52 @@
       "previous": "Previous",
       "next": "Next",
       "navigation": "Navigation",
-      "scrollTop": "Scroll Top",
-      "moveTop": "Move Top",
-      "moveUp": "Move Up",
-      "moveDown": "Move Down",
-      "moveBottom": "Move Bottom",
-      "moveToTarget": "Move to Target",
-      "moveToSource": "Move to Source",
-      "moveAllToTarget": "Move All to Target",
-      "moveAllToSource": "Move All to Source",
+      "scrollTop": "Scroll top",
+      "moveTop": "Move top",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "moveBottom": "Move bottom",
+      "moveToTarget": "Move to target",
+      "moveToSource": "Move to source",
+      "moveAllToTarget": "Move all to target",
+      "moveAllToSource": "Move all to source",
       "pageLabel": "Page {page}",
-      "firstPageLabel": "First Page",
-      "lastPageLabel": "Last Page",
-      "nextPageLabel": "Next Page",
-      "prevPageLabel": "Previous Page",
+      "firstPageLabel": "First page",
+      "lastPageLabel": "Last page",
+      "nextPageLabel": "Next page",
+      "prevPageLabel": "Previous page",
       "rowsPerPageLabel": "Rows per page",
-      "previousPageLabel": "Previous Page",
-      "nextPageLabel2": "Next Page",
-      "expandRow": "Row Expanded",
-      "collapseRow": "Row Collapsed",
-      "editRow": "Row Edit",
-      "saveEdit": "Save Edit",
-      "cancelEdit": "Cancel Edit"
+      "previousPageLabel": "Previous page",
+      "nextPageLabel2": "Next page",
+      "expandRow": "Row expanded",
+      "collapseRow": "Row collapsed",
+      "editRow": "Row edit",
+      "saveEdit": "Save edit",
+      "cancelEdit": "Cancel edit"
     }
   },
   "enrichment": {
-    "title": "AI Data Enrichment",
+    "title": "AI data enrichment",
     "action": "Enrich with AI",
-    "analyzing": "Analyzing sheet with AI…",
+    "analyzing": "Analysing sheet with AI…",
     "analyzeError": "Analysis failed. Please try again.",
     "noSuggestions": "No additional suggestions found — the metadata looks complete.",
     "apply": "Apply selected",
     "retry": "Retry",
     "tags": {
-      "title": "Suggested Tags"
+      "title": "Suggested tags"
     },
     "style": {
       "title": "Style"
     },
     "difficulty": {
-      "title": "Difficulty Level"
+      "title": "Difficulty level"
     },
     "year": {
-      "title": "Year of Composition"
+      "title": "Year of composition"
     },
     "notes": {
-      "title": "Additional Notes"
+      "title": "Additional notes"
     },
     "prompt": {
       "text": "Enrich this sheet with AI suggestions?",
@@ -1328,15 +1329,15 @@
     }
   },
   "classification": {
-    "title": "Classify Document",
+    "title": "Classify document",
     "action": "Classify with AI",
-    "analyzing": "Analyzing document with AI…",
-    "analyzeError": "Failed to analyze document.",
+    "analyzing": "Analysing document with AI…",
+    "analyzeError": "Failed to analyse document.",
     "matched": "matched",
     "apply": "Apply",
     "retry": "Retry",
     "sheet": {
-      "title": "Sheet Music",
+      "title": "Sheet music",
       "existingMode": "Use existing",
       "newMode": "Create new",
       "searchPlaceholder": "Search sheets…",
@@ -1344,7 +1345,7 @@
       "subtitle": "Subtitle",
       "publisher": "Publisher",
       "genre": "Genre",
-      "year": "Year of Composition",
+      "year": "Year of composition",
       "edition": "Edition"
     },
     "composer": {
@@ -1418,9 +1419,9 @@
         "mine": "Mine",
         "all": "All"
       },
-      "titleAll": "All Shares",
+      "titleAll": "All shares",
       "subtitleAll": "Links of all members. As an admin you can revoke any of them, for example when one was passed on or someone has left.",
-      "title": "My Shares",
+      "title": "My shares",
       "subtitle": "Shared links to sheets, parts, and collections.",
       "col": {
         "creator": "Created by",
@@ -1452,14 +1453,14 @@
     }
   },
   "myParts": {
-    "title": "My Parts",
+    "title": "My parts",
     "subtitle": "Sheet music containing parts for your instruments across your ensembles.",
     "empty": "No sheets found for your instruments. Make sure your musician account is linked in the ensemble roster.",
     "columns": {
       "title": "Piece",
       "composer": "Composer",
       "genre": "Genre",
-      "myParts": "My Parts"
+      "myParts": "My parts"
     }
   },
   "publicShare": {

@@ -168,7 +168,7 @@ export class SheetCollections implements OnInit, OnChanges {
         this.addDialogVisible = false;
         this.messageService.add({
           severity: 'success',
-          summary: this.t.t('collections.items.messages.added'),
+          summary: this.t.t('collections.items.messages.sheetAdded'),
         });
         this.loadCollections();
       },

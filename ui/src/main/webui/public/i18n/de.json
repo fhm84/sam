@@ -551,7 +551,8 @@
         "label": "Aktionen",
         "generateToc": "Inhaltsverzeichnis erstellen",
         "generateGemaSetlist": "GEMA-Setliste",
-        "gemaSetlistError": "GEMA-Setliste konnte nicht erstellt werden"
+        "gemaSetlistError": "GEMA-Setliste konnte nicht erstellt werden",
+        "tocError": "Inhaltsverzeichnis konnte nicht erstellt werden"
       }
     },
     "export": {
