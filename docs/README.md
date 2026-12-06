@@ -50,6 +50,7 @@ Living reference of the current feature set — one page per domain area.
 For the people using SAM, not for developers.
 
 - [Erste Schritte](user-guide/de/erste-schritte.md) — getting started for musicians (German): login with a passkey, the start page, downloading one's own parts
+- [User guide overview](user-guide/README.md) — languages, and how the screenshots are made (`npm run guide:screenshots`)
 
 ## People & Planning
 

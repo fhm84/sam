@@ -10,7 +10,7 @@ Angular 21 + Optimus UI 1 (community MIT-licensed continuation of PrimeNG v21) f
 | UI Library     | Optimus UI 1 with Aura theme            |
 | Styling        | SCSS + CSS custom properties            |
 | Build          | Angular CLI / `@angular/build`          |
-| Test           | Vitest                                  |
+| Test           | Vitest; Playwright for the user guide's walk (`e2e/`, see `docs/user-guide/README.md`) |
 | Serving        | Quarkus Quinoa (dev & prod)             |
 | API Proxy      | `proxy.conf.json` -> `localhost:8080`   |
 

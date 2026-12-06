@@ -36,6 +36,10 @@ SAM (Sheet music Archiving & Management) is a Quarkus-based application for arch
 # Check formatting without fixing
 ./mvnw spotless:check
 
+# Retake the user guide's screenshots (Playwright walk through the app as musician1; needs the dev
+# stack with SAM_ACCESS_RELEASED_ONLY=true and ng serve) — see docs/user-guide/README.md
+cd ui/src/main/webui && npm run guide:screenshots
+
 # Generate TypeScript types from API entities — see the /sync-datamodels skill (also shows the diff)
 
 # Test the backup and restore scripts on a throwaway stack (Linux with Docker and age; CI

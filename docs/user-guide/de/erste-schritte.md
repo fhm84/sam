@@ -1,7 +1,7 @@
 # Erste Schritte mit SAM
 
-*Für Musikerinnen und Musiker. Entwurf; die Bilder stammen aus einer Testumgebung, die
-Anmeldeseite sieht bei uns etwas anders aus.*
+*Für Musikerinnen und Musiker. Die Bilder stammen aus einer Testumgebung mit Beispieldaten;
+die Anmeldeseite sieht bei uns etwas anders aus.*
 
 In SAM, unserem Notenarchiv, findest du die Noten für deine Stimme: das Programm fürs
 nächste Konzert, neue Stücke zum Anspielen und alles, was für dein Ensemble freigegeben
@@ -18,7 +18,7 @@ Handy oder PC für dich speichert und den du mit Fingerabdruck, Gesichtserkennun
 deiner Bildschirmsperre freigibst. Merken musst du dir nichts, und niemand kann ihn dir
 mit einer gefälschten Seite abluchsen.
 
-<img src="bilder/passkey-einrichten.png" alt="Passkey einrichten" width="260" align="right">
+<img src="images/passkey-setup.png" alt="Passkey einrichten" width="260" align="right">
 
 1. Von **`<Notenwart>`** bekommst du einen **Anmeldelink**, per E-Mail oder Messenger. Er
    gilt nur kurze Zeit (per E-Mail 15 Minuten). Öffne ihn also, wenn du ein paar Minuten
@@ -38,7 +38,7 @@ Mal wieder einen neuen Link.
 
 ## 2. Später anmelden
 
-<img src="bilder/anmelden.png" alt="Anmelden bei SAM" width="260" align="right">
+<img src="images/sign-in.png" alt="Anmelden bei SAM" width="260" align="right">
 
 1. `<Adresse von SAM>` öffnen (Lesezeichen).
 2. Bei **„Anmelden bei SAM“** auf **„Anmelden“** tippen.
@@ -52,7 +52,7 @@ Passkey auf dem Handy anmelden. *(Wird noch auf echten Geräten geprüft.)*
 
 ## 3. Die Startseite
 
-<img src="bilder/startseite.png" alt="Startseite" width="260" align="right">
+<img src="images/home.png" alt="Startseite" width="260" align="right">
 
 Unter **„Für dich“** findest du:
 
@@ -72,7 +72,7 @@ Login noch keinem Ensemble zugeordnet. Auch dann hilft `<Notenwart>`.
 
 Das ist der häufigste Fall, und er geht mit einem Tipp für alle Stücke auf einmal:
 
-<img src="bilder/sammlung-herunterladen.png" alt="Sammlung mit Meine Stimmen herunterladen" width="260" align="right">
+<img src="images/collection-download.png" alt="Sammlung mit Meine Stimmen herunterladen" width="260" align="right">
 
 1. Auf der Startseite die Sammlung antippen, z. B. „Frühjahrskonzert“.
 2. **„Meine Stimmen herunterladen“** antippen: Du bekommst eine ZIP-Datei mit einer PDF je
@@ -91,7 +91,7 @@ Stimmen davon deine sind.
 
 ## 5. Eine einzelne Stimme holen
 
-<img src="bilder/stueck-meine-stimmen.png" alt="Ein Stück mit Nur meine Stimmen" width="260" align="right">
+<img src="images/piece-my-parts.png" alt="Ein Stück mit Nur meine Stimmen" width="260" align="right">
 
 1. Im Menü (☰ oben links) **„Meine Stimmen“** öffnen, oder in einer Sammlung auf den
    Titel tippen.
@@ -104,7 +104,7 @@ Stimmen davon deine sind.
 
 ## 6. Menü und dein Konto
 
-<img src="bilder/benutzermenue.png" alt="Menü oben rechts" width="260" align="right">
+<img src="images/user-menu.png" alt="Menü oben rechts" width="260" align="right">
 
 - **☰ oben links:** Sammlungen, Meine Stimmen und die Mitglieder der Band.
 - **Dein Name oben rechts:** „Meine Daten“ (was SAM über dich gespeichert hat), „Meine
