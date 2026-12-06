@@ -12,7 +12,7 @@
     "persons": "Personen",
     "myData": "Meine Daten",
     "myActivity": "Meine Aktivität",
-    "shares": "Meine Freigaben",
+    "shares": "Meine geteilten Links",
     "myParts": "Meine Stimmen",
     "profile": "Profil",
     "userPreferences": "Benutzereinstellungen",
@@ -63,10 +63,10 @@
     "subtitle": "Dein Notenarchiv – alle Noten und Stimmen an einem Ort.",
     "cards": {
       "sheets": "Alle Stücke des Archivs durchsuchen und verwalten",
-      "collections": "Noten in Ordner und Setlists organisieren",
-      "uploads": "Dokumente verwalten, die noch keinem Notenblatt zugeordnet sind",
+      "collections": "Stücke in Ordnern und Setlisten organisieren",
+      "uploads": "Dokumente verwalten, die noch keinem Stück zugeordnet sind",
       "members": "Die Mitglieder der Band: Kontakt, Instrumente und Login",
-      "shares": "Geteilte Links zu Noten, Stimmen und Sammlungen"
+      "shares": "Geteilte Links zu Stücken, Stimmen und Sammlungen"
     },
     "adminTitle": "Verwaltung",
     "disclaimer": "SAM dient ausschließlich der Archivierung und Verwaltung von Noten im Rahmen eurer rechtlichen Rahmenbedingungen. Die Vervielfältigung oder Weitergabe urheberrechtlich geschützter Noten ist nur mit den entsprechenden Rechten oder Lizenzen gestattet.",
@@ -92,8 +92,8 @@
   "sheets": {
     "title": "Noten",
     "subtitle": "Alle Stücke deines Archivs – durchsuchen, filtern und verwalten.",
-    "new": "Neues Notenblatt",
-    "edit": "Notenblatt bearbeiten",
+    "new": "Neues Stück",
+    "edit": "Stück bearbeiten",
     "shareSheet": "Stück teilen",
     "columns": {
       "title": "Titel",
@@ -101,11 +101,11 @@
       "genre": "Genre",
       "style": "Stil",
       "year": "Jahr",
-      "coverage": "Besetzung",
+      "coverage": "Abdeckung",
       "actions": "Aktionen",
       "attachments": "Anhänge",
       "attachmentsTooltip": {
-        "sheetLevel": "{{count}} Notenblatt-Ebene",
+        "sheetLevel": "{{count}} zum Stück",
         "instrLevel": "{{count}} Instrumentierung"
       }
     },
@@ -170,13 +170,13 @@
       "arrangementRightsUntilTooltip": "Jahr, bis zu dem die Bearbeitungsrechte bestehen, z.B. bei Leihmaterial."
     },
     "delete": {
-      "confirm": "Möchtest du das Notenblatt \"{title}\" wirklich löschen?",
+      "confirm": "Möchtest du das Stück \"{title}\" wirklich löschen?",
       "header": "Löschen bestätigen"
     },
     "messages": {
-      "created": "Notenblatt erfolgreich erstellt",
-      "updated": "Notenblatt erfolgreich aktualisiert",
-      "deleted": "Notenblatt erfolgreich gelöscht",
+      "created": "Stück erfolgreich erstellt",
+      "updated": "Stück erfolgreich aktualisiert",
+      "deleted": "Stück erfolgreich gelöscht",
       "error": "Ein Fehler ist aufgetreten"
     },
     "detail": {
@@ -225,7 +225,7 @@
         "header": "Dokumentverknüpfung bearbeiten",
         "type": "Anhangstyp",
         "target": "Verschieben nach",
-        "targetSheet": "Notenblatt-Ebene",
+        "targetSheet": "Zum Stück (allgemein)",
         "targetInstrumentation": "Instrumentierung",
         "selectInstrumentation": "Instrumentierung wählen…",
         "save": "Speichern",
@@ -235,7 +235,7 @@
       "alsoLinkDocument": {
         "tooltip": "Auch verknüpfen mit…",
         "header": "Auch verknüpfen mit",
-        "sheetLevel": "Notenblatt (allgemein)",
+        "sheetLevel": "Stück (allgemein)",
         "empty": "Keine weiteren Instrumentierungen vorhanden",
         "apply": "Verknüpfen",
         "cancel": "Abbrechen",
@@ -243,7 +243,7 @@
       },
       "uploadComplete": "Upload abgeschlossen",
       "dropFiles": "Dateien hierher ziehen oder klicken zum Durchsuchen",
-      "documentsAfterSave": "Speichere das Notenblatt, um Dokumente anzuhängen.",
+      "documentsAfterSave": "Speichere das Stück, um Dokumente anzuhängen.",
       "backToList": "Zurück zur Liste"
     },
     "instrumentations": {
@@ -404,7 +404,7 @@
     "filters": {
       "toggle": "Filter",
       "favoritesOnly": "Nur meine Favoriten",
-      "allSheets": "Alle Noten zeigen",
+      "allSheets": "Alle Stücke zeigen",
       "genre": "Genre",
       "genrePlaceholder": "Alle Genres",
       "clear": "Filter zurücksetzen"
@@ -427,12 +427,12 @@
       "noResults": "Keine Sammlungen gefunden",
       "remove": {
         "header": "Entfernen bestätigen",
-        "confirm": "Dieses Notenblatt aus \"{name}\" entfernen?"
+        "confirm": "Dieses Stück aus \"{name}\" entfernen?"
       }
     },
-    "search": "Noten suchen",
-    "empty": "Keine Noten gefunden",
-    "emptyFavorites": "Noch keine Favoriten: markiere Noten mit dem Stern, um sie hier wiederzufinden.",
+    "search": "Stücke suchen",
+    "empty": "Keine Stücke gefunden",
+    "emptyFavorites": "Noch keine Favoriten: markiere Stücke mit dem Stern, um sie hier wiederzufinden.",
     "export": {
       "zip": "Als ZIP exportieren",
       "error": "Export fehlgeschlagen"
@@ -444,11 +444,11 @@
       "surprise": {
         "title": "Überraschungstipp",
         "shuffle": "Neu mischen",
-        "empty": "Noch keine Noten im Archiv."
+        "empty": "Noch keine Stücke im Archiv."
       },
       "tagCloud": {
         "title": "Nach Tag durchsuchen",
-        "empty": "Noch keine Tags — füge deinen Noten Tags hinzu, um nach Stimmung oder Anlass zu stöbern."
+        "empty": "Noch keine Tags — füge deinen Stücken Tags hinzu, um nach Stimmung oder Anlass zu stöbern."
       },
       "shelves": {
         "needsAttention": {
@@ -487,15 +487,15 @@
     }
   },
   "collections": {
-    "title": "Notensammlungen",
-    "subtitle": "Organisiere deine Noten in Ordnern oder Setlisten.",
+    "title": "Sammlungen",
+    "subtitle": "Organisiere deine Stücke in Ordnern oder Setlisten.",
     "new": "Neue Sammlung",
     "edit": "Sammlung bearbeiten",
     "columns": {
       "name": "Name",
       "type": "Typ",
       "date": "Datum",
-      "sheets": "Noten",
+      "sheets": "Stücke",
       "actions": "Aktionen"
     },
     "form": {
@@ -564,9 +564,9 @@
       "showMore": "Mehr anzeigen",
       "showLess": "Weniger anzeigen",
       "title": "Programm",
-      "addSheet": "Notenblatt hinzufügen",
+      "addSheet": "Stück hinzufügen",
       "addTextBlock": "Textblock hinzufügen",
-      "editSheet": "Noteneintrag bearbeiten",
+      "editSheet": "Eintrag bearbeiten",
       "editTextBlock": "Textblock bearbeiten",
       "columns": {
         "nr": "Nr.",
@@ -578,15 +578,15 @@
         "myParts": "Meine Stimmen"
       },
       "types": {
-        "SHEET": "Notenblatt",
+        "SHEET": "Stück",
         "TEXT": "Textblock"
       },
       "form": {
-        "sheet": "Notenblatt",
-        "sheetPlaceholder": "Notenblatt suchen…",
+        "sheet": "Stück",
+        "sheetPlaceholder": "Stück suchen…",
         "identifier": "Position",
         "identifierTooltip": "Positionsnummer oder Bezeichner innerhalb der Sammlung, z.B. 1, A1 oder Intro.",
-        "noResults": "Keine Noten gefunden",
+        "noResults": "Keine Stücke gefunden",
         "textContent": "Text",
         "textContentPlaceholder": "Text für diesen Programmeintrag eingeben…"
       },
@@ -595,7 +595,7 @@
         "header": "Entfernen bestätigen"
       },
       "messages": {
-        "sheetAdded": "Notenblatt zur Sammlung hinzugefügt",
+        "sheetAdded": "Stück zur Sammlung hinzugefügt",
         "textBlockAdded": "Textblock hinzugefügt",
         "updated": "Eintrag aktualisiert",
         "removed": "Eintrag aus Sammlung entfernt",
@@ -624,9 +624,9 @@
         "draftError": "Text konnte nicht entworfen werden"
       },
       "myPartsFilter": "Meine Stimmen",
-      "myPartsFilterTooltip": "Nur Noten anzeigen, für die ich eine Stimme habe",
+      "myPartsFilterTooltip": "Nur Stücke anzeigen, in denen ich eine Stimme habe",
       "empty": "Noch keine Einträge in dieser Sammlung",
-      "preview": "Notendetails anzeigen",
+      "preview": "Stück anzeigen",
       "save": "Speichern",
       "cancel": "Abbrechen",
       "createAnother": "Weiteres hinzufügen",
@@ -659,10 +659,10 @@
   },
   "uploads": {
     "title": "Uploads",
-    "subtitle": "Staging-Bereich für Dokumente – Dateien hochladen und Notenblättern oder Instrumentierungen zuordnen.",
+    "subtitle": "Staging-Bereich für Dokumente – Dateien hochladen und Stücken oder Instrumentierungen zuordnen.",
     "target": {
       "label": "Hochladen nach:",
-      "select": "Notenblatt auswählen…",
+      "select": "Stück auswählen…",
       "change": "Ändern",
       "clear": "Zurücksetzen",
       "unlinked": "Nicht verknüpft",
@@ -671,16 +671,16 @@
     },
     "assign": {
       "title": "Dokument zuordnen",
-      "action": "Notenblatt zuordnen",
+      "action": "Stück zuordnen",
       "confirm": "Zuordnen"
     },
     "picker": {
-      "searchPlaceholder": "Notenblätter suchen…",
-      "noResults": "Keine Notenblätter gefunden",
+      "searchPlaceholder": "Stücke suchen…",
+      "noResults": "Keine Stücke gefunden",
       "instrumentation": "Instrumentierung (optional)",
       "type": "Dokumenttyp (optional)",
       "cancel": "Abbrechen",
-      "sheetLevel": "Notenblatt (allgemein)",
+      "sheetLevel": "Stück (allgemein)",
       "selectAll": "Alle auswählen",
       "targets": "Ziele verknüpft"
     },
@@ -742,7 +742,7 @@
     },
     "form": {
       "existingPerson": "Vorhandene Person (optional)",
-      "existingPersonTooltip": "Wenn die Person schon in Noten genannt ist (z. B. als Arrangeur), hier auswählen: Sie bekommt das Mitgliedsprofil, statt dass eine zweite Person entsteht.",
+      "existingPersonTooltip": "Wenn die Person schon bei einem Stück genannt ist (z. B. als Arrangeur), hier auswählen: Sie bekommt das Mitgliedsprofil, statt dass eine zweite Person entsteht.",
       "name": "Name",
       "status": "Status",
       "email": "E-Mail",
@@ -764,7 +764,7 @@
       "unlinkSuccess": "Verknüpfung aufgehoben",
       "linkError": "Verknüpfung fehlgeschlagen",
       "unlinkError": "Aufheben der Verknüpfung fehlgeschlagen",
-      "duplicateHint": "„{name}“ ist schon als Person erfasst (z. B. aus Noten). Ist es dieselbe Person?",
+      "duplicateHint": "„{name}“ ist schon als Person erfasst (z. B. bei einem Stück genannt). Ist es dieselbe Person?",
       "useExistingPerson": "Diese Person verwenden",
       "fullArchiveAccess": "Ganzes Archiv sehen",
       "fullArchiveAccessTooltip": "Sieht alle Noten, nicht nur die für das eigene Ensemble freigegebenen (z. B. Vorstand, Registerführung). Gilt nur zusammen mit einem aktiven Platz in einem Ensemble."
@@ -775,7 +775,7 @@
       "FORMER": "Ausgeschieden"
     },
     "delete": {
-      "confirm": "Möchtest du das Mitglied \"{name}\" wirklich löschen? Kontaktdaten, Instrumente, Ensemble-Plätze und deren Verlauf werden gelöscht. Ist die Person in Noten genannt, bleibt sie dort erhalten.",
+      "confirm": "Möchtest du das Mitglied \"{name}\" wirklich löschen? Kontaktdaten, Instrumente, Ensemble-Plätze und deren Verlauf werden gelöscht. Ist die Person bei Stücken genannt, bleibt sie dort erhalten.",
       "header": "Löschen bestätigen"
     },
     "messages": {
@@ -812,7 +812,7 @@
       "birthYear": "Geburtsjahr",
       "deathYear": "Todesjahr",
       "credits": "Genannt in",
-      "noCredits": "In keinen Noten genannt"
+      "noCredits": "Bei keinem Stück genannt"
     },
     "creditRole": {
       "COMPOSER": "Komponist",
@@ -855,12 +855,12 @@
     "noSeats": "Keine Plätze in Ensembles",
     "favorites": "Meine Favoriten",
     "noFavorites": "Keine Favoriten",
-    "hiddenFavorites": "Dazu {{count}} Favorit(en) von Noten, die gerade nicht für dich freigegeben sind. Sie bleiben gespeichert und erscheinen wieder, sobald die Noten freigegeben sind.",
+    "hiddenFavorites": "Dazu {{count}} Favorit(en) von Stücken, die gerade nicht für dich freigegeben sind. Sie bleiben gespeichert und erscheinen wieder, sobald die Stücke freigegeben sind.",
     "correction": "Stimmt etwas nicht? Der Notenwart kann deine Daten korrigieren oder löschen."
   },
   "myActivity": {
     "title": "Meine Aktivität",
-    "subtitle": "Was SAM unter deinem Login aufgezeichnet hat, zum Beispiel Downloads, Exporte und Freigaben.",
+    "subtitle": "Was SAM unter deinem Login aufgezeichnet hat, zum Beispiel Downloads, Exporte und geteilte Links.",
     "empty": "Für deinen Login ist nichts aufgezeichnet.",
     "retention": "Einträge werden nach Ablauf der Aufbewahrungsfrist automatisch gelöscht (12 Monate, sofern der Administrator nichts anderes eingestellt hat)."
   },
@@ -1141,7 +1141,7 @@
     "title": "Ereignisprotokoll",
     "subtitle": "Protokoll von Dokumentzugriffen, Exporten und KI-Klassifikationsereignissen.",
     "empty": "Noch keine Ereignisse aufgezeichnet.",
-    "viaShareLink": "via Freigabelink",
+    "viaShareLink": "über geteilten Link",
     "columns": {
       "occurredAt": "Zeitpunkt",
       "eventType": "Ereignis",
@@ -1165,9 +1165,9 @@
       "GEMA_SETLIST_GENERATED": "GEMA-Setliste",
       "DOCUMENT_CLASSIFIED": "KI-Klassifikation",
       "DOCUMENT_CLASSIFICATION_APPLIED": "Klassifikation übernommen",
-      "SHARE_CREATED": "Freigabe erstellt",
-      "SHARE_ACCESSED": "Freigabe geöffnet",
-      "SHARE_REVOKED": "Freigabe widerrufen",
+      "SHARE_CREATED": "Link geteilt",
+      "SHARE_ACCESSED": "Geteilter Link geöffnet",
+      "SHARE_REVOKED": "Geteilter Link widerrufen",
       "SETLIST_AI_SUGGESTION_GENERATED": "KI-Setlist-Vorschläge",
       "SETLIST_AI_TEXT_DRAFTED": "KI-Textentwurf"
     }
@@ -1298,7 +1298,7 @@
   "enrichment": {
     "title": "KI-Datenanreicherung",
     "action": "Mit KI anreichern",
-    "analyzing": "Notenblatt wird mit KI analysiert…",
+    "analyzing": "Stück wird mit KI analysiert…",
     "analyzeError": "Analyse fehlgeschlagen. Bitte erneut versuchen.",
     "noSuggestions": "Keine weiteren Vorschläge – die Metadaten sind bereits vollständig.",
     "apply": "Auswahl übernehmen",
@@ -1319,7 +1319,7 @@
       "title": "Zusätzliche Notizen"
     },
     "prompt": {
-      "text": "Dieses Notenblatt mit KI-Vorschlägen anreichern?",
+      "text": "Dieses Stück mit KI-Vorschlägen anreichern?",
       "confirm": "Jetzt anreichern",
       "skip": "Überspringen"
     },
@@ -1337,10 +1337,10 @@
     "apply": "Anwenden",
     "retry": "Wiederholen",
     "sheet": {
-      "title": "Notenblatt",
+      "title": "Stück",
       "existingMode": "Vorhandenes verwenden",
       "newMode": "Neues erstellen",
-      "searchPlaceholder": "Notenblätter suchen…",
+      "searchPlaceholder": "Stücke suchen…",
       "titleField": "Titel",
       "subtitle": "Untertitel",
       "publisher": "Verlag",
@@ -1384,20 +1384,20 @@
     "additionalLinks": {
       "title": "Auch verknüpfen mit",
       "loading": "Instrumentierungen werden geladen…",
-      "empty": "Noch keine Instrumentierungen für dieses Notenblatt."
+      "empty": "Noch keine Instrumentierungen für dieses Stück."
     }
   },
   "shares": {
     "tooltip": "Link teilen",
     "dialog": {
       "title": "Link teilen",
-      "description": "Freigabelink erstellen für",
+      "description": "Link zum Teilen erstellen für",
       "createLink": "Link erstellen",
       "copyLink": "Link kopieren",
       "copied": "Kopiert!",
-      "creating": "Freigabelink wird erstellt…",
-      "linkReady": "Der Freigabelink ist bereit. Jeder mit diesem Link kann herunterladen.",
-      "error": "Freigabelink konnte nicht erstellt werden. Bitte erneut versuchen.",
+      "creating": "Link wird erstellt…",
+      "linkReady": "Der Link ist bereit. Jeder mit diesem Link kann herunterladen.",
+      "error": "Link konnte nicht erstellt werden. Bitte erneut versuchen.",
       "expiry": {
         "label": "Link läuft ab",
         "never": "Nie",
@@ -1419,10 +1419,10 @@
         "mine": "Meine",
         "all": "Alle"
       },
-      "titleAll": "Alle Freigaben",
+      "titleAll": "Alle geteilten Links",
       "subtitleAll": "Links aller Mitglieder. Als Admin kannst du jeden widerrufen, etwa wenn er weitergegeben wurde oder jemand gegangen ist.",
-      "title": "Meine Freigaben",
-      "subtitle": "Geteilte Links zu Noten, Stimmen und Sammlungen.",
+      "title": "Meine geteilten Links",
+      "subtitle": "Geteilte Links zu Stücken, Stimmen und Sammlungen.",
       "col": {
         "creator": "Erstellt von",
         "type": "Typ",
@@ -1445,17 +1445,17 @@
       "copyLink": "Link kopieren",
       "copied": "Link kopiert!",
       "revoke": "Widerrufen",
-      "revokeHeader": "Freigabe widerrufen",
+      "revokeHeader": "Link widerrufen",
       "revokeConfirm": "Dieser Link wird nicht mehr funktionieren. Sicher?",
-      "revokeSuccess": "Freigabe widerrufen",
-      "empty": "Noch keine Freigabelinks erstellt.",
+      "revokeSuccess": "Link widerrufen",
+      "empty": "Du hast noch keine Links geteilt.",
       "limitedTo": "Nur {{instruments}}"
     }
   },
   "myParts": {
     "title": "Meine Stimmen",
-    "subtitle": "Noten mit Stimmen für deine Instrumente in deinen Ensembles.",
-    "empty": "Keine Noten für deine Instrumente gefunden. Stelle sicher, dass dein Musikerkonto im Ensemble-Besetzungsplan verknüpft ist.",
+    "subtitle": "Stücke mit Stimmen für deine Instrumente in deinen Ensembles.",
+    "empty": "Keine Stücke für deine Instrumente gefunden. Stelle sicher, dass dein Musikerkonto im Ensemble-Besetzungsplan verknüpft ist.",
     "columns": {
       "title": "Stück",
       "composer": "Komponist",
@@ -1466,13 +1466,13 @@
   "publicShare": {
     "loading": "Wird geladen…",
     "notFound": "Link nicht gefunden",
-    "notFoundHint": "Dieser Freigabelink ist ungültig oder wurde entfernt.",
+    "notFoundHint": "Dieser Link ist ungültig oder wurde entfernt.",
     "expired": "Link abgelaufen",
-    "expiredHint": "Dieser Freigabelink ist abgelaufen. Bitte einen neuen anfordern.",
+    "expiredHint": "Dieser Link ist abgelaufen. Bitte einen neuen anfordern.",
     "download": "Herunterladen",
     "downloadAll": "Alle Stimmen herunterladen (ZIP)",
     "downloadToc": "Programm herunterladen (PDF)",
-    "sheetDocuments": "Notendokumente",
+    "sheetDocuments": "Dokumente zum Stück",
     "parts": "Stimmen",
     "by": "von",
     "limitedTo": "Dieser Link enthält nur die Stimmen für: {{instruments}}",
