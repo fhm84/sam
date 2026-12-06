@@ -7,9 +7,11 @@ than taking them by hand.
 | Language | Page | Status |
 | --- | --- | --- |
 | German | [Erste Schritte](de/erste-schritte.md) | first version: musicians' first login, start page, downloading their parts |
+| English | [Getting started](en/getting-started.md) | translation of the German page, screenshots with the app in English |
 
 The guide uses placeholders for what only a deployment knows (`<Adresse von SAM>`,
-`<Notenwart>`); fill them in for the copy you hand out.
+`<Notenwart>`; in English `<SAM address>`, `<music librarian>`); fill them in for the copy you
+hand out. Both languages show the same steps: change them together.
 
 ## Screenshots: `npm run guide:screenshots`
 
@@ -19,7 +21,7 @@ on a phone-sized screen, checks each step of the guide and writes `<lang>/images
 ```mermaid
 flowchart LR
     setup["global setup<br/>admin1: example data"] --> walk["user-guide.spec.ts<br/>musician1, 390 × 844"]
-    walk --> images["docs/user-guide/de/images/*.png"]
+    walk --> images["docs/user-guide/de or en/images/*.png"]
     walk --> teardown["global teardown<br/>example data removed"]
 ```
 
@@ -44,7 +46,7 @@ npm run guide:screenshots                               # in a third
 - **What it checks**, beyond taking pictures: the member view (released-only, no export of
   every part), both downloads of one's own parts (ZIP and one PDF), "only my parts" on from the
   start, parts in order on "Meine Stimmen".
-- **Options:** `GUIDE_LANG=en` writes `en/images/` with the app in English (for an English guide);
+- **Options:** `GUIDE_LANG=en` writes `en/images/` with the app in English (the English guide);
   `PLAYWRIGHT_CHANNEL` picks the browser (default: the installed Chrome; `chromium` after
   `npx playwright install chromium`); `SAM_APP_URL`, `SAM_API_URL`, `POCKET_ID_URL` for other ports.
 - **Not in CI:** it needs the whole stack. Run it by hand after changing a screen the guide shows,
