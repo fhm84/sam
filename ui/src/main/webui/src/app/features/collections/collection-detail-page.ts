@@ -215,7 +215,7 @@ export class CollectionDetailPage implements OnInit {
       error: () => {
         this.messageService.add({
           severity: 'error',
-          summary: this.t.t('collections.toc.error'),
+          summary: this.t.t('collections.detail.actions.tocError'),
         });
       },
     });

@@ -195,7 +195,9 @@ it at three different locations (top-level, under sheets, under instrumentations
 - In TypeScript: `inject(TranslationService).t('key.path')`
 - Optimus UI component labels are auto-configured from the `optimus` section of each locale file
 - Locale is persisted to `localStorage` (`sam-locale`) and defaults to browser language
-- To add a new locale: create `public/i18n/<locale>.json` and add the code to `SUPPORTED_LOCALES` in `translation.service.ts`
+- To add a new locale: create `public/i18n/<locale>.json` and add the code to `SUPPORTED_LOCALES` in `translation.service.ts` (and to `languages` in `scripts/check-i18n.mjs`)
+- `npm run lint` also runs `scripts/check-i18n.mjs`: both files have the same keys, value types and placeholders, no empty text, and every key named literally in `src/app` exists. Keys built at runtime (`'sheets.genres.' + genre`) are not checked
+- Wording: German uses *du*; English uses British spelling (colour, programme, catalogue, organise) and sentence case for labels ("My parts", "Add to collection"), with abbreviations and proper names kept as they are (GEMA, PDF, "C major")
 
 ## Conventions
 
