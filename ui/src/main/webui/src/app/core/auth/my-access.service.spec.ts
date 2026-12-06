@@ -74,4 +74,19 @@ describe('MyAccessService', () => {
     loadWith({ wholeArchive: true, activeSeat: true, conductorOf: ['ensemble-1'] });
     expect(service.managesCollections()).toBe(true);
   });
+
+  it('offers a plain member without a part of their own the full export', () => {
+    loadWith({ wholeArchive: false, activeSeat: true, conductorOf: [], ownInstrumentIds: [] });
+    expect(service.showsFullExport()).toBe(true);
+  });
+
+  it('leaves the full export out for a plain member who plays', () => {
+    loadWith({ wholeArchive: false, activeSeat: true, conductorOf: [], ownInstrumentIds: ['TRUMPET'] });
+    expect(service.showsFullExport()).toBe(false);
+  });
+
+  it('offers a conductor who plays the full export', () => {
+    loadWith({ wholeArchive: false, activeSeat: true, conductorOf: ['ensemble-1'], ownInstrumentIds: ['TRUMPET'] });
+    expect(service.showsFullExport()).toBe(true);
+  });
 });

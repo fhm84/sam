@@ -22,8 +22,9 @@
     <ng-template #header>
       <tr>
         <th>{{ 'myParts.columns.title' | translate }}</th>
-        <th>{{ 'myParts.columns.composer' | translate }}</th>
-        <th>{{ 'myParts.columns.genre' | translate }}</th>
+        <!-- On a phone the parts get the room: composer and genre are left out -->
+        <th class="xs:hidden">{{ 'myParts.columns.composer' | translate }}</th>
+        <th class="xs:hidden">{{ 'myParts.columns.genre' | translate }}</th>
         <th>{{ 'myParts.columns.myParts' | translate }}</th>
       </tr>
     </ng-template>
@@ -41,14 +42,14 @@
             <div class="text-xs text-[var(--sam-text-muted)] mt-0.5">{{ sheet.subtitle }}</div>
           }
         </td>
-        <td>
+        <td class="xs:hidden">
           <span class="text-sm text-[var(--sam-text-secondary)]">
             {{ sheet.composer?.name || '—' }}
           </span>
         </td>
-        <td>
+        <td class="xs:hidden">
           @if (sheet.genre) {
-            <p-tag [value]="sheet.genre" severity="secondary" styleClass="text-xs" />
+            <p-tag [value]="'sheets.genres.' + sheet.genre | translate" severity="secondary" styleClass="text-xs" />
           }
         </td>
         <td>

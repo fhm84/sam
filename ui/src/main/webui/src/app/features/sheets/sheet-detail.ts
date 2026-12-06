@@ -113,8 +113,11 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
   protected readonly instrumentations = signal<Instrumentation[]>([]);
   /** Highlight own parts and offer "only mine" only to users who play an instrument somewhere. */
   protected readonly hasOwnParts = this.myAccess.hasOwnParts;
-  /** "Only my parts": own and stand-in parts only. */
-  protected readonly onlyMine = signal(false);
+  /**
+   * "Only my parts": own and stand-in parts only. On from the start for musicians, who come for
+   * their part (on a phone the full list is long); the librarian and the admin start with all.
+   */
+  protected readonly onlyMine = signal(!this.auth.canWrite());
   protected readonly shownInstrumentations = computed(() =>
     this.onlyMine() && this.hasOwnParts()
       ? this.instrumentations().filter((i) => this.partKind(i) !== null)

@@ -44,6 +44,11 @@ describe('SheetDetail', () => {
       downloadBatchByIds: vi.fn(),
     };
 
+    component = await create();
+  });
+
+  /** The component for a user with `roles` (the music librarian by default). */
+  async function create(roles?: readonly string[]): Promise<SheetDetail> {
     await TestBed.overrideComponent(SheetDetail, {
       set: {
         imports: [],
@@ -54,7 +59,7 @@ describe('SheetDetail', () => {
       .configureTestingModule({
         imports: [SheetDetail],
         providers: [
-          provideAuthStub(),
+          provideAuthStub(roles),
           provideNoopAnimations(),
           provideRouter([]),
           MessageService,
@@ -70,10 +75,11 @@ describe('SheetDetail', () => {
       .compileComponents();
 
     const fixture = TestBed.createComponent(SheetDetail);
-    component = fixture.componentInstance;
-    component.sheetId = 's1';
+    const created = fixture.componentInstance;
+    created.sheetId = 's1';
     fixture.detectChanges();
-  });
+    return created;
+  }
 
   /** Cached docs per part, with the parts as table rows (the batch toolbar covers the shown rows). */
   function setDocs(docs: Map<string, Attachment[]>): void {
@@ -400,6 +406,17 @@ describe('SheetDetail', () => {
       expect(c.allSelectedDocs().map((e: { doc: Attachment }) => e.doc.id)).toEqual(['dt']);
       expect(c.availableTypes()).toEqual(['PART']);
       expect(c.selectedDocMap().has('b')).toBe(false);
+    });
+
+    it('starts with "only mine" off for the librarian and on for a musician', async () => {
+      expect((component as any).onlyMine()).toBe(false);
+
+      TestBed.resetTestingModule();
+      const musician = await create([]);
+      TestBed.inject(MyAccessService).access.set({ ownInstrumentIds: ['TRUMPET'], standInInstrumentIds: [] });
+      (musician as any).instrumentations.set([part('t', 'TRUMPET'), part('b', 'TUBA')]);
+      expect((musician as any).onlyMine()).toBe(true);
+      expect((musician as any).shownInstrumentations().map((i: Instrumentation) => i.id)).toEqual(['t']);
     });
 
     it('shows every part to users without own instruments, even with "only mine" left on', () => {

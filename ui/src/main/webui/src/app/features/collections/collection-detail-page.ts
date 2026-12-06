@@ -86,6 +86,8 @@ export class CollectionDetailPage implements OnInit {
 
   /** "Download my parts" only for users who play an instrument somewhere. */
   protected readonly hasOwnParts = this.myAccess.hasOwnParts;
+  /** The table of contents and the export of every part; a musician gets "download my parts" alone. */
+  protected readonly showsFullExport = this.myAccess.showsFullExport;
 
   // A computed, so the labels follow the language toggle; stand-ins only for those who have some
   protected readonly myPartsMenuItems = computed(() => [

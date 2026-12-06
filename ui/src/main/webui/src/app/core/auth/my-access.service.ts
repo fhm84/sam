@@ -48,6 +48,13 @@ export class MyAccessService {
   /** Whether the user plays an instrument somewhere: only then are parts highlighted and "only mine" offered. */
   readonly hasOwnParts = computed(() => this.ownInstruments().size > 0);
 
+  /**
+   * Whether to offer the export of every part of a piece or collection (and a collection's table of
+   * contents): to those who manage collections and to users without a part of their own. A
+   * musician gets the download of their own parts instead.
+   */
+  readonly showsFullExport = computed(() => this.managesCollections() || !this.hasOwnParts());
+
   /** How a part relates to the user: their own instrument, a stand-in for it, or neither. */
   partKind(instrumentId: string | undefined): 'own' | 'standIn' | null {
     if (!instrumentId) return null;
