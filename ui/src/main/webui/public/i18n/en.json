@@ -12,7 +12,7 @@
     "persons": "People",
     "myData": "My data",
     "myActivity": "My activity",
-    "shares": "My shares",
+    "shares": "My shared links",
     "myParts": "My parts",
     "profile": "Profile",
     "userPreferences": "User preferences",
@@ -60,13 +60,13 @@
   },
   "home": {
     "greeting": "Welcome to SAM",
-    "subtitle": "Your sheet music archive — all sheets and parts in one place.",
+    "subtitle": "Your sheet music archive — all pieces and parts in one place.",
     "cards": {
       "sheets": "Browse and manage all pieces in your archive",
-      "collections": "Organise sheets into folders and setlists",
-      "uploads": "Manage documents not yet linked to a sheet",
+      "collections": "Organise pieces into folders and setlists",
+      "uploads": "Manage documents not yet linked to a piece",
       "members": "The band's members: contact details, instruments and login",
-      "shares": "Shared links to sheets, parts, and collections"
+      "shares": "Shared links to pieces, parts and collections"
     },
     "adminTitle": "Administration",
     "disclaimer": "SAM is intended solely for archiving and managing sheet music within your legal environment. Reproducing or distributing copyrighted music is only permitted if you hold the appropriate rights or licences.",
@@ -92,9 +92,9 @@
   "sheets": {
     "title": "Sheets",
     "subtitle": "Browse, search, and manage all pieces in your archive.",
-    "new": "New sheet",
-    "edit": "Edit sheet",
-    "shareSheet": "Share sheet",
+    "new": "New piece",
+    "edit": "Edit piece",
+    "shareSheet": "Share piece",
     "columns": {
       "title": "Title",
       "composer": "Composer",
@@ -105,7 +105,7 @@
       "actions": "Actions",
       "attachments": "Attachments",
       "attachmentsTooltip": {
-        "sheetLevel": "{{count}} sheet-level",
+        "sheetLevel": "{{count}} on the piece",
         "instrLevel": "{{count}} instrumentation"
       }
     },
@@ -147,7 +147,7 @@
       "source": "Source",
       "sourceTooltip": "Where the piece came from, e.g. a publisher, a donation, or a partner ensemble.",
       "collection": "Add to collection",
-      "collectionTooltip": "Optionally add the new sheet to an existing collection right away.",
+      "collectionTooltip": "Optionally add the new piece to an existing collection right away.",
       "additionalNotes": "Additional notes",
       "tags": "Tags",
       "tagsTooltip": "Free-form labels to help find and group pieces, e.g. 'outdoor', 'christmas', 'easy'. Separate with Enter or comma.",
@@ -170,13 +170,13 @@
       "arrangementRightsUntilTooltip": "Year until which the arrangement rights are held, e.g. for rental/hire-only material."
     },
     "delete": {
-      "confirm": "Are you sure you want to delete the sheet \"{title}\"?",
+      "confirm": "Are you sure you want to delete the piece \"{title}\"?",
       "header": "Confirm deletion"
     },
     "messages": {
-      "created": "Sheet created successfully",
-      "updated": "Sheet updated successfully",
-      "deleted": "Sheet deleted successfully",
+      "created": "Piece created successfully",
+      "updated": "Piece updated successfully",
+      "deleted": "Piece deleted successfully",
       "error": "An error occurred"
     },
     "detail": {
@@ -225,7 +225,7 @@
         "header": "Edit document link",
         "type": "Attachment type",
         "target": "Move to",
-        "targetSheet": "Sheet level",
+        "targetSheet": "On the piece (general)",
         "targetInstrumentation": "Instrumentation",
         "selectInstrumentation": "Select instrumentation…",
         "save": "Save",
@@ -235,7 +235,7 @@
       "alsoLinkDocument": {
         "tooltip": "Also link to…",
         "header": "Also link to",
-        "sheetLevel": "Sheet (general)",
+        "sheetLevel": "Piece (general)",
         "empty": "No other instrumentations available",
         "apply": "Link",
         "cancel": "Cancel",
@@ -243,7 +243,7 @@
       },
       "uploadComplete": "Upload complete",
       "dropFiles": "Drop files here or click to browse",
-      "documentsAfterSave": "Save the sheet first to attach documents.",
+      "documentsAfterSave": "Save the piece first to attach documents.",
       "backToList": "Back to list"
     },
     "instrumentations": {
@@ -404,7 +404,7 @@
     "filters": {
       "toggle": "Filters",
       "favoritesOnly": "My favourites only",
-      "allSheets": "Show all sheets",
+      "allSheets": "Show all pieces",
       "genre": "Genre",
       "genrePlaceholder": "All genres",
       "clear": "Clear filters"
@@ -427,12 +427,12 @@
       "noResults": "No collections found",
       "remove": {
         "header": "Confirm removal",
-        "confirm": "Remove this sheet from \"{name}\"?"
+        "confirm": "Remove this piece from \"{name}\"?"
       }
     },
-    "search": "Search sheets",
-    "empty": "No sheets found",
-    "emptyFavorites": "No favourites yet: mark sheets with the star to find them here again.",
+    "search": "Search pieces",
+    "empty": "No pieces found",
+    "emptyFavorites": "No favourites yet: mark pieces with the star to find them here again.",
     "export": {
       "zip": "Export ZIP",
       "error": "Export failed"
@@ -444,11 +444,11 @@
       "surprise": {
         "title": "Surprise pick",
         "shuffle": "Shuffle",
-        "empty": "No sheets in the archive yet."
+        "empty": "No pieces in the archive yet."
       },
       "tagCloud": {
         "title": "Browse by tag",
-        "empty": "No tags yet — add some to your sheets to browse by mood or occasion."
+        "empty": "No tags yet — add some to your pieces to browse by mood or occasion."
       },
       "shelves": {
         "needsAttention": {
@@ -487,15 +487,15 @@
     }
   },
   "collections": {
-    "title": "Sheet collections",
-    "subtitle": "Organise your sheets into folders or setlists.",
+    "title": "Collections",
+    "subtitle": "Organise your pieces into folders or setlists.",
     "new": "New collection",
     "edit": "Edit collection",
     "columns": {
       "name": "Name",
       "type": "Type",
       "date": "Date",
-      "sheets": "Sheets",
+      "sheets": "Pieces",
       "actions": "Actions"
     },
     "form": {
@@ -564,9 +564,9 @@
       "showMore": "Show more",
       "showLess": "Show less",
       "title": "Programme",
-      "addSheet": "Add sheet",
+      "addSheet": "Add piece",
       "addTextBlock": "Add text block",
-      "editSheet": "Edit sheet entry",
+      "editSheet": "Edit entry",
       "editTextBlock": "Edit text block",
       "columns": {
         "nr": "Nr.",
@@ -578,15 +578,15 @@
         "myParts": "My parts"
       },
       "types": {
-        "SHEET": "Sheet",
+        "SHEET": "Piece",
         "TEXT": "Text block"
       },
       "form": {
-        "sheet": "Sheet",
-        "sheetPlaceholder": "Search for a sheet…",
+        "sheet": "Piece",
+        "sheetPlaceholder": "Search for a piece…",
         "identifier": "Position",
         "identifierTooltip": "Position or label within the collection, e.g. 1, A1, or Intro.",
-        "noResults": "No sheets found",
+        "noResults": "No pieces found",
         "textContent": "Text",
         "textContentPlaceholder": "Enter the text for this programme note…"
       },
@@ -595,7 +595,7 @@
         "header": "Confirm removal"
       },
       "messages": {
-        "sheetAdded": "Sheet added to collection",
+        "sheetAdded": "Piece added to collection",
         "textBlockAdded": "Text block added",
         "updated": "Entry updated",
         "removed": "Item removed from collection",
@@ -624,9 +624,9 @@
         "draftError": "Failed to draft text"
       },
       "myPartsFilter": "My parts",
-      "myPartsFilterTooltip": "Show only sheets where you have a part",
+      "myPartsFilterTooltip": "Show only pieces where you have a part",
       "empty": "No items in this collection yet",
-      "preview": "View sheet details",
+      "preview": "View piece",
       "save": "Save",
       "cancel": "Cancel",
       "createAnother": "Add another",
@@ -659,10 +659,10 @@
   },
   "uploads": {
     "title": "Uploads",
-    "subtitle": "Staging area for documents — upload files and assign them to sheets or instrumentations.",
+    "subtitle": "Staging area for documents — upload files and assign them to pieces or instrumentations.",
     "target": {
       "label": "Upload to:",
-      "select": "Select sheet…",
+      "select": "Select piece…",
       "change": "Change",
       "clear": "Clear",
       "unlinked": "Unlinked pool",
@@ -671,16 +671,16 @@
     },
     "assign": {
       "title": "Assign document",
-      "action": "Assign to sheet",
+      "action": "Assign to piece",
       "confirm": "Assign"
     },
     "picker": {
-      "searchPlaceholder": "Search sheets…",
-      "noResults": "No sheets found",
+      "searchPlaceholder": "Search pieces…",
+      "noResults": "No pieces found",
       "instrumentation": "Instrumentation (optional)",
       "type": "Document type (optional)",
       "cancel": "Cancel",
-      "sheetLevel": "Sheet (general)",
+      "sheetLevel": "Piece (general)",
       "selectAll": "Select all",
       "targets": "targets linked"
     },
@@ -742,7 +742,7 @@
     },
     "form": {
       "existingPerson": "Existing person (optional)",
-      "existingPersonTooltip": "If the person is already credited on sheets (e.g. as arranger), pick them here: they get the member profile instead of a second person being created.",
+      "existingPersonTooltip": "If the person is already credited on a piece (e.g. as arranger), pick them here: they get the member profile instead of a second person being created.",
       "name": "Name",
       "status": "Status",
       "email": "Email",
@@ -764,7 +764,7 @@
       "unlinkSuccess": "User account unlinked",
       "linkError": "Failed to link user account",
       "unlinkError": "Failed to unlink user account",
-      "duplicateHint": "\"{name}\" is already in the people catalogue (e.g. credited on sheets). Is it the same person?",
+      "duplicateHint": "\"{name}\" is already in the people catalogue (e.g. credited on a piece). Is it the same person?",
       "useExistingPerson": "Use this person",
       "fullArchiveAccess": "Sees whole archive",
       "fullArchiveAccessTooltip": "Sees all sheet music, not only what is released to their ensemble (e.g. board, section leaders). Applies only together with an active seat in an ensemble."
@@ -775,7 +775,7 @@
       "FORMER": "Former"
     },
     "delete": {
-      "confirm": "Are you sure you want to delete the member \"{name}\"? Contact details, instruments, ensemble seats and their history are deleted. If the person is credited on sheets, it stays there.",
+      "confirm": "Are you sure you want to delete the member \"{name}\"? Contact details, instruments, ensemble seats and their history are deleted. If the person is credited on pieces, they stay there.",
       "header": "Confirm deletion"
     },
     "messages": {
@@ -812,7 +812,7 @@
       "birthYear": "Birth year",
       "deathYear": "Death year",
       "credits": "Credited on",
-      "noCredits": "Not credited on any sheet"
+      "noCredits": "Not credited on any piece"
     },
     "creditRole": {
       "COMPOSER": "Composer",
@@ -855,12 +855,12 @@
     "noSeats": "No ensemble seats",
     "favorites": "My favourites",
     "noFavorites": "No favourites",
-    "hiddenFavorites": "Plus {{count}} favourite(s) of sheets not released to you at the moment. They stay stored and show up again once the sheets are released.",
+    "hiddenFavorites": "Plus {{count}} favourite(s) of pieces not released to you at the moment. They stay stored and show up again once the pieces are released.",
     "correction": "Something wrong? The music librarian can correct or delete your data."
   },
   "myActivity": {
     "title": "My activity",
-    "subtitle": "What SAM recorded under your login, for example downloads, exports and shares.",
+    "subtitle": "What SAM recorded under your login, for example downloads, exports and shared links.",
     "empty": "Nothing recorded for your login.",
     "retention": "Entries are deleted automatically after the retention period (12 months unless the administrator set another)."
   },
@@ -1141,7 +1141,7 @@
     "title": "Event logs",
     "subtitle": "Audit trail of document access, exports, and AI classification events.",
     "empty": "No events recorded yet.",
-    "viaShareLink": "via share link",
+    "viaShareLink": "via shared link",
     "columns": {
       "occurredAt": "Time",
       "eventType": "Event",
@@ -1159,15 +1159,15 @@
     "eventTypes": {
       "DOCUMENT_DOWNLOAD": "Document download",
       "DOCUMENT_BATCH_DOWNLOAD": "Batch download",
-      "SHEET_EXPORT": "Sheet export",
+      "SHEET_EXPORT": "Sheet music export",
       "COLLECTION_EXPORT": "Collection export",
       "COLLECTION_TOC_GENERATED": "TOC generated",
       "GEMA_SETLIST_GENERATED": "GEMA setlist",
       "DOCUMENT_CLASSIFIED": "AI classification",
       "DOCUMENT_CLASSIFICATION_APPLIED": "Classification applied",
-      "SHARE_CREATED": "Share created",
-      "SHARE_ACCESSED": "Share accessed",
-      "SHARE_REVOKED": "Share revoked",
+      "SHARE_CREATED": "Link shared",
+      "SHARE_ACCESSED": "Shared link opened",
+      "SHARE_REVOKED": "Shared link revoked",
       "SETLIST_AI_SUGGESTION_GENERATED": "AI setlist suggestions",
       "SETLIST_AI_TEXT_DRAFTED": "AI text draft"
     }
@@ -1298,7 +1298,7 @@
   "enrichment": {
     "title": "AI data enrichment",
     "action": "Enrich with AI",
-    "analyzing": "Analysing sheet with AI…",
+    "analyzing": "Analysing piece with AI…",
     "analyzeError": "Analysis failed. Please try again.",
     "noSuggestions": "No additional suggestions found — the metadata looks complete.",
     "apply": "Apply selected",
@@ -1319,7 +1319,7 @@
       "title": "Additional notes"
     },
     "prompt": {
-      "text": "Enrich this sheet with AI suggestions?",
+      "text": "Enrich this piece with AI suggestions?",
       "confirm": "Enrich now",
       "skip": "Skip"
     },
@@ -1337,10 +1337,10 @@
     "apply": "Apply",
     "retry": "Retry",
     "sheet": {
-      "title": "Sheet music",
+      "title": "Piece",
       "existingMode": "Use existing",
       "newMode": "Create new",
-      "searchPlaceholder": "Search sheets…",
+      "searchPlaceholder": "Search pieces…",
       "titleField": "Title",
       "subtitle": "Subtitle",
       "publisher": "Publisher",
@@ -1384,7 +1384,7 @@
     "additionalLinks": {
       "title": "Also link to",
       "loading": "Loading instrumentations…",
-      "empty": "No instrumentations on this sheet yet."
+      "empty": "No instrumentations on this piece yet."
     }
   },
   "shares": {
@@ -1395,9 +1395,9 @@
       "createLink": "Create link",
       "copyLink": "Copy link",
       "copied": "Copied!",
-      "creating": "Creating share link…",
-      "linkReady": "Your share link is ready. Anyone with this link can download.",
-      "error": "Failed to create share link. Please try again.",
+      "creating": "Creating link…",
+      "linkReady": "Your link is ready. Anyone with this link can download.",
+      "error": "Failed to create the link. Please try again.",
       "expiry": {
         "label": "Link expires",
         "never": "Never",
@@ -1419,10 +1419,10 @@
         "mine": "Mine",
         "all": "All"
       },
-      "titleAll": "All shares",
+      "titleAll": "All shared links",
       "subtitleAll": "Links of all members. As an admin you can revoke any of them, for example when one was passed on or someone has left.",
-      "title": "My shares",
-      "subtitle": "Shared links to sheets, parts, and collections.",
+      "title": "My shared links",
+      "subtitle": "Shared links to pieces, parts and collections.",
       "col": {
         "creator": "Created by",
         "type": "Type",
@@ -1434,7 +1434,7 @@
       "type": {
         "INSTRUMENTATION": "Part",
         "COLLECTION": "Collection",
-        "SHEET": "Sheet"
+        "SHEET": "Piece"
       },
       "status": {
         "active": "Active",
@@ -1445,17 +1445,17 @@
       "copyLink": "Copy link",
       "copied": "Link copied!",
       "revoke": "Revoke",
-      "revokeHeader": "Revoke share",
+      "revokeHeader": "Revoke link",
       "revokeConfirm": "This link will no longer work. Are you sure?",
-      "revokeSuccess": "Share revoked",
-      "empty": "You have not created any share links yet.",
+      "revokeSuccess": "Link revoked",
+      "empty": "You haven't shared any links yet.",
       "limitedTo": "Only {{instruments}}"
     }
   },
   "myParts": {
     "title": "My parts",
-    "subtitle": "Sheet music containing parts for your instruments across your ensembles.",
-    "empty": "No sheets found for your instruments. Make sure your musician account is linked in the ensemble roster.",
+    "subtitle": "Pieces with parts for your instruments across your ensembles.",
+    "empty": "No pieces found for your instruments. Make sure your musician account is linked in the ensemble roster.",
     "columns": {
       "title": "Piece",
       "composer": "Composer",
@@ -1472,7 +1472,7 @@
     "download": "Download",
     "downloadAll": "Download all parts (ZIP)",
     "downloadToc": "Download programme (PDF)",
-    "sheetDocuments": "Sheet documents",
+    "sheetDocuments": "Documents of the piece",
     "parts": "Parts",
     "by": "by",
     "limitedTo": "This link holds only the parts for: {{instruments}}",
