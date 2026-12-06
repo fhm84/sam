@@ -45,6 +45,12 @@ Living reference of the current feature set — one page per domain area.
 
 - [Feature index](features/README.md)
 
+## User Guide
+
+For the people using SAM, not for developers.
+
+- [Erste Schritte](user-guide/de/erste-schritte.md) — getting started for musicians (German): login with a passkey, the start page, downloading one's own parts
+
 ## People & Planning
 
 - [Stakeholders, Use Cases & Flows](stakeholders.md) — who uses SAM and how; access-control model
