@@ -101,7 +101,7 @@ class DownloadNamesTest {
     @ParameterizedTest
     @CsvSource({
         "FULL_SCORE, de, Polka – Partitur.pdf",
-        "FULL_SCORE, en, Polka – Full Score.pdf",
+        "FULL_SCORE, en, Polka – Full score.pdf",
         "COVER, de, Polka – Titelblatt.pdf",
         "UNSPECIFIED, de, Polka.pdf"
     })

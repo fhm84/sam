@@ -117,7 +117,7 @@ class DownloadNamesEndpointTest {
                 filename(given().header("Accept-Language", "de")
                         .get("/api/sheets/{s}/documents/{a}", sheetId, scoreId)));
         assertEquals(
-                title + " – Full Score.pdf",
+                title + " – Full score.pdf",
                 filename(given().header("Accept-Language", "en")
                         .get("/api/sheets/{s}/documents/{a}", sheetId, scoreId)));
     }

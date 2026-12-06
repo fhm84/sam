@@ -208,7 +208,7 @@ public class DownloadNames {
         private static final Map<AttachmentType, String> EN = new EnumMap<>(AttachmentType.class);
 
         static {
-            put(AttachmentType.FULL_SCORE, "Partitur", "Full Score");
+            put(AttachmentType.FULL_SCORE, "Partitur", "Full score");
             put(AttachmentType.PART, "Stimme", "Part");
             put(AttachmentType.COVER, "Titelblatt", "Cover");
             put(AttachmentType.LYRICS, "Liedtext", "Lyrics");
@@ -218,9 +218,9 @@ public class DownloadNames {
             put(AttachmentType.IMAGE, "Bild", "Image");
             put(AttachmentType.ANALYSIS, "Analyse", "Analysis");
             put(AttachmentType.TRANSCRIPTION, "Transkription", "Transcription");
-            put(AttachmentType.EXTERNAL_LINK, "Externer Link", "External Link");
+            put(AttachmentType.EXTERNAL_LINK, "Externer Link", "External link");
             put(AttachmentType.MUSIC_XML, "MusicXML", "MusicXML");
-            put(AttachmentType.PROGRAM_NOTE, "Programmnotiz", "Programme Note");
+            put(AttachmentType.PROGRAM_NOTE, "Programmnotiz", "Programme note");
             put(AttachmentType.OTHER, "Sonstiges", "Other");
             put(AttachmentType.UNSPECIFIED, "Nicht angegeben", "Unspecified");
         }
