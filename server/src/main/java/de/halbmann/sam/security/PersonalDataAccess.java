@@ -16,10 +16,7 @@ public class PersonalDataAccess {
     CurrentUserService currentUserService;
 
     public boolean callerMaySee() {
-        if (!Arc.container().requestContext().isActive()) {
-            // Startup and background jobs return nothing to a user
-            return true;
-        }
-        return currentUserService.isLibrarianOrAdmin();
+        // Startup and background jobs (no request) return nothing to a user
+        return !Arc.container().requestContext().isActive() || currentUserService.isLibrarianOrAdmin();
     }
 }
