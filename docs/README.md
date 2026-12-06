@@ -56,6 +56,7 @@ For the people using SAM, not for developers.
 ## People & Planning
 
 - [Stakeholders, Use Cases & Flows](stakeholders.md) — who uses SAM and how; access-control model
+- [Glossary](glossary.md) — the terms in German and English, as the app and the guides use them, with their names in the code
 - [Roadmap & Ideas](roadmap.md) — Now/Next/Later priorities, backlog of ideas, open questions
 - [Implementation Plans](plans/README.md) — task breakdowns for planned / in-progress roadmap items
 

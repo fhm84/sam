@@ -865,28 +865,4 @@ is released to their ensemble.
 
 ## 7. Glossary
 
-| Term | German | Definition |
-|------|--------|------------|
-| Sheet music | Notenblatt / Notensatz | A single piece of music in the archive, including all its parts |
-| Instrumentation | Instrumentierung / Stimme | One instrument part within a sheet music entry |
-| Part label | Stimmenbezeichnung | Distinguishes parts of the same instrument (e.g. "1st Trumpet") |
-| Archive location | Archivort | Physical storage location of a printed copy (cabinet, shelf, folder) |
-| Physical condition | Zustand | State of a printed copy: Good, Worn, Damaged, or Lost |
-| Ensemble | Ensemble / Kapelle | A configured group of voices representing a band or orchestra |
-| Voice | Stimmengruppe | An instrument group in an ensemble (e.g. "Tenorhorn", "Tuba") |
-| Voice option | Stimmoption | An instrument that can fill a voice (Primary, Alternate, Fallback) |
-| Coverage | Abdeckung | Degree to which a sheet music entry has parts for all ensemble voices |
-| Coverage status | Abdeckungsstatus | COMPLETE / PLAYABLE / INCOMPLETE — playability classification |
-| Coverage snapshot | Abdeckungs-Snapshot | Precomputed coverage result for one ensemble × sheet pair |
-| Archive manager | Notenwart | Responsible for maintaining the sheet music archive |
-| Conductor | Dirigent | Plans repertoire and concerts |
-| Brass band | Blaskapelle | The typical ensemble type SAM is designed for |
-| Attachment | Anhang | A digital file linked to a sheet or instrumentation |
-| Staging area | Eingangskorb | Unlinked document pool where uploaded files wait before being assigned |
-| Fingerprint | Fingerabdruck | Content-based hash used to detect duplicate sheet music entries |
-| ISWC | — | International Standard Musical Work Code — global piece identifier |
-| GEMA | — | German rights management society; GEMA work number identifies registered works |
-| Share token / share link | Freigabe-Link | Resource-scoped, optionally time-limited token granting unauthenticated read access to exactly one sheet instrumentation or collection |
-| My Parts | Meine Stimmen | Personalised, read-only view for an authenticated musician showing only sheets containing an instrumentation for an instrument they play |
-| Event log | Zugriffsprotokoll | Write-once log of read events (downloads, exports, classification) not captured by the Envers audit trail |
-| Released collection | Freigegebene Sammlung | A collection visible to an ensemble's members; in the [access model](#622-access-model-adr-0021) the only way members get to see a sheet |
+The terms, in German and English, with the names in the code: [Glossary](glossary.md).

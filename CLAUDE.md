@@ -164,7 +164,8 @@ default theme) — no ASCII art, no PlantUML files (ADR-0014); folder trees stay
 Layout: `docs/architecture/` (context, building-blocks, data-model, deployment,
 tech-stack + `concepts/`, `runtime/`, `decisions/`), `docs/features/` (one page per
 domain area), `docs/plans/` (task breakdowns for planned roadmap items), `docs/reviews/`
-(review backlogs), plus `stakeholders.md` and `roadmap.md` (Now/Next/Later section at the top).
+(review backlogs), plus `stakeholders.md`, `roadmap.md` (Now/Next/Later section at the top) and
+`glossary.md` (the terms in German and English: new UI texts use its words).
 
 After implementing a feature or bugfix:
 1. Update README.md TODOs if the feature is now complete
