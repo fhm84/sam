@@ -31,6 +31,33 @@ Before starting:
 - If multiple app shells or routes exist, identify the exact route to verify.
 - If Playwright MCP is unavailable, stop and explain that strict browser verification cannot be completed.
 
+## Running SAM and signing in
+
+The dev stack (see `CLAUDE.md`): `docker compose up -d` (Postgres, Pocket ID on
+`localhost:1411`, Mailpit on `localhost:8025`), `./mvnw quarkus:dev -pl server`, and
+`npm start` in `ui/src/main/webui` (`http://localhost:4200`, proxies `/api` to `:8080`).
+
+Pocket ID's dev users have no passkey: sign in with a one-time link.
+
+1. Get a link: `docker compose run --rm pocket-id-seed login-link admin1` (also `librarian1`,
+   `musician1`). Each link works once.
+2. Open it with Playwright MCP and **wait until Pocket ID has left `/lc/…`** (a user without a
+   passkey lands on "Add Passkey", one with a passkey on `/settings/account`). Navigating away
+   earlier breaks the sign-in, and the link is spent: get a new one.
+3. Open `http://localhost:4200`: the app sends the browser through Pocket ID and back. If Pocket
+   ID asks "Sign in to SAM?", click its "Anmelden" / "Sign in". Signed in once the user's name
+   shows in the top bar (`.user-display-name`).
+
+`signIn()` in `ui/src/main/webui/e2e/support/dev-stack.ts` does the same in a Playwright test.
+
+Pick the user for what is checked: `admin1` (everything), `librarian1` (archive and writes),
+`musician1` (the member view). The member view only limits what `musician1` sees with
+released-only reading on: start the server with `SAM_ACCESS_RELEASED_ONLY=true` (see
+`docs/user-guide/README.md`, which also seeds example data for it). Mails Pocket ID sends (login
+codes) land in Mailpit.
+
+Save screenshots to `target/playwright/` (git-ignored).
+
 ## Required verification sequence
 
 Follow this order unless the user asked for a smaller scope:
