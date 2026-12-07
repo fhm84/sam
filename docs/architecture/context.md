@@ -17,7 +17,7 @@ flowchart TB
     oidc["OIDC provider<br/>Pocket ID or Keycloak"]
     db[("PostgreSQL<br/>pg_trgm, fuzzystrmatch")]
     storage[("Document storage<br/>local filesystem or S3")]
-    llm["LLM provider<br/>OpenAI or Ollama"]
+    llm["LLM provider<br/>OpenAI, Ollama or Gemini"]
 
     users -->|"browse, upload, manage"| ui
     guest -->|"opens shared resource"| ui

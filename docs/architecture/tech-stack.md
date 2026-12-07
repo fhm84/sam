@@ -5,7 +5,7 @@ authoritative; the table below only pins the major lines.
 
 | Concern | Technology | Version |
 |---------|-----------|---------|
-| Runtime | Quarkus | 3.39.x |
+| Runtime | Quarkus | 3.40.x |
 | Language | Java | 25 |
 | ORM | Hibernate ORM + Panache | (via Quarkus BOM) |
 | Audit | Hibernate Envers | (via Quarkus BOM) |
@@ -13,16 +13,24 @@ authoritative; the table below only pins the major lines.
 | Migrations | Flyway | (via Quarkus BOM) |
 | REST | JAX-RS (RESTEasy) | (via Quarkus BOM) |
 | Serialization | JSON-B | (via Quarkus BOM) |
-| AI | Quarkus LangChain4j | 1.13.x |
+| AI | Quarkus LangChain4j | 1.15.x |
+| AI providers | OpenAI, Ollama, Vertex AI Gemini (`quarkus.langchain4j.chat-model.provider`) | (LangChain4j extensions) |
 | Frontend | Angular (+ CDK) | 22.x |
 | Frontend UI | Optimus UI (`@openng/optimus-ui`, Aura preset) | 2.x |
 | Frontend language / styling | TypeScript, Tailwind CSS | 6.0 / 3.x |
 | Frontend tooling | Node.js (CI, Docker) | 26 |
+| Frontend login | angular-auth-oidc-client | 22.x |
 | Auth | Pocket ID (OIDC, default) / Keycloak (OIDC, alternative) | 2.x / 26.x |
+| Documents | PDFBox (text extraction, merged PDFs), Qute + Flying Saucer (programme PDF), Apache POI (GEMA xlsx), Tika (content type of stored files, download file extensions) | (see server pom) |
+| Scheduling | Quarkus Scheduler | (via Quarkus BOM) |
+| Metrics / health | Micrometer (Prometheus registry), SmallRye Health; optional Prometheus + Grafana stack | (via Quarkus BOM; images in the compose files) |
 | CLI | PicoCLI (Quarkus ext.) | (via Quarkus BOM) |
 | Code Gen | Lombok, MapStruct | (see parent pom) |
 | TS Gen | typescript-generator-maven-plugin | (in ui module, `-Pgenerate-ts`) |
 | Formatting | Palantir Java Format (Spotless) | (see parent pom) |
+| Tests (backend) | JUnit (`@QuarkusTest`), ArchUnit, JaCoCo | (see parent pom) |
+| Tests / lint (frontend) | Vitest, Playwright, ESLint | (see `package.json`) |
+| Dependency scan | OWASP Dependency-Check | (see parent pom) |
 | Container (backend) | Jib | (via Quarkus ext.) |
 | Container (frontend / edge) | Caddy + multi-stage Dockerfile | caddy 2 |
 
