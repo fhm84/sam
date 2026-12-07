@@ -682,7 +682,7 @@
       </p-panel>
 
       <!-- Collections -->
-      <p-panel [header]="t.t('sheets.collections.title')" [toggleable]="true" [collapsed]="true">
+      <p-panel [header]="t.t('sheets.collections.title')" [toggleable]="true" [(collapsed)]="collectionsCollapsed">
         <ng-template pTemplate="icons">
           @if (auth.canWrite()) {
             <p-button
@@ -690,7 +690,7 @@
               [label]="t.t('sheets.collections.add')"
               size="small"
               [outlined]="true"
-              (onClick)="collectionsPanel.openAdd()"
+              (onClick)="addToCollection(collectionsPanel)"
             />
           }
         </ng-template>
