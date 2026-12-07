@@ -15,8 +15,8 @@ Grounding rules:
 - Suggestions come **only from the archive**: the LLM must call `SetlistCandidateTool`,
   which queries real sheets — it cannot invent pieces or IDs.
 - Candidates are filtered by the linked ensemble's coverage (`COMPLETE`/`PLAYABLE` only),
-  so only playable pieces are suggested. A collection without an `ensembleId` gets no
-  candidates — the tool reports that playability cannot be evaluated.
+  so only playable pieces are suggested. A collection without an `ensembleId` is refused
+  with 400 ("assign one before using the assistant") before the LLM is called.
 - The ensemble is **never LLM-controlled**: a request-scoped context carries the
   already-authorized ensemble ID, so the tool exposes no ensemble argument to the model
   (see [ADR-0008](../architecture/decisions/adr-0008-assistant-ensemble-scoping.md)).
@@ -38,7 +38,9 @@ automatically.
 
 ## Access & logging
 
-Both endpoints require the `music_librarian` or `admin` role. Each call is recorded in
+Both endpoints are for the `music_librarian`, the `admin` and conductors; a conductor only on
+collections of ensembles they conduct (`requireWritable`, 403 otherwise), like every other
+collection write ([ADR-0021](../architecture/decisions/adr-0021-access-model.md)). Each call is recorded in
 the [event log](event-log.md) (`SETLIST_AI_SUGGESTION_GENERATED`,
 `SETLIST_AI_TEXT_DRAFTED`) with token-usage attribution.
 

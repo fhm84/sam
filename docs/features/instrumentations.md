@@ -21,6 +21,14 @@ Each [sheet](sheets.md) can have multiple instrumentations — one per instrumen
 - **Bulk creation** — multiple instrumentations can be added in a single request.
 - Each instrumentation has its own **document attachments** (individual part files) — see [Documents & Attachments](documents.md).
 
+## Who reads which parts
+
+Everyone who reads the sheet sees its parts, with their own and stand-in parts highlighted
+([My Parts](my-parts.md#own-and-stand-in-parts-elsewhere)). With released-only reading on,
+substitutes and guests get only their own instruments' parts and never a full score filed
+under a part ([API surface](api-surface.md#read-access-by-role),
+[ADR-0021](../architecture/decisions/adr-0021-access-model.md)).
+
 ## Related
 
 - [Ensembles & Coverage](ensembles-coverage.md) — instrumentations are matched against ensemble voices
