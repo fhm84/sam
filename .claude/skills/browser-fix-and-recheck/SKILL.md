@@ -15,6 +15,9 @@ Never claim a UI issue is fixed until the rendered result has been rechecked in 
 
 Code changes alone are not enough.
 
+Starting SAM and signing in as a dev user: see the `angular-optimus-browser-verify` skill,
+*Running SAM and signing in*.
+
 ## Default loop
 
 Follow this sequence:
