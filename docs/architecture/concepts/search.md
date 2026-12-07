@@ -8,8 +8,9 @@ Sheets have a generated `tsvector` column combining title, subtitle, composer, a
 
 Denormalized `composer_name`/`arranger_name` columns are kept in sync via database triggers.
 
-Required PostgreSQL extensions: `pg_trgm`, `fuzzystrmatch`. The schema lives in
-`server/src/main/resources/db/migration/V1.0.0__Initial_schema.sql`.
+Required PostgreSQL extensions: `pg_trgm`, `fuzzystrmatch`. The search setup (extensions, `search_vector`,
+phonetic columns, triggers) lives in
+`server/src/main/resources/db/migration/V1.0.1__Searching_setup.sql`.
 
 Trigram similarity is also reused for entity candidate matching during
 [AI classification](classification.md) (threshold 0.3, up to 5 candidates).

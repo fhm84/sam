@@ -2,7 +2,9 @@
 
 ## Envers audit trail (writes)
 
-Every domain entity is annotated with `@Audited` (Hibernate Envers). Each table has a corresponding `_AUD` table using `ValidityAuditStrategy` (tracks both revision start and end). This provides a complete history of all data mutations.
+Every domain entity is annotated with `@Audited` (Hibernate Envers). Each of their tables has a corresponding `_AUD` table using `ValidityAuditStrategy` (tracks both revision start and end). This provides a complete history of all data mutations.
+
+Not audited, on purpose: `shares` and `event_log` (append-only), `coverage_snapshots` (computed) and `user_favorites` (personal bookmarks), see [Data Model](../data-model.md#entity-details).
 
 ## Event log (reads)
 
