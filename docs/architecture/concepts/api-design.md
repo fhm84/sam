@@ -20,9 +20,10 @@ Nested resources (instrumentations within sheets, voices within ensembles, etc.)
 @Path("{sheetId}/instrumentations")
 InstrumentationsResource instrumentations(@PathParam("sheetId") String sheetId);
 
-// Implementation delegates via ResourceContext
+// Implementation checks the parent, then delegates via ResourceContext
 @Override
 public InstrumentationsResource instrumentations(String sheetId) {
+    sheetService.requireReadable(sheetId); // hidden sheet = 404 for every sub-path
     return resourceContext.getResource(InstrumentationsResourceImpl.class);
 }
 
@@ -30,9 +31,14 @@ public InstrumentationsResource instrumentations(String sheetId) {
 @PathParam("sheetId") String sheetId;
 ```
 
+The locator is where access to the parent is checked ([Access Control](access-control.md)):
+the sub-resource then only checks that the child belongs to it (e.g.
+`instrumentationService.requireOnSheet(sheetId, instrumentationId)`).
+
 ## Error Responses
 
-Errors are returned as an `ErrorResponse` (`status`, `error`, `message`) by the exception
+Errors are returned as an `ErrorResponse` (`status`, `error`, `message`; in `api`, so the `cli`
+prints the server's message) by the exception
 mappers in `server/.../api/impl/exception/`:
 
 | Exception | Status | When |
@@ -43,6 +49,7 @@ mappers in `server/.../api/impl/exception/`:
 | `EntityNotFoundException` | 404 | Referenced entity does not exist |
 | `ConflictException` | 409 | The request conflicts with existing data (e.g. deleting a document that is still linked, or a person who is still credited) |
 | `StorageException` | 500 | The file store failed |
+| `UserDirectoryException` | 502 | The OIDC provider's user API failed (unreachable, rejected API key), see [Security](security.md#member-user-linking-admin-ui) |
 
 Request DTOs are checked with Bean Validation: an `api` interface parameter marked `@Valid`
 (e.g. the create endpoints for sheets, ensembles and instruments) answers 400 with a
