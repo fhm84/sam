@@ -8,7 +8,9 @@ import de.halbmann.sam.business.ensembles.entity.EnsembleVoiceEntity;
 import de.halbmann.sam.business.ensembles.entity.VoiceOptionEntity;
 import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
+import de.halbmann.sam.business.shared.event.InstrumentUses;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.List;
@@ -58,5 +60,10 @@ public class VoiceOptionService {
     public void deleteOption(final String optionId) {
         final VoiceOptionEntity entity = voiceOptionRepository.require(optionId);
         voiceOptionRepository.delete(entity);
+    }
+
+    /** Counts what still uses an instrument about to be deleted (see {@link InstrumentUses}). */
+    void onInstrumentUses(@Observes final InstrumentUses uses) {
+        uses.add(voiceOptionRepository.countByInstrument(uses.instrumentId()), "voice option(s)");
     }
 }

@@ -5,6 +5,7 @@ import de.halbmann.sam.api.entity.sheets.Instrumentation;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
+import de.halbmann.sam.business.shared.event.InstrumentUses;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
 import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
@@ -15,6 +16,7 @@ import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.security.SheetAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
+import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.ArrayList;
@@ -115,5 +117,10 @@ public class InstrumentationService {
         }
         resourcesDeleted.fire(new ResourcesDeleted(Set.of(entity.getId())));
         instrumentationRepository.delete(entity);
+    }
+
+    /** Counts what still uses an instrument about to be deleted (see {@link InstrumentUses}). */
+    void onInstrumentUses(@Observes final InstrumentUses uses) {
+        uses.add(instrumentationRepository.countByInstrument(uses.instrumentId()), "part(s)");
     }
 }

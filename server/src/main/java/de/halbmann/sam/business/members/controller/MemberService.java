@@ -21,6 +21,7 @@ import de.halbmann.sam.business.persons.boundary.PersonRepository;
 import de.halbmann.sam.business.persons.controller.PersonService;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
 import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
+import de.halbmann.sam.business.shared.event.InstrumentUses;
 import de.halbmann.sam.business.shared.exception.ConflictException;
 import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.shared.exception.ValidationException;
@@ -28,6 +29,7 @@ import de.halbmann.sam.business.sheets.controller.FavoriteService;
 import de.halbmann.sam.security.MemberAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
+import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.time.LocalDate;
@@ -254,5 +256,10 @@ public class MemberService {
 
     private MemberEntity find(final String memberId) {
         return memberRepository.require(memberId);
+    }
+
+    /** Counts what still uses an instrument about to be deleted (see {@link InstrumentUses}). */
+    void onInstrumentUses(@Observes final InstrumentUses uses) {
+        uses.add(memberRepository.countPlaying(uses.instrumentId()), "member(s) who play it");
     }
 }

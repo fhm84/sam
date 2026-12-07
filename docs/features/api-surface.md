@@ -14,7 +14,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | Global documents | `/api/documents` | Unlinked pool (`/unlinked`), `/batch` download by attachment IDs (ZIP or merged PDF), `/{id}/link`, `/{id}/classify`, `/{id}/apply` |
 | People | `/api/persons` | Name, years, IPI; writes for `music_librarian` / `admin`; a credited person or a member can't be deleted (409); `/{id}/credits` lists the sheets crediting the person; `POST /{id}/merge-into/{targetId}` merges a duplicate (librarian / admin) |
 | Members | `/api/members` | Contact details, linked login, last invite time, onboarding state and full archive access only for `music_librarian` / `admin`; `DELETE` erases the profile, seats and their audit history |
-| Instruments | `/api/instruments` | |
+| Instruments | `/api/instruments` | `DELETE` refuses with 409, naming the uses, while parts, voice options, ensemble seats or members' instruments still use the instrument, or an active share link is limited to it |
 | Sheet collections | `/api/sheet-collections` | Including `/items` sub-resource, `/{id}/toc` (PDF), `/{id}/gema-setlist` (xlsx), `/{id}/export`, `/{id}/my-parts` (the caller's own parts, optionally with stand-in parts, as ZIP or merged PDF; 204 when none has a file), `/{id}/instruments` (instruments with parts, for share links), and `/{id}/ai/suggest-items` (AI setlist assistant) |
 | Collection items | `/api/sheet-collections/{id}/items` | Sub-resource; including `/{itemId}/ai/draft-text` (AI programme-text drafting) |
 | Ensembles | `/api/ensembles` | Including `/coverage/compute`, `/coverage/status` |

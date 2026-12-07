@@ -18,4 +18,9 @@ public class VoiceOptionRepository implements UuidRepository<VoiceOptionEntity> 
     public List<VoiceOptionEntity> findByVoice(final UUID voiceId) {
         return find("voice.id = ?1", Sort.ascending("instrument.name"), voiceId).list();
     }
+
+    /** How many voice options use the instrument. */
+    public long countByInstrument(final String instrumentId) {
+        return count("instrument.id = ?1", instrumentId);
+    }
 }

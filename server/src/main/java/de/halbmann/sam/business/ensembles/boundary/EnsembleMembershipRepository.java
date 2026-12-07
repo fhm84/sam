@@ -125,4 +125,9 @@ public class EnsembleMembershipRepository implements UuidRepository<EnsembleMemb
                         today)
                 > 0;
     }
+
+    /** How many ensemble seats use the instrument. */
+    public long countByInstrument(final String instrumentId) {
+        return count("instrument.id = ?1", instrumentId);
+    }
 }

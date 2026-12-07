@@ -13,10 +13,12 @@ import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.members.entity.MemberEntity;
+import de.halbmann.sam.business.shared.event.InstrumentUses;
 import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.security.MemberAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.List;
@@ -171,5 +173,10 @@ public class EnsembleMembershipService {
             return null;
         }
         return instrumentRepository.require(instrumentId);
+    }
+
+    /** Counts what still uses an instrument about to be deleted (see {@link InstrumentUses}). */
+    void onInstrumentUses(@Observes final InstrumentUses uses) {
+        uses.add(membershipRepository.countByInstrument(uses.instrumentId()), "ensemble seat(s)");
     }
 }
