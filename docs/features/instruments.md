@@ -17,7 +17,9 @@ A canonical instrument catalogue used across instrumentations and ensemble voice
 
 ## Actions
 
-- **Create / edit / delete** via a dialog.
+- **Create / edit / delete** via a dialog. An instrument an active share link is limited to
+  can't be deleted (409) until the link is revoked, see
+  [Shares](shares.md#instrument-limited-collection-links).
 - Paginated list with search by name and filter by transposition.
 
 ## Related

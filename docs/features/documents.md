@@ -34,6 +34,10 @@ Compressed MusicXML (`.mxl`) and MuseScore (`.mscz`) files are ZIP archives to t
 - **Integrity check** — admins can re-hash every stored file on the Configuration page and see damaged, missing and orphaned files (`POST /api/admin/storage/integrity-check`).
 - **Pluggable storage backend** — local filesystem or AWS S3.
 - **ETag-based HTTP caching** on download.
+- **Read access** follows the sheet: a document is served only to who reads its sheet (404
+  otherwise); substitutes and guests get only their instruments' parts and no full score. The
+  upload inbox is for the librarian and the admin. Details:
+  [API surface](api-surface.md#read-access-by-role).
 - **Linking & relinking** — a document in the unlinked pool can be assigned to a sheet or instrumentation at any time. Existing links can be edited (target sheet, target instrumentation, attachment type).
 - **Batch download** — select multiple documents for download as a ZIP archive or as a **merged PDF** (when all selected files are PDFs). Up to 200 documents per download; a merged PDF is built on disk, not in memory, and at most two are built at once (a third waits up to two minutes, then gets 409 "try again").
 - **Download names** — a downloaded file is named after the sheet, not the scanner: a part as `<title> – <instrument>` (`1000 Träume weit – Tenorhorn in B 1.pdf`, with `(<type>)` added for non-parts such as audio), a document of the sheet as `<title> – <type>` (`… – Partitur.pdf`). The same names apply to single downloads, share links and the files inside ZIPs; the type follows the app's language (sent as `Accept-Language`). Umlauts stay, characters file systems reject are replaced. A document not attached anywhere keeps its original file name. Built in `DownloadNames`.

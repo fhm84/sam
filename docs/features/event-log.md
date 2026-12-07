@@ -15,8 +15,8 @@ A write-once access and activity log. Captures read events (downloads, exports) 
 | `DOCUMENT_CLASSIFIED` | AI classification run on a document |
 | `DOCUMENT_CLASSIFICATION_APPLIED` | AI classification result applied |
 | `SHARE_CREATED` | Share token created by an authenticated user |
-| `SHARE_ACCESSED` | Shared resource accessed via a share token |
-| `SHARE_REVOKED` | Share token revoked by its creator |
+| `SHARE_ACCESSED` | A file downloaded via a share link (part, ZIP, programme PDF, sheet attachment); opening the link's page is not logged |
+| `SHARE_REVOKED` | Share token revoked by its creator or an admin |
 | `SETLIST_AI_SUGGESTION_GENERATED` | AI setlist assistant generated program suggestions |
 | `SETLIST_AI_TEXT_DRAFTED` | AI assistant drafted programme text for a TEXT item |
 
