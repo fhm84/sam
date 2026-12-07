@@ -70,7 +70,7 @@ public class PublicShareResourceImpl implements PublicShareResource {
         ShareEntity share = shareService.validateShare(token);
         if (share.getResourceType() == ShareType.INSTRUMENTATION) {
             shareService.logAccess(share.getId(), "instrumentation", share.getResourceId());
-            return buildInstrumentationResponse(share.getResourceId());
+            return buildInstrumentationResponse(share, share.getResourceId());
         } else if (share.getResourceType() == ShareType.SHEET) {
             AttachmentType effectiveType = type != null ? type : AttachmentType.PART;
             shareService.logAccess(share.getId(), "sheet", share.getResourceId());
@@ -110,7 +110,7 @@ public class PublicShareResourceImpl implements PublicShareResource {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
         shareService.logAccess(share.getId(), "instrumentation", instrumentationId);
-        return buildInstrumentationResponse(instrumentationId);
+        return buildInstrumentationResponse(share, instrumentationId);
     }
 
     @Override
@@ -146,7 +146,10 @@ public class PublicShareResourceImpl implements PublicShareResource {
     private Response buildCollectionAllResponse(ShareEntity share, AttachmentType type) {
         UUID collectionId = share.getResourceId();
         StreamWriter zip = documentBundleService.buildZipForCollectionInstrumentations(
-                collectionId.toString(), type, instr -> ShareService.covers(share, instr), locale());
+                collectionId.toString(),
+                instr -> ShareService.covers(share, instr),
+                document -> (type == null || type == document.getType()) && ShareService.covers(share, document),
+                locale());
         if (zip == null) {
             return Response.noContent().build();
         }
@@ -154,9 +157,12 @@ public class PublicShareResourceImpl implements PublicShareResource {
                 new ExportResult(zip, downloadNames.forCollectionBundle(collectionId) + ".zip", "application/zip"));
     }
 
-    private Response buildInstrumentationResponse(UUID instrumentationId) {
+    /** The part's files the link covers: one file as it is, several as a ZIP. */
+    private Response buildInstrumentationResponse(ShareEntity share, UUID instrumentationId) {
         List<MergedPdfEntry> entries =
-                documentBundleService.buildMergeEntriesForInstrumentation(instrumentationId.toString(), null);
+                documentBundleService.buildMergeEntriesForInstrumentation(instrumentationId.toString(), null).stream()
+                        .filter(entry -> ShareService.covers(share, entry.attachment()))
+                        .toList();
         if (entries.isEmpty()) {
             return Response.noContent().build();
         }
