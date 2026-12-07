@@ -9,6 +9,8 @@ import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.event.InstrumentDeleting;
+import de.halbmann.sam.business.shared.event.InstrumentUses;
+import de.halbmann.sam.business.shared.exception.ConflictException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -25,6 +27,9 @@ public class InstrumentService {
 
     @Inject
     InstrumentMapper instrumentMapper;
+
+    @Inject
+    Event<InstrumentUses> instrumentUses;
 
     @Inject
     Event<InstrumentDeleting> instrumentDeleting;
@@ -69,6 +74,13 @@ public class InstrumentService {
 
     public void deleteInstrument(final String instrumentId) {
         final InstrumentEntity entity = instrumentRepository.require(instrumentId);
+        // Refuse with a clear 409 instead of letting the foreign keys fail with a 500
+        final InstrumentUses uses = new InstrumentUses(instrumentId);
+        instrumentUses.fire(uses);
+        if (!uses.uses().isEmpty()) {
+            throw new ConflictException(
+                    "Instrument '" + entity.getName() + "' is still used by " + String.join(", ", uses.uses()));
+        }
         instrumentDeleting.fire(new InstrumentDeleting(instrumentId));
         instrumentRepository.delete(entity);
     }

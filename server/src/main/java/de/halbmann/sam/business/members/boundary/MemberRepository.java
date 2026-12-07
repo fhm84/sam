@@ -128,4 +128,14 @@ public class MemberRepository implements UuidRepository<MemberEntity> {
     public List<MemberEntity> findFormerLeftBefore(final LocalDate cutoff) {
         return list("membershipStatus = ?1 and leftAt < ?2", MembershipStatus.FORMER, cutoff);
     }
+
+    /** How many members play the instrument (their list of instruments, not a seat). */
+    public long countPlaying(final String instrumentId) {
+        return getEntityManager()
+                .createQuery(
+                        "select count(mi) from MemberInstrumentEntity mi where mi.instrument.id = :instrumentId",
+                        Long.class)
+                .setParameter("instrumentId", instrumentId)
+                .getSingleResult();
+    }
 }

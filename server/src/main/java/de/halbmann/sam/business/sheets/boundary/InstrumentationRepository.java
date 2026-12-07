@@ -36,4 +36,9 @@ public class InstrumentationRepository implements UuidRepository<Instrumentation
         return find("select i from InstrumentationEntity i join i.attachments a where a.id = ?1", attachmentId)
                 .firstResultOptional();
     }
+
+    /** How many parts use the instrument. */
+    public long countByInstrument(final String instrumentId) {
+        return count("instrument.id = ?1", instrumentId);
+    }
 }
