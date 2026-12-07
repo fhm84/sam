@@ -77,7 +77,7 @@ The Angular **public-share** page renders:
 
 ## Access logging
 
-Every public-share request is logged in `event_log` with `shareTokenId` set and `userId`/`username` as `null`. The event log UI shows "via shared link" with the token ID as a tooltip.
+Every public-share download (parts, ZIPs, the TOC, sheet attachments) is logged in `event_log` as `SHARE_ACCESSED` with `shareTokenId` set and `userId`/`username` as `null`; opening the landing page (`GET /api/public/shares/{token}`) is not. The event log UI shows "via shared link" with the token ID as a tooltip.
 
 ## Related
 

@@ -689,23 +689,27 @@ then creates a setlist and adds suitable pieces to it.
 
 ---
 
-### Flow 3 – Musician retrieves their part
+### Flow 3 – Musician gets their parts
 
-Searches by title, opens the sheet's *Instrumentations* tab, finds the row for their
-instrument (archive location, condition), expands it for attached files, and downloads
-the part.
+With released-only reading on: opens the home page, which lists the collections released to
+their ensemble (*Zum Anspielen* among them), opens one, sees the programme with their own
+parts highlighted (stand-in parts muted), and opens a single part or downloads all their
+parts at once (ZIP, with stand-in parts, or one merged PDF). *My Parts* lists every piece they
+read with a part for their instruments. Members with full archive access also search the
+whole archive and see archive locations and condition.
 
-→ [sequence diagram](architecture/runtime/README.md#flow-3-musician-retrieves-part)
+→ [sequence diagram](architecture/runtime/README.md#flow-3-musician-gets-their-parts)
 
 ---
 
 ### Flow 4 – Share creation and guest access
 
-Music librarian creates a resource-scoped share token (`POST /api/shares`) for one
-instrumentation or collection, copies the public URL, and distributes it. The guest opens
-`/share/{token}` with no login; the server validates the token isn't expired or
-revoked, renders the resource, and logs the access with `shareTokenId` set instead of a
-`userId`.
+A librarian, admin or conductor creates a resource-scoped share token (`POST /api/shares`) for
+a part, a sheet or a collection; a collection link can be limited to some instruments, e.g. a
+setlist's trumpet parts for a substitute. They copy the public URL and send it. The guest opens
+`/share/{token}` with no login and sees only what the link covers; the server checks on every
+request that the token isn't expired or revoked, and logs each download with `shareTokenId` set
+instead of a `userId`.
 
 → [sequence diagram](architecture/runtime/README.md#flow-4-share-creation-and-guest-access)
 
