@@ -99,6 +99,16 @@ describe('SheetDetail', () => {
     expect((component as any).pct(undefined)).toBe('0%');
   });
 
+  // ── add to collection ──────────────────────────────────
+
+  it('adding to a collection opens the collapsed collections panel, then the dialog', () => {
+    const panel = { openAdd: vi.fn() };
+    expect((component as any).collectionsCollapsed()).toBe(true);
+    (component as any).addToCollection(panel);
+    expect((component as any).collectionsCollapsed()).toBe(false);
+    expect(panel.openAdd).toHaveBeenCalledOnce();
+  });
+
   // ── coverageIcon ───────────────────────────────────────
 
   it('coverageIcon returns times-circle when missingRequired', () => {

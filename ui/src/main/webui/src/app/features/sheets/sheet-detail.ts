@@ -269,6 +269,14 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
     }
   }
 
+  /** The collections panel starts collapsed; adding to a collection opens it, or the dialog inside stays hidden. */
+  protected readonly collectionsCollapsed = signal(true);
+
+  protected addToCollection(panel: SheetCollections): void {
+    this.collectionsCollapsed.set(false);
+    panel.openAdd();
+  }
+
   protected openNewInstrumentation(): void {
     this.editingInstrumentation = null;
     this.instrumentationDialogVisible = true;
