@@ -23,7 +23,8 @@ mit einer gefälschten Seite abluchsen.
 1. Von **`<Notenwart>`** bekommst du einen **Anmeldelink**, per E-Mail oder Messenger. Er
    gilt nur kurze Zeit (per E-Mail 15 Minuten). Öffne ihn also, wenn du ein paar Minuten
    Zeit hast, und zwar am besten auf dem Gerät, das du später am meisten benutzt, meist
-   dem Handy.
+   dem Handy. Die E-Mail kommt von „SAM“ und ist auf Englisch („Login Code“): Tippe darin
+   auf **„Sign in“**.
 2. Es erscheint **„Passkey einrichten“**. Tippe auf **„Passkey hinzufügen“**.
 3. Dein Gerät fragt nach Fingerabdruck, Gesicht oder Bildschirmsperre. Bestätigen, fertig.
 

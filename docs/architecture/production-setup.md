@@ -112,6 +112,10 @@ With Pocket ID the limits add up to about 2.8 GB (with Keycloak: about 4.2 GB), 
 2. In Pocket ID: *Settings → Application Configuration → Email → Send test email*. It goes to your own address and reports SMTP errors directly.
 3. Once it arrives, set `POCKET_ID_EMAIL_LOGIN_CODES=true` and run `up -d` again. Not before: Pocket ID reports a login code as sent even when the mail fails (only its log shows the error).
 
+Pocket ID's mails are in English only, whatever language its pages show ([pocket-id#1792](https://github.com/pocket-id/pocket-id/issues/1792)). The login code mail comes from the app name ("SAM") with the subject "Login Code"; the [user guide](../user-guide/README.md) says so.
+
+**Sign-in notifications** (optional, `POCKET_ID_EMAIL_LOGIN_NOTIFICATIONS=true`): Pocket ID mails the user on every sign-in from a new IP address or browser, with location, IP, device and time. Phones on mobile data and home lines change their IP often, so members may get one on most sign-ins, and a mail that always comes is soon ignored. Off by default; worth it for the admin accounts, but the setting is for everyone.
+
 **New member, lost or new phone.** Members sign in with a passkey; without one, an admin issues a login code (*Settings → Administration → Users*, the user's menu, *Login code*):
 
 - **By mail** (with `POCKET_ID_EMAIL_LOGIN_CODES=true`): the member gets a code and a sign-in link, valid for 15 minutes. Send it when they can act on it.
