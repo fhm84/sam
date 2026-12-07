@@ -20,7 +20,8 @@ no fake page can trick you out of it.
 
 1. **`<music librarian>`** sends you a **sign-in link**, by email or messenger. It is only valid
    for a short time (by email, 15 minutes), so open it when you have a few minutes, preferably on
-   the device you will use most, usually your phone.
+   the device you will use most, usually your phone. The email comes from "SAM" with the subject
+   "Login Code": tap **"Sign in"** in it.
 2. **"Set up your passkey"** appears. Tap **"Add Passkey"**.
 3. Your device asks for your fingerprint, face or screen lock. Confirm, and you're done.
 

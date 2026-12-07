@@ -96,6 +96,9 @@ services:
       # sent even when SMTP isn't set up. Members can't request a code themselves (#222).
       EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED: ${POCKET_ID_EMAIL_LOGIN_CODES:-false}
       EMAIL_ONE_TIME_ACCESS_AS_UNAUTHENTICATED_ENABLED: "false"
+      # A mail on every sign-in from a new IP address or browser (location, IP, device). Off:
+      # phones and home lines change their IP often, so it can come close to one mail per sign-in.
+      EMAIL_LOGIN_NOTIFICATION_ENABLED: ${POCKET_ID_EMAIL_LOGIN_NOTIFICATIONS:-false}
     volumes:
       - pocket-id-data:/app/data
     networks:
