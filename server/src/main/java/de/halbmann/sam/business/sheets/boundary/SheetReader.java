@@ -104,7 +104,16 @@ public record SheetReader(boolean wholeArchive, Set<UUID> ensembleIds, LocalDate
 
     /** Whether the caller reads a document of this type attached to one of the parts they read. */
     public boolean readsPartDocument(final AttachmentType type) {
-        return partInstruments == null || type != AttachmentType.FULL_SCORE;
+        return partInstruments == null || limitedToPartsReadsPartDocument(type);
+    }
+
+    /**
+     * Of the documents filed under a part, the ones someone who reads only some instruments' parts
+     * reads: not a full score, which shows every other part. Substitutes and guests, and share
+     * links limited to instruments.
+     */
+    public static boolean limitedToPartsReadsPartDocument(final AttachmentType type) {
+        return type != AttachmentType.FULL_SCORE;
     }
 
     /** Leaves out of the sheet the parts and documents the caller doesn't read. */

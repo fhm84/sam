@@ -4,6 +4,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import de.halbmann.sam.api.entity.collections.CollectionItemType;
@@ -182,6 +183,71 @@ class ShareInstrumentLimitTest {
         List<String> entries = zipEntries(token);
         assertEquals(1, entries.size(), entries.toString());
         assertEquals(true, entries.get(0).contains(trumpetName), entries.toString());
+    }
+
+    /**
+     * A full score filed under the trumpet part shows every other section: a link limited to
+     * instruments leaves it out, as substitutes' reading does (ADR-0021), in the ZIP of any type
+     * and in the part's download.
+     */
+    @Test
+    void limitedLink_leavesOutAFullScoreFiledUnderItsPart() throws Exception {
+        byte[] score = ("%PDF-1.4\n% score " + UUID.randomUUID() + "\n%%EOF\n").getBytes(StandardCharsets.US_ASCII);
+        given().multiPart("file", "partitur.pdf", score, "application/pdf")
+                .multiPart("type", "FULL_SCORE")
+                .post("/api/sheets/" + sheetId + "/instrumentations/" + trumpetPartId + "/documents")
+                .then()
+                .statusCode(200);
+        String token = share("COLLECTION", collectionId, List.of(trumpetId));
+
+        given().get("/api/public/shares/{t}/download?type=FULL_SCORE", token)
+                .then()
+                .statusCode(204);
+        // Only the trumpet part's own PDF: one file, not a ZIP with the score
+        given().get("/api/public/shares/{t}/download/{i}", token, trumpetPartId)
+                .then()
+                .statusCode(200)
+                .contentType("application/pdf");
+    }
+
+    /** A part whose only file is a full score offers no download on a limited link's page. */
+    @Test
+    void limitedLink_showsNoDownloadForAPartWithOnlyAFullScore() {
+        String conductorId = instrument("DIREKTION_SL_" + suffix, "Direktion " + suffix);
+        given().contentType(ContentType.JSON)
+                .body(Map.of("instrumentId", conductorId))
+                .post("/api/sheets/{id}/instrumentations", sheetId)
+                .then()
+                .statusCode(204);
+        String conductorPartId = given().get("/api/sheets/{id}/instrumentations", sheetId)
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("find { it.instrument.id == '" + conductorId + "' }.id");
+        byte[] score = ("%PDF-1.4\n% score " + UUID.randomUUID() + "\n%%EOF\n").getBytes(StandardCharsets.US_ASCII);
+        given().multiPart("file", "partitur.pdf", score, "application/pdf")
+                .multiPart("type", "FULL_SCORE")
+                .post("/api/sheets/" + sheetId + "/instrumentations/" + conductorPartId + "/documents")
+                .then()
+                .statusCode(200);
+
+        String limited = share("COLLECTION", collectionId, List.of(conductorId));
+        given().get("/api/public/shares/{t}", limited)
+                .then()
+                .statusCode(200)
+                .body("sheets[0].instrumentations.hasAttachments", contains(false));
+        given().get("/api/public/shares/{t}/download/{i}", limited, conductorPartId)
+                .then()
+                .statusCode(204);
+
+        // An unlimited link covers the score
+        String unlimited = share("COLLECTION", collectionId, null);
+        given().get("/api/public/shares/{t}", unlimited)
+                .then()
+                .statusCode(200)
+                .body(
+                        "sheets[0].instrumentations.find { it.id == '" + conductorPartId + "' }.hasAttachments",
+                        is(true));
     }
 
     @Test

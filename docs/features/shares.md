@@ -44,6 +44,9 @@ substitute, who then sees nothing of the other sections. Several instruments cov
   file); the page names the instruments and offers *download all* only when there are files;
 - applies to the ZIP (`/download`) and to single parts (`/download/{instrumentationId}`,
   403 for another instrument's part);
+- leaves out a full score filed under one of its parts, as substitutes' reading does
+  ([ADR-0021](../architecture/decisions/adr-0021-access-model.md)): it would show every other
+  section;
 - leaves the programme PDF (`/toc`) as it is.
 
 Other link types can't be limited (400); an unknown instrument answers 404. An instrument an

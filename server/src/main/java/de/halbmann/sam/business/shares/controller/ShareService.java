@@ -7,6 +7,7 @@ import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionItemEntity;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
+import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
@@ -19,6 +20,7 @@ import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.shares.boundary.ShareRepository;
 import de.halbmann.sam.business.shares.entity.ShareEntity;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
+import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
@@ -371,7 +373,7 @@ public class ShareService {
         item.setComposerName(sheet.composerName());
         item.setInstrumentations(sheet.getInstrumentations().stream()
                 .filter(instr -> covers(share, instr))
-                .map(this::toInstrumentationItem)
+                .map(instr -> toInstrumentationItem(instr, share))
                 .toList());
         return item;
     }
@@ -381,6 +383,14 @@ public class ShareService {
         return share.coversInstrument(instrumentation.instrumentId());
     }
 
+    /**
+     * Whether the link covers a document filed under a part it covers: a link limited to
+     * instruments leaves out a full score, as substitutes' reading does (ADR-0021).
+     */
+    public static boolean covers(ShareEntity share, AttachmentEntity document) {
+        return share.getInstrumentIds().isEmpty() || SheetReader.limitedToPartsReadsPartDocument(document.getType());
+    }
+
     private PublicShareInstrumentationItem toInstrumentationItem(InstrumentationEntity instr) {
         PublicShareInstrumentationItem item = new PublicShareInstrumentationItem();
         item.setId(instr.getId());
@@ -388,6 +398,14 @@ public class ShareService {
         item.setPartLabel(instr.getPartLabel());
         item.setHasAttachments(
                 instr.getAttachments() != null && !instr.getAttachments().isEmpty());
+        return item;
+    }
+
+    /** The part as the link shows it: files only if the link covers one of them. */
+    private PublicShareInstrumentationItem toInstrumentationItem(InstrumentationEntity instr, ShareEntity share) {
+        PublicShareInstrumentationItem item = toInstrumentationItem(instr);
+        item.setHasAttachments(instr.getAttachments() != null
+                && instr.getAttachments().stream().anyMatch(document -> covers(share, document)));
         return item;
     }
 
