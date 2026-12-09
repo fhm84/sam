@@ -1558,7 +1558,9 @@ One setting for the whole installation (`sam.branding.name`, `sam.branding.logo`
 file path; env vars `SAM_BRANDING_NAME` / `SAM_BRANDING_LOGO`), no logo in the repository.
 Without it, everything looks as before. The UI reads it from a public endpoint, since the
 share page needs it without a login. Flying Saucer can't draw SVG, so the PDF takes a PNG
-or JPEG: the logo itself, or `sam.branding.print-logo` next to an SVG one.
+or JPEG: the logo itself, or `sam.branding.print-logo` next to an SVG one. Links to the
+band's privacy policy and imprint (`sam.branding.privacy-url` / `imprint-url`) sit at the
+foot of every page and of the share page, so members find what SAM stores about them.
 
 **Later:** upload from an admin screen instead of a file on the server; a logo per
 ensemble (main band, youth band), should a club ever need two; the logo on the

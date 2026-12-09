@@ -268,6 +268,9 @@ services:
       SAM_BRANDING_NAME: ${SAM_BRANDING_NAME:-}
       SAM_BRANDING_LOGO: ${SAM_BRANDING_LOGO:-}
       SAM_BRANDING_PRINT_LOGO: ${SAM_BRANDING_PRINT_LOGO:-}
+      # Links to the band's privacy policy and imprint at the foot of every page (optional)
+      SAM_BRANDING_PRIVACY_URL: ${SAM_BRANDING_PRIVACY_URL:-}
+      SAM_BRANDING_IMPRINT_URL: ${SAM_BRANDING_IMPRINT_URL:-}
       # Heap 1 GB inside a 1.5 GB container (rest: metaspace, threads, PDF rendering buffers).
       # Exit on OOM so the restart policy brings it back instead of leaving it half-alive.
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx1g -XX:+ExitOnOutOfMemoryError"

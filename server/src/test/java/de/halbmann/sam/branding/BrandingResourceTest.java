@@ -19,7 +19,9 @@ class BrandingResourceTest {
                 .then()
                 .statusCode(200)
                 .body("name", nullValue())
-                .body("logoVersion", nullValue());
+                .body("logoVersion", nullValue())
+                .body("privacyUrl", nullValue())
+                .body("imprintUrl", nullValue());
         given().get("/api/public/branding/logo").then().statusCode(404);
     }
 }

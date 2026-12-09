@@ -41,6 +41,11 @@
     "switchLanguage": "Sprache wechseln",
     "openUserMenu": "Benutzermenü öffnen"
   },
+  "legal": {
+    "title": "Rechtliches",
+    "privacy": "Datenschutz",
+    "imprint": "Impressum"
+  },
   "userPreferences": {
     "title": "Benutzereinstellungen",
     "layoutTitle": "Übersichts-Layout",

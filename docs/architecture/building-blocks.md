@@ -82,7 +82,7 @@ Next to these:
 | Package | Holds |
 |---------|-------|
 | `api/impl/exception` | the exception mappers (404, 400, 409, 502 …), all answering with `ErrorResponses` |
-| `branding` | `BrandingResource` (`/api/public/branding`, public): the band's name, colours and logo from config |
+| `branding` | `BrandingResource` (`/api/public/branding`, public): the band's name, colours and logo, and links to its privacy policy and imprint, from config |
 | `OidcConfigResource` | `/api/oidc-config.json` (public), read by the UI at startup |
 | `storage` | picks the storage backend (`FileSystemWrapperResolver`), its readiness check, the upload policies (`UploadPolicy`: not empty, allowed content and file types) and the virus-scanner hook |
 | `metrics` | token usage and request metrics of the LLM calls (a LangChain4j listener) |

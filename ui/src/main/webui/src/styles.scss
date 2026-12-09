@@ -133,6 +133,17 @@ body.blocked-scroll {
   background: var(--sam-bg);
 }
 
+// ─── Footer: the band's legal links, empty without them ────
+.layout-footer {
+  flex-shrink: 0;
+  background: var(--sam-bg);
+
+  &:has(.legal-links) {
+    padding: 0.375rem 1.5rem;
+    border-top: 1px solid var(--sam-border);
+  }
+}
+
 // ─── Layout mask (mobile overlay) ──────────────────────────
 .layout-mask {
   display: none;

@@ -2,13 +2,14 @@ package de.halbmann.sam.branding;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.TestProfile;
 import org.junit.jupiter.api.Test;
 
-/** With a name and a logo file configured, both are served without a token. */
+/** With a name, a logo file and a privacy link configured, all are served without a token. */
 @QuarkusTest
 @TestProfile(BrandedProfile.class)
 class BrandingResourceBrandedTest {
@@ -32,6 +33,15 @@ class BrandingResourceBrandedTest {
                 .extract()
                 .asByteArray();
         assertArrayEquals(BrandedProfile.LOGO, body);
+    }
+
+    @Test
+    void servesTheConfiguredLegalLinksOnly() {
+        given().get("/api/public/branding")
+                .then()
+                .statusCode(200)
+                .body("privacyUrl", equalTo(BrandedProfile.PRIVACY_URL))
+                .body("imprintUrl", nullValue());
     }
 
     @Test

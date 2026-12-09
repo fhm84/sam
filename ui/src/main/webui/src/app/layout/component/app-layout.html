@@ -6,6 +6,10 @@
     <div class="layout-main">
       <router-outlet />
     </div>
+    <!-- Outside the scrolling area: pages like home fill it to the full height -->
+    <footer class="layout-footer">
+      <app-legal-links />
+    </footer>
   </div>
   <div class="layout-mask" (click)="hideMenu()"></div>
 </div>

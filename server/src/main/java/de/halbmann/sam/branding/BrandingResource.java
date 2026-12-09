@@ -10,7 +10,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 /**
- * The band's name and logo for the UI. Public, like the share links' API it sits next to: the share
+ * The band's name, logo and legal links for the UI. Public, like the share links' API it sits next to: the share
  * page shows them to guests, who never log in, and the UI sends no token to {@code /api/public/}.
  */
 @Path("/public/branding")
@@ -26,15 +26,20 @@ public class BrandingResource {
     @Inject
     BrandingService branding;
 
-    /** {@code logoVersion}: append as {@code ?v=} to the logo URL; null when there is no logo. */
-    public record BrandingDto(String name, String logoVersion) {}
+    /**
+     * {@code logoVersion}: append as {@code ?v=} to the logo URL; null when there is no logo. The
+     * two URLs are the band's own pages, null when not configured.
+     */
+    public record BrandingDto(String name, String logoVersion, String privacyUrl, String imprintUrl) {}
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public BrandingDto get() {
         return new BrandingDto(
                 branding.name().orElse(null),
-                branding.logo().map(BrandingService.Logo::version).orElse(null));
+                branding.logo().map(BrandingService.Logo::version).orElse(null),
+                branding.privacyUrl().orElse(null),
+                branding.imprintUrl().orElse(null));
     }
 
     /** With the current {@code v}, the browser may keep the logo for good: a new file gets a new version. */

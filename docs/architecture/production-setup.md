@@ -143,7 +143,7 @@ Someone who leaves: delete their user, or remove them from all groups and disabl
 
 ### Privacy policy note
 
-SAM stores personal data, so the ensemble's privacy policy should say so before real members log in. A template to adapt (periods are the defaults; change them if you set `SAM_EVENT_LOG_RETENTION_MONTHS` or `SAM_MEMBERS_RETENTION_MONTHS`):
+SAM stores personal data, so the ensemble's privacy policy should say so before real members log in. Link it from SAM with `SAM_BRANDING_PRIVACY_URL` (and the imprint with `SAM_BRANDING_IMPRINT_URL`) in `.env`: it then shows at the foot of every page and of the share page ([Band Branding](../features/branding.md)). The login page belongs to the login provider and doesn't show it. A template to adapt (periods are the defaults; change them if you set `SAM_EVENT_LOG_RETENTION_MONTHS` or `SAM_MEMBERS_RETENTION_MONTHS`):
 
 > **Sheet music archive (SAM).** To give members access to sheet music, we store your name, your login (user ID and username at the login provider), and the contact details and ensemble seats the music librarian records. We store the sheets you mark as favourites, visible only to you; they are deleted when you leave. When you download or export sheet music, we log who did it, what, and when (without IP addresses); these log entries are deleted after 12 months. To detect and investigate attacks, the web server logs every request with your IP address, the time, the address requested and your browser; these entries are deleted after 14 days. Data of former members is deleted 12 months after they leave. You can see your member data and favourites under *My data* and your logged activity under *My activity*; for corrections or deletion, contact the music librarian.
 

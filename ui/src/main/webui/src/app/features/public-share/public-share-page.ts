@@ -13,12 +13,13 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { SharesApiService } from '../../core/api/shares-api.service';
 import { BrandingService } from '../../core/branding.service';
+import { LegalLinks } from '../../shared/components/legal-links/legal-links';
 import { PublicShareCollectionItem, PublicShareInfo } from '../../model/datamodels';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-public-share-page',
-  imports: [Button, Tag, TranslatePipe],
+  imports: [Button, Tag, TranslatePipe, LegalLinks],
   templateUrl: './public-share-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
