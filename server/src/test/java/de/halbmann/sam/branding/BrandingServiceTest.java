@@ -147,7 +147,54 @@ class BrandingServiceTest {
         }
     }
 
+    @Test
+    void legalLinksAreKeptWhenTheyAreWebAddresses() {
+        BrandingService service = links(" https://band.example/datenschutz ", "http://band.example/impressum?x=1#top");
+
+        assertEquals(Optional.of("https://band.example/datenschutz"), service.privacyUrl());
+        assertEquals(Optional.of("http://band.example/impressum?x=1#top"), service.imprintUrl());
+    }
+
+    @Test
+    void legalLinksThatAreNoWebAddressesAreLeftOut() {
+        for (String bad : new String[] {
+            "javascript:alert(1)",
+            "JAVASCRIPT:alert(1)",
+            "/datenschutz",
+            "band.example/datenschutz",
+            "https://",
+            "ftp://band.example/x",
+            "https://band example/",
+            "  "
+        }) {
+            BrandingService service = links(bad, bad);
+            assertTrue(service.privacyUrl().isEmpty(), bad);
+            assertTrue(service.imprintUrl().isEmpty(), bad);
+        }
+    }
+
+    @Test
+    void legalLinksAreIndependentOfEachOther() {
+        BrandingService service = links("https://band.example/datenschutz", null);
+
+        assertTrue(service.privacyUrl().isPresent());
+        assertTrue(service.imprintUrl().isEmpty());
+    }
+
     private static BrandingService load(final String name, final String logo, final String printLogo) {
+        return load(name, logo, printLogo, null, null);
+    }
+
+    private static BrandingService links(final String privacyUrl, final String imprintUrl) {
+        return load(null, null, null, privacyUrl, imprintUrl);
+    }
+
+    private static BrandingService load(
+            final String name,
+            final String logo,
+            final String printLogo,
+            final String privacyUrl,
+            final String imprintUrl) {
         BrandingService service = new BrandingService();
         service.load(new BrandingConfig() {
             @Override
@@ -163,6 +210,16 @@ class BrandingServiceTest {
             @Override
             public Optional<String> printLogo() {
                 return Optional.ofNullable(printLogo);
+            }
+
+            @Override
+            public Optional<String> privacyUrl() {
+                return Optional.ofNullable(privacyUrl);
+            }
+
+            @Override
+            public Optional<String> imprintUrl() {
+                return Optional.ofNullable(imprintUrl);
             }
         });
         return service;

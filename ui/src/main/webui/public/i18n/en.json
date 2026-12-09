@@ -41,6 +41,11 @@
     "switchLanguage": "Switch language",
     "openUserMenu": "Open user menu"
   },
+  "legal": {
+    "title": "Legal",
+    "privacy": "Privacy policy",
+    "imprint": "Imprint"
+  },
   "userPreferences": {
     "title": "User preferences",
     "layoutTitle": "Overview layout",

@@ -7,8 +7,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
-/** Name "Test Band" and a 40 × 10 PNG logo, written to a temporary file (no logo in the repository). */
+/**
+ * Name "Test Band", a 40 × 10 PNG logo, written to a temporary file (no logo in the repository), and
+ * a privacy link without an imprint one.
+ */
 public class BrandedProfile implements QuarkusTestProfile {
+
+    static final String PRIVACY_URL = "https://band.example/datenschutz";
 
     static final byte[] LOGO;
     static final Path LOGO_FILE;
@@ -26,6 +31,12 @@ public class BrandedProfile implements QuarkusTestProfile {
 
     @Override
     public Map<String, String> getConfigOverrides() {
-        return Map.of("sam.branding.name", "Test Band", "sam.branding.logo", LOGO_FILE.toString());
+        return Map.of(
+                "sam.branding.name",
+                "Test Band",
+                "sam.branding.logo",
+                LOGO_FILE.toString(),
+                "sam.branding.privacy-url",
+                PRIVACY_URL);
     }
 }

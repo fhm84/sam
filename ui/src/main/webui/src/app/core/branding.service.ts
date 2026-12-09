@@ -4,16 +4,20 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { SKIP_ERROR_TOAST } from './error.interceptor';
 
-/** `BrandingResource.BrandingDto`: both null when the installation has no branding. */
+/** `BrandingResource.BrandingDto`: all null when the installation has no branding. */
 interface Branding {
   name: string | null;
   logoVersion: string | null;
+  // The band's privacy policy and imprint (absolute http(s) addresses, checked by the server)
+  privacyUrl: string | null;
+  imprintUrl: string | null;
 }
 
-const NONE: Branding = { name: null, logoVersion: null };
+const NONE: Branding = { name: null, logoVersion: null, privacyUrl: null, imprintUrl: null };
 
 /**
- * The band's name and logo (server config `sam.branding.*`), shown next to SAM's own logo.
+ * The band's name and logo (server config `sam.branding.*`), shown next to SAM's own logo, and
+ * the links to its privacy policy and imprint.
  * Fetched once from the public API, so the share page gets it without a login. If the request
  * fails, the UI simply looks unbranded.
  */
@@ -39,4 +43,10 @@ export class BrandingService {
   });
 
   readonly active = computed(() => !!this.name() || !!this.logoUrl());
+
+  readonly privacyUrl = computed(() => this.branding().privacyUrl);
+
+  readonly imprintUrl = computed(() => this.branding().imprintUrl);
+
+  readonly hasLegalLinks = computed(() => !!this.privacyUrl() || !!this.imprintUrl());
 }

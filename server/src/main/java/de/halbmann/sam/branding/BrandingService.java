@@ -7,6 +7,8 @@ import jakarta.inject.Inject;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -46,6 +48,8 @@ public class BrandingService {
     private Optional<String> name = Optional.empty();
     private Optional<Logo> logo = Optional.empty();
     private Optional<PrintLogo> printLogo = Optional.empty();
+    private Optional<String> privacyUrl = Optional.empty();
+    private Optional<String> imprintUrl = Optional.empty();
 
     /** A logo file as served to the browser; {@code version} changes with its content. */
     public record Logo(byte[] bytes, String mediaType, String version) {}
@@ -65,11 +69,15 @@ public class BrandingService {
                 ? cfg.printLogo().flatMap(path -> read(path, "sam.branding.print-logo"))
                 : logo.filter(l -> PRINTABLE.contains(l.mediaType()));
         printLogo = print.flatMap(BrandingService::toPrintLogo);
+        privacyUrl = cfg.privacyUrl().flatMap(url -> webAddress(url, "sam.branding.privacy-url"));
+        imprintUrl = cfg.imprintUrl().flatMap(url -> webAddress(url, "sam.branding.imprint-url"));
         log.atInfo()
                 .addArgument(name.isPresent())
                 .addArgument(logo.map(Logo::mediaType).orElse("none"))
                 .addArgument(printLogo.isPresent())
-                .log("Branding: name {}, logo {}, print logo {}");
+                .addArgument(privacyUrl.isPresent())
+                .addArgument(imprintUrl.isPresent())
+                .log("Branding: name {}, logo {}, print logo {}, privacy link {}, imprint link {}");
     }
 
     public Optional<String> name() {
@@ -82,6 +90,36 @@ public class BrandingService {
 
     public Optional<PrintLogo> printLogo() {
         return printLogo;
+    }
+
+    public Optional<String> privacyUrl() {
+        return privacyUrl;
+    }
+
+    public Optional<String> imprintUrl() {
+        return imprintUrl;
+    }
+
+    /**
+     * Only absolute {@code http(s)} addresses with a host: the UI puts them into a link on every
+     * page, where a {@code javascript:} or relative one has no place.
+     */
+    static Optional<String> webAddress(final String value, final String property) {
+        String trimmed = value.strip();
+        if (trimmed.isEmpty()) {
+            return Optional.empty();
+        }
+        try {
+            URI uri = new URI(trimmed);
+            String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
+            if ((scheme.equals("https") || scheme.equals("http")) && uri.getHost() != null) {
+                return Optional.of(trimmed);
+            }
+        } catch (URISyntaxException e) {
+            // reported below
+        }
+        log.atWarn().addArgument(property).log("{}: not an http(s) address with a host, left out");
+        return Optional.empty();
     }
 
     private static Optional<Logo> read(final String location, final String property) {
