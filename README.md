@@ -18,7 +18,7 @@ A Quarkus-based application for archiving sheet music, managing instrumentations
 > the copyright and licensing status of everything they upload or share, in
 > particular scanned PDFs and other digital copies. Only store and share
 > material that is in the public domain, appropriately licensed, or covered by
-> a specific permission. See [Copyright and Licensing](#copyright-and-licensing).
+> a specific permission. See [Copyright and Operator Responsibilities](docs/operator-responsibilities.md).
 
 ## Quick Start
 
@@ -129,65 +129,11 @@ Set `quarkus.langchain4j.chat-model.provider` and enable exactly one provider:
 | `ollama` | Not built by default: uncomment the `quarkus-langchain4j-ollama` dependency in `server/pom.xml`, then set `quarkus.langchain4j.ollama.base-url=http://localhost:11434`, `quarkus.langchain4j.ollama.chat-model.model-id=llava` (vision model) and `quarkus.langchain4j.ollama.timeout=120s` |
 | `vertexai` (Gemini) | Not built by default: uncomment the `quarkus-langchain4j-vertex-ai-gemini` dependency in `server/pom.xml`, then set `quarkus.langchain4j.vertexai.gemini.project-id=<id>` and `.location=<region>` |
 
-## Copyright and Licensing
-
-SAM is software for cataloguing and managing sheet music. It does not
-provide any rights to the musical works, sheet music editions, lyrics,
-recordings, or other files managed with the application. The authors and
-contributors of SAM have no control over the content stored in or shared
-from any SAM instance and accept no responsibility for it.
-
-The operator of a SAM instance is responsible for:
-
-- verifying the copyright and licensing status of each uploaded work;
-- obtaining permission to scan or otherwise digitise sheet music;
-- restricting access and downloads where required;
-- ensuring that shared collections and public links comply with the
-  applicable licence terms;
-- deleting material when the applicable permission or licence expires;
-- deciding whether documents may be sent to an external AI provider: AI
-  classification sends the extracted text or cropped header and footer of
-  page 1 to the configured LLM (a local Ollama keeps them on your own
-  infrastructure);
-- reporting public performances to the collecting society (e.g. GEMA) —
-  SAM's GEMA setlist export only prepares the list.
-
-Do not upload, distribute, or share copyrighted sheet music unless the
-required permission or licence has been obtained.
-
-The software licence of SAM (see [License](#license)) is separate from the
-rights in any content stored in a SAM instance.
-
-For Germany, see for example:
-
-- [MIZ: Noten vervielfältigen, bearbeiten, veröffentlichen und verbreiten](https://miz.org/de/tutorials/noten-vervielfaeltigen-bearbeiten-veroeffentlichen-und-verbreiten)
-- [VG Musikedition: Vervielfältigungen](https://vg-musikedition.de/nutzer/vervielfaeltigungen)
-- [frag-amu.de: Digitale Noten](https://frag-amu.de/digitale-noten/)
-
-This section is general information, not legal advice.
-
 ## Contributing
 
-### Commit Messages
-
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <subject>`.
-
-- **Types:** `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`
-- **Scope:** optional, usually a module (`ui`, `api`, `server`, `cli`, `storage`, `migration`) or area (`docs`, `arch`); comma-separated for multiple (`test(server,api): ...`)
-- Examples: `fix(ui): pin transitive deps to patch Dependabot security alerts`, `test(server,api): add plain JUnit tests for pure business logic`
-
-Enable local validation once per clone:
-
-```bash
-git config core.hooksPath .githooks
-```
-
-Pull requests are also checked by the `commit-lint` CI job (`.github/workflows/ci.yml`); both call the shared `scripts/check-commit-msg.sh`.
-
-### Licensing of Contributions
-
-By submitting a contribution, you agree that it is licensed under the
-[EUPL-1.2](LICENSE), the same licence as the rest of SAM.
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup,
+pull request checks and commit conventions. Please report security vulnerabilities privately as
+described in [SECURITY.md](SECURITY.md).
 
 ## License
 

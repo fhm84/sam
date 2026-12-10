@@ -45,6 +45,13 @@ Living reference of the current feature set — one page per domain area.
 
 - [Feature index](features/README.md)
 
+## Operators
+
+For whoever runs a SAM instance; setting it up is under [Deployment](architecture/deployment.md)
+and [Production Setup](architecture/production-setup.md).
+
+- [Copyright and Operator Responsibilities](operator-responsibilities.md) — SAM grants no rights to the sheet music it manages: what the operator has to check
+
 ## User Guide
 
 For the people using SAM, not for developers.
