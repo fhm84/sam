@@ -6,6 +6,37 @@ Each document's file lives at a **random path**, `<uuid[0:2]>/<uuid[2:4]>/<uuid>
 
 **Deduplication stays on the content:** `DocumentStore.upload` streams the file through the virus scanner and a SHA-256 digest straight to its new path, detects the MIME type by reading it back through the wrapper, and runs the upload policies (`UploadContext`: file name, size, MIME type). If a document with the same `sha256` exists, the new copy is deleted and the existing document is returned; its reference count is raised by whoever attaches it. The `attachments` table links documents to sheets/instrumentations with typed metadata.
 
+```mermaid
+sequenceDiagram
+    participant C as Caller (upload endpoint)
+    participant DS as DocumentStore
+    participant VS as VirusScanner
+    participant FS as FileSystemWrapper (local / S3)
+    participant T as Tika
+    participant P as UploadPolicy (each)
+    participant R as DocumentRepository
+
+    C->>DS: save(filename, stream)
+    DS->>VS: scan(stream)
+    VS-->>DS: scanned stream
+    DS->>FS: openForWrite(new random path)
+    Note over DS,FS: bytes pass through a SHA-256 digest and a byte counter
+    DS->>FS: openForRead(path)
+    DS->>T: detect MIME type (content, file name)
+    DS->>P: verify(file name, size, MIME type)
+    Note over DS,P: a refused upload throws, and the file is deleted
+    DS->>R: findBySha256(hash)
+    alt same content already stored
+        R-->>DS: existing document
+        DS->>FS: delete the new copy
+        DS-->>C: existing document
+    else new content
+        DS->>R: persist(document)
+        Note over DS,FS: the file is deleted again if the transaction rolls back
+        DS-->>C: new document
+    end
+```
+
 **Files follow the transaction** (`StoredFileCleanup`, a JTA synchronisation): a deleted document's file is removed only after the commit, so a rollback keeps row and file; a new file whose row rolls back is removed too. A delete that fails at that point is logged and leaves an orphan.
 
 **Integrity check:** `POST /api/admin/storage/integrity-check` (admin; the *Storage integrity* card on the Configuration page) re-hashes every document's file and compares hash and size with the database, and lists files no document points to and upload staging files of older versions (`.upload-tmp/…`, or `<name>.tmp` in the root from before the temp-file fix). It only reports. Run it while nobody uploads (an upload in flight shows as an orphan), once after updating to find files the old temp-file bug damaged, and before and after the encryption migration.
