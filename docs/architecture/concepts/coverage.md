@@ -2,6 +2,8 @@
 
 SAM models ensembles as **Besetzungsrahmen** for amateur bands – focusing on playability rather than perfect theoretical coverage.
 
+Coverage is always computed from the current data; stored snapshots (below) are only a hint for lists and filters, never the source of truth. The rules are data (voices, options, factors), not code. And an explainable result beats a more precise one: every score comes with a per-voice explanation.
+
 - **Ensemble definitions**
   Define named ensembles as collections of instrument groups (e.g. Trumpets, Saxophones, Tenorhorns), independent of piece-specific musical roles.
 

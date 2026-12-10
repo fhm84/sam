@@ -877,6 +877,33 @@ Task breakdown: [plan](plans/coverage-breakdown.md).
 
 ---
 
+### Coverage rule simulation — `idea`
+
+A test view for the ensemble configuration: change voices, options or factors and see
+how the coverage of the repertoire would change (which sheets move between COMPLETE,
+PLAYABLE and INCOMPLETE) before saving. Reuses the coverage engine on an unsaved ensemble.
+Related to the [minimum viable setlist](#minimum-viable-setlist--idea), which varies the
+line-up instead of the rules. Only the name survives from the early coverage notes; the
+scope is still open.
+
+**Stakeholders:** S1 (music librarian), S2 (Dirigent)
+**Effort:** Medium
+
+---
+
+### Coverage rule versioning — `idea`
+
+Record which version of an ensemble's rules (voices, options, factors, `sam.coverage.base-score`)
+a coverage snapshot was computed with, so stale snapshots can be told apart and old results
+explained. Envers already keeps the history of ensembles, voices and options; what is missing
+is the link from a snapshot to that state. Overlaps with
+[automatic snapshot invalidation](#automatic-coverage-snapshot-invalidation--planned).
+
+**Stakeholders:** S1 (music librarian)
+**Effort:** Medium
+
+---
+
 ### Classification queue — `planned`
 
 A batch inbox for working through a queue of unclassified documents. Shown in the
