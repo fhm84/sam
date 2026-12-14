@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * A minimal Pocket ID user API ({@code GET /api/users?search=}, {@code GET /api/users/{id}}) that
+ * A minimal Pocket ID user API ({@code GET /api/admin/users?search=}, {@code GET /api/admin/users/{id}}) that
  * accepts only {@link #API_KEY}. Users: alice (enabled) and bob (disabled).
  */
 public class PocketIdStub implements QuarkusTestResourceLifecycleManager {
@@ -41,7 +41,7 @@ public class PocketIdStub implements QuarkusTestResourceLifecycleManager {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        server.createContext("/api/users", this::handle);
+        server.createContext("/api/admin/users", this::handle);
         server.start();
         return "http://localhost:" + server.getAddress().getPort();
     }
@@ -66,7 +66,7 @@ public class PocketIdStub implements QuarkusTestResourceLifecycleManager {
             return;
         }
         String path = exchange.getRequestURI().getPath();
-        if (path.equals("/api/users")) {
+        if (path.equals("/api/admin/users")) {
             String query = exchange.getRequestURI().getQuery();
             String search = query == null ? "" : query.replaceFirst("^search=([^&]*).*$", "$1");
             List<String> users = List.of(ALICE, BOB).stream()
@@ -77,7 +77,7 @@ public class PocketIdStub implements QuarkusTestResourceLifecycleManager {
                     200,
                     "{\"data\":[" + String.join(",", users) + "],\"pagination\":{\"totalPages\":1,\"totalItems\":"
                             + users.size() + "}}");
-        } else if (path.equals("/api/users/" + ALICE_ID)) {
+        } else if (path.equals("/api/admin/users/" + ALICE_ID)) {
             respond(exchange, 200, ALICE);
         } else {
             respond(exchange, 404, "{\"error\":\"User not found\"}");

@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
- * Searches Pocket ID's users through its admin API ({@code /api/users}) with an API key.
+ * Searches Pocket ID's users through its admin API ({@code /api/admin/users}) with an API key.
  *
  * <p>Pocket ID API keys cannot be scoped: the key acts with full admin rights on Pocket ID and
  * every app behind it. So it comes only from the server's env, is never logged, and is optional:
@@ -61,7 +61,7 @@ public class PocketIdUserDirectory implements UserDirectory {
         if (!searchable()) {
             throw new IllegalStateException("Pocket ID user search needs " + EnvConsts.POCKET_ID_API_KEY);
         }
-        String path = "/api/users?search=" + URLEncoder.encode(query == null ? "" : query, UTF_8)
+        String path = "/api/admin/users?search=" + URLEncoder.encode(query == null ? "" : query, UTF_8)
                 + "&pagination%5Blimit%5D=" + LIMIT;
         return get(path, UserPage.class)
                 .orElseThrow(() -> new UserDirectoryException("Pocket ID has no user API at " + baseUrl.get()))
@@ -80,7 +80,7 @@ public class PocketIdUserDirectory implements UserDirectory {
         if (!searchable()) {
             return Optional.of(new UserInfo(userId, userId, null, null, null));
         }
-        return get("/api/users/" + userId, PocketIdUser.class).map(PocketIdUser::toUserInfo);
+        return get("/api/admin/users/" + userId, PocketIdUser.class).map(PocketIdUser::toUserInfo);
     }
 
     private <T> Optional<T> get(String path, Class<T> type) {
@@ -108,7 +108,7 @@ public class PocketIdUserDirectory implements UserDirectory {
         };
     }
 
-    /** One page of {@code GET /api/users}; the pagination block is not needed. */
+    /** One page of {@code GET /api/admin/users}; the pagination block is not needed. */
     @RegisterForReflection
     public record UserPage(List<PocketIdUser> data) {}
 
