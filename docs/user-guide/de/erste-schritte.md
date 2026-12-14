@@ -18,15 +18,20 @@ Handy oder PC für dich speichert und den du mit Fingerabdruck, Gesichtserkennun
 deiner Bildschirmsperre freigibst. Merken musst du dir nichts, und niemand kann ihn dir
 mit einer gefälschten Seite abluchsen.
 
-<img src="images/passkey-setup.png" alt="Passkey einrichten" width="260" align="right">
+<img src="images/login-code.png" alt="Code eingeben, der Code ist schon eingetragen" width="200"> <img src="images/stay-signed-in.png" alt="Angemeldet bleiben?" width="200"> <img src="images/passkey-setup.png" alt="Passkey hinzufügen" width="200">
 
 1. Von **`<Notenwart>`** bekommst du einen **Anmeldelink**, per E-Mail oder Messenger. Er
    gilt nur kurze Zeit (per E-Mail 15 Minuten). Öffne ihn also, wenn du ein paar Minuten
    Zeit hast, und zwar am besten auf dem Gerät, das du später am meisten benutzt, meist
-   dem Handy. Die E-Mail kommt von „SAM“ und ist auf Englisch („Login Code“): Tippe darin
-   auf **„Sign in“**.
-2. Es erscheint **„Passkey einrichten“**. Tippe auf **„Passkey hinzufügen“**.
-3. Dein Gerät fragt nach Fingerabdruck, Gesicht oder Bildschirmsperre. Bestätigen, fertig.
+   dem Handy. Die E-Mail kommt von „SAM“ und ist auf Englisch („Your SAM login code“):
+   Tippe darin auf **„Sign in“**.
+2. Es erscheint **„Code eingeben“**, dein Code ist schon eingetragen. Tippe auf
+   **„Anmelden“**.
+3. **„Angemeldet bleiben?“**: Auf deinem eigenen Handy oder PC tippst du auf **„Angemeldet
+   bleiben“**. Auf einem Gerät, das du mit anderen teilst, auf **„Nicht angemeldet
+   bleiben“**.
+4. Es erscheint **„Passkey hinzufügen“**. Tippe auf den Knopf **„Passkey hinzufügen“**.
+5. Dein Gerät fragt nach Fingerabdruck, Gesicht oder Bildschirmsperre. Bestätigen, fertig.
 
 Der Passkey liegt im Passwortspeicher deines Geräts (bei Apple im iCloud-Schlüsselbund,
 bei Android im Google Passwortmanager) und ist dadurch oft auch auf deinen anderen Geräten
@@ -42,10 +47,12 @@ Mal wieder einen neuen Link.
 <img src="images/sign-in.png" alt="Anmelden bei SAM" width="260" align="right">
 
 1. `<Adresse von SAM>` öffnen (Lesezeichen).
-2. Bei **„Anmelden bei SAM“** auf **„Anmelden“** tippen.
+2. Bei **„Anmelden bei SAM“** auf **„Mit Passkey anmelden“** tippen.
 3. Gerät entsperren (Fingerabdruck, Gesicht, PIN). Schon bist du drin.
 
-**Am PC ohne eigenen Passkey:** Unter „Alternative Anmeldemöglichkeiten“ bzw. im Fenster
+Hast du „Angemeldet bleiben“ gewählt, öffnet sich SAM oft auch ohne diese Schritte.
+
+**Am PC ohne eigenen Passkey:** Unter „Andere Anmeldemöglichkeiten“ bzw. im Fenster
 deines Browsers kannst du meist einen QR-Code mit dem Handy scannen und dich so mit dem
 Passkey auf dem Handy anmelden. *(Wird noch auf echten Geräten geprüft.)*
 

@@ -3,7 +3,7 @@
  * login links from the dev Pocket ID, a SAM access token, and a small client for SAM's API.
  * Dev only: the Pocket ID API key is the dev seed's static key.
  */
-import { APIRequestContext, Browser, Page, expect, request } from '@playwright/test';
+import { APIRequestContext, Browser, Locator, Page, expect, request } from '@playwright/test';
 
 export const APP_URL = process.env['SAM_APP_URL'] ?? 'http://localhost:4200';
 const API_URL = process.env['SAM_API_URL'] ?? 'http://localhost:8080/api';
@@ -19,11 +19,26 @@ interface PocketIdUser {
 export async function pocketIdUser(username: string): Promise<PocketIdUser> {
   const api = await request.newContext({ extraHTTPHeaders: { 'X-API-KEY': POCKET_ID_API_KEY } });
   try {
-    const res = await api.get(`${POCKET_ID_URL}/api/users`, { params: { search: username } });
+    const res = await api.get(`${POCKET_ID_URL}/api/admin/users`, { params: { search: username } });
     expect(res.ok(), `Pocket ID at ${POCKET_ID_URL} (docker compose up -d)`).toBe(true);
     const user = ((await res.json()).data as PocketIdUser[]).find((u) => u.username === username);
     expect(user, `Pocket ID user ${username} (seeded by docker compose)`).toBeTruthy();
     return user!;
+  } finally {
+    await api.dispose();
+  }
+}
+
+/**
+ * Forgets the language Pocket ID saved for the user (since v3, at sign-in), so its pages follow the
+ * browser again, as for a new member: otherwise a German run leaves the English one half German.
+ */
+export async function forgetPocketIdLocale(username: string): Promise<void> {
+  const user = await pocketIdUser(username);
+  const api = await request.newContext({ extraHTTPHeaders: { 'X-API-KEY': POCKET_ID_API_KEY } });
+  try {
+    const res = await api.patch(`${POCKET_ID_URL}/api/admin/users/${user.id}`, { data: { locale: null } });
+    expect(res.ok(), `resetting ${username}'s language in Pocket ID`).toBe(true);
   } finally {
     await api.dispose();
   }
@@ -34,8 +49,8 @@ export async function loginLink(username: string): Promise<string> {
   const user = await pocketIdUser(username);
   const api = await request.newContext({ extraHTTPHeaders: { 'X-API-KEY': POCKET_ID_API_KEY } });
   try {
-    const res = await api.post(`${POCKET_ID_URL}/api/users/${user.id}/one-time-access-token`, {
-      // As the dev seed's links: a long token that signs in by itself (a short TTL gives a code to type)
+    const res = await api.post(`${POCKET_ID_URL}/api/admin/users/${user.id}/one-time-access-token`, {
+      // As the dev seed's links: valid for an hour (the mailed ones: 15 minutes)
       data: { ttl: '1h' },
     });
     expect(res.ok(), 'one-time access token').toBe(true);
@@ -45,17 +60,39 @@ export async function loginLink(username: string): Promise<string> {
   }
 }
 
+/** Pocket ID's "enter code" page, which a login link opens with the code filled in (since v3). */
+export function loginCodeButton(page: Page): Locator {
+  return page.getByRole('button', { name: /^(Anmelden|Sign in)$/ });
+}
+
+/** Pocket ID's "stay signed in?" question after the code (since v3; not asked again once answered). */
+export function staySignedInButton(page: Page): Locator {
+  return page.getByRole('button', { name: /^(Angemeldet bleiben|Stay signed in)$/ });
+}
+
+/** Taps "Sign in" on the code page a login link opened; the "stay signed in?" question stays open. */
+export async function submitLoginCode(page: Page): Promise<void> {
+  await loginCodeButton(page).click();
+  await expect(staySignedInButton(page)).toBeVisible({ timeout: 30_000 });
+}
+
+/** Answers "stay signed in" and waits until Pocket ID leaves its sign-in pages. */
+export async function staySignedIn(page: Page): Promise<void> {
+  await staySignedInButton(page).click();
+  await page.waitForURL((url) => !url.pathname.startsWith('/login') && !url.pathname.startsWith('/lc/'), {
+    timeout: 30_000,
+  });
+}
+
 /**
  * Signs the user in to the app in this page, as after opening the login link: Pocket ID signs in
- * with the link's token, then the app's OIDC login runs; Pocket ID's "sign in to SAM?" step is
+ * with the link's code, then the app's OIDC login runs; Pocket ID's "sign in to SAM?" step is
  * confirmed when it comes up. Ends on the app.
  */
 export async function signIn(page: Page, username: string): Promise<void> {
   await page.goto(await loginLink(username));
-  // Pocket ID's code page signs in with the link's token and moves on
-  await page.waitForURL((url) => !url.pathname.startsWith('/login') && !url.pathname.startsWith('/lc/'), {
-    timeout: 30_000,
-  });
+  await submitLoginCode(page);
+  await staySignedIn(page);
   await page.goto(APP_URL);
   // The app sends the browser to Pocket ID and back; the user's name in the top bar means signed in
   const signedIn = page.locator('.user-display-name');

@@ -112,7 +112,7 @@ With Pocket ID the limits add up to about 2.8 GB (with Keycloak: about 4.2 GB), 
 2. In Pocket ID: *Settings → Application Configuration → Email → Send test email*. It goes to your own address and reports SMTP errors directly.
 3. Email login codes only once it arrives: Pocket ID reports a login code as sent even when the mail fails (only its log shows the error). If it doesn't arrive and you can't fix it right away, set the switch back to `false`.
 
-Pocket ID's mails are in English only, whatever language its pages show ([pocket-id#1792](https://github.com/pocket-id/pocket-id/issues/1792)). The login code mail comes from the app name ("SAM") with the subject "Login Code"; the [user guide](../user-guide/README.md) says so.
+Pocket ID's mails are in English only, whatever language its pages show ([pocket-id#1792](https://github.com/pocket-id/pocket-id/issues/1792)). The login code mail comes from the app name ("SAM") with the subject "Your SAM login code"; its link opens a page with the code filled in, where the member taps *Sign in*. The [user guide](../user-guide/README.md) walks through it.
 
 **Sign-in notifications**: with mail on, Pocket ID mails a member who signs in from a browser it doesn't recognize, with location, IP, device and time. Each member chooses under *My account → Preferences* (also never, or on every sign-in); the default is the unrecognized browser. Unlike Pocket ID v2, a new IP address alone (phones on mobile data, home lines) doesn't trigger it.
 

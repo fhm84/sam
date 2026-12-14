@@ -53,5 +53,7 @@ npm run guide:screenshots                               # in a third
   and commit the images when they changed visibly. Results and traces of a failed run are in
   `ui/target/e2e-results/` (`npx playwright show-trace <trace.zip>`).
 
-The Pocket ID pages (passkey setup, sign-in) show Pocket ID's default look; a deployment with its
-own branding looks different there.
+The Pocket ID pages (code page, "stay signed in?", passkey setup, sign-in) show Pocket ID's
+default look; a deployment with its own branding looks different there. Pocket ID saves a user's
+language at sign-in, so the run first resets `musician1`'s: otherwise a German run would leave
+the English pages half German.
