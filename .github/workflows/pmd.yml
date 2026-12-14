@@ -46,6 +46,10 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
+      # Before the first ./mvnw: the wrapper jar with retries (see the script)
+      - name: Maven wrapper jar
+        run: .github/workflows/scripts/maven-wrapper-jar.sh
+
       # PMD needs the full compile classpath (our own compiled classes + all
       # dependency jars) to resolve types coming from wildcard imports
       # (jakarta.*, lombok.*, org.mapstruct.*, ...). Without it, PMD cannot tell

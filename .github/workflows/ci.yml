@@ -54,6 +54,10 @@ jobs:
           distribution: 'temurin'
           cache: 'maven' # zizmor: ignore[cache-poisoning] test job, publishes nothing
 
+      # Before the first ./mvnw: the wrapper jar with retries (see the script)
+      - name: Maven wrapper jar
+        run: .github/workflows/scripts/maven-wrapper-jar.sh
+
       - name: Check formatting
         run: ./mvnw spotless:check
 
@@ -144,6 +148,10 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
+
+      # Before the first ./mvnw: the wrapper jar with retries (see the script)
+      - name: Maven wrapper jar
+        run: .github/workflows/scripts/maven-wrapper-jar.sh
 
       # Same tags and OCI labels as the UI image (title, description, source, licenses from
       # the repo; version, revision, created per build). They also replace the base image's
