@@ -40,9 +40,9 @@ public class EnvConsts {
     public static final String POCKET_ID_URL = "sam.oidc.pocket-id.url";
 
     /**
-     * Pocket ID API key for user search. It acts with full admin rights on Pocket ID, so it is set
-     * only in the server's env ({@code SAM_OIDC_POCKET_ID_API_KEY}) and never logged. Absent → user
-     * search is off and admins link members by user ID.
+     * Pocket ID API key for user search, with the {@code users:read} scope only. It reads every
+     * user's details, so it is set only in the server's env ({@code SAM_OIDC_POCKET_ID_API_KEY})
+     * and never logged. Absent → user search is off and admins link members by user ID.
      */
     public static final String POCKET_ID_API_KEY = "sam.oidc.pocket-id.api-key";
 

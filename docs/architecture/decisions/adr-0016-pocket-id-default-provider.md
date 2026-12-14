@@ -33,6 +33,7 @@ instead of passwords. The spike and its trade-offs are in the
   Pocket ID's own export (`scripts/backup/`).
 - Pocket ID API keys can't be scoped: the key for the user search acts as a full admin of
   Pocket ID, so it lives only in the server's env (see [Security](../concepts/security.md)).
+  *Update 2026-12 (Pocket ID v3):* keys are scoped now; the search key needs only `users:read`.
 - Users without a passkey-capable device depend on an admin's login code.
 - User IDs (`sub`) differ per provider: switching provider on a running instance means
   remapping linked musicians, shares, event-log entries and audit revisions.
