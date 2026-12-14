@@ -32,8 +32,11 @@ services:
       SMTP_PORT: "1025"
       SMTP_TLS: none
       SMTP_FROM: sam@sam.local
-      EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED: "true"
-      EMAIL_ONE_TIME_ACCESS_AS_UNAUTHENTICATED_ENABLED: "false"
+      SMTP_ENABLED: "true"
+      EMAIL_LOGIN_CODES: disabled
+    # Runs as the image's user 65532. A volume from before v3 belongs to 1000; hand it over once:
+    #   docker compose stop pocket-id
+    #   docker run --rm -v sam_pocket-id-data:/d alpine chown -R 65532:65532 /d
     volumes:
       - pocket-id-data:/app/data
     # Localhost only: the static API key above has full admin rights

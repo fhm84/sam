@@ -108,13 +108,13 @@ With Pocket ID the limits add up to about 2.8 GB (with Keycloak: about 4.2 GB), 
 
 **Mail setup** (optional, but saves handing out links). Use a dedicated mailbox, for example `sam@<your domain>` at your mail provider, and check that the domain's SPF and DKIM records cover the provider's mail servers, or login codes land in spam.
 
-1. Fill in the `SMTP_*` settings in `.env` (port 587 with `starttls`, or 465 with `tls`) and run `docker compose -f docker-compose.prod.yml up -d`.
+1. Fill in the `SMTP_*` settings in `.env` (port 587 with `starttls`, or 465 with `tls`), set `POCKET_ID_EMAIL_LOGIN_CODES=true` (Pocket ID's mail switch: without it, it sends no mail at all, not even the test mail) and run `docker compose -f docker-compose.prod.yml up -d`.
 2. In Pocket ID: *Settings → Application Configuration → Email → Send test email*. It goes to your own address and reports SMTP errors directly.
-3. Once it arrives, set `POCKET_ID_EMAIL_LOGIN_CODES=true` and run `up -d` again. Not before: Pocket ID reports a login code as sent even when the mail fails (only its log shows the error).
+3. Email login codes only once it arrives: Pocket ID reports a login code as sent even when the mail fails (only its log shows the error). If it doesn't arrive and you can't fix it right away, set the switch back to `false`.
 
 Pocket ID's mails are in English only, whatever language its pages show ([pocket-id#1792](https://github.com/pocket-id/pocket-id/issues/1792)). The login code mail comes from the app name ("SAM") with the subject "Login Code"; the [user guide](../user-guide/README.md) says so.
 
-**Sign-in notifications** (optional, `POCKET_ID_EMAIL_LOGIN_NOTIFICATIONS=true`): Pocket ID mails the user on every sign-in from a new IP address or browser, with location, IP, device and time. Phones on mobile data and home lines change their IP often, so members may get one on most sign-ins, and a mail that always comes is soon ignored. Off by default; worth it for the admin accounts, but the setting is for everyone.
+**Sign-in notifications**: with mail on, Pocket ID mails a member who signs in from a browser it doesn't recognize, with location, IP, device and time. Each member chooses under *My account → Preferences* (also never, or on every sign-in); the default is the unrecognized browser. Unlike Pocket ID v2, a new IP address alone (phones on mobile data, home lines) doesn't trigger it.
 
 **New member, lost or new phone.** Members sign in with a passkey; without one, an admin issues a login code (*Settings → Administration → Users*, the user's menu, *Login code*):
 

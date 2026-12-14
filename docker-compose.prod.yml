@@ -92,13 +92,11 @@ services:
       SMTP_FROM: ${SMTP_FROM:-}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      # Admins email login codes. Off until the test mail arrives: Pocket ID reports a code as
-      # sent even when SMTP isn't set up. Members can't request a code themselves (#222).
-      EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED: ${POCKET_ID_EMAIL_LOGIN_CODES:-false}
-      EMAIL_ONE_TIME_ACCESS_AS_UNAUTHENTICATED_ENABLED: "false"
-      # A mail on every sign-in from a new IP address or browser (location, IP, device). Off:
-      # phones and home lines change their IP often, so it can come close to one mail per sign-in.
-      EMAIL_LOGIN_NOTIFICATION_ENABLED: ${POCKET_ID_EMAIL_LOGIN_NOTIFICATIONS:-false}
+      # Pocket ID's mail switch, and with it admins emailing login codes (v3 has no separate
+      # switch for that). Off until SMTP is set up; even the test mail needs it on.
+      SMTP_ENABLED: ${POCKET_ID_EMAIL_LOGIN_CODES:-false}
+      # Members can't request a code themselves (#222)
+      EMAIL_LOGIN_CODES: disabled
     volumes:
       # nocopy: the image has both directories, owned by its own user 65532; Docker would copy that
       # owner onto a new (empty) volume at the first start, over volume-init's chown.
