@@ -5,7 +5,7 @@
 import { Download, Page, expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { loginLink } from './support/dev-stack';
+import { forgetPocketIdLocale, loginCodeButton, loginLink, staySignedIn, submitLoginCode } from './support/dev-stack';
 import { SETLIST } from './support/guide-data';
 
 const lang = process.env['GUIDE_LANG'] ?? 'de';
@@ -30,9 +30,22 @@ async function download(page: Page, start: () => Promise<void>): Promise<Downloa
 }
 
 test('Erste Schritte: a musician signs in, finds their parts and downloads them', async ({ page, browser }) => {
-  await test.step('first login: the login link offers to set up a passkey', async () => {
+  await test.step('first login: the login link opens the code page, filled in', async () => {
+    await forgetPocketIdLocale('musician1');
     await page.goto(await loginLink('musician1'));
-    await expect(page.getByRole('button', { name: /passkey/i })).toBeVisible();
+    await expect(loginCodeButton(page)).toBeVisible();
+    await expect(page.getByRole('textbox')).not.toHaveValue('');
+    await shot(page, 'login-code');
+  });
+
+  await test.step('first login: "Sign in" asks whether to stay signed in', async () => {
+    await submitLoginCode(page);
+    await shot(page, 'stay-signed-in');
+  });
+
+  await test.step('first login: then it offers to set up a passkey', async () => {
+    await staySignedIn(page);
+    await expect(page.getByRole('button', { name: /passkey/i }).first()).toBeVisible();
     await shot(page, 'passkey-setup');
   });
 

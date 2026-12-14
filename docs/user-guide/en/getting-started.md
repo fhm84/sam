@@ -16,14 +16,17 @@ SAM has no password. You sign in with a **passkey**: a key your phone or compute
 and that you unlock with your fingerprint, face or screen lock. There is nothing to remember, and
 no fake page can trick you out of it.
 
-<img src="images/passkey-setup.png" alt="Set up a passkey" width="260" align="right">
+<img src="images/login-code.png" alt="Enter code, with the code filled in" width="200"> <img src="images/stay-signed-in.png" alt="Stay signed in?" width="200"> <img src="images/passkey-setup.png" alt="Add a passkey" width="200">
 
 1. **`<music librarian>`** sends you a **sign-in link**, by email or messenger. It is only valid
    for a short time (by email, 15 minutes), so open it when you have a few minutes, preferably on
    the device you will use most, usually your phone. The email comes from "SAM" with the subject
-   "Login Code": tap **"Sign in"** in it.
-2. **"Set up your passkey"** appears. Tap **"Add Passkey"**.
-3. Your device asks for your fingerprint, face or screen lock. Confirm, and you're done.
+   "Your SAM login code": tap **"Sign in"** in it.
+2. **"Enter code"** appears, with your code already filled in. Tap **"Sign in"**.
+3. **"Stay signed in?"**: on your own phone or computer, tap **"Stay signed in"**. On a device you
+   share with others, tap **"Don't stay signed in"**.
+4. **"Add a passkey"** appears. Tap **"Add passkey"**.
+5. Your device asks for your fingerprint, face or screen lock. Confirm, and you're done.
 
 The passkey is stored in your device's password manager (iCloud Keychain on Apple devices, Google
 Password Manager on Android), so it is often available on your other devices with the same account
@@ -38,10 +41,12 @@ Better not choose **"Skip for now"**: without a passkey you need a new link next
 <img src="images/sign-in.png" alt="Sign in to SAM" width="260" align="right">
 
 1. Open `<SAM address>` (bookmark).
-2. On **"Sign in to SAM"**, tap **"Sign in"**.
+2. On **"Sign in to SAM"**, tap **"Sign in with passkey"**.
 3. Unlock your device (fingerprint, face, PIN). You're in.
 
-**On a computer without its own passkey:** under "Alternative Sign In Methods", or in your
+If you chose "Stay signed in", SAM often opens without these steps.
+
+**On a computer without its own passkey:** under "Other ways to sign in", or in your
 browser's window, you can usually scan a QR code with your phone and sign in with the passkey on
 your phone. *(Still to be checked on real devices.)*
 
@@ -114,7 +119,7 @@ parts are yours.
   passkey there as in step 1. You can't request a link yourself. That is on purpose: otherwise
   anyone who gets into your email could get into your account too.
 - **Phone lost or stolen:** tell `<music librarian>`. Then sign in on another device and delete
-  the old phone's passkey on your account page (`<address of the sign-in page>`, "My Account").
+  the old phone's passkey on your account page (`<address of the sign-in page>`, "My account").
 
 ## 8. Good to know
 
