@@ -42,6 +42,16 @@ updates:
       # Tika 4 is a breaking API change (see MimeTypeDetector): migrate deliberately.
       - dependency-name: "org.apache.tika:*"
         update-types: ["version-update:semver-major"]
+      # Quarkus 4 needs the platform, Quinoa 4 and quarkus-langchain4j 2 together: upgrade
+      # manually as one set (docs/plans/quarkus-4.md).
+      - dependency-name: "io.quarkus.platform:*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "io.quarkus:*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "io.quarkiverse.quinoa:*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "io.quarkiverse.langchain4j:*"
+        update-types: ["version-update:semver-major"]
     groups:
       maven-minor-patch:
         patterns: ["*"]
