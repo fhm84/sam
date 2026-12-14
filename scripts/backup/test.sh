@@ -149,8 +149,10 @@ is "no volume is left" \
 expect "restores" ok "${RESTORE[@]}" "$plain" --yes
 is "database and files are back" "$(markers)" "C C"
 expect "the stack starts on the restored volumes" ok start
+# Looked at from volume-init's image: Pocket ID's has no shell or find
 is "Pocket ID's restored data belongs to its user" \
-  "$("${COMPOSE[@]}" exec -T pocket-id find /app/data ! -user 1000 2>&1 | wc -l)" 0
+  "$(docker run --rm -v "sam-backup-test-$$_pocket-id-data:/data:ro" alpine:3 \
+    find /data ! -user 1000 2>&1 | wc -l)" 0
 
 echo "Pruning"
 start || fail "the stack starts again after a restore"
