@@ -49,6 +49,7 @@ Conventions:
 | [Classification queue](classification-queue.md) | Classification queue |
 | [Storage encryption](storage-encryption.md), phase B | Encryption of stored documents (in-app, opt-in) |
 | [Tailwind CSS v4 upgrade](tailwind-v4.md) | Tailwind CSS v4 upgrade |
+| [Quarkus 4 migration](quarkus-4.md) | Quarkus 4 migration ([#434](https://github.com/fhm84/sam/issues/434)) |
 
 Most plans were derived from the Claude Design mockups (`*.html` handoff files, not in
 the repo). They capture the data-model and feature gaps those mockups showed.

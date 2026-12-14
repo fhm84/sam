@@ -63,6 +63,8 @@ unprioritised backlog.
   then [aligning the UI with the Claude Design](#align-ui-with-the-improved-claude-design--idea)
 - [Tailwind CSS v4 upgrade](#tailwind-css-v4-upgrade--planned) (maintenance, replaces Dependabot PR #120)
   → [plan](plans/tailwind-v4.md)
+- [Quarkus 4 migration](#quarkus-4-migration--planned) (maintenance, after go-live, on the 4.2 LTS;
+  replaces Dependabot PRs #338, #383, #385) → [plan](plans/quarkus-4.md) · [#434](https://github.com/fhm84/sam/issues/434)
 - [UI lint follow-ups](#ui-lint-follow-ups--planned) (maintenance): accessibility findings,
   Prettier reformat, OnPush
 
@@ -1014,6 +1016,20 @@ visual before/after check.
 **Stakeholders:** S4 (Administrator)
 **Effort:** Small
 → [plan](plans/tailwind-v4.md)
+
+---
+
+### Quarkus 4 migration — `planned`
+
+Move the backend from Quarkus 3.40 to 4.x together with Quinoa 4 and quarkus-langchain4j 2,
+which only work as a set. 3.40 is an LTS with fixes until the end of September 2027, so the
+plan targets the 4.2 LTS (end of March 2027) after go-live. A trial run on 4.0.2 compiled
+after one test-only fix; the work is mostly verification (persistence on Hibernate ORM 8,
+login, the Angular dev server, AI classification, metrics, the image).
+
+**Stakeholders:** S4 (Administrator)
+**Effort:** Medium
+→ [plan](plans/quarkus-4.md) · [#434](https://github.com/fhm84/sam/issues/434)
 
 ---
 
