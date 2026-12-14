@@ -71,7 +71,7 @@ services:
   # here, because compose checks them even for the provider that doesn't run.
 
   # Pocket ID (default): passkey login, ~20 MB idle. Data (SQLite, uploaded logos) lives in
-  # the pocket-id-data volume.
+  # the pocket-id-data volume; pocket-id-cache holds what it downloads (no backup needed).
   pocket-id:
     image: ghcr.io/pocket-id/pocket-id:v3.0.0
     profiles: ["pocket-id"]
@@ -100,7 +100,12 @@ services:
       # phones and home lines change their IP often, so it can come close to one mail per sign-in.
       EMAIL_LOGIN_NOTIFICATION_ENABLED: ${POCKET_ID_EMAIL_LOGIN_NOTIFICATIONS:-false}
     volumes:
-      - pocket-id-data:/app/data
+      # nocopy: the image has both directories, owned by its own user 65532; Docker would copy that
+      # owner onto a new (empty) volume at the first start, over volume-init's chown.
+      # pocket-id-cache also runs the one-time upgrade tool of a major update: a volume, as a tmpfs
+      # would be noexec.
+      - pocket-id-data:/app/data:nocopy
+      - pocket-id-cache:/app/cache:nocopy
     networks:
       edge:
         aliases:
@@ -115,9 +120,8 @@ services:
       volume-init:
         condition: service_completed_successfully
     <<: *hardening
-    # The image's default user (PUID/PGID), set here: started as root, its entrypoint would hand
-    # /app/data to that user and switch to it, which needs CHOWN, SETUID and SETGID. volume-init
-    # hands the volume over instead.
+    # Pocket ID's user up to v2 (the image's PUID/PGID), which owns the existing data. v3's image
+    # runs as 65532 and no longer hands its data over; volume-init does that for both volumes.
     user: "1000:1000"
     tmpfs:
       # `pocket-id import -p -` (restore.sh) buffers the ZIP from stdin here
@@ -205,10 +209,10 @@ services:
 
   # One-shot, as root: hands the volumes to the users of the services that write to them. A new
   # named volume's root belongs to root when the image has no such directory (sam-server's
-  # /data/sam and /tmp, Pocket ID's /app/data). Caddy's volumes were written by root before Caddy
-  # ran as uid 1001; their files are handed over too (DAC_READ_SEARCH: to enter Caddy's
+  # /data/sam and /tmp, Pocket ID's /app/data and /app/cache). Caddy's volumes were written by root
+  # before Caddy ran as uid 1001; their files are handed over too (DAC_READ_SEARCH: to enter Caddy's
   # owner-only directories on the next runs). Runs on every `up`, so it also fixes existing
-  # volumes. Mounts pocket-id-data under the keycloak profile too (it then stays empty).
+  # volumes. Mounts Pocket ID's volumes under the keycloak profile too (they then stay empty).
   volume-init:
     image: alpine:3
     command:
@@ -216,13 +220,14 @@ services:
       - -c
       - >-
         chown 185:0 /volumes/sam-data /volumes/sam-tmp &&
-        chown 1000:1000 /volumes/pocket-id-data &&
+        chown 1000:1000 /volumes/pocket-id-data /volumes/pocket-id-cache &&
         find /volumes/caddy-data /volumes/caddy-config /volumes/caddy-logs
         ! -user 1001 -exec chown 1001:1001 {} +
     volumes:
       - sam-data:/volumes/sam-data
       - sam-tmp:/volumes/sam-tmp
       - pocket-id-data:/volumes/pocket-id-data
+      - pocket-id-cache:/volumes/pocket-id-cache
       - caddy-data:/volumes/caddy-data
       - caddy-config:/volumes/caddy-config
       - caddy-logs:/volumes/caddy-logs
@@ -472,6 +477,7 @@ volumes:
   sam-data:
   sam-tmp:
   pocket-id-data:
+  pocket-id-cache:
   keycloak-db-data:
   caddy-data:
   caddy-config:
