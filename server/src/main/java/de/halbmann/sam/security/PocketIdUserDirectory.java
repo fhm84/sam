@@ -24,10 +24,10 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 /**
  * Searches Pocket ID's users through its admin API ({@code /api/admin/users}) with an API key.
  *
- * <p>Pocket ID API keys cannot be scoped: the key acts with full admin rights on Pocket ID and
- * every app behind it. So it comes only from the server's env, is never logged, and is optional:
- * without it, search is off and {@link #find(String)} returns just the ID, which an admin entered
- * by hand (open question #14 of the Pocket ID plan).
+ * <p>The key needs only Pocket ID's {@code users:read} scope (since v3), which reads every user's
+ * details but changes nothing. It still comes only from the server's env, is never logged, and is
+ * optional: without it, search is off and {@link #find(String)} returns just the ID, which an
+ * admin entered by hand (open question #14 of the Pocket ID plan).
  */
 @ApplicationScoped
 @LookupIfProperty(name = EnvConsts.OIDC_PROVIDER, stringValue = "pocket-id")

@@ -249,8 +249,8 @@ services:
       # Pocket ID's issuer is the login host itself; Keycloak needs .../realms/sam (set in .env)
       OIDC_SERVER_URL: ${OIDC_SERVER_URL:-https://${LOGIN_DOMAIN}}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-sam-ui}
-      # User search for musician linking. Pocket ID: optional API key (full admin rights on
-      # Pocket ID, see docs/architecture/concepts/security.md), called on the internal network.
+      # User search for musician linking. Pocket ID: optional API key (scope users:read only, see
+      # docs/architecture/concepts/security.md), called on the internal network.
       SAM_OIDC_POCKET_ID_API_KEY: ${SAM_OIDC_POCKET_ID_API_KEY:-}
       SAM_OIDC_POCKET_ID_URL: http://pocket-id:8080
       # Keycloak: admin client as the sam-backend service account
