@@ -24,7 +24,7 @@ no fake page can trick you out of it.
    "Your SAM login code": tap **"Sign in"** in it.
 2. **"Enter code"** appears, with your code already filled in. Tap **"Sign in"**.
 3. **"Stay signed in?"**: on your own phone or computer, tap **"Stay signed in"**. On a device you
-   share with others, tap **"Don't stay signed in"**.
+   share with others, tap **"Don't stay signed in"**, and sign out of SAM when you're done.
 4. **"Add a passkey"** appears. Tap **"Add passkey"**.
 5. Your device asks for your fingerprint, face or screen lock. Confirm, and you're done.
 

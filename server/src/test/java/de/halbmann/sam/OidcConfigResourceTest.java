@@ -30,7 +30,7 @@ class OidcConfigResourceTest {
         given().get("/api/oidc-config.json")
                 .then()
                 .statusCode(200)
-                .body("scope", equalTo("openid profile email groups"))
+                .body("scope", equalTo("openid profile email groups offline_access"))
                 .body("roleClaimPath", equalTo("groups"))
                 .body("roleGroups.admin", equalTo("sam-admin"))
                 .body("roleGroups.music_librarian", equalTo("sam-music-librarian"));

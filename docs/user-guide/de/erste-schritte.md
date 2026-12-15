@@ -29,7 +29,7 @@ mit einer gefälschten Seite abluchsen.
    **„Anmelden“**.
 3. **„Angemeldet bleiben?“**: Auf deinem eigenen Handy oder PC tippst du auf **„Angemeldet
    bleiben“**. Auf einem Gerät, das du mit anderen teilst, auf **„Nicht angemeldet
-   bleiben“**.
+   bleiben“**. Melde dich dort in SAM ab, wenn du fertig bist.
 4. Es erscheint **„Passkey hinzufügen“**. Tippe auf den Knopf **„Passkey hinzufügen“**.
 5. Dein Gerät fragt nach Fingerabdruck, Gesicht oder Bildschirmsperre. Bestätigen, fertig.
 

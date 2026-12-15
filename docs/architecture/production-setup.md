@@ -129,9 +129,11 @@ The member opens it, is signed in, and is asked to set up a passkey (if they ski
 |---|---|
 | Remove a group (`sam-admin`, `sam-music-librarian`) | The role is gone within about 1.5 minutes |
 | **Delete the user** | No access within about 1.5 minutes |
-| Disable the user | Not enough on its own: an access token issued before still works until it expires, up to 60 minutes (Pocket ID keeps answering for disabled users) |
+| **Disable the user** | No access within about 1.5 minutes (since Pocket ID v3) |
+| *Sign out everywhere* (admin, on the user's page) | Signed out of SAM on every device within about 1.5 minutes; they can sign in again |
+| End a single session (*My account → Activity → Devices*) | None: SAM stays signed in there until its tab is closed ([Security](concepts/security.md), *Login lifetime*) |
 
-Someone who leaves: delete their user, or remove them from all groups and disable them. If it can't wait 1.5 minutes (a stolen phone with an open session), also restart `sam-server`, which empties the cache. Setting a member to *former* in SAM ends their link to the login, not the login itself.
+Someone who leaves: delete or disable their user. A lost or stolen phone: *Sign out everywhere*, and delete that phone's passkey. If it can't wait 1.5 minutes, also restart `sam-server`, which empties the cache. Setting a member to *former* in SAM ends their link to the login, not the login itself.
 
 ## 4. Go-live check
 
