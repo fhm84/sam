@@ -1,13 +1,16 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { EventTypes, OidcSecurityService, PublicEventsService } from 'angular-auth-oidc-client';
-import { Observable, catchError, filter, map, of, startWith, switchMap } from 'rxjs';
+import { Observable, catchError, distinctUntilChanged, filter, map, of, startWith, switchMap, take, tap } from 'rxjs';
 import { OidcClaimsConfig } from './auth.config';
+import { rememberPostLoginUrl } from './auth.guard';
 import { Roles, WRITE_ROLES } from './roles';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly oidc = inject(OidcSecurityService);
+  private readonly router = inject(Router);
 
   readonly isAuthenticated = toSignal(
     this.oidc.isAuthenticated$.pipe(map((r) => r.isAuthenticated)),
@@ -90,6 +93,29 @@ export class AuthService {
 
   login(): void {
     this.oidc.authorize();
+  }
+
+  /**
+   * Signs in again after the server refused the login, and comes back to the current page. Drops
+   * the refused tokens first: by their own expiry date they may still look valid.
+   *
+   * `logoffLocal()` returns before it has cleared anything, so the login waits until the library
+   * reports the user as signed out. Started right away, either the redirect wins and the refused
+   * tokens stay, or the clean-up also removes the code verifier the new login has just stored.
+   */
+  loginAgain(): void {
+    rememberPostLoginUrl(this.router.url);
+    this.oidc.isAuthenticated$
+      .pipe(
+        map((r) => r.isAuthenticated),
+        distinctUntilChanged(),
+        tap((authenticated) => {
+          if (authenticated) this.oidc.logoffLocal();
+        }),
+        filter((authenticated) => !authenticated),
+        take(1),
+      )
+      .subscribe(() => this.login());
   }
 
   logout(): void {

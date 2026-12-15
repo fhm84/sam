@@ -1,0 +1,19 @@
+<p-dialog
+  [header]="'errors.loginExpired.title' | translate"
+  [visible]="expiry.expired()"
+  (visibleChange)="onVisibleChange($event)"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: 'min(28rem, 96vw)' }"
+>
+  <p class="m-0">{{ 'errors.loginExpired.message' | translate }}</p>
+  <ng-template #footer>
+    <p-button
+      [label]="'common.close' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="expiry.dismiss()"
+    />
+    <p-button [label]="'errors.loginExpired.signIn' | translate" icon="pi pi-sign-in" (onClick)="signIn()" />
+  </ng-template>
+</p-dialog>

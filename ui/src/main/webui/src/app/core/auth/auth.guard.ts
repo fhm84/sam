@@ -22,7 +22,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
         const target = readAndClear(POST_LOGIN_URL_KEY);
         return target && target !== state.url ? router.parseUrl(target) : true;
       }
-      write(POST_LOGIN_URL_KEY, state.url);
+      rememberPostLoginUrl(state.url);
       oidc.authorize();
       return false;
     }),
@@ -40,10 +40,11 @@ function readAndClear(key: string): string | null {
   }
 }
 
-function write(key: string, value: string): void {
+/** Remembers where to go after the login redirect, which itself ends on the app root. */
+export function rememberPostLoginUrl(url: string): void {
   try {
-    if (value && value !== '/') {
-      sessionStorage.setItem(key, value);
+    if (url && url !== '/') {
+      sessionStorage.setItem(POST_LOGIN_URL_KEY, url);
     }
   } catch {
     // Storage unavailable (e.g. blocked): the login still works, it just lands on the home page
