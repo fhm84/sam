@@ -1,0 +1,226 @@
+# UX Review — Maintaining the Archive, 2026-12
+
+A walk through real tasks, mostly the music librarian's: entering a piece with its scanned
+parts, adding a part, correcting a link, working through a pile of scans. For comparison, one
+musician task: getting one's own part on a phone. Use this as a backlog; tick items off as
+they are resolved (✅ done, ⬜ open).
+
+**How:** in the browser against the local dev stack (`main` as of 2026-12-15, German UI,
+1440 × 900; the musician at 390 × 844), with a made-up piece, 16 parts and 24 made-up PDF
+scans. Every finding was seen in the browser unless it says "code". Clicks are counted from
+the walkthrough; totals for a whole piece are projected from them.
+
+**Not covered:** collections, members and ensembles, the English UI, dark mode, tablets, real
+scans and real phones. Creating a missing part while assigning a document was still in review
+([#444](https://github.com/fhm84/sam/pull/444)) and not part of the tested version.
+
+## Summary
+
+- **Single steps work, the way through them doesn't.** Each dialog does its job, but a piece
+  with 30 parts needs the same few dialogs about 60 times.
+- **Some actions lose data or report success when part of the work was dropped** (findings
+  1–7). These come first, whatever happens to the rest.
+- **The classification saves less than it could:** it read the scan, but suggested the wrong
+  horn and created a duplicate part.
+- **On a phone the piece's page is wider than the screen,** and the download button of one's
+  part is outside it (finding 20). That affects every musician.
+
+### What a piece with 30 parts costs today
+
+| Step | Per part | For 30 parts |
+|------|----------|--------------|
+| Add the part: "new", open the list, pick the instrument, save | 4 clicks + typing | about 120 clicks |
+| Assign its scan on the uploads page: "assign", pick the piece, tick the part, confirm | 4 clicks + searching the piece | about 120 clicks, 30 searches |
+
+Uploading the scans on the part itself instead saves the search, but takes one file at a time.
+
+## A. Lost data and misleading messages
+
+### 1. "Also link to" takes the document away from its part ⬜ High
+
+[#447](https://github.com/fhm84/sam/issues/447). Horn 1 had a document; "also link to" Horn 2
+and Horn 3 ended with the document on Horn 3 only. The two requests also ran into each other:
+one failed with a 500 (`OptimisticLockException`), the page showed "Anfrage fehlgeschlagen" and
+kept showing the document on Horn 1 until a reload.
+
+### 2. Dropping several files on a piece uploads one and reports success ⬜ High
+
+[#448](https://github.com/fhm84/sam/issues/448). Three files dropped, one uploaded, message
+"Upload abgeschlossen". Nothing says that two are missing.
+
+### 3. Classification ignores the transposition and the part number ⬜ High
+
+A scan with the text "Horn in F 2" was suggested as "Horn (Bb) (100%)" without a part label.
+Code: `InstrumentRepository.findCandidates` compares only the name, so all horns score 100% and
+the first one wins; `buildSuggestion` in `DocumentClassificationService` doesn't use the
+analyzer's `transposition` and `partNumber`. Related:
+[#177](https://github.com/fhm84/sam/issues/177), [#180](https://github.com/fhm84/sam/issues/180).
+
+### 4. Classification creates a part the piece already has ⬜ High
+
+[#453](https://github.com/fhm84/sam/issues/453). Together with finding 3, applying the
+suggestion unchanged added a "Horn (Bb)" part next to the existing "Horn (F) · 2.".
+
+### 5. Classification for an existing piece adds a person nobody uses ⬜ Medium
+
+The dialog offered the scan's composer as "new" although the chosen piece already had one.
+Applying created the person; the piece kept its composer. Code: `apply` resolves or creates
+composer and arranger before `resolveSheet`, which ignores both for an existing piece. Either
+hide these fields for an existing piece, or ask whether to change the piece.
+
+### 6. A typed composer disappears ⬜ High
+
+In the piece form, a composer who isn't in the catalogue yet vanishes when leaving the field,
+without a message, and the piece can then be saved without one. The "+" next to the field opens an empty
+form, so the name is typed again. Better: offer "create 'Karl Probe'" in the list of results,
+and open the form with the typed name.
+
+### 7. Unsaved changes are lost without a question ⬜ Medium
+
+Leaving the piece form through the menu or "Abbrechen" drops all changes silently. Code: no
+route has a `canDeactivate` guard.
+
+## B. Too many steps
+
+### 8. Parts are added one at a time ⬜ High
+
+The dialog closes after every part. The API has `POST …/instrumentations/bulk` and the UI has
+`createBulk` for it, but no screen uses it. Small step: "save and add another". Better: enter
+several parts in one table ("Horn (F)", "1., 2., 3.").
+
+### 9. Every piece starts without parts ⬜ Medium
+
+Pieces for the same ensemble have much the same parts, but there is no way to take them over.
+Two sources: the ensemble's voices, or an existing piece ("same parts as …").
+
+### 10. After saving or cancelling an edit, the piece is gone ⬜ High
+
+Both lead to the list of all pieces. The search that found the piece is reset and the side panel
+closed, so the piece has to be searched again to go on with its parts. Better: back to where the
+edit was opened, and the search kept in the address.
+
+### 11. A document on the wrong piece can't be moved ⬜ Medium
+
+"Edit link" only offers targets within the same piece. The way out is to delete the document and
+upload it again. The question before deleting doesn't say whether the file itself goes, or only
+this link. Better: choose another piece, or "back to Uploads".
+
+### 12. The uploads page doesn't cope with many files ⬜ High
+
+- 24 files gave 24 identical messages, covering the right side of the page for some seconds.
+- New files are at the end of the list, behind older ones, partly on another page. There is no
+  search, no sorting and no upload date.
+- Documents are assigned one by one, and the dialog doesn't remember the piece chosen last.
+
+Bulk assigning is [#449](https://github.com/fhm84/sam/issues/449), suggested parts are
+[#451](https://github.com/fhm84/sam/issues/451). The messages, sorting and search are not in
+either.
+
+### 13. A part's document has no type ⬜ Low
+
+A file uploaded on a part is shown as "Nicht angegeben". "Stimme" (`PART`) would nearly always
+be right.
+
+### 14. The piece form shows everything at once ⬜ Medium
+
+27 fields with the same weight, and only the title is needed. The title isn't marked as
+required, "Speichern" is disabled without a reason, and the cursor isn't in the title field.
+Documents can only be added after saving. Better: the usual fields first, rights and GEMA
+fields folded away.
+
+### 15. The instrument's default clef isn't used ⬜ Low
+
+Instruments can have a default clef, but the part form doesn't fill it in (code: `defaultClef`
+is only used in the instrument form).
+
+### 16. Instrument search shows the best match last ⬜ Medium
+
+[#452](https://github.com/fhm84/sam/issues/452). Searching for "horn", Horn (F) is 9th of 12;
+five fit into the list without scrolling.
+
+## C. Wording and consistency
+
+### 17. One part, four spellings ⬜ Low
+
+| Where | Shown as |
+|-------|----------|
+| Parts of the piece | Horn (F) · 2. |
+| "Also link to" | Horn (F) (2.) |
+| Assign a document | 2. Horn · F |
+| Classification | 2. – Horn · F |
+
+`partLabel()` in `format.utils.ts` is a good place for the one form.
+
+### 18. Texts that differ from the glossary or each other ⬜ Low
+
+- Uploads page: "Staging-Bereich", which the [glossary](../glossary.md) avoids.
+- The classification dialog says "Stimmbezeichnung", "Schlüssel" and "Notationstyp"; the part
+  form says "Stimmenbezeichnung", "Notenschlüssel" and "Notationsart".
+
+### 19. Small things ⬜ Low
+
+- The button for a new piece shows only a "+" at 1440 px, although its text is meant to appear
+  from 900 px on.
+- Parts are sorted by instrument name, so the flute comes after the flugelhorn. To decide: would
+  score order (woodwind, brass, percussion) be easier to check against the paper?
+
+## D. Musician on the phone
+
+### 20. The piece's page is wider than the screen ⬜ High
+
+At 390 px the content is about 570 px wide and scrolls sideways. With a part opened, its
+download button sits at 499 px, so it can't be seen without scrolling to the right.
+
+### 21. "My parts" doesn't lead to the part ⬜ Medium
+
+- The parts look like buttons, but nothing happens on a tap. Only the piece's title is a link.
+- It doesn't show which parts have a file. One of the three listed had none.
+- From the start page to the file takes 4 taps: my parts, piece, open the part, download.
+
+### What works well
+
+Keep these as the model for the rest:
+
+- From the start page, "Meine Stimmen herunterladen" for a setlist is two taps away, and a
+  downloaded part has a readable name.
+- Assigning and classifying show the document next to the form.
+- Enter saves the part form, and the cursor starts on the instrument.
+
+## Proposal
+
+### First: small and independent
+
+Findings 1, 2, 6, 10 and 20 each fix something people run into, and none depends on a new
+design. Next come "save and add another" (8), one message per upload batch and newest files
+first (12), and the texts (17, 18). Finding 20 should be done before musicians start using SAM.
+
+### Then: one way from paper to a finished piece
+
+Findings 8, 9, 12 and 14 are parts of the same problem, so sketch the whole flow before building
+bulk assign ([#449](https://github.com/fhm84/sam/issues/449)):
+
+```mermaid
+flowchart LR
+    piece["Piece<br/>title, composer, genre"] --> parts["Parts<br/>from an ensemble or another piece,<br/>or several at once"]
+    parts --> files["Files<br/>drop all scans at once"]
+    files --> check["Check<br/>suggested part per file,<br/>parts without a file"]
+    check --> done["Finished piece"]
+```
+
+- Every step can be skipped, and the same steps work later on an existing piece.
+- The suggestion per file uses the file name first, then the classification
+  ([#451](https://github.com/fhm84/sam/issues/451)); it needs finding 3 fixed to be useful.
+- The check answers the question the piece's page doesn't answer today: which parts still have
+  no file?
+
+### Not now
+
+A visual redesign
+([roadmap](../roadmap.md#align-ui-with-the-improved-claude-design--idea)): the screens above
+will change first.
+
+## Open questions
+
+1. Which source of parts is used more often: the ensemble's voices or a similar piece? (9)
+2. Should deleting a part's document delete the file, or put it back into Uploads? (11)
+3. Parts in score order or by name? (19)
