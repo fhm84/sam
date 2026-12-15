@@ -281,7 +281,7 @@ class SheetPartCountFilterTest {
                         .body(instrumentation)
                         .post("/api/sheets/{id}/instrumentations", id)
                         .then()
-                        .statusCode(204);
+                        .statusCode(200);
             }
         });
         return id;
