@@ -23,7 +23,7 @@ class OidcProviderConfigSourceFactoryTest {
         assertEquals("urn:sam:api", config.getRawValue("sam.oidc.m2m-audience"));
         assertEquals("urn:sam:api", config.getRawValue("quarkus.oidc.m2m.token.audience"));
         assertEquals("scp", config.getRawValue("quarkus.oidc.m2m.roles.role-claim-path"));
-        assertEquals("openid profile email groups", config.getRawValue("sam.oidc.ui.scope"));
+        assertEquals("openid profile email groups offline_access", config.getRawValue("sam.oidc.ui.scope"));
         assertEquals("groups", config.getRawValue("sam.oidc.ui.role-claim-path"));
         assertEquals("sam-admin", config.getRawValue("sam.oidc.role-groups.admin"));
         assertEquals("sam-music-librarian", config.getRawValue("sam.oidc.role-groups.music_librarian"));
