@@ -47,6 +47,8 @@ unprioritised backlog.
    the snapshots.
 4. [Home dashboard](#home-dashboard--planned) → [plan](plans/home-dashboard.md) · [#193](https://github.com/fhm84/sam/issues/193),
    including the gap report from [coverage breakdown enhancements](#coverage-breakdown-enhancements--planned) → [plan](plans/coverage-breakdown.md) · [#166](https://github.com/fhm84/sam/issues/166)
+5. [Smoother document and part entry](#smoother-document-and-part-entry--planned) → [plan](plans/document-entry.md) · [#446](https://github.com/fhm84/sam/issues/446);
+   its tasks are small and mostly independent, so they can go in between
 
 **Later**
 
@@ -1500,6 +1502,22 @@ query (e.g. "playable marches for the summer concert shortlist").
 
 **Stakeholders:** S2 (Dirigent), S1 (music librarian)
 **Effort:** Medium (backend query builder + UI filter panel)
+
+---
+
+### Smoother document and part entry — `planned`
+
+Entering a new piece with its scanned parts should take fewer steps. Task breakdown:
+[plan](plans/document-entry.md).
+
+- **Upload several files at once** to a sheet or part, not only on the uploads page
+- **Assign several uploaded documents** to a sheet in one go, with a suggested part for each
+- **Preview** PDFs and images without downloading them
+- **Instrument pickers** show the best match first
+- **"Also link to"** adds a link instead of moving the document (bug)
+
+**Stakeholders:** S1 (music librarian)
+**Effort:** Medium
 
 ---
 
