@@ -30,7 +30,7 @@ The user reviews and adjusts the pre-filled form, then submits a `Classification
 
 - Split-panel view: document preview on the left, review form on the right.
 - Mode toggles for each entity: *use existing* · *create new* · *none*.
-- Instrument candidates shown as a scored dropdown.
+- Existing instruments in a searchable dropdown: the AI's matches first with their score, then the rest of the catalogue.
 - Error state with retry option.
 
 ## Related

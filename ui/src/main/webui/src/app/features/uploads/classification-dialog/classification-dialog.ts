@@ -30,6 +30,7 @@ import { DocumentsApiService } from '../../../core/api/documents-api.service';
 import { SheetsApiService } from '../../../core/api/sheets-api.service';
 import { PersonsApiService } from '../../../core/api/persons-api.service';
 import { InstrumentationsApiService } from '../../../core/api/instrumentations-api.service';
+import { InstrumentsApiService } from '../../../core/api/instruments-api.service';
 import { DocumentPreviewService } from '../../../core/document-preview.service';
 import {
   AttachmentType,
@@ -38,6 +39,7 @@ import {
   Clef,
   DocumentDownload,
   Genre,
+  Instrument,
   Instrumentation,
   Person,
   NotationType,
@@ -49,7 +51,7 @@ export interface ClassificationAppliedEvent {
   result: ClassificationApplyResult;
   isNewSheet: boolean;
 }
-import { ATTACHMENT_TYPES, CLEFS, GENRES, NOTATION_TYPES } from '../../../shared/constants';
+import { ATTACHMENT_TYPES, CLEFS, FETCH_ALL_SIZE, GENRES, NOTATION_TYPES } from '../../../shared/constants';
 import { instrumentLabel } from '../../../shared/utils/format.utils';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -83,6 +85,7 @@ export class ClassificationDialog implements OnDestroy {
   private readonly sheetsApi = inject(SheetsApiService);
   private readonly personsApi = inject(PersonsApiService);
   private readonly instrumentationsApi = inject(InstrumentationsApiService);
+  private readonly instrumentsApi = inject(InstrumentsApiService);
   private readonly previewService = inject(DocumentPreviewService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
@@ -101,6 +104,10 @@ export class ClassificationDialog implements OnDestroy {
   protected readonly phase = signal<'loading' | 'review' | 'error'>('loading');
   protected readonly classification = signal<SheetClassification | null>(null);
   protected readonly applying = signal(false);
+
+  // ── Instrument catalogue ───────────────────────────────────────────
+  private readonly instruments = signal<Instrument[]>([]);
+  protected readonly instrumentsLoading = signal(false);
 
   // ── Additional instrumentation links (existing sheet only) ────────
   protected readonly additionalInstrs = signal<Instrumentation[]>([]);
@@ -181,13 +188,18 @@ export class ClassificationDialog implements OnDestroy {
     })),
   );
 
-  protected readonly instrumentCandidateOptions = computed(() => {
-    const c = this.classification();
-    if (!c?.instrumentCandidates?.length) return [];
-    return c.instrumentCandidates.map((ic) => ({
+  /** The AI's matches first (with their score), then the rest of the instrument catalogue. */
+  protected readonly instrumentOptions = computed(() => {
+    const candidates = this.classification()?.instrumentCandidates ?? [];
+    const candidateIds = new Set(candidates.map((ic) => ic.id));
+    const matches = candidates.map((ic) => ({
       label: `${instrumentLabel({ name: ic.name ?? '', displayName: ic.displayName ?? undefined, transposition: ic.transposition ?? undefined })} (${Math.round((ic.score ?? 0) * 100)}%)`,
       value: ic.id ?? '',
     }));
+    const others = this.instruments()
+      .filter((i) => !candidateIds.has(i.id))
+      .map((i) => ({ label: instrumentLabel(i), value: i.id! }));
+    return [...matches, ...others];
   });
 
   protected readonly isPdf = computed(
@@ -222,7 +234,20 @@ export class ClassificationDialog implements OnDestroy {
     this.additionalInstrs.set([]);
     this.additionalInstrIds.set(new Set());
     this.loadPreview();
+    this.loadInstruments();
     this.runClassify();
+  }
+
+  private loadInstruments(): void {
+    this.instrumentsLoading.set(true);
+    this.instrumentsApi.find({ size: FETCH_ALL_SIZE }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (res) => {
+        this.instruments.set(res.data ?? []);
+        this.instrumentsLoading.set(false);
+      },
+      // The error interceptor shows the toast; the AI's matches stay selectable
+      error: () => this.instrumentsLoading.set(false),
+    });
   }
 
   private loadPreview(): void {
@@ -426,7 +451,9 @@ export class ClassificationDialog implements OnDestroy {
     if (this.instrMode !== 'none') {
       const instrName =
         this.instrMode === 'existing'
-          ? (this.classification()?.instrumentCandidates?.find((ic) => ic.id === this.instrId)?.name ?? '')
+          ? (this.classification()?.instrumentCandidates?.find((ic) => ic.id === this.instrId)?.name ??
+            this.instruments().find((i) => i.id === this.instrId)?.name ??
+            '')
           : this.instrName;
       if (instrName) parts.push(`· ${instrName}${this.instrPartLabel ? ` (${this.instrPartLabel})` : ''}`);
     }
