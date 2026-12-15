@@ -225,9 +225,11 @@
               <p-select
                 inputId="instr-id"
                 [(ngModel)]="instrId"
-                [options]="instrumentCandidateOptions()"
+                [options]="instrumentOptions()"
                 optionLabel="label"
                 optionValue="value"
+                [filter]="true"
+                [loading]="instrumentsLoading()"
                 styleClass="w-full"
                 appendTo="body"
               />
