@@ -58,7 +58,7 @@ class DeleteWithDocumentsTest {
                 .body(Map.of("instrumentId", instrumentId))
                 .post("/api/sheets/{id}/instrumentations", sheetId)
                 .then()
-                .statusCode(204);
+                .statusCode(200);
         instrumentationId = given().get("/api/sheets/{id}/instrumentations", sheetId)
                 .then()
                 .statusCode(200)

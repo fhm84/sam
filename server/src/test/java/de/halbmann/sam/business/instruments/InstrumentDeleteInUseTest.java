@@ -131,7 +131,7 @@ class InstrumentDeleteInUseTest {
                 .body(Map.of("instrumentId", instrumentId))
                 .post("/api/sheets/{id}/instrumentations", sheetId)
                 .then()
-                .statusCode(204);
+                .statusCode(200);
         return sheetId;
     }
 
