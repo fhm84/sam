@@ -8,7 +8,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | Resource | Base path | Notes |
 |----------|-----------|-------|
 | Sheets | `/api/sheets` | Includes `/genres`, `/letters`, `/explore` (+ `/explore/surprise`); per sheet `/enrich`, `/coverage`, `/export`, `/tags`, `/favorite`, `/collections` |
-| Instrumentations | `/api/sheets/{id}/instrumentations` | Sub-resource; `POST /bulk` creates several at once |
+| Instrumentations | `/api/sheets/{id}/instrumentations` | Sub-resource; `POST` returns the created part, `POST /bulk` creates several at once |
 | Sheet documents | `/api/sheets/{id}/documents` | Sub-resource |
 | Instrumentation documents | `/api/sheets/{sid}/instrumentations/{iid}/documents` | Sub-resource |
 | Global documents | `/api/documents` | Unlinked pool (`/unlinked`), `/batch` download by attachment IDs (ZIP or merged PDF), `/{id}/link`, `/{id}/classify`, `/{id}/apply` |

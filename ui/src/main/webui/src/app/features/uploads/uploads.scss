@@ -58,8 +58,28 @@
 
 .picker-form-panel {
   flex: 1;
+  min-width: 0;
   overflow-y: auto;
   padding: 1rem 1.25rem;
+}
+
+// Narrow screens: preview above the form, both scroll together (the form needs the height)
+@media (max-width: 900px) {
+  .picker-split-layout {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .picker-preview-panel {
+    flex: 0 0 35vh;
+    border-right: none;
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+
+  .picker-form-panel {
+    flex: none;
+    overflow-y: visible;
+  }
 }
 
 // ── Results table — ::ng-deep required for dynamically added Optimus UI row class ─

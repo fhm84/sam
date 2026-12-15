@@ -111,7 +111,7 @@ class ShareInstrumentLimitTest {
                 .body(Map.of("instrumentId", instrumentId))
                 .post("/api/sheets/{id}/instrumentations", sheetId)
                 .then()
-                .statusCode(204);
+                .statusCode(200);
         String instrumentationId = given().get("/api/sheets/{id}/instrumentations", sheetId)
                 .then()
                 .statusCode(200)
@@ -218,7 +218,7 @@ class ShareInstrumentLimitTest {
                 .body(Map.of("instrumentId", conductorId))
                 .post("/api/sheets/{id}/instrumentations", sheetId)
                 .then()
-                .statusCode(204);
+                .statusCode(200);
         String conductorPartId = given().get("/api/sheets/{id}/instrumentations", sheetId)
                 .then()
                 .statusCode(200)

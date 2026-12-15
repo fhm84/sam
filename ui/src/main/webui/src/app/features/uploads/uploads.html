@@ -305,7 +305,7 @@
               <span class="text-[var(--sam-text-muted)]">
                 <i class="pi pi-spin pi-spinner"></i>
               </span>
-            } @else if (pickerInstrOptions().length > 0) {
+            } @else if (pickerInstrOptions().length > 0 && !newPart()) {
               <p-floatlabel variant="on" class="flex-1 min-w-56">
                 <p-select
                   inputId="picker-instr"
@@ -339,6 +339,90 @@
             />
             <label for="picker-type">{{ 'uploads.picker.type' | translate }}</label>
           </p-floatlabel>
+
+          <!-- A part the sheet doesn't have yet -->
+          @if (!pickerInstrsLoading()) {
+            @if (newPart(); as part) {
+              <div class="w-full flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-[0.8125rem] font-semibold text-[var(--sam-text-muted)] uppercase tracking-[0.04em]">{{ 'sheets.instrumentations.new' | translate }}</span>
+                  <p-button
+                    icon="pi pi-times"
+                    severity="secondary"
+                    size="small"
+                    [rounded]="true"
+                    [text]="true"
+                    [disabled]="assigning()"
+                    [ariaLabel]="t.t('sheets.instrumentations.cancel')"
+                    (onClick)="newPart.set(null)"
+                  />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <p-floatlabel variant="on">
+                    <p-select
+                      inputId="new-part-instrument"
+                      [ngModel]="part.instrumentId"
+                      (ngModelChange)="updateNewPart({ instrumentId: $event })"
+                      [options]="instrumentOptions()"
+                      optionLabel="label"
+                      optionValue="value"
+                      [filter]="true"
+                      [loading]="instrumentsLoading()"
+                      styleClass="w-full"
+                      appendTo="body"
+                    />
+                    <label for="new-part-instrument">{{ 'sheets.instrumentations.form.instrument' | translate }} *</label>
+                  </p-floatlabel>
+                  <p-floatlabel variant="on">
+                    <input
+                      pInputText
+                      id="new-part-label"
+                      class="w-full"
+                      [ngModel]="part.partLabel"
+                      (ngModelChange)="updateNewPart({ partLabel: $event })"
+                    />
+                    <label for="new-part-label">{{ 'sheets.instrumentations.form.partLabel' | translate }}</label>
+                  </p-floatlabel>
+                  <p-floatlabel variant="on">
+                    <p-select
+                      inputId="new-part-clef"
+                      [ngModel]="part.clef"
+                      (ngModelChange)="updateNewPart({ clef: $event ?? undefined })"
+                      [options]="clefOptions()"
+                      optionLabel="label"
+                      optionValue="value"
+                      [showClear]="true"
+                      styleClass="w-full"
+                      appendTo="body"
+                    />
+                    <label for="new-part-clef">{{ 'sheets.instrumentations.form.clef' | translate }}</label>
+                  </p-floatlabel>
+                  <p-floatlabel variant="on">
+                    <p-select
+                      inputId="new-part-notation"
+                      [ngModel]="part.notationType"
+                      (ngModelChange)="updateNewPart({ notationType: $event ?? undefined })"
+                      [options]="notationOptions()"
+                      optionLabel="label"
+                      optionValue="value"
+                      [showClear]="true"
+                      styleClass="w-full"
+                      appendTo="body"
+                    />
+                    <label for="new-part-notation">{{ 'sheets.instrumentations.form.notationType' | translate }}</label>
+                  </p-floatlabel>
+                </div>
+              </div>
+            } @else {
+              <p-button
+                [label]="t.t('sheets.instrumentations.new')"
+                icon="pi pi-plus"
+                size="small"
+                [text]="true"
+                (onClick)="openNewPart()"
+              />
+            }
+          }
         </div>
       }
 
@@ -424,7 +508,7 @@
         ? t.t('uploads.assign.confirm')
         : t.t('uploads.target.confirm')"
       [icon]="pickerContext === 'assign' ? 'pi pi-link' : 'pi pi-check'"
-      [disabled]="!pickerSelectedSheet() || (pickerContext === 'assign' && pickerSelectedInstrIds().size === 0)"
+      [disabled]="!canConfirmPicker()"
       [loading]="assigning()"
       (onClick)="confirmPicker()"
     />
