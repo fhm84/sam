@@ -20,8 +20,8 @@ export class InstrumentationsApiService {
     return this.http.get<Instrumentation>(`${this.url(sheetId)}/${instrumentationId}`);
   }
 
-  create(sheetId: string, data: CreateInstrumentation): Observable<void> {
-    return this.http.post<void>(this.url(sheetId), data);
+  create(sheetId: string, data: CreateInstrumentation): Observable<Instrumentation> {
+    return this.http.post<Instrumentation>(this.url(sheetId), data);
   }
 
   createBulk(sheetId: string, data: CreateInstrumentation[]): Observable<void> {

@@ -140,17 +140,23 @@ class SheetsResourceTest {
                 .then()
                 .statusCode(200);
 
-        given().contentType(ContentType.JSON)
+        String instrumentationId = given().contentType(ContentType.JSON)
                 .body("""
                         {"instrumentId": "TEST_WIZARD_FLUTE", "partLabel": "1", "pages": "1-2"}
                         """)
                 .post("/api/sheets/{sheetId}/instrumentations", sheetId)
                 .then()
-                .statusCode(204);
+                .statusCode(200)
+                .body("instrument.id", equalTo("TEST_WIZARD_FLUTE"))
+                .body("partLabel", equalTo("1"))
+                .extract()
+                .path("id");
 
+        // the returned ID is the one of the new part (the assign dialog links a document to it)
         given().get("/api/sheets/{sheetId}/instrumentations", sheetId)
                 .then()
                 .statusCode(200)
+                .body("id", hasItem(instrumentationId))
                 .body("pages", hasItem("1-2"));
 
         // deleting a sheet that is still in a collection must remove the membership, not fail

@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { Subject, debounceTime, forkJoin } from 'rxjs';
+import { Observable, Subject, debounceTime, forkJoin, of, switchMap, tap } from 'rxjs';
 import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
 import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { Dialog } from '@openng/optimus-ui/dialog';
@@ -36,16 +36,19 @@ import { TranslationService } from '../../core/translation.service';
 import { DocumentsApiService, UploadProgress } from '../../core/api/documents-api.service';
 import { SheetsApiService } from '../../core/api/sheets-api.service';
 import { InstrumentationsApiService } from '../../core/api/instrumentations-api.service';
+import { InstrumentsApiService } from '../../core/api/instruments-api.service';
 import {
   AttachmentType,
+  CreateInstrumentation,
   DocumentDownload,
+  Instrument,
   Instrumentation,
   SheetMusicSearchResult,
 } from '../../model/datamodels';
 import { ClassificationAppliedEvent, ClassificationDialog } from './classification-dialog/classification-dialog';
 import { DocumentPreviewService } from '../../core/document-preview.service';
-import { formatSize } from '../../shared/utils/format.utils';
-import { ATTACHMENT_TYPES } from '../../shared/constants';
+import { formatSize, instrumentLabel } from '../../shared/utils/format.utils';
+import { ATTACHMENT_TYPES, CLEFS, FETCH_ALL_SIZE, NOTATION_TYPES } from '../../shared/constants';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 
 interface ActiveUpload {
@@ -90,6 +93,7 @@ export class Uploads implements OnInit, OnDestroy {
   private readonly documentsApi = inject(DocumentsApiService);
   private readonly sheetsApi = inject(SheetsApiService);
   private readonly instrumentationsApi = inject(InstrumentationsApiService);
+  private readonly instrumentsApi = inject(InstrumentsApiService);
   private readonly previewService = inject(DocumentPreviewService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
@@ -163,6 +167,20 @@ export class Uploads implements OnInit, OnDestroy {
     return this.pickerInstrs().every((i) => ids.has(i.id!));
   });
 
+  // a part the sheet doesn't have yet, created on confirm (null = form closed)
+  protected readonly newPart = signal<CreateInstrumentation | null>(null);
+  private readonly instruments = signal<Instrument[]>([]);
+  protected readonly instrumentsLoading = signal(false);
+  protected readonly instrumentOptions = computed(() =>
+    this.instruments().map((i) => ({ label: instrumentLabel(i), value: i.id! })),
+  );
+  protected readonly clefOptions = computed(() =>
+    CLEFS.map((c) => ({ label: this.t.t(`instruments.clef.${c}`), value: c })),
+  );
+  protected readonly notationOptions = computed(() =>
+    NOTATION_TYPES.map((n) => ({ label: this.t.t(`instruments.notationType.${n}`), value: n })),
+  );
+
   protected pickerTypeModel: AttachmentType | null = null;
   protected readonly pickerTypeOptions = computed(() =>
     ATTACHMENT_TYPES.map((t) => ({
@@ -225,6 +243,7 @@ export class Uploads implements OnInit, OnDestroy {
     this.pickerInstrModel = null;
     this.pickerSelectedInstr.set(null);
     this.pickerSelectedInstrIds.set(new Set());
+    this.newPart.set(null);
     this.pickerTypeModel = null;
     this.revokePickerPreview();
     if (context === 'assign' && doc) {
@@ -279,6 +298,7 @@ export class Uploads implements OnInit, OnDestroy {
     this.pickerInstrModel = null;
     this.pickerSelectedInstr.set(null);
     this.pickerSelectedInstrIds.set(new Set());
+    this.newPart.set(null);
     this.pickerInstrs.set([]);
     this.pickerInstrsLoading.set(true);
     this.instrumentationsApi.list(sheet.id!).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -311,6 +331,32 @@ export class Uploads implements OnInit, OnDestroy {
     }
   }
 
+  protected openNewPart(): void {
+    // An upload goes to one part only: the new one takes the place of the selected one
+    this.onPickerInstrClear();
+    this.newPart.set({ instrumentId: '' });
+    this.instrumentsLoading.set(true);
+    this.instrumentsApi.find({ size: FETCH_ALL_SIZE }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (res) => {
+        this.instruments.set(res.data ?? []);
+        this.instrumentsLoading.set(false);
+      },
+      error: () => this.instrumentsLoading.set(false),
+    });
+  }
+
+  protected updateNewPart(changes: Partial<CreateInstrumentation>): void {
+    this.newPart.update((part) => part && { ...part, ...changes });
+  }
+
+  protected canConfirmPicker(): boolean {
+    if (!this.pickerSelectedSheet()) return false;
+    // An open form without an instrument must not be skipped silently
+    const part = this.newPart();
+    if (part) return !!part.instrumentId;
+    return this.pickerContext === 'upload' || this.pickerSelectedInstrIds().size > 0;
+  }
+
   protected isPickerSheetSelected(sheet: SheetMusicSearchResult): boolean {
     return this.pickerSelectedSheet()?.id === sheet.id;
   }
@@ -326,32 +372,50 @@ export class Uploads implements OnInit, OnDestroy {
 
   protected confirmPicker(): void {
     const sheet = this.pickerSelectedSheet();
-    if (!sheet) return;
+    if (!sheet || !this.canConfirmPicker()) return;
     const type = this.pickerTypeModel ?? undefined;
 
     if (this.pickerContext === 'upload') {
-      this.uploadTargetSheet.set(sheet);
-      this.uploadTargetInstr.set(this.pickerSelectedInstr());
-      this.uploadTargetType.set(type ?? null);
-      this.pickerVisible.set(false);
+      this.assigning.set(true);
+      this.createNewPart(sheet.id!).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (created) => {
+          this.assigning.set(false);
+          this.uploadTargetSheet.set(sheet);
+          this.uploadTargetInstr.set(created ?? this.pickerSelectedInstr());
+          this.uploadTargetType.set(type ?? null);
+          this.pickerVisible.set(false);
+          if (created) {
+            this.messageService.add({
+              severity: 'success',
+              summary: this.t.t('sheets.instrumentations.messages.created'),
+              detail: this.assignDetail(sheet, created),
+              life: 6000,
+            });
+          }
+        },
+        // The error interceptor shows the toast
+        error: () => this.assigning.set(false),
+      });
       return;
     }
 
     // assign context — link to every selected target (sheet-level and/or instrumentations)
     const doc = this.pickerDoc();
     if (!doc) return;
-    const selectedIds = [...this.pickerSelectedInstrIds()];
-    if (selectedIds.length === 0) return;
 
     this.assigning.set(true);
-    const calls = selectedIds.map((id) =>
-      id === 'sheet'
-        ? this.documentsApi.linkToSheet(doc.id!, sheet.id!, undefined, type)
-        : this.documentsApi.linkToSheet(doc.id!, sheet.id!, id, type),
-    );
-
-    forkJoin(calls).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.createNewPart(sheet.id!).pipe(
+      switchMap(() =>
+        forkJoin(
+          [...this.pickerSelectedInstrIds()].map((id) =>
+            this.documentsApi.linkToSheet(doc.id!, sheet.id!, id === 'sheet' ? undefined : id, type),
+          ),
+        ),
+      ),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
       next: () => {
+        const selectedIds = [...this.pickerSelectedInstrIds()];
         this.assigning.set(false);
         this.pickerVisible.set(false);
         const detail =
@@ -371,6 +435,24 @@ export class Uploads implements OnInit, OnDestroy {
         this.messageService.add({ severity: 'error', summary: this.t.t('uploads.messages.error') });
       },
     });
+  }
+
+  /**
+   * Creates the part entered in the form, if any, and selects it like an existing one. The form
+   * closes with it, so a retry after a failed link doesn't create the part again.
+   */
+  private createNewPart(sheetId: string): Observable<Instrumentation | null> {
+    const part = this.newPart();
+    if (!part) return of(null);
+    return this.instrumentationsApi
+      .create(sheetId, { ...part, partLabel: part.partLabel?.trim() || undefined })
+      .pipe(
+        tap((created) => {
+          this.pickerInstrs.update((list) => [...list, created]);
+          this.pickerSelectedInstrIds.update((ids) => new Set(ids).add(created.id!));
+          this.newPart.set(null);
+        }),
+      );
   }
 
   private resolveInstr(id: string): Instrumentation | null {

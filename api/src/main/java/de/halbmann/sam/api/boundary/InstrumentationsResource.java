@@ -37,9 +37,10 @@ public interface InstrumentationsResource {
      * Adds a single instrumentation to the parent sheet.
      *
      * @param instrumentation the instrumentation to add
+     * @return the created instrumentation
      */
     @POST
-    void add(CreateInstrumentation instrumentation);
+    Instrumentation add(CreateInstrumentation instrumentation);
 
     /**
      * Adds multiple instrumentations to the parent sheet in a single request.

@@ -40,8 +40,8 @@ public class InstrumentationsResourceImpl implements InstrumentationsResource {
 
     @Override
     @RolesAllowed({"music_librarian", "admin"})
-    public void add(final CreateInstrumentation instrumentation) {
-        instrumentationService.addInstrumentation(sheetId, instrumentation);
+    public Instrumentation add(final CreateInstrumentation instrumentation) {
+        return instrumentationService.addInstrumentation(sheetId, instrumentation);
     }
 
     @Override
