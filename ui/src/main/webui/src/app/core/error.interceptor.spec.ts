@@ -1,5 +1,54 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { serverMessage } from './error.interceptor';
+import { HttpClient, HttpContext, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { MessageService } from '@openng/optimus-ui/api';
+import { vi } from 'vitest';
+import { LoginExpiryService } from './auth/login-expiry.service';
+import { SKIP_ERROR_TOAST, errorInterceptor, serverMessage } from './error.interceptor';
+import { TranslationService } from './translation.service';
+
+describe('errorInterceptor', () => {
+  let toast: ReturnType<typeof vi.fn>;
+
+  function fail(url: string, status: number, context = new HttpContext()): LoginExpiryService {
+    toast = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(withInterceptors([errorInterceptor])),
+        provideHttpClientTesting(),
+        { provide: MessageService, useValue: { add: toast } },
+        { provide: TranslationService, useValue: { t: (key: string) => key } },
+      ],
+    });
+    const failed = vi.fn();
+    TestBed.inject(HttpClient).get(url, { context }).subscribe({ error: failed });
+    TestBed.inject(HttpTestingController).expectOne(url).flush(null, { status, statusText: 'Error' });
+    expect(failed).toHaveBeenCalledOnce();
+    return TestBed.inject(LoginExpiryService);
+  }
+
+  it('reports a refused login instead of showing a toast', () => {
+    expect(fail('/api/sheets', 401).expired()).toBe(true);
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it('reports it for requests without a toast too (the first ones after a reload)', () => {
+    const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
+
+    expect(fail('/api/me/access', 401, context).expired()).toBe(true);
+  });
+
+  it('leaves share links and the login provider alone', () => {
+    expect(fail('/api/public/shares/abc', 401).expired()).toBe(false);
+    TestBed.resetTestingModule();
+    expect(fail('https://login.example/api/oidc/token', 401).expired()).toBe(false);
+  });
+
+  it('shows a toast for other errors', () => {
+    expect(fail('/api/sheets', 403).expired()).toBe(false);
+    expect(toast).toHaveBeenCalledOnce();
+  });
+});
 
 describe('serverMessage', () => {
   const response = (status: number, error: unknown) => new HttpErrorResponse({ status, error });

@@ -1117,7 +1117,12 @@
     "close": "Close"
   },
   "errors": {
-    "requestFailed": "Request failed"
+    "requestFailed": "Request failed",
+    "loginExpired": {
+      "title": "Login expired",
+      "message": "Your login has expired. Sign in again to continue on this page. Unsaved input will be lost: close this message if you want to copy it first.",
+      "signIn": "Sign in again"
+    }
   },
   "configuration": {
     "title": "Configuration",

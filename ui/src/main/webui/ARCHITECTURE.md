@@ -86,7 +86,10 @@ global error handling.
 **Error toasts** (`core/error.interceptor.ts`): every failed request shows "Request failed",
 with the server's `message` as detail for a 400 or 409 (e.g. why a delete was refused). A
 request whose error the page explains itself (an expected 404) sets
-`new HttpContext().set(SKIP_ERROR_TOAST, true)`. Components use the app-wide
+`new HttpContext().set(SKIP_ERROR_TOAST, true)`. A 401 from our own API means the login has
+expired: the interceptor reports it to `LoginExpiryService` and `LoginExpiredDialog` (in the
+layout) offers a new login that comes back to the page, instead of a toast per request. It
+doesn't redirect by itself, so unsaved input can still be copied. Components use the app-wide
 `MessageService` (shown by `<p-toast>` in the layout); don't provide a local one.
 
 **Band branding** (`core/branding.service.ts`): signals `name()`, `logoUrl()` and `active()`,

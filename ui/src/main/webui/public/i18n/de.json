@@ -1117,7 +1117,12 @@
     "close": "Schließen"
   },
   "errors": {
-    "requestFailed": "Anfrage fehlgeschlagen"
+    "requestFailed": "Anfrage fehlgeschlagen",
+    "loginExpired": {
+      "title": "Anmeldung abgelaufen",
+      "message": "Deine Anmeldung ist abgelaufen. Melde dich neu an, dann geht es auf dieser Seite weiter. Nicht gespeicherte Eingaben gehen dabei verloren: Schließe diese Meldung, wenn du sie vorher kopieren möchtest.",
+      "signIn": "Neu anmelden"
+    }
   },
   "configuration": {
     "title": "Konfiguration",

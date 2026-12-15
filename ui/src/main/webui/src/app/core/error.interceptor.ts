@@ -2,6 +2,8 @@ import { HttpContextToken, HttpErrorResponse, HttpInterceptorFn } from '@angular
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { MessageService } from '@openng/optimus-ui/api';
+import { LoginExpiryService } from './auth/login-expiry.service';
+import { PUBLIC_API } from './auth/public-api-auth.interceptor';
 import { TranslationService } from './translation.service';
 import { ErrorResponse } from '../model/datamodels';
 
@@ -18,12 +20,27 @@ export function serverMessage(error: HttpErrorResponse): string | undefined {
   return typeof message === 'string' && message.trim() ? message : undefined;
 }
 
+/**
+ * Our API refused the login itself. Public (share link) requests carry none, and the OIDC
+ * library's own requests go to the provider.
+ */
+function loginRefused(url: string, error: HttpErrorResponse): boolean {
+  return error.status === 401 && url.startsWith('/api/') && !url.startsWith(PUBLIC_API);
+}
+
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const messageService = inject(MessageService);
   const t = inject(TranslationService);
+  const loginExpiry = inject(LoginExpiryService);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
+      // Before SKIP_ERROR_TOAST: no page explains this one, and after a reload the first
+      // requests to fail are ones without a toast (/api/me/access)
+      if (loginRefused(req.url, error)) {
+        loginExpiry.report();
+        return throwError(() => error);
+      }
       if (req.context.get(SKIP_ERROR_TOAST)) {
         return throwError(() => error);
       }

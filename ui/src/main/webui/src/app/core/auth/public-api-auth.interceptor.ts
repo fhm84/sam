@@ -1,7 +1,7 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 
 /** Share links' API: open to anyone, no login involved. */
-const PUBLIC_API = '/api/public/';
+export const PUBLIC_API = '/api/public/';
 
 /**
  * Wraps the OIDC interceptor so share links' requests go without the login token. They don't need

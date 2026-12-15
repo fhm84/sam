@@ -5,11 +5,12 @@ import { Toast } from '@openng/optimus-ui/toast';
 import { LayoutService } from '../service/layout.service';
 import { AppTopbar } from './app-topbar';
 import { AppSidebar } from './app-sidebar';
+import { LoginExpiredDialog } from './login-expired-dialog';
 import { LegalLinks } from '../../shared/components/legal-links/legal-links';
 
 @Component({
   selector: 'app-layout',
-  imports: [NgClass, RouterOutlet, Toast, AppTopbar, AppSidebar, LegalLinks],
+  imports: [NgClass, RouterOutlet, Toast, AppTopbar, AppSidebar, LegalLinks, LoginExpiredDialog],
   templateUrl: './app-layout.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app-layout.scss',
