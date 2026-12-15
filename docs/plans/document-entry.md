@@ -6,8 +6,8 @@ Roadmap: [Smoother document and part entry](../roadmap.md#smoother-document-and-
 
 **Why:** entering a new piece with its scanned parts takes many small steps: one file per
 upload, one dialog per document, a download just to see what a document is. The
-[UX review](../reviews/ux-review-2026-12-archive-maintenance.md) walks through these tasks; its
-further findings are not planned yet, and it proposes to sketch the whole flow before task 3.
+[UX review](../reviews/ux-review-2026-12-archive-maintenance.md) walks through these tasks; tasks
+7 to 18 come from it.
 
 ## Tasks
 
@@ -19,14 +19,41 @@ further findings are not planned yet, and it proposes to sketch the whole flow b
 | 4 | **Preview**: a shared dialog for PDFs and images wherever a document can be downloaded. | [#450](https://github.com/fhm84/sam/issues/450) |
 | 5 | **Suggested part per document** in the bulk assign dialog, from the file name first, then by AI classification. | [#451](https://github.com/fhm84/sam/issues/451) |
 | 6 | **Instrument pickers**: best match first ("horn" → "Horn (F)" before "Alt-Horn (F)"), with one shared ranking. | [#452](https://github.com/fhm84/sam/issues/452) |
+| 7 | **Phone layout** (bug): the sheet page is wider than the screen, so the download button of a part is out of view. | [#454](https://github.com/fhm84/sam/issues/454) |
+| 8 | **Typed composer** (bug): a name that isn't in the catalogue disappears from the sheet form. | [#455](https://github.com/fhm84/sam/issues/455) |
+| 9 | **Return to the sheet** after saving or cancelling an edit, and keep the list's search. | [#456](https://github.com/fhm84/sam/issues/456) |
+| 10 | **Several parts at once**: "save and add another", then a table on top of the existing bulk endpoint. | [#459](https://github.com/fhm84/sam/issues/459) |
+| 11 | **Uploads page**: one message per batch, newest files first, sorting and search. | [#460](https://github.com/fhm84/sam/issues/460) |
+| 12 | **Unsaved changes**: ask before leaving the sheet form. | [#461](https://github.com/fhm84/sam/issues/461) |
+| 13 | **Move a document** to another sheet or back to Uploads. | [#462](https://github.com/fhm84/sam/issues/462) |
+| 14 | **Take over parts** from an ensemble or another sheet. | [#463](https://github.com/fhm84/sam/issues/463) |
+| 15 | **Sheet form**: the usual fields first, required title marked. | [#464](https://github.com/fhm84/sam/issues/464) |
+| 16 | **My parts**: open the file from the list, show which parts have one. | [#465](https://github.com/fhm84/sam/issues/465) |
+| 17 | **Defaults**: document type of a part's file, default clef of the instrument. | [#466](https://github.com/fhm84/sam/issues/466) |
+| 18 | **One spelling for parts**, texts as in the glossary. | [#467](https://github.com/fhm84/sam/issues/467) |
 
 Task 3 can use the multi-target link request from task 1; task 5 needs the dialog from
-task 3. The others are independent.
+task 3, and task 14 builds on task 10. The others are independent.
+
+## Order
+
+1. **Wrong or lost data, and the phone:** tasks 1, 2, 7, 8 and 9.
+2. **Small steps that save the most clicks:** "save and add another" (task 10), the uploads page
+   (task 11), the instrument pickers (task 6).
+3. **Sketch the whole flow** from piece to parts, files and a final check (see the review's
+   proposal), then tasks 3, 5, 14 and 15.
+
+The classification fixes [#457](https://github.com/fhm84/sam/issues/457), [#458](https://github.com/fhm84/sam/issues/458)
+and [#453](https://github.com/fhm84/sam/issues/453) belong to
+[classification form enhancements](classification-enhancements.md); task 5 needs the first one.
 
 ## Open questions
 
 1. Does a preview count as a download in the event log? It uses the same endpoint, so
    today it would (task 4).
+2. Which source of parts comes first, the ensemble's voices or a similar sheet? (task 14)
+3. Should deleting a part's document delete the file, or put it back into Uploads? (task 13)
+4. Are parts listed in score order or by name, as today? (no task yet)
 
 ## Related
 

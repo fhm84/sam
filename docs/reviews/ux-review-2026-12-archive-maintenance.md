@@ -50,7 +50,7 @@ kept showing the document on Horn 1 until a reload.
 
 ### 3. Classification ignores the transposition and the part number ⬜ High
 
-A scan with the text "Horn in F 2" was suggested as "Horn (Bb) (100%)" without a part label.
+[#457](https://github.com/fhm84/sam/issues/457). A scan with the text "Horn in F 2" was suggested as "Horn (Bb) (100%)" without a part label.
 Code: `InstrumentRepository.findCandidates` compares only the name, so all horns score 100% and
 the first one wins; `buildSuggestion` in `DocumentClassificationService` doesn't use the
 analyzer's `transposition` and `partNumber`. Related:
@@ -63,45 +63,45 @@ suggestion unchanged added a "Horn (Bb)" part next to the existing "Horn (F) · 
 
 ### 5. Classification for an existing piece adds a person nobody uses ⬜ Medium
 
-The dialog offered the scan's composer as "new" although the chosen piece already had one.
+[#458](https://github.com/fhm84/sam/issues/458). The dialog offered the scan's composer as "new" although the chosen piece already had one.
 Applying created the person; the piece kept its composer. Code: `apply` resolves or creates
 composer and arranger before `resolveSheet`, which ignores both for an existing piece. Either
 hide these fields for an existing piece, or ask whether to change the piece.
 
 ### 6. A typed composer disappears ⬜ High
 
-In the piece form, a composer who isn't in the catalogue yet vanishes when leaving the field,
+[#455](https://github.com/fhm84/sam/issues/455). In the piece form, a composer who isn't in the catalogue yet vanishes when leaving the field,
 without a message, and the piece can then be saved without one. The "+" next to the field opens an empty
 form, so the name is typed again. Better: offer "create 'Karl Probe'" in the list of results,
 and open the form with the typed name.
 
 ### 7. Unsaved changes are lost without a question ⬜ Medium
 
-Leaving the piece form through the menu or "Abbrechen" drops all changes silently. Code: no
+[#461](https://github.com/fhm84/sam/issues/461). Leaving the piece form through the menu or "Abbrechen" drops all changes silently. Code: no
 route has a `canDeactivate` guard.
 
 ## B. Too many steps
 
 ### 8. Parts are added one at a time ⬜ High
 
-The dialog closes after every part. The API has `POST …/instrumentations/bulk` and the UI has
+[#459](https://github.com/fhm84/sam/issues/459). The dialog closes after every part. The API has `POST …/instrumentations/bulk` and the UI has
 `createBulk` for it, but no screen uses it. Small step: "save and add another". Better: enter
 several parts in one table ("Horn (F)", "1., 2., 3.").
 
 ### 9. Every piece starts without parts ⬜ Medium
 
-Pieces for the same ensemble have much the same parts, but there is no way to take them over.
+[#463](https://github.com/fhm84/sam/issues/463). Pieces for the same ensemble have much the same parts, but there is no way to take them over.
 Two sources: the ensemble's voices, or an existing piece ("same parts as …").
 
 ### 10. After saving or cancelling an edit, the piece is gone ⬜ High
 
-Both lead to the list of all pieces. The search that found the piece is reset and the side panel
+[#456](https://github.com/fhm84/sam/issues/456). Both lead to the list of all pieces. The search that found the piece is reset and the side panel
 closed, so the piece has to be searched again to go on with its parts. Better: back to where the
 edit was opened, and the search kept in the address.
 
 ### 11. A document on the wrong piece can't be moved ⬜ Medium
 
-"Edit link" only offers targets within the same piece. The way out is to delete the document and
+[#462](https://github.com/fhm84/sam/issues/462). "Edit link" only offers targets within the same piece. The way out is to delete the document and
 upload it again. The question before deleting doesn't say whether the file itself goes, or only
 this link. Better: choose another piece, or "back to Uploads".
 
@@ -113,24 +113,24 @@ this link. Better: choose another piece, or "back to Uploads".
 - Documents are assigned one by one, and the dialog doesn't remember the piece chosen last.
 
 Bulk assigning is [#449](https://github.com/fhm84/sam/issues/449), suggested parts are
-[#451](https://github.com/fhm84/sam/issues/451). The messages, sorting and search are not in
-either.
+[#451](https://github.com/fhm84/sam/issues/451); the messages, sorting and search are
+[#460](https://github.com/fhm84/sam/issues/460).
 
 ### 13. A part's document has no type ⬜ Low
 
-A file uploaded on a part is shown as "Nicht angegeben". "Stimme" (`PART`) would nearly always
+[#466](https://github.com/fhm84/sam/issues/466). A file uploaded on a part is shown as "Nicht angegeben". "Stimme" (`PART`) would nearly always
 be right.
 
 ### 14. The piece form shows everything at once ⬜ Medium
 
-27 fields with the same weight, and only the title is needed. The title isn't marked as
+[#464](https://github.com/fhm84/sam/issues/464). 27 fields with the same weight, and only the title is needed. The title isn't marked as
 required, "Speichern" is disabled without a reason, and the cursor isn't in the title field.
 Documents can only be added after saving. Better: the usual fields first, rights and GEMA
 fields folded away.
 
 ### 15. The instrument's default clef isn't used ⬜ Low
 
-Instruments can have a default clef, but the part form doesn't fill it in (code: `defaultClef`
+[#466](https://github.com/fhm84/sam/issues/466). Instruments can have a default clef, but the part form doesn't fill it in (code: `defaultClef`
 is only used in the instrument form).
 
 ### 16. Instrument search shows the best match last ⬜ Medium
@@ -141,6 +141,8 @@ five fit into the list without scrolling.
 ## C. Wording and consistency
 
 ### 17. One part, four spellings ⬜ Low
+
+[#467](https://github.com/fhm84/sam/issues/467).
 
 | Where | Shown as |
 |-------|----------|
@@ -153,6 +155,8 @@ five fit into the list without scrolling.
 
 ### 18. Texts that differ from the glossary or each other ⬜ Low
 
+[#467](https://github.com/fhm84/sam/issues/467).
+
 - Uploads page: "Staging-Bereich", which the [glossary](../glossary.md) avoids.
 - The classification dialog says "Stimmbezeichnung", "Schlüssel" and "Notationstyp"; the part
   form says "Stimmenbezeichnung", "Notenschlüssel" and "Notationsart".
@@ -160,18 +164,21 @@ five fit into the list without scrolling.
 ### 19. Small things ⬜ Low
 
 - The button for a new piece shows only a "+" at 1440 px, although its text is meant to appear
-  from 900 px on.
+  from 900 px on ([#467](https://github.com/fhm84/sam/issues/467)).
 - Parts are sorted by instrument name, so the flute comes after the flugelhorn. To decide: would
-  score order (woodwind, brass, percussion) be easier to check against the paper?
+  score order (woodwind, brass, percussion) be easier to check against the paper? No ticket yet,
+  see the open questions.
 
 ## D. Musician on the phone
 
 ### 20. The piece's page is wider than the screen ⬜ High
 
-At 390 px the content is about 570 px wide and scrolls sideways. With a part opened, its
+[#454](https://github.com/fhm84/sam/issues/454). At 390 px the content is about 570 px wide and scrolls sideways. With a part opened, its
 download button sits at 499 px, so it can't be seen without scrolling to the right.
 
 ### 21. "My parts" doesn't lead to the part ⬜ Medium
+
+[#465](https://github.com/fhm84/sam/issues/465).
 
 - The parts look like buttons, but nothing happens on a tap. Only the piece's title is a link.
 - It doesn't show which parts have a file. One of the three listed had none.
@@ -220,6 +227,8 @@ A visual redesign
 will change first.
 
 ## Open questions
+
+Not decided yet; none of them blocks the first fixes.
 
 1. Which source of parts is used more often: the ensemble's voices or a similar piece? (9)
 2. Should deleting a part's document delete the file, or put it back into Uploads? (11)

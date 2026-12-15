@@ -1515,6 +1515,9 @@ Entering a new piece with its scanned parts should take fewer steps. Task breakd
 - **Preview** PDFs and images without downloading them
 - **Instrument pickers** show the best match first
 - **"Also link to"** adds a link instead of moving the document (bug)
+- **Add several parts at once**, or take them over from an ensemble or another sheet
+- **Findings of the [UX review](reviews/ux-review-2026-12-archive-maintenance.md)**: lost input
+  in the sheet form, the sheet page on a phone, the uploads page with many files
 
 **Stakeholders:** S1 (music librarian)
 **Effort:** Medium
