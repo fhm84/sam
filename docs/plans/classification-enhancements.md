@@ -25,6 +25,8 @@ Queue and batch management is a separate plan: [classification queue](classifica
 | 7 | **Re-analyse**: `POST /documents/{id}/re-classify` re-runs AI on an already-classified document. | [#179](https://github.com/fhm84/sam/issues/179) |
 | 7a | **Instrument aliases in matching**: include `instrument_aliases` in instrument candidate matching (aliases are stored but unused by classification today). | [#180](https://github.com/fhm84/sam/issues/180) |
 | 7b | **Link to an existing part**: `instrumentationId` in the apply request. Today applying with an instrument always creates a part, also when the sheet already has it. | [#453](https://github.com/fhm84/sam/issues/453) |
+| 7c | **Transposition and part number** (bug): matching compares only the name, so "Horn in F 2" can become "Horn (Bb)" without a part label. | [#457](https://github.com/fhm84/sam/issues/457) |
+| 7d | **No unused persons** (bug): applying to an existing sheet can create a composer the sheet doesn't get. | [#458](https://github.com/fhm84/sam/issues/458) |
 | 8 | **Angular classify dialog**: confidence indicators, alternatives picker, warnings, tags + notes fields, document type selector. | [#181](https://github.com/fhm84/sam/issues/181) |
 
 ## Key files
