@@ -6,6 +6,7 @@ import de.halbmann.sam.business.documents.boundary.DocumentRepository;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
 import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
+import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
@@ -258,6 +259,66 @@ public class AttachmentLinkService {
         linkToTarget(attachment, documentLink);
         attachmentRepository.persistAndFlush(attachment);
         return attachmentMapper.toDto(attachment);
+    }
+
+    /**
+     * Links the document (or the attachment's document) to the sheet and/or its instrumentations
+     * given, as new attachments; moves nothing and skips places that already have the document.
+     * The instrumentations must belong to the sheet.
+     */
+    public List<Attachment> addLinks(UUID docIdentifier, DocumentLinksRequest request) {
+        Optional<AttachmentEntity> source = attachmentRepository.findByIdOptional(docIdentifier);
+        DocumentEntity document =
+                source.map(AttachmentEntity::getDocument).orElseGet(() -> documentRepository.require(docIdentifier));
+        if (document == null) {
+            throw new ValidationException("Attachment " + docIdentifier + " has no document to link elsewhere");
+        }
+        String displayName = source.map(AttachmentEntity::getDisplayName).orElse(document.getFilename());
+        AttachmentType type = Optional.ofNullable(request.getAttachmentType())
+                .or(() -> source.map(AttachmentEntity::getType))
+                .orElse(AttachmentType.UNSPECIFIED);
+
+        SheetMusicEntity sheet = sheetRepository.require(request.getSheetId());
+        List<InstrumentationEntity> instrumentations = new ArrayList<>();
+        for (UUID id : new LinkedHashSet<>(
+                Optional.ofNullable(request.getInstrumentationIds()).orElse(List.of()))) {
+            InstrumentationEntity instrumentation = instrumentationRepository.require(id);
+            if (!sheet.getId().equals(instrumentation.getSheet().getId())) {
+                throw new EntityNotFoundException("Instrumentation", id);
+            }
+            instrumentations.add(instrumentation);
+        }
+
+        List<Attachment> created = new ArrayList<>();
+        if (request.isSheetLevel() && !hasDocument(sheet.getAttachments(), document)) {
+            AttachmentEntity attachment = newAttachment(document, displayName, type);
+            sheet.getAttachments().add(attachment);
+            created.add(attachmentMapper.toDto(attachment));
+        }
+        for (InstrumentationEntity instrumentation : instrumentations) {
+            if (!hasDocument(instrumentation.getAttachments(), document)) {
+                AttachmentEntity attachment = newAttachment(document, displayName, type);
+                instrumentation.getAttachments().add(attachment);
+                created.add(attachmentMapper.toDto(attachment));
+            }
+        }
+        return created;
+    }
+
+    private static boolean hasDocument(Collection<AttachmentEntity> attachments, DocumentEntity document) {
+        return attachments.stream()
+                .anyMatch(a -> a.getDocument() != null
+                        && document.getId().equals(a.getDocument().getId()));
+    }
+
+    private AttachmentEntity newAttachment(DocumentEntity document, String displayName, AttachmentType type) {
+        AttachmentEntity attachment = new AttachmentEntity();
+        attachment.setDocument(document);
+        attachment.setDisplayName(displayName);
+        attachment.setType(type);
+        attachmentRepository.persist(attachment);
+        documentRepository.incrementRefCount(document);
+        return attachment;
     }
 
     private void linkToTarget(AttachmentEntity attachment, DocumentLinkRequest request) {

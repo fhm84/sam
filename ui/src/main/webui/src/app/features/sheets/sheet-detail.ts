@@ -4,7 +4,6 @@ import { Ensemble } from '../../model/datamodels';
 import { MyAccessService } from '../../core/auth/my-access.service';
 import { EnsemblesApiService, CollectionsApiService } from '../../core/api';
 import { Component, computed, EventEmitter, HostBinding, inject, Input, OnChanges, Output, signal, ChangeDetectionStrategy } from '@angular/core';
-import { forkJoin } from 'rxjs';
 import { TableModule } from '@openng/optimus-ui/table';
 import { PrimeTemplate } from '@openng/optimus-ui/api';
 import { Dialog } from '@openng/optimus-ui/dialog';
@@ -424,7 +423,8 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
       }));
   }
 
-  protected openAlsoLinkDialog(doc: Attachment, sourceInstrId: string): void {
+  /** Opens "Also link to" for a part's document, or with no part for one of the piece's own documents. */
+  protected openAlsoLinkDialog(doc: Attachment, sourceInstrId: string | null): void {
     this.alsoLinkDoc = doc;
     this.alsoLinkSourceInstrId = sourceInstrId;
     this.alsoLinkSelectedIds = new Set();
@@ -446,15 +446,14 @@ export class SheetDetail extends DocumentHandler implements OnChanges {
   protected saveAlsoLink(): void {
     const doc = this.alsoLinkDoc;
     if (!doc?.id || this.alsoLinkSelectedIds.size === 0) return;
-    const calls = [...this.alsoLinkSelectedIds].map((id) =>
-      this.documentsApi.linkToSheet(doc.id!, this.sheetId, id === 'sheet' ? undefined : id)
-    );
+    // One request for all targets: it adds links and keeps the one the document came from
     this.alsoLinkApplying = true;
-    forkJoin(calls).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.documentsApi.addLinks(doc.id, this.sheetId, this.alsoLinkSelectedIds).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.alsoLinkDialogVisible = false;
         this.alsoLinkApplying = false;
         this.messageService.add({ severity: 'success', summary: this.t.t('sheets.detail.alsoLinkDocument.success') });
+        this.loadDocuments();
         this.loadInstrumentations();
       },
       error: () => {

@@ -8,10 +8,14 @@ import {
   ClassificationApplyResult,
   DocumentDownload,
   DocumentFilterRequest,
+  DocumentLinksRequest,
   DownloadFormat,
   PaginatedResponse,
   SheetClassification,
 } from '../../model/datamodels';
+
+/** Target ID that stands for the sheet itself in {@link DocumentsApiService.addLinks}. */
+export const SHEET_LEVEL_TARGET = 'sheet';
 
 export interface UploadProgress {
   type: 'progress' | 'complete';
@@ -75,7 +79,8 @@ export class DocumentsApiService {
   }
 
   /**
-   * Link an existing (unlinked) document to a sheet and optionally an instrumentation.
+   * Link a document to a sheet and optionally an instrumentation; for an attachment ID, move the
+   * attachment there (relink). To link to further places, use {@link addLinks}.
    * Expects: POST /api/documents/{documentId}/link  { sheetId, instrumentationId?, type? }
    */
   linkToSheet(
@@ -88,6 +93,27 @@ export class DocumentsApiService {
     if (instrumentationId) body['instrumentationId'] = instrumentationId;
     if (type) body['attachmentType'] = type;
     return this.http.post<void>(`${this.forTopLevel()}/${documentId}/link`, body);
+  }
+
+  /**
+   * Link a document (or an attachment's document) to several places of one sheet in one request.
+   * Adds links and moves none; places that already have the document are skipped.
+   * Expects: POST /api/documents/{id}/links  { sheetId, sheetLevel, instrumentationIds, attachmentType? }
+   */
+  addLinks(
+    documentId: string,
+    sheetId: string,
+    targetIds: Iterable<string>,
+    type?: AttachmentType,
+  ): Observable<Attachment[]> {
+    const ids = [...targetIds];
+    const body: DocumentLinksRequest = {
+      sheetId,
+      sheetLevel: ids.includes(SHEET_LEVEL_TARGET),
+      instrumentationIds: ids.filter((id) => id !== SHEET_LEVEL_TARGET),
+    };
+    if (type) body.attachmentType = type;
+    return this.http.post<Attachment[]>(`${this.forTopLevel()}/${documentId}/links`, body);
   }
 
   downloadBatch(

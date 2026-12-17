@@ -18,14 +18,14 @@ const TUBA_PART = { id: 'part-2', instrument: { id: 'tuba', name: 'Tuba' }, part
 describe('Uploads: sheet picker', () => {
   let component: any;
   let instrumentationsApi: { list: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> };
-  let linkToSheet: ReturnType<typeof vi.fn>;
+  let addLinks: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     instrumentationsApi = {
       list: vi.fn().mockReturnValue(of([FLUTE_PART])),
       create: vi.fn().mockReturnValue(of(TUBA_PART)),
     };
-    linkToSheet = vi.fn().mockReturnValue(of(undefined));
+    addLinks = vi.fn().mockReturnValue(of(undefined));
 
     await TestBed.overrideComponent(Uploads, {
       set: { imports: [], template: '<div></div>', providers: [ConfirmationService] },
@@ -39,7 +39,7 @@ describe('Uploads: sheet picker', () => {
             useValue: {
               forTopLevel: () => '/api/documents',
               listUnlinked: () => of({ data: [], totalCount: 0 }),
-              linkToSheet,
+              addLinks,
             },
           },
           { provide: SheetsApiService, useValue: { find: () => of({ data: [], totalCount: 0 }) } },
@@ -68,7 +68,7 @@ describe('Uploads: sheet picker', () => {
     component.confirmPicker();
 
     expect(instrumentationsApi.create).not.toHaveBeenCalled();
-    expect(linkToSheet.mock.calls).toEqual([['doc-1', 'sheet-1', 'part-1', undefined]]);
+    expect(addLinks.mock.calls).toEqual([['doc-1', 'sheet-1', new Set(['part-1']), undefined]]);
     expect(component.pickerVisible()).toBe(false);
   });
 
@@ -83,7 +83,7 @@ describe('Uploads: sheet picker', () => {
       partLabel: '1.',
       clef: 'BASS',
     });
-    expect(linkToSheet.mock.calls).toEqual([['doc-1', 'sheet-1', 'part-2', undefined]]);
+    expect(addLinks.mock.calls).toEqual([['doc-1', 'sheet-1', new Set(['part-2']), undefined]]);
     expect(component.pickerVisible()).toBe(false);
   });
 
@@ -93,7 +93,7 @@ describe('Uploads: sheet picker', () => {
     component.updateNewPart({ instrumentId: 'tuba' });
     component.confirmPicker();
 
-    expect(linkToSheet.mock.calls.map((c) => c[2])).toEqual([undefined, 'part-2']);
+    expect(addLinks.mock.calls).toEqual([['doc-1', 'sheet-1', new Set(['sheet', 'part-2']), undefined]]);
   });
 
   it('cannot be confirmed while the new part has no instrument', () => {
@@ -111,14 +111,14 @@ describe('Uploads: sheet picker', () => {
     component.updateNewPart({ instrumentId: 'tuba' });
     component.confirmPicker();
 
-    expect(linkToSheet).not.toHaveBeenCalled();
+    expect(addLinks).not.toHaveBeenCalled();
     expect(component.assigning()).toBe(false);
     expect(component.pickerVisible()).toBe(true);
     expect(component.newPart()).toEqual({ instrumentId: 'tuba' });
   });
 
   it('does not create the part twice when linking failed and is retried', () => {
-    linkToSheet.mockReturnValueOnce(throwError(() => new Error('offline')));
+    addLinks.mockReturnValueOnce(throwError(() => new Error('offline')));
     component.openNewPart();
     component.updateNewPart({ instrumentId: 'tuba' });
     component.confirmPicker();
@@ -127,7 +127,7 @@ describe('Uploads: sheet picker', () => {
 
     component.confirmPicker();
     expect(instrumentationsApi.create).toHaveBeenCalledOnce();
-    expect(linkToSheet).toHaveBeenCalledTimes(2);
+    expect(addLinks).toHaveBeenCalledTimes(2);
     expect(component.pickerVisible()).toBe(false);
   });
 
@@ -171,7 +171,7 @@ describe('Uploads: sheet picker', () => {
       });
       expect(component.uploadTargetInstr()).toEqual(TUBA_PART);
       expect(component.pickerVisible()).toBe(false);
-      expect(linkToSheet).not.toHaveBeenCalled();
+      expect(addLinks).not.toHaveBeenCalled();
     });
 
     it('keeps the dialog open and the old target when the part cannot be created', () => {

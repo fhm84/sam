@@ -10,6 +10,7 @@ import de.halbmann.sam.api.entity.sheets.DownloadFormat;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import java.util.List;
 
 /**
  * Resource endpoints for managing documents. Usable in three contexts: standalone (global unlinked
@@ -104,6 +105,20 @@ public interface DocumentsResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     Attachment linkDocument(@PathParam("docIdentifier") String docIdentifier, DocumentLinkRequest documentLink);
+
+    /**
+     * Link a document to several places of one sheet at once, in one transaction. Unlike
+     * {@code POST /{id}/link}, this never moves an attachment: for an <em>attachment</em> ID, its
+     * document gets new attachments with the same display name (and type, unless one is given).
+     * Places that already have the document are skipped.
+     *
+     * @return the attachments created (none for skipped places)
+     */
+    @POST
+    @Path("{docIdentifier}/links")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    List<Attachment> addLinks(@PathParam("docIdentifier") String docIdentifier, DocumentLinksRequest links);
 
     /**
      * Run AI-based classification on the stored document.

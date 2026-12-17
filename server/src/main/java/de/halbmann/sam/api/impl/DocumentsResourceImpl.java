@@ -302,6 +302,12 @@ public class DocumentsResourceImpl implements DocumentsResource {
 
     @Override
     @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    public List<Attachment> addLinks(String docIdentifier, DocumentLinksRequest links) {
+        return attachmentLinkService.addLinks(UUID.fromString(docIdentifier), links);
+    }
+
+    @Override
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
     public SheetClassification classify(String docIdentifier) {
         SheetClassification result = classificationService.classify(UUID.fromString(docIdentifier));
         eventLogService.log(

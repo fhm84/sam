@@ -206,6 +206,13 @@ export interface DocumentLinkRequest {
     sheetId?: string;
 }
 
+export interface DocumentLinksRequest {
+    attachmentType?: AttachmentType;
+    instrumentationIds?: string[];
+    sheetId?: string;
+    sheetLevel?: boolean;
+}
+
 export interface DocumentUpload {
     attachment?: Attachment;
     document?: DocumentDownload;

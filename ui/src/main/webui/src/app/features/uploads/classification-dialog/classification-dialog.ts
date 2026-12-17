@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
-import { forkJoin, of, switchMap, map } from 'rxjs';
+import { of, switchMap, map } from 'rxjs';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { Button } from '@openng/optimus-ui/button';
 import { Select } from '@openng/optimus-ui/select';
@@ -409,10 +409,9 @@ export class ClassificationDialog implements OnDestroy {
       .pipe(
         switchMap((result) => {
           if (extraIds.length === 0) return of(result);
-          const links = extraIds.map((id) =>
-            this.documentsApi.linkToSheet(this.doc().id!, result.sheetId!, id, attachType),
-          );
-          return forkJoin(links).pipe(map(() => result));
+          return this.documentsApi
+            .addLinks(this.doc().id!, result.sheetId!, extraIds, attachType)
+            .pipe(map(() => result));
         }),
       )
       .pipe(takeUntilDestroyed(this.destroyRef))
