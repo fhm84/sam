@@ -35,16 +35,24 @@ Before starting:
 
 The dev stack (see `CLAUDE.md`): `docker compose up -d` (Postgres, Pocket ID on
 `localhost:1411`, Mailpit on `localhost:8025`), `./mvnw quarkus:dev -pl server`, and
-`npm start` in `ui/src/main/webui` (`http://localhost:4200`, proxies `/api` to `:8080`).
+`npm start` in `ui/src/main/webui` (`http://localhost:4200`, proxies `/api` to `:8080`). If
+another program holds port 8080, run the server with `-Dquarkus.http.port=8090` and start the UI
+with `npx ng serve --proxy-config <copy of proxy.conf.json with 8090>` (keep the copy out of the
+repo, e.g. in the scratchpad).
 
 Pocket ID's dev users have no passkey: sign in with a one-time link.
 
 1. Get a link: `docker compose run --rm pocket-id-seed login-link admin1` (also `librarian1`,
    `musician1`). Each link works once.
-2. Open it with Playwright MCP and **wait until Pocket ID has left `/lc/…`** (a user without a
-   passkey lands on "Add Passkey", one with a passkey on `/settings/account`). Navigating away
-   earlier breaks the sign-in, and the link is spent: get a new one.
-3. Open `http://localhost:4200`: the app sends the browser through Pocket ID and back. If Pocket
+2. Open it with Playwright MCP. Since Pocket ID v3 the link only opens the "Code eingeben" /
+   "Enter code" page (`/login/alternative/code?code=…`) with the code filled in: **click its
+   "Anmelden" / "Sign in"** — nothing happens until you do.
+3. If Pocket ID then asks "Angemeldet bleiben?" / "Stay signed in?", click "Angemeldet bleiben" /
+   "Stay signed in" (asked once per browser). **Wait until Pocket ID has left `/login…` and
+   `/lc/…`** (a user without a passkey lands on "Passkey hinzufügen" / "Add Passkey"
+   (`/signup/add-passkey`), one with a passkey on `/settings/account`). Navigating away earlier
+   breaks the sign-in, and the link is spent: get a new one.
+4. Open `http://localhost:4200`: the app sends the browser through Pocket ID and back. If Pocket
    ID asks "Sign in to SAM?", click its "Anmelden" / "Sign in". Signed in once the user's name
    shows in the top bar (`.user-display-name`).
 
