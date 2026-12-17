@@ -126,11 +126,15 @@ public class DocumentClassificationService {
         UUID matchedComposerId = matchPerson(result.composer());
         UUID matchedArrangerId = matchPerson(result.arranger());
 
-        // Pre-match existing instruments via trigram similarity
+        // Pre-match existing instruments via trigram similarity; among equal names the detected
+        // transposition decides
         SheetAnalyzerResult.InstrumentationAnalyzerResult instr = result.instrumentation();
-        List<InstrumentMatch> instrumentCandidates = instr != null && instr.instrumentName() != null
-                ? instrumentRepository.findCandidates(instr.instrumentName(), 0.3, 5)
-                : List.of();
+        InstrumentCandidates.Ranked ranked = InstrumentCandidates.rank(
+                instr != null && instr.instrumentName() != null
+                        ? instrumentRepository.findCandidates(instr.instrumentName(), 0.3, 5)
+                        : List.of(),
+                InstrumentCandidates.detect(instr));
+        List<InstrumentMatch> instrumentCandidates = ranked.candidates();
 
         // Pre-match existing sheet by title
         UUID matchedSheetId = null;
@@ -145,7 +149,7 @@ public class DocumentClassificationService {
 
         // Build pre-filled suggestion (Option A), optionally replaced by agentic resolution (Option B)
         ClassificationApplyRequest suggested =
-                buildSuggestion(result, matchedComposerId, matchedArrangerId, matchedSheetId, instrumentCandidates);
+                buildSuggestion(result, matchedComposerId, matchedArrangerId, matchedSheetId, ranked);
 
         if (agenticMode) {
             suggested = resolveWithAgent(result, suggested);
@@ -184,9 +188,7 @@ public class DocumentClassificationService {
     public ClassificationApplyResult apply(UUID documentId, ClassificationApplyRequest request) {
         DocumentEntity document = documentRepository.require(documentId);
 
-        PersonEntity composer = personService.resolveOrCreate(request.getComposerId(), request.getComposerName());
-        PersonEntity arranger = personService.resolveOrCreate(request.getArrangerId(), request.getArrangerName());
-        SheetMusicEntity sheet = resolveSheet(request, composer, arranger);
+        SheetMusicEntity sheet = resolveSheet(request);
         InstrumentEntity instrument = resolveInstrument(request.getInstrumentId(), request.getInstrumentName());
 
         InstrumentationEntity instrumentation = null;
@@ -256,7 +258,7 @@ public class DocumentClassificationService {
             UUID matchedComposerId,
             UUID matchedArrangerId,
             UUID matchedSheetId,
-            List<InstrumentMatch> instrumentCandidates) {
+            InstrumentCandidates.Ranked instrumentCandidates) {
 
         ClassificationApplyRequest req = new ClassificationApplyRequest();
 
@@ -293,17 +295,22 @@ public class DocumentClassificationService {
             req.setArrangerName(result.arranger());
         }
 
-        // Instrument — use top candidate if score is high enough
+        // Instrument — use top candidate if score is high enough; if several match equally and the
+        // transposition picks none, suggest neither an instrument nor a new one: the user chooses
         SheetAnalyzerResult.InstrumentationAnalyzerResult instr = result.instrumentation();
         if (instr != null) {
-            req.setPartLabel(instr.partLabel());
+            req.setPartLabel(
+                    instr.partLabel() != null && !instr.partLabel().isBlank() ? instr.partLabel() : instr.partNumber());
             req.setClef(instr.clef());
             req.setNotationType(instr.notationType());
 
-            if (!instrumentCandidates.isEmpty() && instrumentCandidates.get(0).score() >= 0.5) {
-                req.setInstrumentId(instrumentCandidates.get(0).id());
-            } else {
-                req.setInstrumentName(instr.instrumentName());
+            List<InstrumentMatch> candidates = instrumentCandidates.candidates();
+            if (!instrumentCandidates.ambiguous()) {
+                if (!candidates.isEmpty() && candidates.getFirst().score() >= 0.5) {
+                    req.setInstrumentId(candidates.getFirst().id());
+                } else {
+                    req.setInstrumentName(instr.instrumentName());
+                }
             }
         }
 
@@ -430,12 +437,17 @@ public class DocumentClassificationService {
         return personRepository.findByName(name).map(PersonEntity::getId).orElse(null);
     }
 
-    private SheetMusicEntity resolveSheet(
-            ClassificationApplyRequest request, PersonEntity composer, PersonEntity arranger) {
+    /**
+     * The chosen sheet, or a new one. Composer and arranger are resolved, and created if new, only
+     * for a new sheet: an existing sheet keeps its own, so a person created for it would stay unused.
+     */
+    private SheetMusicEntity resolveSheet(ClassificationApplyRequest request) {
         if (request.getSheetId() != null) {
             return sheetRepository.require(request.getSheetId());
         }
 
+        PersonEntity composer = personService.resolveOrCreate(request.getComposerId(), request.getComposerName());
+        PersonEntity arranger = personService.resolveOrCreate(request.getArrangerId(), request.getArrangerName());
         SheetMusicEntity sheet = new SheetMusicEntity();
         sheet.setTitle(request.getTitle() != null && !request.getTitle().isBlank() ? request.getTitle() : "Unknown");
         sheet.setSubtitle(request.getSubtitle());

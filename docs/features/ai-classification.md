@@ -9,7 +9,10 @@ The document is analysed by AI and matched against existing data. The AI detects
 title, subtitle, publisher, composer, arranger, genre, year, edition, ISWC,
 instrument name, part label, clef, notation type. Detected composers/arrangers,
 sheets, and instruments are pre-matched against the catalogue, with instruments
-returned as ranked candidates.
+returned as ranked candidates. Among instruments of the same name (Horn in B♭, E♭ and F) the
+detected transposition decides, read in German or English spelling ("in B", "Es", "E♭"); without
+one they share the score and none is suggested, so the user picks. The part number fills a
+missing part label.
 
 The response is a `SheetClassification` containing the raw AI result, pre-matched
 entity IDs, and a pre-filled `ClassificationApplyRequest` ready for user review.
@@ -22,7 +25,7 @@ opt-in agentic mode — are documented once in the
 
 The user reviews and adjusts the pre-filled form, then submits a `ClassificationApplyRequest`. The server:
 
-- Resolves or **creates** the sheet, composer, arranger, and instrument as needed.
+- Resolves or **creates** the sheet, composer, arranger, and instrument as needed; composer and arranger only for a new sheet (an existing one keeps its own, and the dialog hides them).
 - Creates a new `Instrumentation` if instrument details are provided.
 - Attaches the document to the instrumentation (or directly to the sheet).
 

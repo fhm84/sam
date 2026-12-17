@@ -142,68 +142,71 @@
             </div>
           }
 
-          <!-- ── COMPOSER ───────────────────────────────────────── -->
-          <p-divider align="left">
-            <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.composer.title' | translate }}</span>
-          </p-divider>
+          <!-- An existing piece keeps its composer and arranger: only a new one gets them -->
+          @if (sheetMode === 'new') {
+            <!-- ── COMPOSER ───────────────────────────────────────── -->
+            <p-divider align="left">
+              <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.composer.title' | translate }}</span>
+            </p-divider>
 
-          <div class="flex items-center gap-3">
-            <p-selectbutton
-              [(ngModel)]="composerMode"
-              [options]="composerModeOptions()"
-              optionLabel="label"
-              optionValue="value"
-            />
-          </div>
+            <div class="flex items-center gap-3">
+              <p-selectbutton
+                [(ngModel)]="composerMode"
+                [options]="composerModeOptions()"
+                optionLabel="label"
+                optionValue="value"
+              />
+            </div>
 
-          @if (composerMode === 'existing') {
-            <p-autocomplete
-              [(ngModel)]="composerModel"
-              [suggestions]="composerSuggestions()"
-              (completeMethod)="onPersonSearch($event, 'composer')"
-              optionLabel="name"
-              [minLength]="1"
-              styleClass="w-full"
-              [placeholder]="t.t('classification.person.searchPlaceholder')"
-            />
-          }
-          @if (composerMode === 'new') {
-            <p-floatlabel variant="on">
-              <input pInputText id="composer-name" [(ngModel)]="composerName" />
-              <label for="composer-name">{{ 'classification.composer.name' | translate }} *</label>
-            </p-floatlabel>
-          }
+            @if (composerMode === 'existing') {
+              <p-autocomplete
+                [(ngModel)]="composerModel"
+                [suggestions]="composerSuggestions()"
+                (completeMethod)="onPersonSearch($event, 'composer')"
+                optionLabel="name"
+                [minLength]="1"
+                styleClass="w-full"
+                [placeholder]="t.t('classification.person.searchPlaceholder')"
+              />
+            }
+            @if (composerMode === 'new') {
+              <p-floatlabel variant="on">
+                <input pInputText id="composer-name" [(ngModel)]="composerName" />
+                <label for="composer-name">{{ 'classification.composer.name' | translate }} *</label>
+              </p-floatlabel>
+            }
 
-          <!-- ── ARRANGER ───────────────────────────────────────── -->
-          <p-divider align="left">
-            <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.arranger.title' | translate }}</span>
-          </p-divider>
+            <!-- ── ARRANGER ───────────────────────────────────────── -->
+            <p-divider align="left">
+              <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.arranger.title' | translate }}</span>
+            </p-divider>
 
-          <div class="flex items-center gap-3">
-            <p-selectbutton
-              [(ngModel)]="arrangerMode"
-              [options]="composerModeOptions()"
-              optionLabel="label"
-              optionValue="value"
-            />
-          </div>
+            <div class="flex items-center gap-3">
+              <p-selectbutton
+                [(ngModel)]="arrangerMode"
+                [options]="composerModeOptions()"
+                optionLabel="label"
+                optionValue="value"
+              />
+            </div>
 
-          @if (arrangerMode === 'existing') {
-            <p-autocomplete
-              [(ngModel)]="arrangerModel"
-              [suggestions]="arrangerSuggestions()"
-              (completeMethod)="onPersonSearch($event, 'arranger')"
-              optionLabel="name"
-              [minLength]="1"
-              styleClass="w-full"
-              [placeholder]="t.t('classification.person.searchPlaceholder')"
-            />
-          }
-          @if (arrangerMode === 'new') {
-            <p-floatlabel variant="on">
-              <input pInputText id="arranger-name" [(ngModel)]="arrangerName" />
-              <label for="arranger-name">{{ 'classification.arranger.name' | translate }} *</label>
-            </p-floatlabel>
+            @if (arrangerMode === 'existing') {
+              <p-autocomplete
+                [(ngModel)]="arrangerModel"
+                [suggestions]="arrangerSuggestions()"
+                (completeMethod)="onPersonSearch($event, 'arranger')"
+                optionLabel="name"
+                [minLength]="1"
+                styleClass="w-full"
+                [placeholder]="t.t('classification.person.searchPlaceholder')"
+              />
+            }
+            @if (arrangerMode === 'new') {
+              <p-floatlabel variant="on">
+                <input pInputText id="arranger-name" [(ngModel)]="arrangerName" />
+                <label for="arranger-name">{{ 'classification.arranger.name' | translate }} *</label>
+              </p-floatlabel>
+            }
           }
 
           <!-- ── INSTRUMENTATION ────────────────────────────────── -->

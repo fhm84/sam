@@ -338,6 +338,11 @@ export class ClassificationDialog implements OnDestroy {
       this.instrMode = 'new';
       this.instrName = s.instrumentName;
       this.instrId = null;
+    } else if (c.instrumentCandidates?.length) {
+      // Several instruments match equally (e.g. the same name in other keys): the user picks one
+      this.instrMode = 'existing';
+      this.instrId = null;
+      this.instrName = '';
     } else {
       this.instrMode = 'none';
       this.instrId = null;
@@ -356,10 +361,12 @@ export class ClassificationDialog implements OnDestroy {
     if (this.phase() !== 'review') return false;
     if (this.sheetMode === 'existing' && !this.sheetSearchModel?.id) return false;
     if (this.sheetMode === 'new' && !this.sheetTitle.trim()) return false;
-    if (this.composerMode === 'existing' && !this.composerModel?.id) return false;
-    if (this.composerMode === 'new' && !this.composerName.trim()) return false;
-    if (this.arrangerMode === 'existing' && !this.arrangerModel?.id) return false;
-    if (this.arrangerMode === 'new' && !this.arrangerName.trim()) return false;
+    if (this.sheetMode === 'new') {
+      if (this.composerMode === 'existing' && !this.composerModel?.id) return false;
+      if (this.composerMode === 'new' && !this.composerName.trim()) return false;
+      if (this.arrangerMode === 'existing' && !this.arrangerModel?.id) return false;
+      if (this.arrangerMode === 'new' && !this.arrangerName.trim()) return false;
+    }
     if (this.instrMode === 'existing' && !this.instrId) return false;
     if (this.instrMode === 'new' && !this.instrName.trim()) return false;
     return true;
@@ -379,13 +386,14 @@ export class ClassificationDialog implements OnDestroy {
       if (this.sheetYear) req.yearOfComposition = this.sheetYear;
       if (this.sheetEdition.trim()) req.edition = this.sheetEdition.trim();
       if (this.sheetIswc.trim()) req.iswc = this.sheetIswc.trim();
+
+      // An existing piece keeps its composer and arranger
+      if (this.composerMode === 'existing') req.composerId = this.composerModel?.id;
+      else if (this.composerMode === 'new') req.composerName = this.composerName.trim();
+
+      if (this.arrangerMode === 'existing') req.arrangerId = this.arrangerModel?.id;
+      else if (this.arrangerMode === 'new') req.arrangerName = this.arrangerName.trim();
     }
-
-    if (this.composerMode === 'existing') req.composerId = this.composerModel?.id;
-    else if (this.composerMode === 'new') req.composerName = this.composerName.trim();
-
-    if (this.arrangerMode === 'existing') req.arrangerId = this.arrangerModel?.id;
-    else if (this.arrangerMode === 'new') req.arrangerName = this.arrangerName.trim();
 
     if (this.instrMode === 'existing') req.instrumentId = this.instrId ?? undefined;
     else if (this.instrMode === 'new') req.instrumentName = this.instrName.trim();
