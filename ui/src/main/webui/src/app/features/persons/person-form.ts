@@ -25,6 +25,9 @@ export class PersonForm extends BaseForm<Person, Person> implements OnChanges {
 
   @Input() person: Person | null = null;
 
+  /** Name a new person starts with, e.g. what was typed into a composer field. */
+  @Input() initialName = '';
+
   /** The sheets that credit the person (edit mode). */
   protected readonly credits = signal<PersonCredit[] | null>(null);
 
@@ -36,6 +39,10 @@ export class PersonForm extends BaseForm<Person, Person> implements OnChanges {
   });
 
   getEntity = () => this.person;
+
+  protected override resetForm(): void {
+    this.form.reset({ name: this.initialName });
+  }
 
   patchFormValues(p: Person): void {
     this.form.patchValue({

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { MessageService } from '@openng/optimus-ui/api';
 
@@ -24,12 +24,12 @@ function paginatedOf<T>(data: T[]) {
 
 describe('SheetForm', () => {
   let component: SheetForm;
-  let personsApi: { find: ReturnType<typeof vi.fn> };
+  let personsApi: { find: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> };
   let collectionsApi: { find: ReturnType<typeof vi.fn> };
   let sheetsApi: { create: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
-    personsApi = { find: vi.fn().mockReturnValue(paginatedOf([])) };
+    personsApi = { find: vi.fn().mockReturnValue(paginatedOf([])), create: vi.fn() };
     collectionsApi = { find: vi.fn().mockReturnValue(paginatedOf([])) };
     sheetsApi = {
       create: vi.fn().mockReturnValue(of(makeSheet())),
@@ -89,7 +89,7 @@ describe('SheetForm', () => {
   it('patchFormValues maps the composer person', () => {
     const sheet = makeSheet({ composer: makePerson('m1', 'Bach') });
     (component as any).patchFormValues(sheet);
-    expect(component.form.controls.composer.value?.id).toBe('m1');
+    expect((component.form.controls.composer.value as Person).id).toBe('m1');
   });
 
   it('patchFormValues sets composer to null when no composer', () => {
@@ -106,7 +106,85 @@ describe('SheetForm', () => {
     component.onPersonSearch({ query: ' brah ' } as any);
 
     expect(personsApi.find).toHaveBeenCalledWith({ name: 'brah', size: 20 });
-    expect((component as any).personSuggestions().map((m: Person) => m.name)).toEqual(['Brahms']);
+    expect((component as any).personSuggestions().map((m: Person) => m.name)).toEqual(['Brahms', 'brah']);
+  });
+
+  it('onPersonSearch offers to create a person nobody of that name matches', () => {
+    personsApi.find.mockReturnValue(paginatedOf([makePerson('m1', 'Brahms')]));
+
+    component.onPersonSearch({ query: 'Johann Brahm' } as any);
+
+    expect((component as any).personSuggestions().at(-1)).toEqual({ name: 'Johann Brahm', create: true });
+  });
+
+  it('onPersonSearch offers no create entry for an exact match or an empty query', () => {
+    personsApi.find.mockReturnValue(paginatedOf([makePerson('m1', 'Brahms')]));
+
+    component.onPersonSearch({ query: 'brahms' } as any);
+    expect((component as any).personSuggestions().some((p: any) => p.create)).toBe(false);
+
+    component.onPersonSearch({ query: '' } as any);
+    expect((component as any).personSuggestions().some((p: any) => p.create)).toBe(false);
+  });
+
+  // ── typed names (#455) ───────────────────────────────
+
+  it('a typed name that was not chosen stays and makes the form invalid', () => {
+    component.form.patchValue({ title: 'March' });
+    component.form.controls.composer.setValue('Unknown Composer');
+
+    expect(component.form.controls.composer.value).toBe('Unknown Composer');
+    expect(component.form.controls.composer.hasError('personNotChosen')).toBe(true);
+    expect(component.form.invalid).toBe(true);
+  });
+
+  it('an emptied field is valid and saves no composer', () => {
+    component.form.patchValue({ title: 'March' });
+    component.form.controls.composer.setValue('  ');
+
+    expect(component.form.valid).toBe(true);
+    component.submit();
+    expect(sheetsApi.create.mock.calls[0][0].composer).toBeUndefined();
+  });
+
+  it('choosing the create entry creates the person and puts them in the field', () => {
+    personsApi.create.mockReturnValue(of(makePerson('m9', 'Johann Brahm')));
+
+    component.onPersonSelect({ value: { name: 'Johann Brahm', create: true } } as any, 'arranger');
+
+    expect(personsApi.create).toHaveBeenCalledExactlyOnceWith({ name: 'Johann Brahm' });
+    expect((component.form.controls.arranger.value as Person).id).toBe('m9');
+    expect(component.form.controls.arranger.valid).toBe(true);
+  });
+
+  it('keeps the typed name when creating the person fails', () => {
+    personsApi.create.mockReturnValue(throwError(() => new Error('offline')));
+
+    component.onPersonSelect({ value: { name: 'Johann Brahm', create: true } } as any, 'composer');
+
+    expect(component.form.controls.composer.value).toBe('Johann Brahm');
+    expect(component.form.controls.composer.hasError('personNotChosen')).toBe(true);
+  });
+
+  it('choosing an existing person creates nobody', () => {
+    component.onPersonSelect({ value: makePerson('m1', 'Brahms') } as any, 'composer');
+    expect(personsApi.create).not.toHaveBeenCalled();
+  });
+
+  it('openPersonDialog starts the new person with the typed name', () => {
+    component.form.controls.composer.setValue(' Johann Brahm ');
+
+    component.openPersonDialog('composer');
+
+    expect((component as any).personDialogName).toBe('Johann Brahm');
+  });
+
+  it('openPersonDialog starts empty when the field holds a chosen person', () => {
+    component.form.controls.arranger.setValue(makePerson('m1', 'Brahms'));
+
+    component.openPersonDialog('arranger');
+
+    expect((component as any).personDialogName).toBe('');
   });
 
   // ── onPersonCreated ──────────────────────────────────
@@ -117,7 +195,7 @@ describe('SheetForm', () => {
 
     component.onPersonCreated(newPerson);
 
-    expect(component.form.controls.composer.value?.id).toBe('m5');
+    expect((component.form.controls.composer.value as Person).id).toBe('m5');
     expect((component as any).showPersonDialog).toBe(false);
   });
 
@@ -127,7 +205,7 @@ describe('SheetForm', () => {
 
     component.onPersonCreated(newPerson);
 
-    expect(component.form.controls.arranger.value?.id).toBe('m6');
+    expect((component.form.controls.arranger.value as Person).id).toBe('m6');
     expect(component.form.controls.composer.value).toBeNull();
     expect((component as any).showPersonDialog).toBe(false);
   });
