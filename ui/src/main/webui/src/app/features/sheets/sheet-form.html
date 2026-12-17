@@ -38,6 +38,7 @@
             appendTo="body"
             (completeMethod)="onPersonSearch($event)"
             (onSelect)="onPersonSelect($event, 'composer')"
+            (onBlur)="onPersonBlur('composer')"
           >
             <ng-template #item let-person>
               @if (person.create) {
@@ -82,6 +83,7 @@
             appendTo="body"
             (completeMethod)="onPersonSearch($event)"
             (onSelect)="onPersonSelect($event, 'arranger')"
+            (onBlur)="onPersonBlur('arranger')"
           >
             <ng-template #item let-person>
               @if (person.create) {

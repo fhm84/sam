@@ -13,7 +13,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { SheetsApiService, PersonsApiService, CollectionsApiService } from '../../core/api';
 import { convertEmptyStringsToNull } from '../../shared/utils/object.utils';
 import { CreateSheetMusic, GemaReportable, Genre, Person, RightsStatus, SheetCollection, SheetMusic, Style, Tonality } from '../../model/datamodels';
-import { map, Observable } from 'rxjs';
+import { finalize, map, Observable } from 'rxjs';
 import { BaseForm } from '../../shared/base/base-form';
 import { DIFFICULTY_LEVELS, FETCH_ALL_SIZE, GEMA_REPORTABLE_VALUES, GENRES, RIGHTS_STATUSES, STYLES, TONALITIES } from '../../shared/constants';
 import { PersonForm } from '../persons/person-form';
@@ -30,6 +30,10 @@ export function chosenPerson(control: AbstractControl<PersonValue>): ValidationE
   const value = control.value;
   if (typeof value === 'string') return value.trim() ? { personNotChosen: true } : null;
   return value && !value.id ? { personNotChosen: true } : null;
+}
+
+function sameName(name: string | undefined, typed: string): boolean {
+  return !!name && name.trim().toLowerCase() === typed.trim().toLowerCase();
 }
 
 /** The person to save, if the field holds one from the catalogue. */
@@ -58,6 +62,10 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
   protected personDialogTarget: 'composer' | 'arranger' = 'composer';
   /** The name typed into the field the "+" belongs to, to start the new person with. */
   protected personDialogName = '';
+  /** The latest person search: replies to earlier ones are dropped. */
+  private personQuery = '';
+  /** Fields whose "create" entry is being saved, so a second click creates nobody twice. */
+  private readonly creatingPerson = new Set<'composer' | 'arranger'>();
 
   protected readonly genreOptions = computed(() =>
     GENRES.map((g) => ({ label: this.t.t(`sheets.genres.${g}`), value: g })),
@@ -168,29 +176,54 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
   /** Searches the catalogue; without a person of exactly the typed name, offers to create one. */
   onPersonSearch(event: AutoCompleteCompleteEvent): void {
     const query = event.query.trim();
+    this.personQuery = query;
     this.personsApi.find({ name: query || undefined, size: 20 })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
+          // A reply to an older keystroke would bring back results, or a create entry, for a half-typed name
+          if (query !== this.personQuery) return;
           const people: PersonOption[] = res.data ?? [];
-          const exact = people.some((p) => p.name?.trim().toLowerCase() === query.toLowerCase());
+          const exact = people.some((p) => sameName(p.name, query));
           this.personSuggestions.set(query && !exact ? [...people, { name: query, create: true }] : people);
         },
-        error: () => this.personSuggestions.set([]),
+        error: () => {
+          if (query === this.personQuery) this.personSuggestions.set([]);
+        },
       });
+  }
+
+  /** Leaving the field with the exact name of a listed person chooses that person. */
+  onPersonBlur(target: 'composer' | 'arranger'): void {
+    const control = this.form.controls[target];
+    const typed = control.value;
+    if (typeof typed !== 'string' || !typed.trim()) return;
+    const match = this.personSuggestions().find((p) => !p.create && p.id && sameName(p.name, typed));
+    if (match) control.setValue(match);
   }
 
   /** Choosing the "create" entry adds the person to the catalogue and puts them in the field. */
   onPersonSelect(event: AutoCompleteSelectEvent, target: 'composer' | 'arranger'): void {
     const option = event.value as PersonOption;
-    if (!option.create || !option.name) return;
+    if (!option.create || !option.name || this.creatingPerson.has(target)) return;
     const control = this.form.controls[target];
+    this.creatingPerson.add(target);
+    // Not offered again while the person is being created
+    this.personSuggestions.update((list) => list.filter((p) => p !== option));
     this.personsApi.create({ name: option.name })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.creatingPerson.delete(target)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
-        next: (person) => control.setValue(person),
+        // Only if the user hasn't chosen someone else meanwhile
+        next: (person) => {
+          if (control.value === option) control.setValue(person);
+        },
         // The error interceptor shows the toast; the typed name stays to try again
-        error: () => control.setValue(option.name ?? ''),
+        error: () => {
+          if (control.value === option) control.setValue(option.name ?? '');
+        },
       });
   }
 
