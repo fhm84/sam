@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 import { MessageService } from '@openng/optimus-ui/api';
 
@@ -147,10 +147,16 @@ describe('SheetForm', () => {
     expect(sheetsApi.create.mock.calls[0][0].composer).toBeUndefined();
   });
 
+  /** As the autocomplete does: the chosen entry goes into the field, then onSelect fires. */
+  function choose(option: any, target: 'composer' | 'arranger'): void {
+    component.form.controls[target].setValue(option);
+    component.onPersonSelect({ value: option } as any, target);
+  }
+
   it('choosing the create entry creates the person and puts them in the field', () => {
     personsApi.create.mockReturnValue(of(makePerson('m9', 'Johann Brahm')));
 
-    component.onPersonSelect({ value: { name: 'Johann Brahm', create: true } } as any, 'arranger');
+    choose({ name: 'Johann Brahm', create: true }, 'arranger');
 
     expect(personsApi.create).toHaveBeenCalledExactlyOnceWith({ name: 'Johann Brahm' });
     expect((component.form.controls.arranger.value as Person).id).toBe('m9');
@@ -160,10 +166,66 @@ describe('SheetForm', () => {
   it('keeps the typed name when creating the person fails', () => {
     personsApi.create.mockReturnValue(throwError(() => new Error('offline')));
 
-    component.onPersonSelect({ value: { name: 'Johann Brahm', create: true } } as any, 'composer');
+    choose({ name: 'Johann Brahm', create: true }, 'composer');
 
     expect(component.form.controls.composer.value).toBe('Johann Brahm');
     expect(component.form.controls.composer.hasError('personNotChosen')).toBe(true);
+  });
+
+  it('a second click on the create entry while saving creates nobody twice', () => {
+    const reply = new Subject<Person>();
+    personsApi.create.mockReturnValue(reply);
+    const option = { name: 'Johann Brahm', create: true };
+    (component as any).personSuggestions.set([makePerson('m1', 'Brahms'), option]);
+
+    choose(option, 'composer');
+    choose(option, 'composer');
+
+    expect(personsApi.create).toHaveBeenCalledOnce();
+    expect((component as any).personSuggestions().some((p: any) => p.create)).toBe(false);
+    reply.next(makePerson('m9', 'Johann Brahm'));
+    expect((component.form.controls.composer.value as Person).id).toBe('m9');
+  });
+
+  it('a person chosen while the new one is being created stays', () => {
+    const reply = new Subject<Person>();
+    personsApi.create.mockReturnValue(reply);
+
+    choose({ name: 'Johann Brahm', create: true }, 'composer');
+    component.form.controls.composer.setValue(makePerson('m1', 'Brahms'));
+    reply.next(makePerson('m9', 'Johann Brahm'));
+
+    expect((component.form.controls.composer.value as Person).id).toBe('m1');
+  });
+
+  it('a reply to an older search is dropped', () => {
+    const older = new Subject<any>();
+    personsApi.find.mockReturnValueOnce(older).mockReturnValueOnce(paginatedOf([makePerson('m1', 'Johann Brahms')]));
+
+    component.onPersonSearch({ query: 'Johann Brahm' } as any);
+    component.onPersonSearch({ query: 'Johann Brahms' } as any);
+    older.next({ data: [], totalCount: 0 });
+
+    expect((component as any).personSuggestions()).toEqual([makePerson('m1', 'Johann Brahms')]);
+  });
+
+  it('leaving the field with the exact name of a listed person chooses them', () => {
+    (component as any).personSuggestions.set([makePerson('m1', 'Brahms'), { name: 'Brahm', create: true }]);
+    component.form.controls.composer.setValue(' brahms ');
+
+    component.onPersonBlur('composer');
+
+    expect((component.form.controls.composer.value as Person).id).toBe('m1');
+    expect(component.form.controls.composer.valid).toBe(true);
+  });
+
+  it('leaving the field with a name nobody has keeps the text', () => {
+    (component as any).personSuggestions.set([makePerson('m1', 'Brahms'), { name: 'Brahm', create: true }]);
+    component.form.controls.composer.setValue('Brahm');
+
+    component.onPersonBlur('composer');
+
+    expect(component.form.controls.composer.value).toBe('Brahm');
   });
 
   it('choosing an existing person creates nobody', () => {
