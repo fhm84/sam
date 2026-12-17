@@ -41,6 +41,7 @@ Conventions:
 | [Home dashboard](home-dashboard.md) | Home dashboard | [#193](https://github.com/fhm84/sam/issues/193) |
 | [Coverage breakdown enhancements](coverage-breakdown.md) | Coverage breakdown enhancements | [#166](https://github.com/fhm84/sam/issues/166) |
 | [Smoother document and part entry](document-entry.md) | Smoother document and part entry | [#446](https://github.com/fhm84/sam/issues/446) |
+| [Virus scan of uploaded documents](virus-scan.md) | Virus scan of uploaded documents | [#475](https://github.com/fhm84/sam/issues/475) |
 
 ## Later
 
