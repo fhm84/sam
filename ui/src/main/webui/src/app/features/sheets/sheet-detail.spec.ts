@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 
@@ -25,7 +25,7 @@ describe('SheetDetail', () => {
   let component: SheetDetail;
   let sheetsApi: { load: ReturnType<typeof vi.fn>; favorite: ReturnType<typeof vi.fn>; unfavorite: ReturnType<typeof vi.fn> };
   let instrumentationsApi: { list: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
-  let documentsApi: { forSheets: ReturnType<typeof vi.fn>; list: ReturnType<typeof vi.fn>; linkToSheet: ReturnType<typeof vi.fn>; downloadBatchByIds: ReturnType<typeof vi.fn> };
+  let documentsApi: { forSheets: ReturnType<typeof vi.fn>; list: ReturnType<typeof vi.fn>; linkToSheet: ReturnType<typeof vi.fn>; addLinks: ReturnType<typeof vi.fn>; downloadBatchByIds: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     sheetsApi = {
@@ -41,6 +41,7 @@ describe('SheetDetail', () => {
       forSheets: vi.fn().mockReturnValue(''),
       list: vi.fn().mockReturnValue(of({ data: [], totalCount: 0 })),
       linkToSheet: vi.fn().mockReturnValue(of(undefined)),
+      addLinks: vi.fn().mockReturnValue(of([])),
       downloadBatchByIds: vi.fn(),
     };
 
@@ -239,6 +240,29 @@ describe('SheetDetail', () => {
     (component as any).toggleAlsoLink('i2');
     (component as any).toggleAlsoLink('i1');
     expect((component as any).alsoLinkIsSelected('i2')).toBe(true);
+  });
+
+  // ── saveAlsoLink ───────────────────────────────────────
+
+  it('saveAlsoLink adds all targets in one request and never relinks', () => {
+    (component as any).openAlsoLinkDialog(makeDoc('a1', 'PART'), 'i1');
+    (component as any).toggleAlsoLink('i2');
+    (component as any).toggleAlsoLink('i3');
+    (component as any).saveAlsoLink();
+
+    expect(documentsApi.addLinks).toHaveBeenCalledExactlyOnceWith('a1', 's1', new Set(['i2', 'i3']));
+    expect(documentsApi.linkToSheet).not.toHaveBeenCalled();
+    expect((component as any).alsoLinkDialogVisible).toBe(false);
+  });
+
+  it('saveAlsoLink keeps the dialog open when the request fails', () => {
+    documentsApi.addLinks.mockReturnValue(throwError(() => new Error('offline')));
+    (component as any).openAlsoLinkDialog(makeDoc('a1', 'PART'), null);
+    (component as any).toggleAlsoLink('i2');
+    (component as any).saveAlsoLink();
+
+    expect((component as any).alsoLinkDialogVisible).toBe(true);
+    expect((component as any).alsoLinkApplying).toBe(false);
   });
 
   // ── instrDocCount ──────────────────────────────────────

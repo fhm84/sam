@@ -295,6 +295,16 @@
                               (onClick)="openRelinkDialog(doc)"
                             />
                             <p-button
+                              icon="pi pi-share-alt"
+                              [rounded]="true"
+                              [text]="true"
+                              size="small"
+                              styleClass="row-action"
+                              [pTooltip]="t.t('sheets.detail.alsoLinkDocument.tooltip')"
+                              tooltipPosition="top"
+                              (onClick)="openAlsoLinkDialog(doc, null)"
+                            />
+                            <p-button
                               icon="pi pi-trash"
                               [rounded]="true"
                               [text]="true"
@@ -621,6 +631,16 @@
                           (onClick)="openRelinkDialog(doc)"
                         />
                         <p-button
+                          icon="pi pi-share-alt"
+                          [rounded]="true"
+                          [text]="true"
+                          size="small"
+                          styleClass="row-action"
+                          [pTooltip]="t.t('sheets.detail.alsoLinkDocument.tooltip')"
+                          tooltipPosition="top"
+                          (onClick)="openAlsoLinkDialog(doc, null)"
+                        />
+                        <p-button
                           icon="pi pi-trash"
                           [rounded]="true"
                           [text]="true"
@@ -913,19 +933,23 @@
 >
   @if (alsoLinkDialogVisible) {
     <div class="also-link-checklist">
-      <div class="also-link-check-item">
-        <p-checkbox
-          inputId="also-link-sheet"
-          [binary]="true"
-          [ngModel]="alsoLinkIsSelected('sheet')"
-          (ngModelChange)="toggleAlsoLink('sheet')"
-        />
-        <label for="also-link-sheet" class="also-link-check-label">
-          {{ 'sheets.detail.alsoLinkDocument.sheetLevel' | translate }}
-        </label>
-      </div>
+      @if (alsoLinkSourceInstrId) {
+        <div class="also-link-check-item">
+          <p-checkbox
+            inputId="also-link-sheet"
+            [binary]="true"
+            [ngModel]="alsoLinkIsSelected('sheet')"
+            (ngModelChange)="toggleAlsoLink('sheet')"
+          />
+          <label for="also-link-sheet" class="also-link-check-label">
+            {{ 'sheets.detail.alsoLinkDocument.sheetLevel' | translate }}
+          </label>
+        </div>
+      }
       @if (alsoLinkOptions.length > 0) {
-        <p-divider />
+        @if (alsoLinkSourceInstrId) {
+          <p-divider />
+        }
         @for (opt of alsoLinkOptions; track opt.id) {
           <div class="also-link-check-item">
             <p-checkbox
@@ -937,6 +961,8 @@
             <label [for]="'also-link-' + opt.id" class="also-link-check-label">{{ opt.label }}</label>
           </div>
         }
+      } @else if (!alsoLinkSourceInstrId) {
+        <p class="also-link-empty">{{ 'sheets.detail.alsoLinkDocument.empty' | translate }}</p>
       }
     </div>
   }

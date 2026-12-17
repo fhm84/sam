@@ -335,6 +335,12 @@ tr.part-standin > td:first-child {
   flex: 1;
 }
 
+.also-link-empty {
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  color: var(--sam-text-muted);
+}
+
 // ─── Drop zone — :hover and JS .drop-zone-active state ───────────────────────
 
 .drop-zone {

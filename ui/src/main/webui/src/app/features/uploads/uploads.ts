@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { Observable, Subject, debounceTime, forkJoin, of, switchMap, tap } from 'rxjs';
+import { Observable, Subject, debounceTime, of, switchMap, tap } from 'rxjs';
 import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
 import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { Dialog } from '@openng/optimus-ui/dialog';
@@ -405,13 +405,7 @@ export class Uploads implements OnInit, OnDestroy {
 
     this.assigning.set(true);
     this.createNewPart(sheet.id!).pipe(
-      switchMap(() =>
-        forkJoin(
-          [...this.pickerSelectedInstrIds()].map((id) =>
-            this.documentsApi.linkToSheet(doc.id!, sheet.id!, id === 'sheet' ? undefined : id, type),
-          ),
-        ),
-      ),
+      switchMap(() => this.documentsApi.addLinks(doc.id!, sheet.id!, this.pickerSelectedInstrIds(), type)),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: () => {

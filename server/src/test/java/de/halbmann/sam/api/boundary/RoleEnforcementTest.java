@@ -42,6 +42,7 @@ class RoleEnforcementTest {
                 "DELETE " + SHEET + "/instrumentations/" + ID,
                 "GET /api/documents/unlinked",
                 "POST /api/documents/" + ID + "/link",
+                "POST /api/documents/" + ID + "/links",
                 "POST /api/documents/" + ID + "/classify",
                 "POST /api/documents/" + ID + "/apply",
                 "DELETE /api/documents/" + ID,
