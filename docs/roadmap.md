@@ -49,6 +49,8 @@ unprioritised backlog.
    including the gap report from [coverage breakdown enhancements](#coverage-breakdown-enhancements--planned) → [plan](plans/coverage-breakdown.md) · [#166](https://github.com/fhm84/sam/issues/166)
 5. [Smoother document and part entry](#smoother-document-and-part-entry--planned) → [plan](plans/document-entry.md) · [#446](https://github.com/fhm84/sam/issues/446);
    its tasks are small and mostly independent, so they can go in between
+6. [Virus scan of uploaded documents](#virus-scan-of-uploaded-documents--planned) → [plan](plans/virus-scan.md) · [#475](https://github.com/fhm84/sam/issues/475):
+   ClamAV, fail closed, stored files scanned once
 
 **Later**
 
@@ -1003,6 +1005,22 @@ protect against licence leaks by legitimate users; for that see
 **Effort:** Medium
 **Depends on:** [Document store hardening](#document-store-hardening--done) (done)
 → [plan](plans/storage-encryption.md) · [ADR-0011](architecture/decisions/adr-0011-stored-document-encryption.md)
+
+---
+
+### Virus scan of uploaded documents — `planned`
+
+Scan every uploaded document with ClamAV, so SAM doesn't hand an infected file (from a
+publisher's mail, a download) to musicians as a download or through a share link. ClamAV runs as
+its own container; the scan is opt-in, and once on it fails closed: an upload that couldn't be
+scanned is refused, while reading goes on. The stored file is scanned right after the write, so it
+works with S3 and encrypted storage; the files already stored are scanned once, and findings are
+reported to an admin rather than deleted. Closes the "no virus scan" finding of the 2026-11
+security review.
+
+**Stakeholders:** S4 (Administrator), S1 (music librarian), S3 (musicians, who download the files)
+**Effort:** Medium
+→ [plan](plans/virus-scan.md) · [#475](https://github.com/fhm84/sam/issues/475)
 
 ---
 
