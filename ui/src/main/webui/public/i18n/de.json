@@ -132,6 +132,8 @@
       "composerPlaceholder": "Komponist auswählen",
       "arranger": "Arrangeur",
       "arrangerPlaceholder": "Arrangeur auswählen",
+      "createPerson": "Neu anlegen:",
+      "personNotChosen": "Nicht im Katalog: aus der Liste wählen oder neu anlegen.",
       "genre": "Genre",
       "genreTooltip": "Die formale Kategorie des Stücks, z.B. Marsch, Suite oder Ouvertüre.",
       "style": "Stil",

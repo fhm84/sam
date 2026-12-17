@@ -1,11 +1,11 @@
 import { Component, computed, inject, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { InputNumber } from '@openng/optimus-ui/inputnumber';
 import { Textarea } from '@openng/optimus-ui/textarea';
 import { Select } from '@openng/optimus-ui/select';
-import { AutoComplete, AutoCompleteCompleteEvent } from '@openng/optimus-ui/autocomplete';
+import { AutoComplete, AutoCompleteCompleteEvent, AutoCompleteSelectEvent } from '@openng/optimus-ui/autocomplete';
 import { Button } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
@@ -18,6 +18,24 @@ import { BaseForm } from '../../shared/base/base-form';
 import { DIFFICULTY_LEVELS, FETCH_ALL_SIZE, GEMA_REPORTABLE_VALUES, GENRES, RIGHTS_STATUSES, STYLES, TONALITIES } from '../../shared/constants';
 import { PersonForm } from '../persons/person-form';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+/** A result of the person search, or the "create" entry offered when none has the typed name. */
+export type PersonOption = Person & { create?: boolean };
+
+/** A composer or arranger field: a person, text typed but not (yet) chosen, or empty. */
+type PersonValue = PersonOption | string | null;
+
+/** Typed text that is neither chosen from the list nor created is invalid; it stays visible. */
+export function chosenPerson(control: AbstractControl<PersonValue>): ValidationErrors | null {
+  const value = control.value;
+  if (typeof value === 'string') return value.trim() ? { personNotChosen: true } : null;
+  return value && !value.id ? { personNotChosen: true } : null;
+}
+
+/** The person to save, if the field holds one from the catalogue. */
+function personOf(value: PersonValue): Person | null {
+  return value && typeof value === 'object' && value.id ? value : null;
+}
 
 @Component({
   selector: 'app-sheet-form',
@@ -33,11 +51,13 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
   @Input() sheet: SheetMusic | null = null;
 
   /** Server-side search results for the composer and arranger fields. */
-  protected readonly personSuggestions = signal<Person[]>([]);
+  protected readonly personSuggestions = signal<PersonOption[]>([]);
   protected readonly collections = signal<SheetCollection[]>([]);
 
   protected showPersonDialog = false;
   protected personDialogTarget: 'composer' | 'arranger' = 'composer';
+  /** The name typed into the field the "+" belongs to, to start the new person with. */
+  protected personDialogName = '';
 
   protected readonly genreOptions = computed(() =>
     GENRES.map((g) => ({ label: this.t.t(`sheets.genres.${g}`), value: g })),
@@ -66,8 +86,8 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
   readonly form = new FormGroup({
     title: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     subtitle: new FormControl('', { nonNullable: true }),
-    composer: new FormControl<Person | null>(null),
-    arranger: new FormControl<Person | null>(null),
+    composer: new FormControl<PersonValue>(null, { validators: [chosenPerson] }),
+    arranger: new FormControl<PersonValue>(null, { validators: [chosenPerson] }),
     genre: new FormControl<Genre | null>(null),
     style: new FormControl<Style | null>(null),
     yearOfComposition: new FormControl<number | null>(null),
@@ -139,32 +159,50 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
   }
 
   openPersonDialog(target: 'composer' | 'arranger'): void {
+    const typed = this.form.controls[target].value;
     this.personDialogTarget = target;
+    this.personDialogName = typeof typed === 'string' ? typed.trim() : '';
     this.showPersonDialog = true;
   }
 
+  /** Searches the catalogue; without a person of exactly the typed name, offers to create one. */
   onPersonSearch(event: AutoCompleteCompleteEvent): void {
-    this.personsApi.find({ name: event.query.trim() || undefined, size: 20 })
+    const query = event.query.trim();
+    this.personsApi.find({ name: query || undefined, size: 20 })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (res) => this.personSuggestions.set(res.data ?? []),
+        next: (res) => {
+          const people: PersonOption[] = res.data ?? [];
+          const exact = people.some((p) => p.name?.trim().toLowerCase() === query.toLowerCase());
+          this.personSuggestions.set(query && !exact ? [...people, { name: query, create: true }] : people);
+        },
         error: () => this.personSuggestions.set([]),
       });
   }
 
+  /** Choosing the "create" entry adds the person to the catalogue and puts them in the field. */
+  onPersonSelect(event: AutoCompleteSelectEvent, target: 'composer' | 'arranger'): void {
+    const option = event.value as PersonOption;
+    if (!option.create || !option.name) return;
+    const control = this.form.controls[target];
+    this.personsApi.create({ name: option.name })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (person) => control.setValue(person),
+        // The error interceptor shows the toast; the typed name stays to try again
+        error: () => control.setValue(option.name ?? ''),
+      });
+  }
+
   onPersonCreated(person: Person): void {
-    if (this.personDialogTarget === 'composer') {
-      this.form.patchValue({ composer: person });
-    } else {
-      this.form.patchValue({ arranger: person });
-    }
+    this.form.controls[this.personDialogTarget].setValue(person);
     this.showPersonDialog = false;
   }
 
   buildSaveRequest(): Observable<SheetMusic> {
     const raw = this.form.getRawValue();
-    const composer = raw.composer;
-    const arranger = raw.arranger;
+    const composer = personOf(raw.composer);
+    const arranger = personOf(raw.arranger);
 
     const payload: CreateSheetMusic = convertEmptyStringsToNull({
       title: raw.title,

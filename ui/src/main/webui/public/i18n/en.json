@@ -132,6 +132,8 @@
       "composerPlaceholder": "Select composer",
       "arranger": "Arranger",
       "arrangerPlaceholder": "Select arranger",
+      "createPerson": "Create:",
+      "personNotChosen": "Not in the catalogue: choose from the list or create the person.",
       "genre": "Genre",
       "genreTooltip": "The formal/structural category of the piece, e.g. March, Suite, Overture.",
       "style": "Style",

@@ -24,7 +24,7 @@ A band member is a person with a [member profile](members.md) under the same ID.
   toast shows why.
 - **Credits:** the edit dialog lists the sheets that credit the person (composer / arranger),
   each linking to the sheet (`GET /api/persons/{id}/credits`).
-- The sheet form's composer and arranger fields search persons on the server as you type.
+- The sheet form's composer and arranger fields search persons on the server as you type. Without a person of exactly the typed name, the list offers to create one ("Neu anlegen: …"); the "+" next to the field opens the new-person form with the typed name. Typed text that is neither chosen nor created stays in the field, marked as not in the catalogue, and the sheet can't be saved until it is resolved or cleared.
 - **Merge duplicates** ("Merge into …", librarian and admin): the duplicate's credits move to
   the person you keep and the duplicate is deleted
   (`POST /api/persons/{id}/merge-into/{targetId}`). If only the duplicate has a member
