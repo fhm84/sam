@@ -1629,6 +1629,35 @@ could use it as an extra retrieval tool.
 
 ---
 
+### Quick search and command palette — `idea`
+
+One search box for jumping anywhere and doing common things without going through the
+menu and a list first. Opens with Ctrl/Cmd+K or `/` on a computer, and with a search icon
+in the top bar on a phone.
+
+- **Go to:** the menu entries, read from `app-menu.ts`, so the box shows only what the
+  menu shows the user's role
+- **Find:** pieces through the existing full-text search, plus collections and persons
+  by name; a result opens its detail page
+- **Do:** new piece, upload, new collection, dark mode, switch language; each only for the
+  roles that may use it, like the buttons today
+- **Recent:** the last pages opened, kept in the browser
+
+Built as an own component (a dialog with an input and a result list, keyboard handling
+from Angular CDK), not a library. Features register their commands in a shared list in
+`core`, so the box doesn't import features (the layer rule in
+[`ARCHITECTURE.md`](../ui/src/main/webui/ARCHITECTURE.md)). The first version calls the
+existing search endpoints, so the server checks read access as it does today (ADR-0021).
+A combined `/api/search` endpoint for one request per keystroke can come later, with its
+`ReadAccessTest` entry. Ctrl+K also focuses the address bar in some browsers, so the app
+has to catch it first.
+
+**Stakeholders:** S1 (music librarian), S2 (Dirigent), S3a (authenticated musician, via the top-bar icon)
+**Effort:** Medium (go-to, actions and piece search); other record types and recent
+pages add a little each
+
+---
+
 ### Band branding (logo and name) — `in progress`
 
 Show the band's logo and name wherever SAM presents the band to someone: next to the SAM
