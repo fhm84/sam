@@ -156,6 +156,14 @@ class BrandingServiceTest {
     }
 
     @Test
+    void theSchemeOfALegalLinkIsMatchedRegardlessOfCase() {
+        BrandingService service = links("HTTPS://band.example/datenschutz", "Http://band.example/impressum");
+
+        assertEquals(Optional.of("HTTPS://band.example/datenschutz"), service.privacyUrl());
+        assertEquals(Optional.of("Http://band.example/impressum"), service.imprintUrl());
+    }
+
+    @Test
     void legalLinksThatAreNoWebAddressesAreLeftOut() {
         for (String bad : new String[] {
             "javascript:alert(1)",

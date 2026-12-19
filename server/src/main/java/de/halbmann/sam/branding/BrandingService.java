@@ -109,17 +109,21 @@ public class BrandingService {
         if (trimmed.isEmpty()) {
             return Optional.empty();
         }
-        try {
-            URI uri = new URI(trimmed);
-            String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
-            if ((scheme.equals("https") || scheme.equals("http")) && uri.getHost() != null) {
-                return Optional.of(trimmed);
-            }
-        } catch (URISyntaxException e) {
-            // reported below
+        if (isHttpWithHost(trimmed)) {
+            return Optional.of(trimmed);
         }
         log.atWarn().addArgument(property).log("{}: not an http(s) address with a host, left out");
         return Optional.empty();
+    }
+
+    private static boolean isHttpWithHost(final String value) {
+        try {
+            URI uri = new URI(value);
+            String scheme = uri.getScheme();
+            return ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) && uri.getHost() != null;
+        } catch (URISyntaxException e) {
+            return false;
+        }
     }
 
     private static Optional<Logo> read(final String location, final String property) {
