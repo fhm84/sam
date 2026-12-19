@@ -2,16 +2,10 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { Router } from '@angular/router';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Dialog } from '@openng/optimus-ui/dialog';
-import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
-import { ConfirmationService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
-import { InputText } from '@openng/optimus-ui/inputtext';
-import { IconField } from '@openng/optimus-ui/iconfield';
-import { InputIcon } from '@openng/optimus-ui/inputicon';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Paginator } from '@openng/optimus-ui/paginator';
-import { Toolbar } from '@openng/optimus-ui/toolbar';
 import { Tag } from '@openng/optimus-ui/tag';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
@@ -22,28 +16,26 @@ import { BaseCrudList } from '../../shared/base/base-crud-list';
 import { CrudApi } from '../../shared/base/crud-api.interface';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { EnsembleForm } from './ensemble-form';
+import { PageHeader } from '../../shared/components/page-header/page-header';
+import { SearchInput } from '../../shared/components/search-input/search-input';
 
 @Component({
   selector: 'app-ensembles',
   imports: [
+    PageHeader,
+    SearchInput,
     TableModule,
     Dialog,
-    ConfirmDialog,
     RowActions,
     Button,
     Tooltip,
-    InputText,
-    IconField,
-    InputIcon,
     SelectButton,
     Paginator,
     FormsModule,
     TranslatePipe,
     EnsembleForm,
-    Toolbar,
     Tag,
   ],
-  providers: [ConfirmationService],
   templateUrl: './ensembles.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -92,6 +92,11 @@ layout) offers a new login that comes back to the page, instead of a toast per r
 doesn't redirect by itself, so unsaved input can still be copied. Components use the app-wide
 `MessageService` (shown by `<p-toast>` in the layout); don't provide a local one.
 
+**Confirmations** work the same way: inject the app-wide `ConfirmationService` and call
+`confirm()`; the one `<p-confirmdialog>` in the layout shows it. Don't provide a local service
+or add another `<p-confirmdialog>`: every dialog listening to the same service would open.
+Specs provide `ConfirmationService` in their TestBed providers.
+
 **Band branding** (`core/branding.service.ts`): signals `name()`, `logoUrl()` and `active()`,
 read once from `/api/public/branding` (no token, so the share page can use it). Show the band
 next to SAM's own logo, never in its place; when nothing is configured, `active()` is false
@@ -131,6 +136,15 @@ Components, directives, pipes, and utility functions used across multiple featur
 **Rules:**
 - No dependencies on `features/` or `core/api/`
 - Utility functions in `shared/utils/` must be pure (no Angular DI)
+
+**Page building blocks** (`shared/components/`), used instead of copying the markup:
+- `<app-page-header [title] [subtitle]>`: a list page's toolbar with its `h1`; the page's
+  actions (search, filters, "New") go between the tags and appear on the right. Both inputs
+  are already translated.
+- `<app-search-input [placeholder] (search)>`: the search field with its icon. `search`
+  emits the trimmed text once typing pauses (300 ms) and only when it changed, so the page
+  loads straight from it (`BaseCrudList.onSearch`).
+- `<app-row-actions>`: a table row's action buttons, folded into a menu on phones.
 
 ### `model/` — Types
 

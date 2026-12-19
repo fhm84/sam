@@ -1,41 +1,25 @@
 <div class="flex flex-col gap-4">
-  <p-toolbar>
-    <ng-template #start>
-      <div class="flex flex-col gap-0.5">
-        <h1 class="m-0 text-2xl font-semibold text-[var(--sam-text)]">{{ 'members.title' | translate }}</h1>
-        <p class="m-0 text-sm text-[var(--sam-text-muted)]">{{ 'members.subtitle' | translate }}</p>
-      </div>
-    </ng-template>
-    <ng-template #end>
-      <p-select
-        [options]="statusOptions()"
-        [ngModel]="statusFilter"
-        (ngModelChange)="onStatusFilter($event)"
-        optionLabel="label"
-        optionValue="value"
-        [showClear]="true"
-        [placeholder]="t.t('members.allStatuses')"
-        styleClass="min-w-36"
-        appendTo="body"
+  <app-page-header [title]="'members.title' | translate" [subtitle]="'members.subtitle' | translate">
+    <p-select
+      [options]="statusOptions()"
+      [ngModel]="statusFilter"
+      (ngModelChange)="onStatusFilter($event)"
+      optionLabel="label"
+      optionValue="value"
+      [showClear]="true"
+      [placeholder]="t.t('members.allStatuses')"
+      styleClass="min-w-36"
+      appendTo="body"
+    />
+    <app-search-input [placeholder]="t.t('members.search')" (search)="onSearch($event)" />
+    @if (auth.canWrite()) {
+      <p-button
+        [label]="t.t('members.new')"
+        icon="pi pi-plus"
+        (onClick)="openNew()"
       />
-      <p-iconfield>
-        <p-inputicon styleClass="pi pi-search" />
-        <input
-          pInputText
-          type="text"
-          [placeholder]="t.t('members.search')"
-          (input)="onFilter($event)"
-        />
-      </p-iconfield>
-      @if (auth.canWrite()) {
-        <p-button
-          [label]="t.t('members.new')"
-          icon="pi pi-plus"
-          (onClick)="openNew()"
-        />
-      }
-    </ng-template>
-  </p-toolbar>
+    }
+  </app-page-header>
 
   <p-table
     [value]="items()"
@@ -142,5 +126,3 @@
     />
   }
 </p-dialog>
-
-<p-confirmdialog />

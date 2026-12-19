@@ -5,7 +5,6 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Subject, debounceTime } from 'rxjs';
 import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
 import { Dialog } from '@openng/optimus-ui/dialog';
-import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { InputText } from '@openng/optimus-ui/inputtext';
@@ -27,7 +26,6 @@ import { AuthService } from '../../core/auth/auth.service';
     ReactiveFormsModule,
     TableModule,
     Dialog,
-    ConfirmDialog,
     Button,
     InputText,
     IconField,
@@ -37,7 +35,6 @@ import { AuthService } from '../../core/auth/auth.service';
     Tag,
     TranslatePipe,
   ],
-  providers: [ConfirmationService],
   templateUrl: './sheet-collections.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sheet-collections.scss',

@@ -7,8 +7,7 @@ import { Component, computed, EventEmitter, HostBinding, inject, Input, OnChange
 import { TableModule } from '@openng/optimus-ui/table';
 import { PrimeTemplate } from '@openng/optimus-ui/api';
 import { Dialog } from '@openng/optimus-ui/dialog';
-import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
-import { ConfirmationService, MenuItem } from '@openng/optimus-ui/api';
+import { MenuItem } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { Panel } from '@openng/optimus-ui/panel';
 import { Select } from '@openng/optimus-ui/select';
@@ -40,7 +39,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     TableModule,
     PrimeTemplate,
     Dialog,
-    ConfirmDialog,
     RowActions,
     Button,
     Panel,
@@ -63,7 +61,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     SheetCollections,
     ShareDialogComponent,
   ],
-  providers: [ConfirmationService],
   templateUrl: './sheet-detail.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sheet-detail.scss',

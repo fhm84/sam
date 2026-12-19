@@ -4,13 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Drawer } from '@openng/optimus-ui/drawer';
 import { Select } from '@openng/optimus-ui/select';
-import { Toolbar } from '@openng/optimus-ui/toolbar';
 import { EnsemblesApiService } from '../../../core/api';
 import { TranslationService } from '../../../core/translation.service';
 import { Ensemble, SheetMusic, SheetMusicSearchResult } from '../../../model/datamodels';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { SheetDetail } from '../sheet-detail';
 import { ExploreView } from './explore-view';
+import { PageHeader } from '../../../shared/components/page-header/page-header';
 
 /**
  * Discovering pieces without a query, a page of its own next to the sheets list: the shelves
@@ -19,7 +19,7 @@ import { ExploreView } from './explore-view';
  */
 @Component({
   selector: 'app-explore-page',
-  imports: [FormsModule, Toolbar, Select, Drawer, TranslatePipe, ExploreView, SheetDetail],
+  imports: [PageHeader, FormsModule, Select, Drawer, TranslatePipe, ExploreView, SheetDetail],
   templateUrl: './explore-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

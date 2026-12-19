@@ -12,7 +12,6 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
-import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { Button } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
@@ -34,8 +33,7 @@ import { mayEditCollection } from './collection-access';
 
 @Component({
   selector: 'app-collection-detail-page',
-  imports: [TranslatePipe, Button, SplitButton, Dialog, Tag, Tooltip, ConfirmDialog, CollectionForm, CollectionSheets, Toolbar, ShareDialogComponent],
-  providers: [ConfirmationService],
+  imports: [TranslatePipe, Button, SplitButton, Dialog, Tag, Tooltip, CollectionForm, CollectionSheets, Toolbar, ShareDialogComponent],
   templateUrl: './collection-detail-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -1,30 +1,14 @@
 <div class="flex flex-col gap-4">
-  <p-toolbar>
-    <ng-template #start>
-      <div class="flex flex-col gap-0.5">
-        <h1 class="m-0 text-2xl font-semibold text-[var(--sam-text)]">{{ 'persons.title' | translate }}</h1>
-        <p class="m-0 text-sm text-[var(--sam-text-muted)]">{{ 'persons.subtitle' | translate }}</p>
-      </div>
-    </ng-template>
-    <ng-template #end>
-      <p-iconfield>
-        <p-inputicon styleClass="pi pi-search" />
-        <input
-          pInputText
-          type="text"
-          [placeholder]="t.t('persons.search')"
-          (input)="onFilter($event)"
-        />
-      </p-iconfield>
-      @if (auth.canWrite()) {
-        <p-button
-          [label]="t.t('persons.new')"
-          icon="pi pi-plus"
-          (onClick)="openNew()"
-        />
-      }
-    </ng-template>
-  </p-toolbar>
+  <app-page-header [title]="'persons.title' | translate" [subtitle]="'persons.subtitle' | translate">
+    <app-search-input [placeholder]="t.t('persons.search')" (search)="onSearch($event)" />
+    @if (auth.canWrite()) {
+      <p-button
+        [label]="t.t('persons.new')"
+        icon="pi pi-plus"
+        (onClick)="openNew()"
+      />
+    }
+  </app-page-header>
 
   <p-table
     [value]="items()"
@@ -147,13 +131,11 @@
         <p-button
           [label]="t.t('persons.merge.confirm')"
           icon="pi pi-arrow-right-arrow-left"
-          [disabled]="!mergeTarget || merging"
-          [loading]="merging"
+          [disabled]="!mergeTarget || merging()"
+          [loading]="merging()"
           (onClick)="merge()"
         />
       </div>
     </div>
   }
 </p-dialog>
-
-<p-confirmdialog />

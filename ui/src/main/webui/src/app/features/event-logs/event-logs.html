@@ -1,12 +1,5 @@
 <div class="flex flex-col gap-4">
-  <p-toolbar>
-    <ng-template #start>
-      <div class="flex flex-col gap-0.5">
-        <h1 class="m-0 text-2xl font-semibold text-[var(--sam-text)]">{{ 'eventLogs.title' | translate }}</h1>
-        <p class="m-0 text-sm text-[var(--sam-text-muted)]">{{ 'eventLogs.subtitle' | translate }}</p>
-      </div>
-    </ng-template>
-  </p-toolbar>
+  <app-page-header [title]="'eventLogs.title' | translate" [subtitle]="'eventLogs.subtitle' | translate" />
 
   <!-- Filters -->
   <div class="flex flex-wrap gap-3 items-end">

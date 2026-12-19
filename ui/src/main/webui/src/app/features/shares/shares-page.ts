@@ -11,7 +11,6 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
-import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Tag } from '@openng/optimus-ui/tag';
@@ -34,14 +33,12 @@ type ShareScope = 'mine' | 'all';
     Tag,
     Button,
     Tooltip,
-    ConfirmDialog,
     SelectButton,
     FormsModule,
     RowActions,
     TranslatePipe,
     DatePipe,
   ],
-  providers: [ConfirmationService],
   templateUrl: './shares-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

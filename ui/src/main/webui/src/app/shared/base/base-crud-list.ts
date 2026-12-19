@@ -1,6 +1,5 @@
 import { DestroyRef, Directive, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, debounceTime } from 'rxjs';
 import { TableLazyLoadEvent } from '@openng/optimus-ui/table';
 import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
 import { TranslationService } from '../../core/translation.service';
@@ -32,7 +31,6 @@ export abstract class BaseCrudList<T, F extends PaginationRequest> implements On
 
   protected currentPage = 0;
   protected nameFilter = '';
-  protected readonly filterSubject = new Subject<string>();
 
   abstract api: CrudApi<T, F>;
   abstract translationPrefix: string;
@@ -41,13 +39,6 @@ export abstract class BaseCrudList<T, F extends PaginationRequest> implements On
   abstract buildFilter(): F;
 
   ngOnInit(): void {
-    this.filterSubject
-      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => {
-        this.nameFilter = value;
-        this.currentPage = 0;
-        this.loadData();
-      });
     this.init();
   }
 
@@ -59,8 +50,11 @@ export abstract class BaseCrudList<T, F extends PaginationRequest> implements On
     this.loadData();
   }
 
-  protected onFilter(event: Event): void {
-    this.filterSubject.next((event.target as HTMLInputElement).value);
+  /** From `<app-search-input (search)>`, which already waits for typing to pause. */
+  protected onSearch(value: string): void {
+    this.nameFilter = value;
+    this.currentPage = 0;
+    this.loadData();
   }
 
   protected openNew(): void {
