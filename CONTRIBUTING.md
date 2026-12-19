@@ -6,6 +6,8 @@ Thanks for your interest in SAM! Bug reports, ideas and pull requests are welcom
   the [roadmap](docs/roadmap.md); have a look there first.
 - **Security vulnerabilities:** never as a public issue — see [SECURITY.md](SECURITY.md).
 
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Development setup
 
 The [Quick Start](README.md#quick-start) in the README lists the prerequisites and the commands

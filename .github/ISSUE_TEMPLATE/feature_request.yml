@@ -1,0 +1,28 @@
+name: Idea or feature request
+description: Suggest something SAM should do (better)
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please have a look at the [roadmap](https://github.com/fhm84/sam/blob/main/docs/roadmap.md)
+        first: your idea may already be planned.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: The task or problem, from the point of view of the person using SAM (musician, librarian, conductor, admin, operator).
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How SAM could help with it.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or workarounds
+      description: What you do today, or other ways to solve it.

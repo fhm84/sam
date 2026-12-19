@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in SAM doesn't work as it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! A **security vulnerability** never goes into a public issue: please
+        follow [SECURITY.md](https://github.com/fhm84/sam/blob/main/SECURITY.md) instead.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Affected part
+      multiple: true
+      options:
+        - Web app (UI)
+        - Server / REST API
+        - CLI (import/export)
+        - Migration
+        - Docker images / deployment
+        - Documentation
+        - Don't know
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Image tag (e.g. `sha-1a2b3c4`) or commit you are running.
+      placeholder: sha-1a2b3c4
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include error messages, log lines or screenshots if you have them; remove any personal data first.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and device for a UI problem; OIDC provider (Pocket ID or Keycloak) for a login problem.
