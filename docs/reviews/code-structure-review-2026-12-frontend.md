@@ -1,0 +1,165 @@
+# Code Structure Review — 2026-12-19 (Angular frontend)
+
+Structure review of the Angular app (`ui/src/main/webui/src/app`: 119 TypeScript files,
+about 12,000 lines, plus templates) and of [`ARCHITECTURE.md`](../../ui/src/main/webui/ARCHITECTURE.md)
+against the code. The focus is on component structure and reuse: large components,
+copied markup and logic, and the layer rules. Follows the
+[Java review](code-structure-review-2026-12-java.md). Tick ⬜ → ✅ when done. Effort: S (< 1 h),
+M (a few hours), L (a day).
+
+**Verdict:** the layering (`core/api` → `shared` → `features`, lazy routes, `AREA_ROLES`
+as the one place for roles, signals and control flow syntax) holds and needs no rework.
+What's missing is small, reusable components: five pages each do several jobs, and
+the same markup is copied from page to page. Reuse so far goes through base classes
+(`BaseCrudList`, `BaseForm`, `DocumentHandler`). They share the TypeScript but not
+the templates.
+
+## Bugs
+
+- ⬜ **F1 The merge button keeps spinning after a failed merge** (S) — the app runs
+  zoneless and `Persons` is `OnPush`, but `merging` is a plain field. When
+  `mergeInto` fails, `persons.ts:109` sets `merging = false` and nothing redraws the
+  view: the button stays disabled and loading until another signal changes. Found by
+  reading the code, not reproduced. Make it a signal (see F9 for the general case).
+
+## Large components
+
+- ⬜ **F2 `sheet-detail` writes its panels twice** (M) — the compact (sidebar drawer)
+  and the full layout each have their own copy of the Base data, Documents, Notes and
+  Legal panels: `sheet-detail.html:166` and `:503`, about 130 identical lines. The
+  template has 1,239 lines and the class 634. One component per panel
+  (`app-sheet-base-data`, `app-sheet-documents`, `app-sheet-notes`,
+  `app-sheet-legal`) used by both layouts. The parts table is already shared through an
+  `ng-template` (`#partsTable`); make it a component as well.
+- ⬜ **F3 `collection-sheets` holds a collection's whole editing workflow** (L) — 617 + 705
+  lines, 5 dialogs, 15 subscriptions and about 11 sections separated by `// ──` comments
+  (add sheet, add text block, edit, preview, attachment upload, AI setlist assistant,
+  AI text drafting, items table). Each dialog becomes its own component with
+  inputs and outputs. The items table stays in the parent.
+- ⬜ **F4 `uploads`, `sheets` and `classification-dialog` too** (L) — `uploads` 598 + 528
+  lines with 27 signals, `sheets` 556 + 526, `classification-dialog` 544 + 369. Split
+  them along the same lines after F2 and F3 (the upload list vs. the sheet picker, the
+  sheets table vs. its filters, the classification steps).
+
+## Copied markup
+
+- ⬜ **F5 Page header in 12 copies** (S) — the toolbar with `h1` title and subtitle is
+  written out in `collections`, `ensembles`, `ensemble-detail-page`, `event-logs`,
+  `instruments`, `members`, `my-parts-page`, `persons`, `shares-page`, `explore-page`,
+  `sheets` and `uploads`. Seven of them add the same search field and six a "New"
+  button. An
+  `<app-page-header [title] [subtitle]>` with a slot for the actions, and an
+  `<app-search-input (search)>` that debounces itself (`BaseCrudList` does it today).
+- ⬜ **F6 One confirm dialog per page** (S) — `<p-confirmdialog />` in 16 templates and
+  `providers: [ConfirmationService]` in 17 components. Provide `ConfirmationService`
+  once in `app.config.ts` and put one `<p-confirmdialog />` in the layout, as for
+  `MessageService` and `<p-toast>`. Check the dialogs nested in a drawer (sheet detail
+  in the sheets list) still open in front.
+- ⬜ **F7 `DocumentHandler` is sheet code in `shared`** (S–M) — used only by
+  `sheet-detail`, `sheet-form-page` and `instrumentation-documents`, and it uses
+  `sheets.detail.*` translation keys. Move it to `features/sheets`. Better still, turn
+  it into an `<app-document-list [basePath]>` component that also owns the
+  drop zone and list markup the three templates repeat.
+
+## Copied logic
+
+- ⬜ **F8 Person and instrument lookups in every form** (M):
+  - The person autocomplete is written five times: `sheet-form`, `member-form`,
+    `ensemble-memberships`, `classification-dialog`, and the merge dialog in `persons`.
+    Only `ensemble-memberships` guards against an older, slower answer replacing the
+    newer one. The others can show stale suggestions while typing.
+  - "Load all instruments and add `instrumentLabel`" is done in six places
+    (`member-form`, `ensemble-memberships`, `instrumentation-form`, `voice-option-form`,
+    `voice-options`, `classification-dialog`), refetched every time a form opens.
+
+  Add `<app-person-picker>` and `<app-instrument-select>` as `ControlValueAccessor`s
+  in `shared/components`, with `switchMap` for the search. The instrument options can
+  come from a small cached store in `core/` (`core/api` stays without caching). The
+  sheet search (`collection-sheets`, `sheets`, `uploads`, `classification-dialog`) is a
+  candidate for the same treatment.
+
+## Change detection
+
+- ⬜ **F9 OnPush in only part of the app, plain fields everywhere** (M) — no `zone.js`, so
+  only signals, template events and `markForCheck` trigger a redraw. 24 components
+  (mostly forms, the sheet detail and the layout) still use the default strategy and
+  get redrawn on every tick. 71 plain fields change at runtime. A plain field set in
+  an HTTP callback updates an `OnPush` view only by luck (F1). `BaseForm.saving` is such a
+  field: today it works only because the forms aren't `OnPush`. Move state that
+  changes in callbacks to signals (`saving`, `dialogVisible`, `editingItem` in the base
+  classes first), then make `OnPush` the rule and add the ESLint rule
+  `@angular-eslint/prefer-on-push-component-change-detection`.
+
+## Layer rules
+
+- ⬜ **F10 The rules in `ARCHITECTURE.md` are broken in three places** (S):
+  - `sheets/sheet-form.ts:19` imports `PersonForm` from `features/persons` ("never import
+    from another feature"). Move `PersonForm` to `shared/components`, or ask the person
+    picker (F8) to offer "create new".
+  - `shared/base/document-handler.ts` and `shared/share-dialog/share-dialog.ts` inject
+    `core/api` services ("no dependencies on `core/api`"). F7 fixes the first. For the
+    second, either pass the calls in, or relax the rule to "shared components may use
+    `core/api`, never `features/`". The rule is stricter than needed.
+
+  Then enforce whatever stays, e.g. with `eslint-plugin-boundaries` or
+  `no-restricted-imports` patterns, like `ArchitectureTest` does for the server.
+
+## Smaller items
+
+- ⬜ **F11 Placeholders filled in by hand** (S) — `TranslationService.t(key)` takes no
+  parameters, so 30 calls do `.replace('{name}', …)`. Some use `.replace`, which only
+  replaces the first match, others `.replaceAll`. Add `t(key, params)` (and
+  `| translate: params`).
+- ⬜ **F12 Two input/output styles** (S) — 29 `@Input()` / `@Output()` decorators next to 20
+  `input()` / `output()` / `model()` signals. Migrate with the Angular schematic
+  (`ng generate @angular/core:signal-input-migration`, `…:output-migration`), which
+  also helps F9.
+
+## Not recommended
+
+- **A generic "CRUD page" component wrapping `p-table`.** The column and body templates
+  differ per page. A wrapper ends up forwarding all of `p-table`'s templates and inputs.
+  F5, F6 and F8 give most of the gain with small pieces. `BaseCrudList` can stay for the
+  list state, or become a function returning signals (`createCrudList(api, …)`) once F9
+  is done. Not urgent.
+
+## Order
+
+1. F1, F6 (small, F1 is a bug).
+2. F5, F8: the shared pieces the splits below will use.
+3. F2, then F3, then F4.
+4. F9 alongside the splits: each new component starts `OnPush` with signal inputs (F12).
+5. F7, F10, F11 whenever the files are touched anyway.
+
+## Outlook: customisable dashboards
+
+Small, self-contained components are also what a configurable home page needs. The
+planned [home dashboard](../plans/home-dashboard.md) (#193) and the
+[archive dashboard](../roadmap.md#archive-dashboard--idea) idea are lists of cards (KPI
+row, activity feed, next concert, most-missing voices, one voice away). The
+[Explore view](../features/search-discovery.md#explore-view) already shows its shelves as
+separate blocks. If each card is a component that loads its own data, the dashboard
+only arranges them, and letting users choose and arrange cards becomes a small step.
+
+What that needs beyond the component split:
+
+- **Self-contained widgets.** Each card gets at most a few inputs (an ensemble ID),
+  loads its own data, and shows its own loading, empty and error states. It doesn't
+  read state from the page around it.
+- **A widget registry.** One list per widget: ID, title key, which roles see it
+  (`AREA_ROLES` / `MyAccessService`, as the menu does), default size, and a
+  lazily loaded component (`loadComponent`, rendered with `NgComponentOutlet`).
+- **A default layout per role.** A musician sees "my parts" and the next concert, a
+  librarian the inbox counts. That is the whole first version: fixed layouts, no
+  editing.
+- **Per-user layouts, later.** Show, hide and reorder cards (drag and drop with the CDK).
+  The other UI preferences (theme, layout, language) live in `localStorage`. A
+  dashboard layout should roam between phone and laptop, so it belongs on the server
+  (a small `user_preference` table or a JSON column keyed by user ID), with the default
+  layout as the fallback when a widget has been removed or the role changed.
+- **Authorisation stays on the server.** Hiding a widget is cosmetic, like the menu. Every
+  widget endpoint checks the caller as any other read does (ADR-0021).
+
+Suggestion: build #193 from self-contained widget components with a fixed layout per
+role, so the registry exists from the start. Decide on user-editable layouts once the
+band has used the fixed version for a while. That needs a roadmap entry of its own.
