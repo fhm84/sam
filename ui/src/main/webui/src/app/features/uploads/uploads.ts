@@ -16,13 +16,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Observable, Subject, debounceTime, of, switchMap, tap } from 'rxjs';
 import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
-import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { ProgressBar } from '@openng/optimus-ui/progressbar';
 import { FileUpload, FileSelectEvent } from '@openng/optimus-ui/fileupload';
-import { Toolbar } from '@openng/optimus-ui/toolbar';
 import { Select } from '@openng/optimus-ui/select';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { IconField } from '@openng/optimus-ui/iconfield';
@@ -50,6 +48,7 @@ import { DocumentPreviewService } from '../../core/document-preview.service';
 import { formatSize, instrumentLabel } from '../../shared/utils/format.utils';
 import { ATTACHMENT_TYPES, CLEFS, FETCH_ALL_SIZE, NOTATION_TYPES } from '../../shared/constants';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
+import { PageHeader } from '../../shared/components/page-header/page-header';
 
 interface ActiveUpload {
   filename: string;
@@ -62,15 +61,14 @@ type PickerContext = 'upload' | 'assign';
 @Component({
   selector: 'app-uploads',
   imports: [
+    PageHeader,
     FormsModule,
     NgTemplateOutlet,
     TableModule,
-    ConfirmDialog,
     Dialog,
     Button,
     ProgressBar,
     FileUpload,
-    Toolbar,
     Select,
     FloatLabel,
     IconField,
@@ -83,7 +81,6 @@ type PickerContext = 'upload' | 'assign';
     TranslatePipe,
     ClassificationDialog,
   ],
-  providers: [ConfirmationService],
   templateUrl: './uploads.html',
   styleUrl: './uploads.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

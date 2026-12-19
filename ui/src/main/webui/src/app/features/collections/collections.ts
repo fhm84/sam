@@ -3,17 +3,11 @@ import { formatLocalDate } from '../../shared/utils/date.utils';
 import { Router } from '@angular/router';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Dialog } from '@openng/optimus-ui/dialog';
-import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
-import { ConfirmationService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
-import { InputText } from '@openng/optimus-ui/inputtext';
-import { IconField } from '@openng/optimus-ui/iconfield';
-import { InputIcon } from '@openng/optimus-ui/inputicon';
 import { Select } from '@openng/optimus-ui/select';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Paginator } from '@openng/optimus-ui/paginator';
-import { Toolbar } from '@openng/optimus-ui/toolbar';
 import { Tag } from '@openng/optimus-ui/tag';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
@@ -27,30 +21,28 @@ import { CollectionForm } from './collection-form';
 import { AuthService } from '../../core/auth/auth.service';
 import { MyAccessService } from '../../core/auth/my-access.service';
 import { mayEditCollection } from './collection-access';
+import { PageHeader } from '../../shared/components/page-header/page-header';
+import { SearchInput } from '../../shared/components/search-input/search-input';
 
 
 @Component({
   selector: 'app-collections',
   imports: [
+    PageHeader,
+    SearchInput,
     TableModule,
     Dialog,
-    ConfirmDialog,
     RowActions,
     Button,
     Tooltip,
-    InputText,
-    IconField,
-    InputIcon,
     Select,
     SelectButton,
     Paginator,
     FormsModule,
     TranslatePipe,
     CollectionForm,
-    Toolbar,
     Tag,
   ],
-  providers: [ConfirmationService],
   templateUrl: './collections.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

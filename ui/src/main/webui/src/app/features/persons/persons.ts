@@ -5,14 +5,8 @@ import { AutoComplete, AutoCompleteCompleteEvent } from '@openng/optimus-ui/auto
 import { MenuItem } from '@openng/optimus-ui/api';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Dialog } from '@openng/optimus-ui/dialog';
-import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
-import { ConfirmationService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
-import { InputText } from '@openng/optimus-ui/inputtext';
-import { IconField } from '@openng/optimus-ui/iconfield';
-import { InputIcon } from '@openng/optimus-ui/inputicon';
-import { Toolbar } from '@openng/optimus-ui/toolbar';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { PersonsApiService } from '../../core/api';
 import { AuthService } from '../../core/auth/auth.service';
@@ -21,26 +15,24 @@ import { BaseCrudList } from '../../shared/base/base-crud-list';
 import { CrudApi } from '../../shared/base/crud-api.interface';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { PersonForm } from './person-form';
+import { PageHeader } from '../../shared/components/page-header/page-header';
+import { SearchInput } from '../../shared/components/search-input/search-input';
 
 @Component({
   selector: 'app-persons',
   imports: [
+    PageHeader,
+    SearchInput,
     TableModule,
     Dialog,
-    ConfirmDialog,
     RowActions,
     Button,
     Tooltip,
-    InputText,
-    IconField,
-    InputIcon,
     TranslatePipe,
     PersonForm,
-    Toolbar,
     FormsModule,
     AutoComplete,
   ],
-  providers: [ConfirmationService],
   templateUrl: './persons.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -62,7 +54,7 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
   protected readonly mergeSource = signal<Person | null>(null);
   protected mergeTarget: Person | null = null;
   protected readonly mergeSuggestions = signal<Person[]>([]);
-  protected merging = false;
+  protected readonly merging = signal(false);
 
   protected override rowMenuItems(item: Person): MenuItem[] {
     return [
@@ -92,12 +84,12 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
     const source = this.mergeSource();
     const target = this.mergeTarget;
     if (!source || !target) return;
-    this.merging = true;
+    this.merging.set(true);
     this.personsApi.mergeInto(source.id!, target.id!)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.merging = false;
+          this.merging.set(false);
           this.mergeSource.set(null);
           this.messageService.add({
             severity: 'success',
@@ -106,7 +98,7 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
           this.loadData();
         },
         error: () => {
-          this.merging = false;
+          this.merging.set(false);
         },
       });
   }

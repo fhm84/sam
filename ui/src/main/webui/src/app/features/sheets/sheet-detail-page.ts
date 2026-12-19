@@ -2,7 +2,7 @@ import { saveDownload } from '../../shared/utils/download.utils';
 import { Component, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
+import { MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { SplitButton } from '@openng/optimus-ui/splitbutton';
 import { Toolbar } from '@openng/optimus-ui/toolbar';
@@ -15,7 +15,6 @@ import { MyAccessService } from '../../core/auth/my-access.service';
 @Component({
   selector: 'app-sheet-detail-page',
   imports: [SheetDetail, Button, SplitButton, Toolbar],
-  providers: [ConfirmationService],
   template: `
     <div class="sheet-detail-page">
       <p-toolbar styleClass="mb-2">

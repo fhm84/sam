@@ -10,7 +10,6 @@ import {
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Dialog } from '@openng/optimus-ui/dialog';
-import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { Tag } from '@openng/optimus-ui/tag';
@@ -35,7 +34,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     ReactiveFormsModule,
     TableModule,
     Dialog,
-    ConfirmDialog,
     RowActions,
     Button,
     Tag,
@@ -52,7 +50,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     TranslatePipe,
     VoiceOptions,
   ],
-  providers: [ConfirmationService],
   templateUrl: './ensemble-voices.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ensemble-voices.scss',

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 
-import { MessageService } from '@openng/optimus-ui/api';
+import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 
 import { SharesPage } from './shares-page';
 import { SharesApiService } from '../../core/api/shares-api.service';
@@ -47,6 +47,7 @@ describe('SharesPage', () => {
         provideNoopAnimations(),
         provideAuthStub(roles),
         MessageService,
+        ConfirmationService,
         { provide: SharesApiService, useValue: sharesApi },
       ],
     }).compileComponents();

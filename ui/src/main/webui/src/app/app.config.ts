@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { provideOptimus } from '@openng/optimus-ui/config';
-import { MessageService } from '@openng/optimus-ui/api';
+import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import Aura from '@openng/optimus-ui-themes/aura';
 import { ColorSchemeService } from './core/color-scheme.service';
 import { AbstractSecurityStorage, DefaultSessionStorageService, authInterceptor, provideAuth, StsConfigLoader, withAppInitializerAuthCheck } from 'angular-auth-oidc-client';
@@ -26,6 +26,7 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([withoutTokenForPublicApi(authInterceptor()), localeInterceptor, errorInterceptor]),
     ),
     MessageService,
+    ConfirmationService,
     provideOptimus({
       theme: {
         preset: Aura,

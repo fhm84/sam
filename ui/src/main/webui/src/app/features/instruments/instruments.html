@@ -1,28 +1,12 @@
 <div class="flex flex-col gap-4">
-  <p-toolbar>
-    <ng-template #start>
-      <div class="flex flex-col gap-0.5">
-        <h1 class="m-0 text-2xl font-semibold text-[var(--sam-text)]">{{ 'instruments.title' | translate }}</h1>
-        <p class="m-0 text-sm text-[var(--sam-text-muted)]">{{ 'instruments.subtitle' | translate }}</p>
-      </div>
-    </ng-template>
-    <ng-template #end>
-      <p-iconfield>
-        <p-inputicon styleClass="pi pi-search" />
-        <input
-          pInputText
-          type="text"
-          [placeholder]="t.t('instruments.search')"
-          (input)="onFilter($event)"
-        />
-      </p-iconfield>
-      <p-button
-        [label]="t.t('instruments.new')"
-        icon="pi pi-plus"
-        (onClick)="openNew()"
-      />
-    </ng-template>
-  </p-toolbar>
+  <app-page-header [title]="'instruments.title' | translate" [subtitle]="'instruments.subtitle' | translate">
+    <app-search-input [placeholder]="t.t('instruments.search')" (search)="onSearch($event)" />
+    <p-button
+      [label]="t.t('instruments.new')"
+      icon="pi pi-plus"
+      (onClick)="openNew()"
+    />
+  </app-page-header>
 
   <div class="bg-[var(--sam-surface)] px-5 py-4 rounded border border-[var(--sam-border)]">
     <div class="flex items-end gap-4 flex-wrap">
@@ -125,5 +109,3 @@
     />
   }
 </p-dialog>
-
-<p-confirmdialog />

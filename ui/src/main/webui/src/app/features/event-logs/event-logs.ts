@@ -10,12 +10,12 @@ import { FormsModule } from '@angular/forms';
 import { MultiSelect } from '@openng/optimus-ui/multiselect';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Button } from '@openng/optimus-ui/button';
-import { Toolbar } from '@openng/optimus-ui/toolbar';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { EventLogTable } from '../../shared/components/event-log-table/event-log-table';
 import { EventLogsApiService } from '../../core/api';
 import { EventLogEntry, EventLogFilterRequest, EventType } from '../../model/datamodels';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { PageHeader } from '../../shared/components/page-header/page-header';
 
 const ALL_EVENT_TYPES: EventType[] = [
   'DOCUMENT_DOWNLOAD',
@@ -35,7 +35,7 @@ const ALL_EVENT_TYPES: EventType[] = [
 
 @Component({
   selector: 'app-event-logs',
-  imports: [EventLogTable, MultiSelect, InputText, Button, Toolbar, FormsModule, TranslatePipe],
+  imports: [PageHeader, EventLogTable, MultiSelect, InputText, Button, FormsModule, TranslatePipe],
   templateUrl: './event-logs.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

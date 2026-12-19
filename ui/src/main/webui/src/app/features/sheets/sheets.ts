@@ -3,18 +3,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, catchError, debounceTime, distinctUntilChanged, map, of, skip, switchMap } from 'rxjs';
 import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
-import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
-import { InputText } from '@openng/optimus-ui/inputtext';
-import { IconField } from '@openng/optimus-ui/iconfield';
-import { InputIcon } from '@openng/optimus-ui/inputicon';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Select } from '@openng/optimus-ui/select';
 import { Badge } from '@openng/optimus-ui/badge';
 import { Paginator } from '@openng/optimus-ui/paginator';
 import { Drawer } from '@openng/optimus-ui/drawer';
-import { Toolbar } from '@openng/optimus-ui/toolbar';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { FormsModule } from '@angular/forms';
@@ -39,17 +34,17 @@ import { SheetCollections } from './sheet-collections';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { AuthService } from '../../core/auth/auth.service';
 import { PartCountFilter, PartCountRow, partCountParams } from './part-count-filter';
+import { PageHeader } from '../../shared/components/page-header/page-header';
+import { SearchInput } from '../../shared/components/search-input/search-input';
 
 @Component({
   selector: 'app-sheets',
   imports: [
+    PageHeader,
+    SearchInput,
     TableModule,
-    ConfirmDialog,
     RowActions,
     Button,
-    InputText,
-    IconField,
-    InputIcon,
     SelectButton,
     Select,
     Badge,
@@ -60,12 +55,10 @@ import { PartCountFilter, PartCountRow, partCountParams } from './part-count-fil
     SheetCollections,
     Drawer,
     Dialog,
-    Toolbar,
     Tag,
     Tooltip,
     PartCountFilter,
   ],
-  providers: [ConfirmationService],
   templateUrl: './sheets.html',
   styleUrl: './sheets.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -148,7 +141,6 @@ export class Sheets implements OnInit {
 
   protected currentPage = 0;
   private searchFilter = '';
-  private readonly filterSubject = new Subject<string>();
   private readonly partCountsEdited = new Subject<void>();
   private readonly loadRequests = new Subject<void>();
   /**
@@ -158,19 +150,6 @@ export class Sheets implements OnInit {
   private requestedPartCounts: string | null = '';
 
   ngOnInit(): void {
-    this.filterSubject
-      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => {
-        this.searchFilter = value;
-        this.searchText.set(value);
-        this.hasTextSearch.set(!!value);
-        if (value) {
-          this.selectedLetter.set(null);
-        }
-        this.currentPage = 0;
-        this.loadData();
-      });
-
     this.partCountsEdited
       .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
@@ -252,8 +231,16 @@ export class Sheets implements OnInit {
     this.loadData();
   }
 
-  protected onFilter(event: Event): void {
-    this.filterSubject.next((event.target as HTMLInputElement).value);
+  /** From `<app-search-input (search)>`, which already waits for typing to pause. */
+  protected onSearch(value: string): void {
+    this.searchFilter = value;
+    this.searchText.set(value);
+    this.hasTextSearch.set(!!value);
+    if (value) {
+      this.selectedLetter.set(null);
+    }
+    this.currentPage = 0;
+    this.loadData();
   }
 
   protected toggleDebugMode(): void {

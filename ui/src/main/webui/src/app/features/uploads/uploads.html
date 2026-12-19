@@ -1,12 +1,5 @@
 <div class="flex flex-col gap-4">
-  <p-toolbar>
-    <ng-template #start>
-      <div class="flex flex-col gap-0.5">
-        <h1 class="m-0 text-2xl font-semibold text-[var(--sam-text)]">{{ 'uploads.title' | translate }}</h1>
-        <p class="m-0 text-[0.85rem] text-[var(--sam-text-muted)]">{{ 'uploads.subtitle' | translate }}</p>
-      </div>
-    </ng-template>
-  </p-toolbar>
+  <app-page-header [title]="'uploads.title' | translate" [subtitle]="'uploads.subtitle' | translate" />
 
   <!-- ── Upload card ──────────────────────────────────────────────── -->
   <div class="flex flex-col gap-3 p-4 bg-[var(--p-surface-card)] border border-[var(--p-surface-border)] rounded-[var(--p-border-radius)]">
@@ -515,7 +508,6 @@
   </ng-template>
 </p-dialog>
 
-<p-confirmdialog />
 
 <!-- ── Classification dialog ────────────────────────────────────── -->
 @if (classifyDoc()) {
