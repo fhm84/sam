@@ -19,6 +19,7 @@ import { debounceTime, distinctUntilChanged, filter, forkJoin, map, Observable, 
 import { BaseForm } from '../../shared/base/base-form';
 import { AuthService } from '../../core/auth/auth.service';
 import { instrumentLabel } from '../../shared/utils/format.utils';
+import { PersonPicker } from '../../shared/components/person-picker/person-picker';
 
 /** An autocomplete suggestion: the instrument with its label incl. transposition. */
 type LabelledInstrument = Instrument & { label: string };
@@ -27,7 +28,7 @@ const STATUSES: MembershipStatus[] = ['ACTIVE', 'PAUSED', 'FORMER'];
 
 @Component({
   selector: 'app-member-form',
-  imports: [ReactiveFormsModule, FormsModule, FloatLabel, InputText, Select, AutoComplete, Textarea, Button, Tooltip, Checkbox, TranslatePipe],
+  imports: [ReactiveFormsModule, FormsModule, FloatLabel, InputText, Select, AutoComplete, Textarea, Button, Tooltip, Checkbox, TranslatePipe, PersonPicker],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './member-form.html',
 })
@@ -68,7 +69,6 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
   // suggestions are filtered here, as in the other instrument pickers
 
   // On create: an existing person (e.g. a credited arranger) who gets the profile, instead of a new one
-  readonly personSuggestions = signal<Person[]>([]);
   existingPerson: Person | null = null;
 
   /**
@@ -92,13 +92,8 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
   }
 
   private findDuplicate(name: string): Observable<Person | null> {
-    return forkJoin([this.personsApi.find({ name, size: 10 }), this.api.find({ name, size: 50 })]).pipe(
-      map(([persons, members]) => {
-        const memberIds = new Set((members.data ?? []).map((m) => m.id));
-        return (persons.data ?? []).find(
-          (p) => p.name.toLowerCase() === name.toLowerCase() && !memberIds.has(p.id),
-        ) ?? null;
-      }),
+    return this.personsWithoutProfile(name).pipe(
+      map((persons) => persons.find((p) => p.name.toLowerCase() === name.toLowerCase()) ?? null),
     );
   }
 
@@ -225,28 +220,19 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
       });
   }
 
-  onPersonSearch(event: AutoCompleteCompleteEvent): void {
-    const query = event.query.trim();
-    if (!query) {
-      this.personSuggestions.set([]);
-      return;
-    }
-    forkJoin([this.personsApi.find({ name: query, size: 10 }), this.api.find({ name: query, size: 50 })])
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(([persons, members]) => {
+  /** Persons of the typed name who have no member profile yet. */
+  protected readonly personsWithoutProfile = (query: string): Observable<Person[]> =>
+    forkJoin([this.personsApi.find({ name: query, size: 10 }), this.api.find({ name: query, size: 50 })]).pipe(
+      map(([persons, members]) => {
         const memberIds = new Set((members.data ?? []).map((m) => m.id));
-        this.personSuggestions.set((persons.data ?? []).filter((p) => !memberIds.has(p.id)));
-      });
-  }
+        return (persons.data ?? []).filter((p) => !memberIds.has(p.id));
+      }),
+    );
 
   onPersonSelect(person: Person): void {
     this.duplicateCandidate.set(null);
     this.existingPerson = person;
     this.form.controls.name.setValue(person.name);
-  }
-
-  onPersonClear(): void {
-    this.existingPerson = null;
   }
 
   onInstrumentSearch(event: AutoCompleteCompleteEvent): void {

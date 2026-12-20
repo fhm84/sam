@@ -5,21 +5,15 @@
     <div class="flex flex-col gap-1.5">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
-          <p-autocomplete
+          <app-person-picker
             inputId="member-existing-person"
             [(ngModel)]="existingPerson"
             [ngModelOptions]="{ standalone: true }"
-            [suggestions]="personSuggestions()"
-            optionLabel="name"
+            [searchFn]="personsWithoutProfile"
             [forceSelection]="true"
             [showClear]="true"
             [minLength]="2"
-            styleClass="w-full"
-            inputStyleClass="w-full"
-            appendTo="body"
-            (completeMethod)="onPersonSearch($event)"
-            (onSelect)="onPersonSelect($event.value)"
-            (onClear)="onPersonClear()"
+            (selected)="onPersonSelect($event)"
           />
           <label for="member-existing-person">{{ 'members.form.existingPerson' | translate }}</label>
         </p-floatlabel>

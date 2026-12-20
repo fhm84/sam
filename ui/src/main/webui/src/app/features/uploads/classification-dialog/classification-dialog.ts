@@ -25,10 +25,10 @@ import { AutoComplete, AutoCompleteCompleteEvent, AutoCompleteSelectEvent } from
 import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { MessageService } from '@openng/optimus-ui/api';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
+import { PersonPicker } from '../../../shared/components/person-picker/person-picker';
 import { TranslationService } from '../../../core/translation.service';
 import { DocumentsApiService } from '../../../core/api/documents-api.service';
 import { SheetsApiService } from '../../../core/api/sheets-api.service';
-import { PersonsApiService } from '../../../core/api/persons-api.service';
 import { InstrumentationsApiService } from '../../../core/api/instrumentations-api.service';
 import { InstrumentOptionsService } from '../../../core/instrument-options.service';
 import { DocumentPreviewService } from '../../../core/document-preview.service';
@@ -71,6 +71,7 @@ type InstrMode = 'none' | 'existing' | 'new';
     Divider,
     SelectButton,
     AutoComplete,
+    PersonPicker,
     Checkbox,
     TranslatePipe,
   ],
@@ -82,7 +83,6 @@ export class ClassificationDialog implements OnDestroy {
   protected readonly t = inject(TranslationService);
   private readonly documentsApi = inject(DocumentsApiService);
   private readonly sheetsApi = inject(SheetsApiService);
-  private readonly personsApi = inject(PersonsApiService);
   private readonly instrumentationsApi = inject(InstrumentationsApiService);
   private readonly instrumentCatalogue = inject(InstrumentOptionsService);
   private readonly previewService = inject(DocumentPreviewService);
@@ -124,10 +124,8 @@ export class ClassificationDialog implements OnDestroy {
   protected readonly sheetSuggestions = signal<SheetMusicSearchResult[]>([]);
 
   protected composerModel: Person | null = null;
-  protected readonly composerSuggestions = signal<Person[]>([]);
 
   protected arrangerModel: Person | null = null;
-  protected readonly arrangerSuggestions = signal<Person[]>([]);
 
   // ── Sheet fields ───────────────────────────────────────────────────
   protected sheetTitle = '';
@@ -227,9 +225,7 @@ export class ClassificationDialog implements OnDestroy {
     this.sheetSearchModel = null;
     this.sheetSuggestions.set([]);
     this.composerModel = null;
-    this.composerSuggestions.set([]);
     this.arrangerModel = null;
-    this.arrangerSuggestions.set([]);
     this.additionalInstrs.set([]);
     this.additionalInstrIds.set(new Set());
     this.loadPreview();
@@ -506,21 +502,6 @@ export class ClassificationDialog implements OnDestroy {
       },
       error: () => this.additionalInstrsLoading.set(false),
     });
-  }
-
-  protected onPersonSearch(event: AutoCompleteCompleteEvent, role: 'composer' | 'arranger'): void {
-    this.personsApi.find({ name: event.query || undefined, size: 10 })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (res) => {
-          if (role === 'composer') this.composerSuggestions.set(res.data ?? []);
-          else this.arrangerSuggestions.set(res.data ?? []);
-        },
-        error: () => {
-          if (role === 'composer') this.composerSuggestions.set([]);
-          else this.arrangerSuggestions.set([]);
-        },
-      });
   }
 
   protected close(): void {

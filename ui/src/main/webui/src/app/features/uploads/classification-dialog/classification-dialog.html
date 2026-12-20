@@ -159,13 +159,9 @@
             </div>
 
             @if (composerMode === 'existing') {
-              <p-autocomplete
+              <app-person-picker
                 [(ngModel)]="composerModel"
-                [suggestions]="composerSuggestions()"
-                (completeMethod)="onPersonSearch($event, 'composer')"
-                optionLabel="name"
                 [minLength]="1"
-                styleClass="w-full"
                 [placeholder]="t.t('classification.person.searchPlaceholder')"
               />
             }
@@ -191,13 +187,9 @@
             </div>
 
             @if (arrangerMode === 'existing') {
-              <p-autocomplete
+              <app-person-picker
                 [(ngModel)]="arrangerModel"
-                [suggestions]="arrangerSuggestions()"
-                (completeMethod)="onPersonSearch($event, 'arranger')"
-                optionLabel="name"
                 [minLength]="1"
-                styleClass="w-full"
                 [placeholder]="t.t('classification.person.searchPlaceholder')"
               />
             }
