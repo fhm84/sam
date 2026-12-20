@@ -1,5 +1,13 @@
 import { SheetMusic } from '../../../model/datamodels';
-import { attachmentTooltip, coverageIcon, formatScore, pct, scoreSeverity, totalAttachments } from './sheet-list-format';
+import {
+  attachmentTooltip,
+  coverageIcon,
+  coverageTooltip,
+  formatScore,
+  pct,
+  scoreSeverity,
+  totalAttachments,
+} from './sheet-list-format';
 
 describe('sheet list format', () => {
   // ── formatScore ────────────────────────────────────────
@@ -92,6 +100,19 @@ describe('sheet list format', () => {
     );
     expect(attachmentTooltip(partsOnly, t)).toBe('sheets.columns.attachmentsTooltip.instrLevel 1');
     expect(attachmentTooltip({} as SheetMusic, t)).toBe('');
+  });
+
+  // ── coverageTooltip ────────────────────────────────────
+
+  it('coverageTooltip shows voice labels as text, never as markup', () => {
+    const html = coverageTooltip({
+      details: [{ voiceLabel: '<img src=x onerror=alert(1)> & "Horn"', score: 0.5, missingRequired: false }],
+    });
+    const box = document.createElement('div');
+    box.innerHTML = html;
+    expect(box.querySelector('img')).toBeNull();
+    expect(box.textContent).toContain('<img src=x onerror=alert(1)> & "Horn"');
+    expect(box.textContent).toContain('50%');
   });
 
   // ── coverageIcon ───────────────────────────────────────
