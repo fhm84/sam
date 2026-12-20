@@ -222,12 +222,16 @@ export class SheetTargetDialog {
   protected confirm(): void {
     const sheet = this.selectedSheet();
     if (!sheet || !this.canConfirm() || this.confirming()) return;
+    // What was confirmed, taken now: clicks while the requests run must not change it
     const type = this.type();
+    const instr = this.selectedInstr();
+    const targetIds = new Set(this.selectedInstrIds());
+    const instrs = [...this.instrs()];
     const opening = this.opening;
     this.confirming.set(true);
 
     if (this.mode() === 'upload') {
-      this.createNewPart(sheet.id!).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      this.createNewPart(sheet, opening).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (created) => {
           this.confirming.set(false);
           if (created) {
@@ -239,7 +243,7 @@ export class SheetTargetDialog {
             });
           }
           if (opening !== this.opening) return;
-          this.targetChosen.emit({ sheet, instr: created ?? this.selectedInstr(), type });
+          this.targetChosen.emit({ sheet, instr: created ?? instr, type });
           this.visible.set(false);
         },
         // The error interceptor shows the toast
@@ -253,19 +257,25 @@ export class SheetTargetDialog {
       this.confirming.set(false);
       return;
     }
-    this.createNewPart(sheet.id!)
+    this.createNewPart(sheet, opening)
       .pipe(
-        switchMap(() => this.documentsApi.addLinks(doc.id!, sheet.id!, this.selectedInstrIds(), type ?? undefined)),
+        switchMap((created) => {
+          if (created) {
+            targetIds.add(created.id!);
+            instrs.push(created);
+          }
+          return this.documentsApi.addLinks(doc.id!, sheet.id!, targetIds, type ?? undefined);
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: () => {
-          const selectedIds = [...this.selectedInstrIds()];
+          const selectedIds = [...targetIds];
           this.confirming.set(false);
-          const detail =
-            selectedIds.length === 1
-              ? this.assignDetail(sheet, this.resolveInstr(selectedIds[0]))
-              : `${sheet.title} · ${selectedIds.length} ${this.t.t('uploads.picker.targets')}`;
+          const only = selectedIds.length === 1 ? selectedIds[0] : null;
+          const detail = only
+            ? this.assignDetail(sheet, instrs.find((i) => i.id === only) ?? null)
+            : `${sheet.title} · ${selectedIds.length} ${this.t.t('uploads.picker.targets')}`;
           this.messageService.add({ severity: 'success', summary: this.t.t('uploads.messages.assigned'), detail, life: 6000 });
           this.assigned.emit();
           if (opening === this.opening) this.visible.set(false);
@@ -283,24 +293,21 @@ export class SheetTargetDialog {
   }
 
   /**
-   * Creates the part entered in the form, if any, and selects it like an existing one. The form
-   * closes with it, so a retry after a failed link doesn't create the part again.
+   * Creates the part entered in the form, if any. While the dialog still shows that sheet, the
+   * new part is selected like an existing one and the form closes, so a retry after a failed
+   * link doesn't create the part again.
    */
-  private createNewPart(sheetId: string): Observable<Instrumentation | null> {
+  private createNewPart(sheet: SheetMusicSearchResult, opening: number): Observable<Instrumentation | null> {
     const part = this.newPart();
     if (!part) return of(null);
-    return this.instrumentationsApi.create(sheetId, { ...part, partLabel: part.partLabel?.trim() || undefined }).pipe(
+    return this.instrumentationsApi.create(sheet.id!, { ...part, partLabel: part.partLabel?.trim() || undefined }).pipe(
       tap((created) => {
+        if (opening !== this.opening || this.selectedSheet() !== sheet) return;
         this.instrs.update((list) => [...list, created]);
         this.selectedInstrIds.update((ids) => new Set(ids).add(created.id!));
         this.newPart.set(null);
       }),
     );
-  }
-
-  private resolveInstr(id: string): Instrumentation | null {
-    if (id === 'sheet') return null;
-    return this.instrs().find((i) => i.id === id) ?? null;
   }
 
   private assignDetail(sheet: SheetMusicSearchResult, instr: Instrumentation | null): string {

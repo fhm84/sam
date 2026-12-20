@@ -7,10 +7,10 @@
   [contentStyle]="{ padding: '0', display: 'flex', overflow: 'hidden', flex: '1' }"
   [breakpoints]="{ '900px': '98vw' }"
   [draggable]="false"
-  [closable]="phase() !== 'loading' || previewSettled()"
+  [closable]="phase() !== 'loading' || !!previewView()?.ready()"
 >
 
-  <app-document-split-view [doc]="doc()" (settled)="previewSettled.set(true)">
+  <app-document-split-view [doc]="doc()">
 
       <!-- Loading (AI analysis) -->
       @if (phase() === 'loading') {

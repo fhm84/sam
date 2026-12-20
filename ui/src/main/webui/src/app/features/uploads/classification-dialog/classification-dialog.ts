@@ -8,6 +8,7 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { of, switchMap, map } from 'rxjs';
@@ -92,8 +93,8 @@ export class ClassificationDialog {
   readonly visibleChange = output<boolean>();
   readonly applied = output<ClassificationAppliedEvent>();
 
-  /** The preview is shown or known to be missing: the dialog may close while the analysis runs. */
-  protected readonly previewSettled = signal(false);
+  /** The dialog may close while the analysis runs once the preview is shown or known to be missing. */
+  protected readonly previewView = viewChild(DocumentSplitView);
 
   // ── Classification phase ───────────────────────────────────────────
   protected readonly phase = signal<'loading' | 'review' | 'error'>('loading');

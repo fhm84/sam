@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 
@@ -21,11 +21,12 @@ export class DocumentSplitView {
   private readonly previewService = inject(DocumentPreviewService);
 
   readonly doc = input.required<DocumentDownload>();
-  /** The preview is shown, or there is none to wait for. */
-  readonly settled = output<void>();
 
   protected readonly url = signal<SafeResourceUrl | null>(null);
-  protected readonly loading = signal(false);
+  /** Loading from the start: the first preview is requested as soon as the view exists. */
+  protected readonly loading = signal(true);
+  /** The preview is shown, or known to be unavailable: nothing is left to wait for. */
+  readonly ready = computed(() => !this.loading());
   protected readonly isPdf = computed(() => this.doc().mimeType === 'application/pdf');
   private blobUrl: string | null = null;
   private request: Subscription | null = null;
@@ -43,13 +44,9 @@ export class DocumentSplitView {
         this.blobUrl = rawUrl;
         this.url.set(safeUrl);
         this.loading.set(false);
-        this.settled.emit();
       },
       // Not fatal: the form works without the preview
-      error: () => {
-        this.loading.set(false);
-        this.settled.emit();
-      },
+      error: () => this.loading.set(false),
     });
   }
 
