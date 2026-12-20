@@ -1,0 +1,307 @@
+<p-dialog
+  data-testid="dialog-sheet-target"
+  [(visible)]="visible"
+  [header]="mode() === 'assign'
+    ? t.t('uploads.assign.title')
+    : t.t('uploads.target.pickerTitle')"
+  [modal]="true"
+  [style]="mode() === 'assign'
+    ? { width: 'min(1300px, 92vw)', height: '85vh' }
+    : { width: '56rem' }"
+  [contentStyle]="mode() === 'assign'
+    ? { padding: '0', display: 'flex', overflow: 'hidden', flex: '1' }
+    : {}"
+  [breakpoints]="{ '768px': '98vw' }"
+  [draggable]="false"
+>
+  @if (visible()) {
+
+    <!-- Assign mode: split layout with preview on the left -->
+    @if (mode() === 'assign') {
+      @if (doc(); as d) {
+        <app-document-split-view [doc]="d">
+          <ng-container *ngTemplateOutlet="pickerContent" />
+        </app-document-split-view>
+      }
+    }
+
+    <!-- Upload-target mode: plain dialog, no preview -->
+    @if (mode() === 'upload') {
+      <ng-container *ngTemplateOutlet="pickerContent" />
+    }
+
+  }
+
+  <!-- Shared picker content template -->
+  <ng-template #pickerContent>
+    <div class="flex flex-col gap-4">
+
+      <!-- Selection summary + instrumentation -->
+      @if (selectedSheet(); as sheet) {
+        <div class="flex items-center flex-wrap gap-4 p-3 bg-[var(--sam-active-bg)] rounded-[var(--p-border-radius)] border-l-[3px] border-[var(--p-primary-color)]">
+          <div class="flex items-center gap-2 flex-1 min-w-48">
+            <i class="pi pi-check-circle text-[var(--p-primary-color)]"></i>
+            <span class="font-semibold">{{ sheet.title }}</span>
+            @if (sheet.composer?.name) {
+              <span class="text-[var(--sam-text-muted)] text-[0.875rem]">— {{ sheet.composer!.name }}</span>
+            }
+          </div>
+
+          <!-- Assign context: multi-checkbox list -->
+          @if (mode() === 'assign') {
+            @if (instrsLoading()) {
+              <span class="text-[var(--sam-text-muted)]">
+                <i class="pi pi-spin pi-spinner"></i>
+              </span>
+            } @else {
+              <div class="flex flex-col gap-0.5 p-2 bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[var(--p-border-radius)] max-h-56 overflow-y-auto">
+                <div class="picker-instr-check-item">
+                  <p-checkbox
+                    inputId="instr-all"
+                    [binary]="true"
+                    [ngModel]="allSelected()"
+                    (ngModelChange)="toggleAll()"
+                  />
+                  <label for="instr-all" class="text-[0.8125rem] font-semibold text-[var(--sam-text-muted)] uppercase tracking-[0.04em] cursor-pointer">{{ 'uploads.picker.selectAll' | translate }}</label>
+                </div>
+                <div class="h-px bg-[var(--sam-border)] my-1"></div>
+                <div class="picker-instr-check-item">
+                  <p-checkbox
+                    inputId="instr-sheet"
+                    [binary]="true"
+                    [ngModel]="instrIsSelected('sheet')"
+                    (ngModelChange)="toggleInstr('sheet')"
+                  />
+                  <label for="instr-sheet" class="picker-instr-check-label">
+                    <i class="pi pi-file-music"></i>
+                    <span>{{ 'uploads.picker.sheetLevel' | translate }}</span>
+                  </label>
+                </div>
+                @for (instr of instrs(); track instr.id) {
+                  <div class="picker-instr-check-item">
+                    <p-checkbox
+                      [inputId]="'instr-' + instr.id"
+                      [binary]="true"
+                      [ngModel]="instrIsSelected(instr.id!)"
+                      (ngModelChange)="toggleInstr(instr.id!)"
+                    />
+                    <label [for]="'instr-' + instr.id" class="picker-instr-check-label">
+                      {{ instrLabel(instr) }}
+                    </label>
+                  </div>
+                }
+              </div>
+            }
+          }
+
+          <!-- Upload context: single dropdown -->
+          @if (mode() === 'upload') {
+            @if (instrsLoading()) {
+              <span class="text-[var(--sam-text-muted)]">
+                <i class="pi pi-spin pi-spinner"></i>
+              </span>
+            } @else if (instrOptions().length > 0 && !newPart()) {
+              <p-floatlabel variant="on" class="flex-1 min-w-56">
+                <p-select
+                  inputId="picker-instr"
+                  [ngModel]="selectedInstr()"
+                  (ngModelChange)="selectedInstr.set($event)"
+                  [options]="instrOptions()"
+                  optionLabel="label"
+                  optionValue="value"
+                  [showClear]="true"
+                  styleClass="w-full"
+                  appendTo="body"
+                />
+                <label for="picker-instr">
+                  {{ 'uploads.picker.instrumentation' | translate }}
+                </label>
+              </p-floatlabel>
+            }
+          }
+
+          <p-floatlabel variant="on" class="flex-1 min-w-56">
+            <p-select
+              inputId="picker-type"
+              [ngModel]="type()"
+              (ngModelChange)="type.set($event)"
+              [options]="typeOptions()"
+              optionLabel="label"
+              optionValue="value"
+              [showClear]="true"
+              styleClass="w-full"
+              appendTo="body"
+            />
+            <label for="picker-type">{{ 'uploads.picker.type' | translate }}</label>
+          </p-floatlabel>
+
+          <!-- A part the sheet doesn't have yet -->
+          @if (!instrsLoading()) {
+            @if (newPart(); as part) {
+              <div class="w-full flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-[0.8125rem] font-semibold text-[var(--sam-text-muted)] uppercase tracking-[0.04em]">{{ 'sheets.instrumentations.new' | translate }}</span>
+                  <p-button
+                    icon="pi pi-times"
+                    severity="secondary"
+                    size="small"
+                    [rounded]="true"
+                    [text]="true"
+                    [disabled]="confirming()"
+                    [ariaLabel]="t.t('sheets.instrumentations.cancel')"
+                    (onClick)="newPart.set(null)"
+                  />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <p-floatlabel variant="on">
+                    <app-instrument-select
+                      inputId="new-part-instrument"
+                      [ngModel]="part.instrumentId"
+                      (ngModelChange)="updateNewPart({ instrumentId: $event ?? '' })"
+                    />
+                    <label for="new-part-instrument">{{ 'sheets.instrumentations.form.instrument' | translate }} *</label>
+                  </p-floatlabel>
+                  <p-floatlabel variant="on">
+                    <input
+                      pInputText
+                      id="new-part-label"
+                      class="w-full"
+                      [ngModel]="part.partLabel"
+                      (ngModelChange)="updateNewPart({ partLabel: $event })"
+                    />
+                    <label for="new-part-label">{{ 'sheets.instrumentations.form.partLabel' | translate }}</label>
+                  </p-floatlabel>
+                  <p-floatlabel variant="on">
+                    <p-select
+                      inputId="new-part-clef"
+                      [ngModel]="part.clef"
+                      (ngModelChange)="updateNewPart({ clef: $event ?? undefined })"
+                      [options]="clefOptions()"
+                      optionLabel="label"
+                      optionValue="value"
+                      [showClear]="true"
+                      styleClass="w-full"
+                      appendTo="body"
+                    />
+                    <label for="new-part-clef">{{ 'sheets.instrumentations.form.clef' | translate }}</label>
+                  </p-floatlabel>
+                  <p-floatlabel variant="on">
+                    <p-select
+                      inputId="new-part-notation"
+                      [ngModel]="part.notationType"
+                      (ngModelChange)="updateNewPart({ notationType: $event ?? undefined })"
+                      [options]="notationOptions()"
+                      optionLabel="label"
+                      optionValue="value"
+                      [showClear]="true"
+                      styleClass="w-full"
+                      appendTo="body"
+                    />
+                    <label for="new-part-notation">{{ 'sheets.instrumentations.form.notationType' | translate }}</label>
+                  </p-floatlabel>
+                </div>
+              </div>
+            } @else {
+              <p-button
+                [label]="t.t('sheets.instrumentations.new')"
+                icon="pi pi-plus"
+                size="small"
+                [text]="true"
+                (onClick)="openNewPart()"
+              />
+            }
+          }
+        </div>
+      }
+
+      <!-- Search -->
+      <p-iconfield class="w-full">
+        <p-inputicon styleClass="pi pi-search" />
+        <input
+          pInputText
+          type="text"
+          class="w-full"
+          [placeholder]="t.t('uploads.picker.searchPlaceholder')"
+          data-testid="input-search-target-sheet"
+          [value]="query()"
+          (input)="onSearchInput($event)"
+        />
+      </p-iconfield>
+
+      <!-- Results table -->
+      <p-table
+        [value]="results()"
+        [lazy]="true"
+        [paginator]="true"
+        [first]="page() * rows()"
+        [rows]="rows()"
+        [totalRecords]="total()"
+        [loading]="searching()"
+        [rowsPerPageOptions]="[10, 25]"
+        [rowHover]="true"
+        styleClass="picker-results-table"
+        (onLazyLoad)="onLazyLoad($event)"
+      >
+        <ng-template #header>
+          <tr>
+            <th>{{ 'sheets.columns.title' | translate }}</th>
+            <th class="w-56">{{ 'sheets.columns.composer' | translate }}</th>
+            <th class="w-40">{{ 'sheets.columns.genre' | translate }}</th>
+          </tr>
+        </ng-template>
+
+        <ng-template #body let-sheet>
+          <tr
+            class="picker-row"
+            [attr.data-testid]="'target-sheet-row-' + sheet.id"
+            [class.picker-row--selected]="isSelected(sheet)"
+            (click)="selectSheet(sheet)"
+          >
+            <td>
+              <span class="block">{{ sheet.title }}</span>
+              @if (sheet.subtitle) {
+                <span class="block text-[0.8125rem] text-[var(--sam-text-muted)]">{{ sheet.subtitle }}</span>
+              }
+            </td>
+            <td>{{ sheet.composer?.name ?? '—' }}</td>
+            <td>
+              @if (sheet.genre) {
+                {{ 'sheets.genres.' + sheet.genre | translate }}
+              } @else {
+                —
+              }
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="3" class="!p-8 text-center text-[var(--sam-text-muted)]">
+              {{ 'uploads.picker.noResults' | translate }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+
+    </div>
+  </ng-template>
+
+  <ng-template #footer>
+    <p-button
+      [label]="t.t('uploads.picker.cancel')"
+      severity="secondary"
+      [text]="true"
+      (onClick)="visible.set(false)"
+    />
+    <p-button
+      [label]="mode() === 'assign'
+        ? t.t('uploads.assign.confirm')
+        : t.t('uploads.target.confirm')"
+      [icon]="mode() === 'assign' ? 'pi pi-link' : 'pi pi-check'"
+      data-testid="btn-confirm-sheet-target"
+      [disabled]="!canConfirm() || confirming()"
+      [loading]="confirming()"
+      (onClick)="confirm()"
+    />
+  </ng-template>
+</p-dialog>

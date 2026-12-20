@@ -1,0 +1,43 @@
+// ── Results table — ::ng-deep required for dynamically added Optimus UI row class ─
+
+:host ::ng-deep .picker-results-table {
+  .picker-row {
+    cursor: pointer;
+
+    &--selected td {
+      background: var(--p-highlight-bg);
+      color: var(--p-highlight-color);
+      font-weight: 500;
+    }
+  }
+}
+
+// ── Instrumentation checklist — :hover cannot use Tailwind group (dynamic content) ─
+
+.picker-instr-check-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: calc(var(--p-border-radius) - 2px);
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover {
+    background: var(--sam-hover);
+  }
+}
+
+.picker-instr-check-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  flex: 1;
+
+  i {
+    font-size: 0.875rem;
+    color: var(--sam-text-muted);
+  }
+}

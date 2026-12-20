@@ -1,0 +1,27 @@
+<div class="split-layout">
+  <div class="preview-panel" data-testid="document-preview">
+    @if (loading()) {
+      <div class="preview-placeholder">
+        <i class="pi pi-spin pi-spinner"></i>
+        <span>{{ 'classification.loadingPreview' | translate }}</span>
+      </div>
+    } @else if (url(); as src) {
+      @if (isPdf()) {
+        <iframe class="preview-iframe" [src]="src" type="application/pdf" [title]="doc().filename ?? ''"></iframe>
+      } @else {
+        <div class="preview-image-wrap">
+          <img class="preview-image" [src]="src" [alt]="doc().filename ?? ''" />
+        </div>
+      }
+    } @else {
+      <div class="preview-placeholder">
+        <i class="pi pi-eye-slash"></i>
+        <span>{{ 'classification.previewUnavailable' | translate }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="form-panel">
+    <ng-content />
+  </div>
+</div>

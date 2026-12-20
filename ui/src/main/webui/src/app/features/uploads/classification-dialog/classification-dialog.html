@@ -7,41 +7,10 @@
   [contentStyle]="{ padding: '0', display: 'flex', overflow: 'hidden', flex: '1' }"
   [breakpoints]="{ '900px': '98vw' }"
   [draggable]="false"
-  [closable]="phase() !== 'loading' || !!(previewUrl())"
+  [closable]="phase() !== 'loading' || previewSettled()"
 >
 
-  <!-- ── Split layout ───────────────────────────────────────────── -->
-  <div class="classify-layout">
-
-    <!-- Left: document preview -->
-    <div class="preview-panel">
-      @if (previewLoading()) {
-        <div class="preview-placeholder">
-          <i class="pi pi-spin pi-spinner"></i>
-          <span>{{ 'classification.loadingPreview' | translate }}</span>
-        </div>
-      } @else if (previewUrl()) {
-        @if (isPdf()) {
-          <iframe
-            class="preview-iframe"
-            [src]="previewUrl()!"
-            type="application/pdf"
-          ></iframe>
-        } @else {
-          <div class="preview-image-wrap">
-            <img class="preview-image" [src]="previewUrl()!" [alt]="doc().filename" />
-          </div>
-        }
-      } @else {
-        <div class="preview-placeholder preview-placeholder--unavailable">
-          <i class="pi pi-eye-slash"></i>
-          <span>{{ 'classification.previewUnavailable' | translate }}</span>
-        </div>
-      }
-    </div>
-
-    <!-- Right: form / status -->
-    <div class="form-panel">
+  <app-document-split-view [doc]="doc()" (settled)="previewSettled.set(true)">
 
       <!-- Loading (AI analysis) -->
       @if (phase() === 'loading') {
@@ -330,8 +299,7 @@
 
         </div>
       }
-    </div>
-  </div>
+  </app-document-split-view>
 
   <ng-template #footer>
     @if (phase() === 'error') {
