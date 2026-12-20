@@ -16,11 +16,14 @@ the templates.
 
 ## Bugs
 
-- ⬜ **F1 The merge button keeps spinning after a failed merge** (S) — the app runs
+- ✅ **F1 The merge button keeps spinning after a failed merge** (S) — the app runs
   zoneless and `Persons` is `OnPush`, but `merging` is a plain field. When
   `mergeInto` fails, `persons.ts:109` sets `merging = false` and nothing redraws the
   view: the button stays disabled and loading until another signal changes. Found by
   reading the code, not reproduced. Make it a signal (see F9 for the general case).
+  Done: reproduced by a spec that fails on the old code, `merging` is a signal. Its
+  review found a race as well: a merge that finished after Cancel closed the next
+  person's merge dialog. Each merge now only finishes the dialog it started in.
 
 ## Large components
 
@@ -43,18 +46,24 @@ the templates.
 
 ## Copied markup
 
-- ⬜ **F5 Page header in 12 copies** (S) — the toolbar with `h1` title and subtitle is
+- ✅ **F5 Page header in 12 copies** (S) — the toolbar with `h1` title and subtitle is
   written out in `collections`, `ensembles`, `ensemble-detail-page`, `event-logs`,
   `instruments`, `members`, `my-parts-page`, `persons`, `shares-page`, `explore-page`,
   `sheets` and `uploads`. Seven of them add the same search field and six a "New"
   button. An
   `<app-page-header [title] [subtitle]>` with a slot for the actions, and an
   `<app-search-input (search)>` that debounces itself (`BaseCrudList` does it today).
-- ⬜ **F6 One confirm dialog per page** (S) — `<p-confirmdialog />` in 16 templates and
+  Done in nine pages (`my-parts-page` and `shares-page` have no toolbar, and
+  `ensemble-detail-page` has a back button instead of a title). The output is
+  `queryChange`: `search` is also a native DOM event.
+- ✅ **F6 One confirm dialog per page** (S) — `<p-confirmdialog />` in 16 templates and
   `providers: [ConfirmationService]` in 17 components. Provide `ConfirmationService`
   once in `app.config.ts` and put one `<p-confirmdialog />` in the layout, as for
   `MessageService` and `<p-toast>`. Check the dialogs nested in a drawer (sheet detail
   in the sheets list) still open in front.
+  Done. Since the dialog now outlives the page that asked, the layout closes a pending
+  confirmation on navigation; otherwise its "Yes" ran in the destroyed page and did
+  nothing.
 - ⬜ **F7 `DocumentHandler` is sheet code in `shared`** (S–M) — used only by
   `sheet-detail`, `sheet-form-page` and `instrumentation-documents`, and it uses
   `sheets.detail.*` translation keys. Move it to `features/sheets`. Better still, turn
