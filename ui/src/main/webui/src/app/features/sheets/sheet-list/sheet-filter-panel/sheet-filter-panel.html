@@ -1,0 +1,29 @@
+<div class="bg-[var(--sam-surface)] px-5 py-4 rounded-[var(--p-border-radius)] border border-[var(--sam-border)]" data-testid="filter-panel">
+  <div class="flex items-end gap-4 flex-wrap">
+    <div class="flex flex-col gap-[0.375rem]">
+      <label class="text-[0.85rem] font-medium text-[var(--sam-text-secondary)]">{{ 'sheets.filters.genre' | translate }}</label>
+      <p-select
+        data-testid="select-filter-genre"
+        [options]="genreOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="genre()"
+        (ngModelChange)="genreChange.emit($event)"
+        [placeholder]="t.t('sheets.filters.genrePlaceholder')"
+        [showClear]="true"
+        [style]="{ minWidth: '200px' }"
+      />
+    </div>
+    @if (activeFilterCount() > 0) {
+      <a class="text-[var(--p-primary-color)] cursor-pointer text-[0.85rem] pb-2 hover:underline" (click)="clear.emit()">
+        {{ 'sheets.filters.clear' | translate }}
+      </a>
+    }
+  </div>
+
+  <app-part-count-filter
+    [instruments]="instruments()"
+    [rows]="partCountRows()"
+    (rowsChange)="partCountRowsChange.emit($event)"
+  />
+</div>

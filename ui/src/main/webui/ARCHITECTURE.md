@@ -199,6 +199,9 @@ features/sheets/
 │   ├── sheet-documents.ts
 │   ├── sheet-documents.html
 │   └── sheet-documents.scss
+├── sheet-list/                # The list page's pieces: table and cards share a base
+│   ├── sheet-list-view.ts     #   directive (inputs and outputs once), sheet-table/, sheet-cards/
+│   └── …                      #   letter-filter/, sheet-filter-panel/
 └── services/                  # Feature-specific state/logic (optional)
     └── sheets-state.service.ts
 ```

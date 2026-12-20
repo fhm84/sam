@@ -56,7 +56,11 @@ the templates.
   Done so far (`uploads`): `sheet-target-dialog` picks a sheet and its parts for the upload
   target or to link a document; `document-split-view` is the document preview beside a form,
   used by it and by `classification-dialog` (one copy instead of two). The page is 239 + 185
-  lines. Next: `sheets`, then the classification steps.
+  lines. `sheets`: the list is `sheet-table` or `sheet-cards` (one base, `SheetListView`:
+  a page of sheets in, the user's choices out), plus `letter-filter` and
+  `sheet-filter-panel`, all under `features/sheets/sheet-list/`. The page keeps the filter
+  state, loading and the drawer and dialog; it is 418 + 198 lines. The table no longer loads
+  the first page a second time. Next: the classification steps.
 
 ## Copied markup
 

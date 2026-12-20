@@ -10,7 +10,6 @@ import { PartCountRow } from './part-count-filter';
 import { EnsemblesApiService, InstrumentsApiService, SheetsApiService } from '../../core/api';
 import { TranslationService } from '../../core/translation.service';
 import { LayoutPreferenceService } from '../../core/layout-preference.service';
-import { SheetMusic } from '../../model/datamodels';
 import { provideAuthStub } from '../../core/auth/auth.testing';
 
 function paginatedOf<T>(data: T[], totalCount = data.length) {
@@ -70,49 +69,6 @@ describe('Sheets', () => {
     fixture.detectChanges();
   });
 
-  // ── formatScore ────────────────────────────────────────
-
-  it('formatScore rounds rank to nearest percent', () => {
-    expect((component as any).formatScore(0.456)).toBe('46%');
-  });
-
-  it('formatScore caps at 100%', () => {
-    expect((component as any).formatScore(1.5)).toBe('100%');
-  });
-
-  it('formatScore returns 0% for zero rank', () => {
-    expect((component as any).formatScore(0)).toBe('0%');
-  });
-
-  // ── scoreSeverity ──────────────────────────────────────
-
-  it('scoreSeverity returns good for rank >= 0.4', () => {
-    expect((component as any).scoreSeverity(0.4)).toBe('good');
-    expect((component as any).scoreSeverity(0.99)).toBe('good');
-  });
-
-  it('scoreSeverity returns fair for rank between 0.15 and 0.4', () => {
-    expect((component as any).scoreSeverity(0.15)).toBe('fair');
-    expect((component as any).scoreSeverity(0.39)).toBe('fair');
-  });
-
-  it('scoreSeverity returns low for rank below 0.15', () => {
-    expect((component as any).scoreSeverity(0)).toBe('low');
-    expect((component as any).scoreSeverity(0.14)).toBe('low');
-  });
-
-  // ── pct ───────────────────────────────────────────────
-
-  it('pct formats decimal as percentage string', () => {
-    expect((component as any).pct(0.75)).toBe('75%');
-    expect((component as any).pct(1)).toBe('100%');
-    expect((component as any).pct(0)).toBe('0%');
-  });
-
-  it('pct handles undefined as 0%', () => {
-    expect((component as any).pct(undefined)).toBe('0%');
-  });
-
   // ── formatComputedAt ───────────────────────────────────
 
   it('formatComputedAt returns empty string for null/undefined', () => {
@@ -138,42 +94,6 @@ describe('Sheets', () => {
   it('formatComputedAt returns days ago for >= 1 day', () => {
     const twoDaysAgo = new Date(Date.now() - 2 * 86_400_000).toISOString();
     expect((component as any).formatComputedAt(twoDaysAgo)).toBe('2d ago');
-  });
-
-  // ── totalAttachments ───────────────────────────────────
-
-  it('totalAttachments returns 0 for a sheet with no attachments', () => {
-    const sheet = { attachments: [], instrumentations: [] } as unknown as SheetMusic;
-    expect((component as any).totalAttachments(sheet)).toBe(0);
-  });
-
-  it('totalAttachments counts sheet-level attachments', () => {
-    const sheet = {
-      attachments: [{}, {}],
-      instrumentations: [],
-    } as unknown as SheetMusic;
-    expect((component as any).totalAttachments(sheet)).toBe(2);
-  });
-
-  it('totalAttachments sums instrumentation-level attachments', () => {
-    const sheet = {
-      attachments: [],
-      instrumentations: [{ attachments: [{}] }, { attachments: [{}, {}] }],
-    } as unknown as SheetMusic;
-    expect((component as any).totalAttachments(sheet)).toBe(3);
-  });
-
-  it('totalAttachments combines both levels', () => {
-    const sheet = {
-      attachments: [{}],
-      instrumentations: [{ attachments: [{}, {}] }],
-    } as unknown as SheetMusic;
-    expect((component as any).totalAttachments(sheet)).toBe(3);
-  });
-
-  it('totalAttachments handles undefined attachments gracefully', () => {
-    const sheet = { instrumentations: [{ attachments: undefined }] } as unknown as SheetMusic;
-    expect((component as any).totalAttachments(sheet)).toBe(0);
   });
 
   // ── activeFilterCount ──────────────────────────────────
@@ -203,27 +123,27 @@ describe('Sheets', () => {
   it('onPageChange correctly computes currentPage from first/rows', () => {
     sheetsApi.find.mockClear();
     (component as any).onPageChange({ first: 40, rows: 20 });
-    expect((component as any).currentPage).toBe(2);
+    expect((component as any).currentPage()).toBe(2);
     expect(sheetsApi.find).toHaveBeenCalledOnce();
   });
 
   it('onPageChange resets to page 0 when first is 0', () => {
-    (component as any).currentPage = 3;
+    (component as any).currentPage.set(3);
     (component as any).onPageChange({ first: 0, rows: 20 });
-    expect((component as any).currentPage).toBe(0);
+    expect((component as any).currentPage()).toBe(0);
   });
 
   it('onPageChange updates rows when provided', () => {
     (component as any).onPageChange({ first: 0, rows: 50 });
-    expect((component as any).rows).toBe(50);
+    expect((component as any).rows()).toBe(50);
   });
 
   // ── filter resets page ─────────────────────────────────
 
   it('onGenreChange resets currentPage to 0', () => {
-    (component as any).currentPage = 3;
+    (component as any).currentPage.set(3);
     (component as any).onGenreChange('JAZZ' as any);
-    expect((component as any).currentPage).toBe(0);
+    expect((component as any).currentPage()).toBe(0);
   });
 
   it('onLetterSelect toggles off the same letter', () => {
@@ -240,13 +160,13 @@ describe('Sheets', () => {
   it('clearFilters resets genre, letter and page', () => {
     (component as any).selectedGenre.set('JAZZ' as any);
     (component as any).selectedLetter.set('A');
-    (component as any).currentPage = 2;
+    (component as any).currentPage.set(2);
 
     (component as any).clearFilters();
 
     expect((component as any).selectedGenre()).toBeNull();
     expect((component as any).selectedLetter()).toBeNull();
-    expect((component as any).currentPage).toBe(0);
+    expect((component as any).currentPage()).toBe(0);
   });
 
   // ── part count filter ──────────────────────────────

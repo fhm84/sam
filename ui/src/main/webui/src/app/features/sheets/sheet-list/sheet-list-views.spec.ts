@@ -1,0 +1,180 @@
+import { ChangeDetectionStrategy, Component, signal, Type } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+
+import { SheetTable } from './sheet-table/sheet-table';
+import { SheetCards } from './sheet-cards/sheet-cards';
+import { LetterFilter } from './letter-filter/letter-filter';
+import { SheetPage } from './sheet-list-view';
+import { TranslationService } from '../../../core/translation.service';
+import { provideAuthStub } from '../../../core/auth/auth.testing';
+import { SheetMusicSearchResult } from '../../../model/datamodels';
+
+const MARCH = { id: 's1', title: 'March', favorite: false, metrics: { finalRank: 0.5 } } as SheetMusicSearchResult;
+const WALTZ = { id: 's2', title: 'Waltz', favorite: true } as SheetMusicSearchResult;
+
+@Component({
+  imports: [SheetTable, SheetCards],
+  template: `
+    @if (cards()) {
+      <app-sheet-cards
+        [sheets]="sheets()"
+        [first]="first()"
+        [rows]="20"
+        [totalRecords]="45"
+        [showMatch]="showMatch()"
+        (pageChange)="pages.push($event)"
+        (sheetOpen)="events.push('open ' + $event.id)"
+        (favoriteToggle)="events.push('favorite ' + $event.id)"
+        (addToCollection)="events.push('collection ' + $event.id)"
+        (edit)="events.push('edit ' + $event.id)"
+        (remove)="events.push('remove ' + $event.id)"
+      />
+    } @else {
+      <app-sheet-table
+        [sheets]="sheets()"
+        [first]="first()"
+        [rows]="20"
+        [totalRecords]="45"
+        [showMatch]="showMatch()"
+        (pageChange)="pages.push($event)"
+        (sheetOpen)="events.push('open ' + $event.id)"
+        (favoriteToggle)="events.push('favorite ' + $event.id)"
+        (addToCollection)="events.push('collection ' + $event.id)"
+        (edit)="events.push('edit ' + $event.id)"
+        (remove)="events.push('remove ' + $event.id)"
+      />
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class Host {
+  readonly cards = signal(false);
+  readonly sheets = signal([MARCH, WALTZ]);
+  readonly first = signal(0);
+  readonly showMatch = signal(false);
+  readonly pages: SheetPage[] = [];
+  readonly events: string[] = [];
+}
+
+function setup(cards: boolean) {
+  TestBed.configureTestingModule({
+    providers: [
+      provideNoopAnimations(),
+      provideAuthStub(),
+      { provide: TranslationService, useValue: { t: (k: string) => k } },
+    ],
+  });
+  const fixture = TestBed.createComponent(Host);
+  fixture.componentInstance.cards.set(cards);
+  fixture.detectChanges();
+  const click = (testId: string) => {
+    (fixture.nativeElement.querySelector(`[data-testid="${testId}"] button`) as HTMLElement).click();
+    fixture.detectChanges();
+  };
+  return { fixture, host: fixture.componentInstance, el: fixture.nativeElement as HTMLElement, click };
+}
+
+describe('sheet list views', () => {
+  // jsdom has no ResizeObserver; the table's frozen actions column needs one
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+
+  for (const [name, cards, rowId] of [
+    ['table', false, 'sheet-row-s1'],
+    ['cards', true, 'sheet-card-s1'],
+  ] as const) {
+    describe(name, () => {
+      it('shows one entry per sheet', () => {
+        const { el } = setup(cards);
+        expect(el.querySelector(`[data-testid="${rowId}"]`)?.textContent).toContain('March');
+        expect(el.textContent).toContain('Waltz');
+      });
+
+      it('opens a sheet on a click, but not on a click on one of its buttons', () => {
+        const { host, el, click } = setup(cards);
+        (el.querySelector(`[data-testid="${rowId}"]`) as HTMLElement).click();
+        click('btn-favorite-s1');
+        click('btn-add-to-collection-s1');
+        click('btn-edit-sheet-s1');
+        click('btn-delete-sheet-s1');
+        expect(host.events).toEqual(['open s1', 'favorite s1', 'collection s1', 'edit s1', 'remove s1']);
+      });
+
+      it('shows the match score only after a text search', () => {
+        const { fixture, host, el } = setup(cards);
+        expect(el.querySelector('.score-pill')).toBeNull();
+        host.showMatch.set(true);
+        fixture.detectChanges();
+        expect(el.querySelector('.score-pill')?.textContent).toContain('50%');
+      });
+
+      it('reports the page the user chose, not the one it shows', () => {
+        const { fixture, host } = setup(cards);
+        // The table reports its page once when it is created: that's no change
+        expect(host.pages).toEqual([]);
+
+        const view = fixture.debugElement.query(By.directive((cards ? SheetCards : SheetTable) as Type<unknown>))
+          .componentInstance as any;
+        view.changePage({ first: 20, rows: 20 });
+        view.changePage({ first: 0, rows: 50 });
+        view.changePage({ first: 0, rows: 20 });
+        expect(host.pages).toEqual([
+          { first: 20, rows: 20 },
+          { first: 0, rows: 50 },
+        ]);
+      });
+
+      it('says so when there are no sheets', () => {
+        const { fixture, host, el } = setup(cards);
+        host.sheets.set([]);
+        fixture.detectChanges();
+        expect(el.textContent).toContain('sheets.empty');
+      });
+    });
+  }
+
+  it('the table goes to the next page from its paginator', () => {
+    const { fixture, host, el } = setup(false);
+    (el.querySelector('.p-paginator-next') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(host.pages).toEqual([{ first: 20, rows: 20 }]);
+  });
+
+  it('the cards go to the next page from their paginator', () => {
+    const { fixture, host, el } = setup(true);
+    (el.querySelector('.p-paginator-next') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(host.pages).toEqual([{ first: 20, rows: 20 }]);
+  });
+});
+
+@Component({
+  imports: [LetterFilter],
+  template: `<app-letter-filter [available]="['A', 'M']" [selected]="'M'" (letterSelect)="picked.push($event)" />`,
+})
+class LetterHost {
+  readonly picked: string[] = [];
+}
+
+describe('LetterFilter', () => {
+  it('offers only the letters titles start with, and marks the selected one', () => {
+    const fixture = TestBed.createComponent(LetterHost);
+    fixture.detectChanges();
+    const button = (l: string) => fixture.nativeElement.querySelector(`[data-testid="alpha-btn-${l}"]`) as HTMLButtonElement;
+
+    expect(button('A').disabled).toBe(false);
+    expect(button('B').disabled).toBe(true);
+    expect(button('M').classList).toContain('active');
+    expect(button('M').getAttribute('aria-pressed')).toBe('true');
+
+    button('A').click();
+    button('B').click();
+    button('M').click();
+    expect(fixture.componentInstance.picked).toEqual(['A', 'M']);
+  });
+});
