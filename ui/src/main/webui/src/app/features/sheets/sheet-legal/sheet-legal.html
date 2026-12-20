@@ -1,0 +1,80 @@
+@let s = sheet();
+<p-panel [header]="'sheets.detail.legalMisc' | translate" [toggleable]="true" [collapsed]="true">
+  <div class="detail-meta" [class.detail-meta-wide]="wide()">
+    @if (s.publisherIpi) {
+      <div class="meta-entry">
+        <span class="detail-label">{{ 'sheets.detail.publisherIpi' | translate }}</span>
+        <span class="detail-value">{{ s.publisherIpi }}</span>
+      </div>
+    }
+    @if (s.edition) {
+      <div class="meta-entry">
+        <span class="detail-label">{{ 'sheets.detail.edition' | translate }}</span>
+        <span class="detail-value">{{ s.edition }}</span>
+      </div>
+    }
+    @if (s.source) {
+      <div class="meta-entry">
+        <span class="detail-label">{{ 'sheets.detail.source' | translate }}</span>
+        <span class="detail-value">{{ s.source }}</span>
+      </div>
+    }
+    @if (s.copyright) {
+      <div class="meta-entry">
+        <span class="detail-label">{{ 'sheets.detail.copyright' | translate }}</span>
+        <span class="detail-value">{{ s.copyright }}</span>
+      </div>
+    }
+    @if (s.rightsStatus) {
+      <div class="meta-entry">
+        <span class="detail-label">{{ 'sheets.detail.rightsStatus' | translate }}</span>
+        <p-tag
+          [value]="'sheets.rightsStatuses.' + s.rightsStatus | translate"
+          [severity]="rightsStatusSeverity(s.rightsStatus)"
+        />
+      </div>
+    }
+    @if (s.gemaReportable) {
+      <div class="meta-entry">
+        <span class="detail-label">{{ 'sheets.detail.gemaReportable' | translate }}</span>
+        <span class="detail-value">{{ 'sheets.gemaReportableValues.' + s.gemaReportable | translate }}</span>
+      </div>
+    }
+    @if (s.gemaWorkNumber) {
+      <div class="meta-entry">
+        <span class="detail-label">{{ 'sheets.detail.gemaWorkNumber' | translate }}</span>
+        <span class="detail-value">{{ s.gemaWorkNumber }}</span>
+      </div>
+    }
+    @if (s.iswc) {
+      <div class="meta-entry">
+        <span class="detail-label">{{ 'sheets.detail.iswc' | translate }}</span>
+        <span class="detail-value">{{ s.iswc }}</span>
+      </div>
+    }
+    @if (s.originalBy) {
+      <div class="meta-entry">
+        <span class="detail-label">{{ 'sheets.detail.originalBy' | translate }}</span>
+        <span class="detail-value">{{ s.originalBy }}</span>
+      </div>
+    }
+    @if (s.arrangementPublisher) {
+      <div class="meta-entry">
+        <span class="detail-label">{{ 'sheets.detail.arrangementPublisher' | translate }}</span>
+        <span class="detail-value">{{ s.arrangementPublisher }}</span>
+      </div>
+    }
+    @if (s.arrangementRightsUntil) {
+      <div class="meta-entry">
+        <span class="detail-label">{{ 'sheets.detail.arrangementRightsUntil' | translate }}</span>
+        <span class="detail-value">{{ s.arrangementRightsUntil }}</span>
+      </div>
+    }
+    @if (s.rating != null) {
+      <div class="meta-entry">
+        <span class="detail-label">{{ 'sheets.detail.rating' | translate }}</span>
+        <span class="detail-value">{{ s.rating }}</span>
+      </div>
+    }
+  </div>
+</p-panel>

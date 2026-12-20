@@ -1,0 +1,51 @@
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, untracked } from '@angular/core';
+import { PrimeTemplate } from '@openng/optimus-ui/api';
+import { Button } from '@openng/optimus-ui/button';
+import { Panel } from '@openng/optimus-ui/panel';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { Attachment } from '../../../model/datamodels';
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
+import { DocumentHandler } from '../document-handler';
+
+/**
+ * The documents of a sheet itself (not of one of its parts): list, upload button and, with
+ * `dropZone`, a drop zone. Download and delete are its own; moving a document (`relink`) and
+ * linking it to parts too (`alsoLink`) are the page's dialogs. Without `sheetId` (a sheet not
+ * saved yet) it says documents can be added after saving.
+ */
+@Component({
+  selector: 'app-sheet-documents',
+  imports: [Panel, PrimeTemplate, Button, Tooltip, TranslatePipe],
+  templateUrl: './sheet-documents.html',
+  styleUrl: './sheet-documents.scss',
+  host: { class: 'block' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SheetDocuments extends DocumentHandler {
+  readonly sheetId = input<string | null>(null);
+  readonly dropZone = input(false);
+  /** Offers "move" and "also link to parts" per document (the sheet detail has those dialogs). */
+  readonly linkActions = input(false);
+
+  readonly relink = output<Attachment>();
+  readonly alsoLink = output<Attachment>();
+
+  protected readonly canUpload = computed(() => !!this.sheetId() && this.auth.canWrite());
+
+  constructor() {
+    super();
+    effect(() => {
+      if (this.sheetId()) untracked(() => this.loadDocuments());
+    });
+  }
+
+  /** Loads the list again, e.g. after the page moved a document away. */
+  reload(): void {
+    this.loadDocuments();
+  }
+
+  protected getDocumentBasePath(): string {
+    const id = this.sheetId();
+    return id ? this.documentsApi.forSheets(id) : '';
+  }
+}

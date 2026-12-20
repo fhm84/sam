@@ -163,284 +163,34 @@
         <!-- Tab 1: Details -->
         <p-tabpanel [value]="0">
           <div class="flex flex-col gap-3 pt-3">
-            <!-- Base Data -->
-            <p-panel [header]="t.t('sheets.detail.baseData')">
-              <div class="detail-meta">
-                @if (s.composer?.name) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.composer' | translate }}</span>
-                    <span class="detail-value">{{ s.composer?.name }}</span>
-                  </div>
-                }
-                @if (s.arranger?.name) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.arranger' | translate }}</span>
-                    <span class="detail-value">{{ s.arranger?.name }}</span>
-                  </div>
-                }
-                @if (s.publisher) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.publisher' | translate }}</span>
-                    <span class="detail-value">{{ s.publisher }}</span>
-                  </div>
-                }
-                @if (s.genre) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.genre' | translate }}</span>
-                    <span class="detail-value">{{ 'sheets.genres.' + s.genre | translate }}</span>
-                  </div>
-                }
-                @if (s.style) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.style' | translate }}</span>
-                    <span class="detail-value">{{ 'sheets.styles.' + s.style | translate }}</span>
-                  </div>
-                }
-                @if (s.yearOfComposition) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.year' | translate }}</span>
-                    <span class="detail-value">{{ s.yearOfComposition }}</span>
-                  </div>
-                }
-                @if (s.difficultyLevel) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.difficulty' | translate }}</span>
-                    <span class="detail-value">{{ 'sheets.difficultyLevels.' + difficultyLevelKey(s.difficultyLevel) | translate }}</span>
-                  </div>
-                }
-                @if (s.duration) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.duration' | translate }}</span>
-                    <span class="detail-value">{{ formatDuration(s.duration) }}</span>
-                  </div>
-                }
-                @if (s.tempo) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.tempo' | translate }}</span>
-                    <span class="detail-value">{{ s.tempo }}</span>
-                  </div>
-                }
-                @if (s.tonality) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.tonality' | translate }}</span>
-                    <span class="detail-value">{{ 'sheets.tonalities.' + s.tonality | translate }}</span>
-                  </div>
-                }
-                @if (s.tags && s.tags.length > 0) {
-                  <div class="meta-entry full-width">
-                    <span class="detail-label">{{ 'sheets.detail.tags' | translate }}</span>
-                    <div class="flex flex-wrap gap-[0.375rem] mt-0.5">
-                      @for (tag of s.tags; track tag) {
-                        <p-tag [value]="'#' + tag" severity="secondary" />
-                      }
-                    </div>
-                  </div>
-                }
-              </div>
-            </p-panel>
-
-            <!-- Documents -->
-            <p-panel [header]="t.t('sheets.detail.documents')">
-              <input #fileInput type="file" hidden (change)="uploadFile($event)" />
-              <ng-template pTemplate="icons">
-                @if (auth.canWrite()) {
-                  <label class="inline-flex">
-                    <p-button
-                      icon="pi pi-upload"
-                      [label]="t.t('sheets.detail.upload')"
-                      size="small"
-                      [outlined]="true"
-                      (onClick)="fileInput.click()"
-                    />
-                  </label>
-                }
-              </ng-template>
-              @if (documentsLoading()) {
-                <div class="flex justify-center p-4 text-[1.2rem] text-[var(--sam-text-muted)]">
-                  <i class="pi pi-spinner pi-spin"></i>
-                </div>
-              } @else {
-                @if (documents().length === 0) {
-                  <span class="text-[0.9rem] text-[var(--sam-text-muted)] italic">{{ 'sheets.detail.noDocuments' | translate }}</span>
-                } @else {
-                  <div class="flex flex-col gap-1">
-                    @for (doc of documents(); track doc.id) {
-                      <div class="flex items-center gap-2 px-2 py-[0.4rem] rounded-md hover:bg-[var(--p-surface-100)]">
-                        <i class="pi pi-file text-[var(--sam-text-muted)]"></i>
-                        <span class="flex-1 text-[0.9rem] text-[var(--sam-text)] overflow-hidden text-ellipsis whitespace-nowrap">{{ doc.displayName }}</span>
-                        @if (doc.type) {
-                          <span class="text-xs text-[var(--sam-text-muted)] bg-[var(--p-surface-200)] rounded px-[0.4rem] py-[0.1rem] whitespace-nowrap shrink-0">{{ 'uploads.attachmentTypes.' + doc.type | translate }}</span>
-                        }
-                        <span class="text-[0.8rem] text-[var(--sam-text-muted)] whitespace-nowrap">{{ formatSize(doc.fileSize) }}</span>
-                        <div class="flex gap-0.5">
-                          <p-button
-                            icon="pi pi-download"
-                            [rounded]="true"
-                            [text]="true"
-                            size="small"
-                            styleClass="row-action"
-                            [pTooltip]="'common.download' | translate"
-                            tooltipPosition="top"
-                            (onClick)="downloadDocument(doc)"
-                          />
-                          @if (auth.canWrite()) {
-                            <p-button
-                              icon="pi pi-pencil"
-                              [rounded]="true"
-                              [text]="true"
-                              size="small"
-                              styleClass="row-action"
-                              [pTooltip]="t.t('sheets.detail.relinkDocument.tooltip')"
-                              tooltipPosition="top"
-                              (onClick)="openRelinkDialog(doc)"
-                            />
-                            <p-button
-                              icon="pi pi-share-alt"
-                              [rounded]="true"
-                              [text]="true"
-                              size="small"
-                              styleClass="row-action"
-                              [pTooltip]="t.t('sheets.detail.alsoLinkDocument.tooltip')"
-                              tooltipPosition="top"
-                              (onClick)="openAlsoLinkDialog(doc, null)"
-                            />
-                            <p-button
-                              icon="pi pi-trash"
-                              [rounded]="true"
-                              [text]="true"
-                              size="small"
-                              styleClass="row-action row-action-danger"
-                              (onClick)="confirmDeleteDocument(doc)"
-                            />
-                          }
-                        </div>
-                      </div>
-                    }
-                  </div>
-                }
-              }
-            </p-panel>
-
-            <!-- Notes -->
-            <p-panel [header]="t.t('sheets.detail.notes')" [toggleable]="true" [collapsed]="true">
-              @if (s.additionalNotes) {
-                <span class="detail-value">{{ s.additionalNotes }}</span>
-              } @else {
-                <span class="text-[0.9rem] text-[var(--sam-text-muted)] italic">{{ 'sheets.detail.noNotes' | translate }}</span>
-              }
-            </p-panel>
-
-            <!-- Legal / Misc -->
-            <p-panel [header]="t.t('sheets.detail.legalMisc')" [toggleable]="true" [collapsed]="true">
-              <div class="detail-meta">
-                @if (s.publisherIpi) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.publisherIpi' | translate }}</span>
-                    <span class="detail-value">{{ s.publisherIpi }}</span>
-                  </div>
-                }
-                @if (s.edition) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.edition' | translate }}</span>
-                    <span class="detail-value">{{ s.edition }}</span>
-                  </div>
-                }
-                @if (s.source) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.source' | translate }}</span>
-                    <span class="detail-value">{{ s.source }}</span>
-                  </div>
-                }
-                @if (s.copyright) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.copyright' | translate }}</span>
-                    <span class="detail-value">{{ s.copyright }}</span>
-                  </div>
-                }
-                @if (s.rightsStatus) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.rightsStatus' | translate }}</span>
-                    <p-tag
-                      [value]="'sheets.rightsStatuses.' + s.rightsStatus | translate"
-                      [severity]="rightsStatusSeverity(s.rightsStatus)"
-                    />
-                  </div>
-                }
-                @if (s.gemaReportable) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.gemaReportable' | translate }}</span>
-                    <span class="detail-value">{{ 'sheets.gemaReportableValues.' + s.gemaReportable | translate }}</span>
-                  </div>
-                }
-                @if (s.gemaWorkNumber) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.gemaWorkNumber' | translate }}</span>
-                    <span class="detail-value">{{ s.gemaWorkNumber }}</span>
-                  </div>
-                }
-                @if (s.iswc) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.iswc' | translate }}</span>
-                    <span class="detail-value">{{ s.iswc }}</span>
-                  </div>
-                }
-                @if (s.originalBy) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.originalBy' | translate }}</span>
-                    <span class="detail-value">{{ s.originalBy }}</span>
-                  </div>
-                }
-                @if (s.arrangementPublisher) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.arrangementPublisher' | translate }}</span>
-                    <span class="detail-value">{{ s.arrangementPublisher }}</span>
-                  </div>
-                }
-                @if (s.arrangementRightsUntil) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.arrangementRightsUntil' | translate }}</span>
-                    <span class="detail-value">{{ s.arrangementRightsUntil }}</span>
-                  </div>
-                }
-                @if (s.rating != null) {
-                  <div class="meta-entry">
-                    <span class="detail-label">{{ 'sheets.detail.rating' | translate }}</span>
-                    <span class="detail-value">{{ s.rating }}</span>
-                  </div>
-                }
-              </div>
-            </p-panel>
+            <app-sheet-base-data [sheet]="s" />
+            <app-sheet-documents
+              [sheetId]="sheetId"
+              [linkActions]="true"
+              (relink)="openRelinkDialog($event)"
+              (alsoLink)="openAlsoLinkDialog($event, null)"
+            />
+            <app-sheet-notes [sheet]="s" />
+            <app-sheet-legal [sheet]="s" />
           </div>
         </p-tabpanel>
 
         <!-- Tab 2: Instrumentations -->
         <p-tabpanel [value]="1">
           <div class="flex flex-col gap-3 pt-3">
-            <div class="flex justify-end gap-2">
-              @if (hasOwnParts()) {
-                <p-button
-                  data-testid="btn-only-my-parts"
-                  icon="pi pi-user"
-                  [label]="t.t('sheets.instrumentations.onlyMine')"
-                  size="small"
-                  [severity]="onlyMine() ? 'primary' : 'secondary'"
-                  [outlined]="!onlyMine()"
-                  [pTooltip]="t.t('sheets.instrumentations.onlyMineTooltip')"
-                  tooltipPosition="top"
-                  (onClick)="toggleOnlyMine()"
-                />
-              }
-              @if (auth.canWrite()) {
-                <p-button
-                  icon="pi pi-plus"
-                  [label]="t.t('sheets.instrumentations.new')"
-                  size="small"
-                  [outlined]="true"
-                  (onClick)="openNewInstrumentation()"
-                />
-              }
-            </div>
-            <ng-container *ngTemplateOutlet="partsTable; context: { compact: true }" />
+            <app-sheet-parts
+              [compact]="true"
+              [sheet]="s"
+              [parts]="instrumentations()"
+              [loading]="instrumentationsLoading()"
+              [(onlyMine)]="onlyMine"
+              (add)="openNewInstrumentation()"
+              (edit)="openEditInstrumentation($event)"
+              (share)="openShareDialog($event)"
+              (remove)="confirmDeleteInstrumentation($event)"
+              (relink)="openRelinkDialog($event.doc, $event.instrId)"
+              (alsoLink)="openAlsoLinkDialog($event.doc, $event.instrId)"
+            />
           </div>
         </p-tabpanel>
 
@@ -464,30 +214,7 @@
                   <span class="coverage-ensemble-name">{{ ensembleName }}</span>
                 }
               </div>
-              <div class="coverage-voice-list">
-                @for (d of coverage.details; track d.voiceId) {
-                  <div class="coverage-voice-row" [class.is-missing]="d.missingRequired">
-                    <i [class]="coverageIcon(d)"
-                       [class.icon-ok]="!d.missingRequired && (d.score ?? 0) >= 0.85"
-                       [class.icon-partial]="!d.missingRequired && (d.score ?? 0) > 0 && (d.score ?? 0) < 0.85"
-                       [class.icon-missing]="d.missingRequired"></i>
-                    <div class="coverage-voice-body">
-                      <div class="coverage-voice-title">
-                        <span class="coverage-voice-name">{{ d.voiceLabel }}</span>
-                        @if (d.required) {
-                          <span class="coverage-voice-req">req.</span>
-                        }
-                        <span class="coverage-voice-score" [class.score-missing]="d.missingRequired">
-                          {{ d.missingRequired ? '✗' : pct(d.score) }}
-                        </span>
-                      </div>
-                      @if (d.explanation) {
-                        <div class="coverage-voice-expl">{{ d.explanation }}</div>
-                      }
-                    </div>
-                  </div>
-                }
-              </div>
+              <app-sheet-coverage-voices [details]="coverage.details ?? []" />
             </div>
           </p-tabpanel>
         }
@@ -499,207 +226,28 @@
     <!-- ── Full page: flat layout ──────────────────────── -->
     <div class="flex flex-col gap-3">
       <div class="detail-top-row">
-        <!-- Base Data -->
-        <p-panel [header]="t.t('sheets.detail.baseData')">
-          <div class="detail-meta">
-            @if (s.composer?.name) {
-              <div class="meta-entry">
-                <span class="detail-label">{{ 'sheets.detail.composer' | translate }}</span>
-                <span class="detail-value">{{ s.composer?.name }}</span>
-              </div>
-            }
-            @if (s.arranger?.name) {
-              <div class="meta-entry">
-                <span class="detail-label">{{ 'sheets.detail.arranger' | translate }}</span>
-                <span class="detail-value">{{ s.arranger?.name }}</span>
-              </div>
-            }
-            @if (s.publisher) {
-              <div class="meta-entry">
-                <span class="detail-label">{{ 'sheets.detail.publisher' | translate }}</span>
-                <span class="detail-value">{{ s.publisher }}</span>
-              </div>
-            }
-            @if (s.genre) {
-              <div class="meta-entry">
-                <span class="detail-label">{{ 'sheets.detail.genre' | translate }}</span>
-                <span class="detail-value">{{ 'sheets.genres.' + s.genre | translate }}</span>
-              </div>
-            }
-            @if (s.style) {
-              <div class="meta-entry">
-                <span class="detail-label">{{ 'sheets.detail.style' | translate }}</span>
-                <span class="detail-value">{{ 'sheets.styles.' + s.style | translate }}</span>
-              </div>
-            }
-            @if (s.yearOfComposition) {
-              <div class="meta-entry">
-                <span class="detail-label">{{ 'sheets.detail.year' | translate }}</span>
-                <span class="detail-value">{{ s.yearOfComposition }}</span>
-              </div>
-            }
-            @if (s.difficultyLevel) {
-              <div class="meta-entry">
-                <span class="detail-label">{{ 'sheets.detail.difficulty' | translate }}</span>
-                <span class="detail-value">{{ 'sheets.difficultyLevels.' + difficultyLevelKey(s.difficultyLevel) | translate }}</span>
-              </div>
-            }
-            @if (s.duration) {
-              <div class="meta-entry">
-                <span class="detail-label">{{ 'sheets.detail.duration' | translate }}</span>
-                <span class="detail-value">{{ formatDuration(s.duration) }}</span>
-              </div>
-            }
-            @if (s.tempo) {
-              <div class="meta-entry">
-                <span class="detail-label">{{ 'sheets.detail.tempo' | translate }}</span>
-                <span class="detail-value">{{ s.tempo }}</span>
-              </div>
-            }
-            @if (s.tonality) {
-              <div class="meta-entry">
-                <span class="detail-label">{{ 'sheets.detail.tonality' | translate }}</span>
-                <span class="detail-value">{{ 'sheets.tonalities.' + s.tonality | translate }}</span>
-              </div>
-            }
-            @if (s.tags && s.tags.length > 0) {
-              <div class="meta-entry full-width">
-                <span class="detail-label">{{ 'sheets.detail.tags' | translate }}</span>
-                <div class="detail-tags">
-                  @for (tag of s.tags; track tag) {
-                    <p-tag [value]="'#' + tag" severity="secondary" />
-                  }
-                </div>
-              </div>
-            }
-          </div>
-        </p-panel>
-
-        <!-- Documents -->
-        <p-panel [header]="t.t('sheets.detail.documents')">
-          <input #fileInputFull type="file" hidden (change)="uploadFile($event)" />
-          <ng-template pTemplate="icons">
-            @if (auth.canWrite()) {
-              <label class="inline-flex">
-                <p-button
-                  icon="pi pi-upload"
-                  [label]="t.t('sheets.detail.upload')"
-                  size="small"
-                  [outlined]="true"
-                  (onClick)="fileInputFull.click()"
-                />
-              </label>
-            }
-          </ng-template>
-          @if (documentsLoading()) {
-            <div class="flex justify-center p-4 text-[1.2rem] text-[var(--sam-text-muted)]">
-              <i class="pi pi-spinner pi-spin"></i>
-            </div>
-          } @else {
-            @if (documents().length === 0) {
-              <span class="text-[0.9rem] text-[var(--sam-text-muted)] italic">{{ 'sheets.detail.noDocuments' | translate }}</span>
-            } @else {
-              <div class="flex flex-col gap-1">
-                @for (doc of documents(); track doc.id) {
-                  <div class="flex items-center gap-2 px-2 py-[0.4rem] rounded-md hover:bg-[var(--p-surface-100)]">
-                    <i class="pi pi-file text-[var(--sam-text-muted)]"></i>
-                    <span class="flex-1 text-[0.9rem] text-[var(--sam-text)] overflow-hidden text-ellipsis whitespace-nowrap">{{ doc.displayName }}</span>
-                    @if (doc.type) {
-                      <span class="text-xs text-[var(--sam-text-muted)] bg-[var(--p-surface-200)] rounded px-[0.4rem] py-[0.1rem] whitespace-nowrap shrink-0">{{ 'uploads.attachmentTypes.' + doc.type | translate }}</span>
-                    }
-                    <span class="text-[0.8rem] text-[var(--sam-text-muted)] whitespace-nowrap">{{ formatSize(doc.fileSize) }}</span>
-                    <div class="flex gap-0.5">
-                      <p-button
-                        icon="pi pi-download"
-                        [rounded]="true"
-                        [text]="true"
-                        size="small"
-                        styleClass="row-action"
-                        [pTooltip]="'common.download' | translate"
-                        tooltipPosition="top"
-                        (onClick)="downloadDocument(doc)"
-                      />
-                      @if (auth.canWrite()) {
-                        <p-button
-                          icon="pi pi-pencil"
-                          [rounded]="true"
-                          [text]="true"
-                          size="small"
-                          styleClass="row-action"
-                          [pTooltip]="t.t('sheets.detail.relinkDocument.tooltip')"
-                          tooltipPosition="top"
-                          (onClick)="openRelinkDialog(doc)"
-                        />
-                        <p-button
-                          icon="pi pi-share-alt"
-                          [rounded]="true"
-                          [text]="true"
-                          size="small"
-                          styleClass="row-action"
-                          [pTooltip]="t.t('sheets.detail.alsoLinkDocument.tooltip')"
-                          tooltipPosition="top"
-                          (onClick)="openAlsoLinkDialog(doc, null)"
-                        />
-                        <p-button
-                          icon="pi pi-trash"
-                          [rounded]="true"
-                          [text]="true"
-                          size="small"
-                          styleClass="row-action row-action-danger"
-                          (onClick)="confirmDeleteDocument(doc)"
-                        />
-                      }
-                    </div>
-                  </div>
-                }
-              </div>
-            }
-            @if (auth.canWrite()) {
-              <div
-                class="drop-zone"
-                [class.drop-zone-active]="dragging()"
-                (dragover)="onDragOver($event)"
-                (dragleave)="onDragLeave($event)"
-                (drop)="onDrop($event)"
-                (click)="fileInputFull.click()"
-              >
-                <i class="pi pi-cloud-upload"></i>
-                <span>{{ 'sheets.detail.dropFiles' | translate }}</span>
-              </div>
-            }
-          }
-        </p-panel>
+        <app-sheet-base-data [sheet]="s" [wide]="true" />
+        <app-sheet-documents
+          [sheetId]="sheetId"
+          [dropZone]="true"
+          [linkActions]="true"
+          (relink)="openRelinkDialog($event)"
+          (alsoLink)="openAlsoLinkDialog($event, null)"
+        />
       </div>
 
-      <!-- Instrumentations -->
-      <p-panel [header]="t.t('sheets.instrumentations.title')" [toggleable]="true">
-        <ng-template pTemplate="icons">
-          @if (hasOwnParts()) {
-            <p-button
-              data-testid="btn-only-my-parts-full"
-              icon="pi pi-user"
-              [label]="t.t('sheets.instrumentations.onlyMine')"
-              size="small"
-              styleClass="mr-2"
-              [severity]="onlyMine() ? 'primary' : 'secondary'"
-              [outlined]="!onlyMine()"
-              [pTooltip]="t.t('sheets.instrumentations.onlyMineTooltip')"
-              tooltipPosition="top"
-              (onClick)="toggleOnlyMine()"
-            />
-          }
-          @if (auth.canWrite()) {
-            <p-button
-              icon="pi pi-plus"
-              [label]="t.t('sheets.instrumentations.new')"
-              size="small"
-              [outlined]="true"
-              (onClick)="openNewInstrumentation()"
-            />
-          }
-        </ng-template>
-        <ng-container *ngTemplateOutlet="partsTable; context: { compact: false }" />
-      </p-panel>
+      <app-sheet-parts
+        [sheet]="s"
+        [parts]="instrumentations()"
+        [loading]="instrumentationsLoading()"
+        [(onlyMine)]="onlyMine"
+        (add)="openNewInstrumentation()"
+        (edit)="openEditInstrumentation($event)"
+        (share)="openShareDialog($event)"
+        (remove)="confirmDeleteInstrumentation($event)"
+        (relink)="openRelinkDialog($event.doc, $event.instrId)"
+        (alsoLink)="openAlsoLinkDialog($event.doc, $event.instrId)"
+      />
 
       <!-- Collections -->
       <p-panel [header]="t.t('sheets.collections.title')" [toggleable]="true" [(collapsed)]="collectionsCollapsed">
@@ -729,138 +277,28 @@
               <span class="coverage-ensemble-name">{{ ensembleName }}</span>
             }
           </ng-template>
-          <div class="coverage-voice-list">
-            @for (d of coverage.details; track d.voiceId) {
-              <div class="coverage-voice-row" [class.is-missing]="d.missingRequired">
-                <i [class]="coverageIcon(d)"
-                   [class.icon-ok]="!d.missingRequired && (d.score ?? 0) >= 0.85"
-                   [class.icon-partial]="!d.missingRequired && (d.score ?? 0) > 0 && (d.score ?? 0) < 0.85"
-                   [class.icon-missing]="d.missingRequired"></i>
-                <div class="coverage-voice-body">
-                  <div class="coverage-voice-title">
-                    <span class="coverage-voice-name">{{ d.voiceLabel }}</span>
-                    @if (d.required) {
-                      <span class="coverage-voice-req">req.</span>
-                    }
-                    <span class="coverage-voice-score" [class.score-missing]="d.missingRequired">
-                      {{ d.missingRequired ? '✗' : pct(d.score) }}
-                    </span>
-                  </div>
-                  @if (d.explanation) {
-                    <div class="coverage-voice-expl">{{ d.explanation }}</div>
-                  }
-                </div>
-              </div>
-            }
-          </div>
+          <app-sheet-coverage-voices [details]="coverage.details ?? []" />
         </p-panel>
       }
 
-      <!-- Notes -->
-      <p-panel [header]="t.t('sheets.detail.notes')" [toggleable]="true" [collapsed]="true">
-        @if (s.additionalNotes) {
-          <span class="detail-value">{{ s.additionalNotes }}</span>
-        } @else {
-          <span class="text-[0.9rem] text-[var(--sam-text-muted)] italic">{{ 'sheets.detail.noNotes' | translate }}</span>
-        }
-      </p-panel>
-
-      <!-- Legal / Misc -->
-      <p-panel [header]="t.t('sheets.detail.legalMisc')" [toggleable]="true" [collapsed]="true">
-        <div class="detail-meta">
-          @if (s.publisherIpi) {
-            <div class="meta-entry">
-              <span class="detail-label">{{ 'sheets.detail.publisherIpi' | translate }}</span>
-              <span class="detail-value">{{ s.publisherIpi }}</span>
-            </div>
-          }
-          @if (s.edition) {
-            <div class="meta-entry">
-              <span class="detail-label">{{ 'sheets.detail.edition' | translate }}</span>
-              <span class="detail-value">{{ s.edition }}</span>
-            </div>
-          }
-          @if (s.source) {
-            <div class="meta-entry">
-              <span class="detail-label">{{ 'sheets.detail.source' | translate }}</span>
-              <span class="detail-value">{{ s.source }}</span>
-            </div>
-          }
-          @if (s.copyright) {
-            <div class="meta-entry">
-              <span class="detail-label">{{ 'sheets.detail.copyright' | translate }}</span>
-              <span class="detail-value">{{ s.copyright }}</span>
-            </div>
-          }
-          @if (s.rightsStatus) {
-            <div class="meta-entry">
-              <span class="detail-label">{{ 'sheets.detail.rightsStatus' | translate }}</span>
-              <p-tag
-                [value]="'sheets.rightsStatuses.' + s.rightsStatus | translate"
-                [severity]="rightsStatusSeverity(s.rightsStatus)"
-              />
-            </div>
-          }
-          @if (s.gemaReportable) {
-            <div class="meta-entry">
-              <span class="detail-label">{{ 'sheets.detail.gemaReportable' | translate }}</span>
-              <span class="detail-value">{{ 'sheets.gemaReportableValues.' + s.gemaReportable | translate }}</span>
-            </div>
-          }
-          @if (s.gemaWorkNumber) {
-            <div class="meta-entry">
-              <span class="detail-label">{{ 'sheets.detail.gemaWorkNumber' | translate }}</span>
-              <span class="detail-value">{{ s.gemaWorkNumber }}</span>
-            </div>
-          }
-          @if (s.iswc) {
-            <div class="meta-entry">
-              <span class="detail-label">{{ 'sheets.detail.iswc' | translate }}</span>
-              <span class="detail-value">{{ s.iswc }}</span>
-            </div>
-          }
-          @if (s.originalBy) {
-            <div class="meta-entry">
-              <span class="detail-label">{{ 'sheets.detail.originalBy' | translate }}</span>
-              <span class="detail-value">{{ s.originalBy }}</span>
-            </div>
-          }
-          @if (s.arrangementPublisher) {
-            <div class="meta-entry">
-              <span class="detail-label">{{ 'sheets.detail.arrangementPublisher' | translate }}</span>
-              <span class="detail-value">{{ s.arrangementPublisher }}</span>
-            </div>
-          }
-          @if (s.arrangementRightsUntil) {
-            <div class="meta-entry">
-              <span class="detail-label">{{ 'sheets.detail.arrangementRightsUntil' | translate }}</span>
-              <span class="detail-value">{{ s.arrangementRightsUntil }}</span>
-            </div>
-          }
-          @if (s.rating != null) {
-            <div class="meta-entry">
-              <span class="detail-label">{{ 'sheets.detail.rating' | translate }}</span>
-              <span class="detail-value">{{ s.rating }}</span>
-            </div>
-          }
-        </div>
-      </p-panel>
+      <app-sheet-notes [sheet]="s" />
+      <app-sheet-legal [sheet]="s" [wide]="true" />
     </div>
   }
 }
 
 <p-dialog
-  [header]="editingInstrumentation ? t.t('sheets.instrumentations.edit') : t.t('sheets.instrumentations.new')"
+  [header]="editingInstrumentation() ? t.t('sheets.instrumentations.edit') : t.t('sheets.instrumentations.new')"
   [(visible)]="instrumentationDialogVisible"
   [modal]="true"
   [style]="{ width: '32rem' }"
 >
-  @if (instrumentationDialogVisible) {
+  @if (instrumentationDialogVisible()) {
     <app-instrumentation-form
       [sheetId]="sheetId"
-      [instrumentation]="editingInstrumentation"
+      [instrumentation]="editingInstrumentation()"
       (saved)="onInstrumentationSaved()"
-      (cancelled)="instrumentationDialogVisible = false"
+      (cancelled)="instrumentationDialogVisible.set(false)"
     />
   }
 </p-dialog>
@@ -871,7 +309,7 @@
   [modal]="true"
   [style]="{ width: '28rem' }"
 >
-  @if (relinkDialogVisible && relinkingDoc) {
+  @if (relinkDialogVisible() && relinkingDoc()) {
     <div class="relink-form">
       <div class="relink-field">
         <label class="relink-label">{{ 'sheets.detail.relinkDocument.type' | translate }}</label>
@@ -896,7 +334,7 @@
             {{ 'sheets.detail.relinkDocument.targetInstrumentation' | translate }}
           </label>
         </div>
-        @if (relinkTargetType === 'instrumentation') {
+        @if (relinkTargetType() === 'instrumentation') {
           <p-select
             [options]="instrumentationOptions()"
             [(ngModel)]="relinkInstrumentationId"
@@ -915,12 +353,12 @@
       [label]="t.t('sheets.detail.relinkDocument.cancel')"
       severity="secondary"
       [outlined]="true"
-      (onClick)="relinkDialogVisible = false"
+      (onClick)="relinkDialogVisible.set(false)"
     />
     <p-button
       [label]="t.t('sheets.detail.relinkDocument.save')"
       (onClick)="saveRelink()"
-      [disabled]="relinkTargetType === 'instrumentation' && !relinkInstrumentationId"
+      [disabled]="relinkTargetType() === 'instrumentation' && !relinkInstrumentationId()"
     />
   </ng-template>
 </p-dialog>
@@ -931,9 +369,9 @@
   [modal]="true"
   [style]="{ width: '26rem' }"
 >
-  @if (alsoLinkDialogVisible) {
+  @if (alsoLinkDialogVisible()) {
     <div class="also-link-checklist">
-      @if (alsoLinkSourceInstrId) {
+      @if (alsoLinkSourceInstrId()) {
         <div class="also-link-check-item">
           <p-checkbox
             inputId="also-link-sheet"
@@ -946,11 +384,11 @@
           </label>
         </div>
       }
-      @if (alsoLinkOptions.length > 0) {
-        @if (alsoLinkSourceInstrId) {
+      @if (alsoLinkOptions().length > 0) {
+        @if (alsoLinkSourceInstrId()) {
           <p-divider />
         }
-        @for (opt of alsoLinkOptions; track opt.id) {
+        @for (opt of alsoLinkOptions(); track opt.id) {
           <div class="also-link-check-item">
             <p-checkbox
               [inputId]="'also-link-' + opt.id"
@@ -961,7 +399,7 @@
             <label [for]="'also-link-' + opt.id" class="also-link-check-label">{{ opt.label }}</label>
           </div>
         }
-      } @else if (!alsoLinkSourceInstrId) {
+      } @else if (!alsoLinkSourceInstrId()) {
         <p class="also-link-empty">{{ 'sheets.detail.alsoLinkDocument.empty' | translate }}</p>
       }
     </div>
@@ -971,13 +409,13 @@
       [label]="t.t('sheets.detail.alsoLinkDocument.cancel')"
       severity="secondary"
       [outlined]="true"
-      (onClick)="alsoLinkDialogVisible = false"
+      (onClick)="alsoLinkDialogVisible.set(false)"
     />
     <p-button
       [label]="t.t('sheets.detail.alsoLinkDocument.apply')"
       icon="pi pi-link"
-      [disabled]="alsoLinkSelectedIds.size === 0"
-      [loading]="alsoLinkApplying"
+      [disabled]="alsoLinkSelectedIds().size === 0"
+      [loading]="alsoLinkApplying()"
       (onClick)="saveAlsoLink()"
     />
   </ng-template>
@@ -986,19 +424,19 @@
 @if (sheet(); as s) {
   <app-enrichment-dialog
     [sheet]="s"
-    [visible]="enrichDialogVisible"
-    (visibleChange)="enrichDialogVisible = $event"
+    [visible]="enrichDialogVisible()"
+    (visibleChange)="enrichDialogVisible.set($event)"
     (enriched)="onEnriched()"
   />
 }
 
-@if (sharingInstrumentation) {
+@if (sharingInstrumentation(); as instr) {
   <app-share-dialog
     resourceType="INSTRUMENTATION"
-    [resourceId]="sharingInstrumentation.id!"
-    [resourceLabel]="sharingInstrumentation.instrument.name + (sharingInstrumentation.partLabel ? ' ' + sharingInstrumentation.partLabel : '')"
-    [visible]="shareDialogVisible"
-    (visibleChange)="shareDialogVisible = $event"
+    [resourceId]="instr.id!"
+    [resourceLabel]="instr.instrument.name + (instr.partLabel ? ' ' + instr.partLabel : '')"
+    [visible]="shareDialogVisible()"
+    (visibleChange)="shareDialogVisible.set($event)"
   />
 }
 
@@ -1007,232 +445,7 @@
     resourceType="SHEET"
     [resourceId]="sheetId"
     [resourceLabel]="s.title"
-    [visible]="shareSheetDialogVisible"
-    (visibleChange)="shareSheetDialogVisible = $event"
+    [visible]="shareSheetDialogVisible()"
+    (visibleChange)="shareSheetDialogVisible.set($event)"
   />
 }
-
-
-<!-- The parts table and its batch toolbar, shared by both layouts (compact: the tab layout, clef in the expanded row) -->
-<ng-template #partsTable let-compact="compact">
-  <p-table
-    [styleClass]="compact ? 'compact-instr-table' : ''"
-    #dt
-    [value]="shownInstrumentations()"
-    [loading]="instrumentationsLoading()"
-    dataKey="id"
-    [expandedRowKeys]="expandedRows"
-    [scrollable]="true"
-  >
-    <ng-template #header>
-      <tr>
-        <th class="expand-col"></th>
-        <th>{{ 'sheets.instrumentations.columns.instrument' | translate }}</th>
-        @if (!compact) {
-          <!-- Left out on a phone, so the parts and their files fit -->
-          <th class="xs:hidden">{{ 'sheets.instrumentations.columns.clef' | translate }}</th>
-        }
-        <th class="docs-col">{{ 'sheets.instrumentations.columns.documents' | translate }}</th>
-        @if (auth.canWrite()) {
-          <th pFrozenColumn alignFrozen="right">{{ 'sheets.instrumentations.columns.actions' | translate }}</th>
-        }
-      </tr>
-    </ng-template>
-    <ng-template #body let-instr let-expanded="expanded">
-      <tr [class.part-own]="partKind(instr) === 'own'" [class.part-standin]="partKind(instr) === 'standIn'">
-        <td class="expand-col">
-          <p-button
-            [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
-            [rounded]="true"
-            [text]="true"
-            size="small"
-            [pTooltip]="(expanded ? 'common.collapseRow' : 'common.expandRow') | translate"
-            tooltipPosition="top"
-            (onClick)="dt.toggleRow(instr, $event)"
-          />
-        </td>
-        <td>
-          {{ instr.instrument?.displayName || instr.instrument?.name }}{{ instr.instrument?.transposition ? ' (' + instr.instrument?.transposition + ')' : '' }}@if (instr.partLabel) {<span class="text-[var(--sam-text-muted)]"> · {{ instr.partLabel }}</span>}
-          @switch (partKind(instr)) {
-            @case ('own') {
-              <p-tag class="part-kind-tag" [value]="t.t('sheets.instrumentations.ownPart')" severity="info" icon="pi pi-user" />
-            }
-            @case ('standIn') {
-              <p-tag class="part-kind-tag" [value]="t.t('sheets.instrumentations.standInPart')" severity="secondary" [pTooltip]="t.t('sheets.instrumentations.standInPartTooltip')" tooltipPosition="top" />
-            }
-          }
-        </td>
-        @if (!compact) {
-          <td class="xs:hidden">{{ instr.clef ? ('instruments.clef.' + instr.clef | translate) : '' }}</td>
-        }
-        <td class="docs-col">
-          <div class="doc-badges">
-            @for (badge of instrDocBadges(instr.id!); track badge.type) {
-              <span
-                class="doc-badge"
-                [pTooltip]="'uploads.attachmentTypes.' + badge.type | translate"
-                tooltipPosition="top"
-              >
-                <i [class]="badge.icon"></i>
-                @if (badge.count > 1) {
-                  <span class="doc-badge-count">{{ badge.count }}</span>
-                }
-              </span>
-            }
-            @if (instrDocBadges(instr.id!).length === 0 && (!compact || instrDocCount(instr.id!) === 0) && !expandedRows[instr.id!]) {
-              <span class="doc-badge-empty">—</span>
-            }
-          </div>
-        </td>
-        @if (auth.canWrite()) {
-          <td pFrozenColumn alignFrozen="right">
-            <app-row-actions [items]="instrumentationRowMenuItems(instr)" size="small">
-              <p-button
-                icon="pi pi-pencil"
-                [rounded]="true"
-                [text]="true"
-                size="small"
-                styleClass="row-action"
-                [pTooltip]="'sheets.instrumentations.edit' | translate"
-                tooltipPosition="top"
-                (onClick)="openEditInstrumentation(instr)"
-              />
-              <p-button
-                icon="pi pi-share-alt"
-                [rounded]="true"
-                [text]="true"
-                size="small"
-                styleClass="row-action"
-                [pTooltip]="'shares.tooltip' | translate"
-                tooltipPosition="top"
-                (onClick)="openShareDialog(instr)"
-              />
-              <p-button
-                icon="pi pi-trash"
-                [rounded]="true"
-                [text]="true"
-                size="small"
-                styleClass="row-action row-action-danger"
-                [pTooltip]="'common.delete' | translate"
-                tooltipPosition="top"
-                (onClick)="confirmDeleteInstrumentation(instr)"
-              />
-            </app-row-actions>
-          </td>
-        }
-      </tr>
-    </ng-template>
-    <ng-template #expandedrow let-instr>
-      <tr class="expansion-row">
-        <td [attr.colspan]="compact ? 4 : 6" class="expansion-cell">
-          <div class="instr-meta-row">
-            @if (compact && instr.clef) {
-              <span class="instr-meta-item">
-                <span class="detail-label">{{ 'sheets.instrumentations.columns.clef' | translate }}:</span>
-                <span>{{ 'instruments.clef.' + instr.clef | translate }}</span>
-              </span>
-            }
-            @if (instr.notationType) {
-              <span class="instr-meta-item">
-                <span class="detail-label">{{ 'sheets.instrumentations.form.notationType' | translate }}:</span>
-                <span>{{ 'instruments.notationType.' + instr.notationType | translate }}</span>
-              </span>
-            }
-            @if (instr.physicalCondition) {
-              <span class="instr-meta-item">
-                <span class="detail-label">{{ 'sheets.instrumentations.form.physicalCondition' | translate }}:</span>
-                <span>{{ 'sheets.instrumentations.physicalCondition.' + instr.physicalCondition | translate }}</span>
-              </span>
-            }
-            @if (instr.physicalLocation) {
-              <span class="instr-meta-item">
-                <span class="detail-label">{{ 'sheets.instrumentations.form.physicalLocation' | translate }}:</span>
-                <span>{{ instr.physicalLocation }}</span>
-              </span>
-            }
-            @if (instr.pages) {
-              <span class="instr-meta-item">
-                <span class="detail-label">{{ 'sheets.instrumentations.form.pages' | translate }}:</span>
-                <span>{{ instr.pages }}</span>
-              </span>
-            }
-            @if (instr.notes) {
-              <span class="instr-meta-item">
-                <span class="detail-label">{{ 'sheets.instrumentations.form.notes' | translate }}:</span>
-                <span>{{ instr.notes }}</span>
-              </span>
-            }
-          </div>
-          <app-instrumentation-documents
-            [sheetId]="sheetId"
-            [instrumentation]="instr"
-            [selectedIds]="getSelectedIdsForInstr(instr.id!)"
-            (docsLoaded)="onDocsLoaded($event)"
-            (docToggle)="onToggleDoc($event)"
-            (relinkRequested)="openRelinkDialog($event, instr.id!)"
-            (alsoLinkRequested)="openAlsoLinkDialog($event, instr.id!)"
-          />
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template #emptymessage>
-      <tr>
-        <td [attr.colspan]="compact ? 4 : 6" class="!p-6 text-center text-[var(--sam-text-muted)]">{{ (onlyMine() && hasOwnParts() ? 'sheets.instrumentations.noneOfMine' : 'sheets.instrumentations.empty') | translate }}</td>
-      </tr>
-    </ng-template>
-  </p-table>
-
-  <!-- Batch toolbar -->
-  @if (availableTypes().length > 0 || allSelectedDocs().length > 0) {
-    <div class="batch-toolbar">
-      @if (availableTypes().length > 0) {
-        <div class="batch-quick-select">
-          <span class="batch-label">{{ 'sheets.instrumentations.batch.selectAll' | translate }}:</span>
-          @for (type of availableTypes(); track type) {
-            <p-button
-              size="small"
-              [outlined]="true"
-              [pTooltip]="'uploads.attachmentTypes.' + type | translate"
-              tooltipPosition="top"
-              (onClick)="selectAllByType(type)"
-            >
-              <i [class]="attachmentTypeIcon(type)"></i>
-              <span>{{ 'uploads.attachmentTypes.' + type | translate }}</span>
-            </p-button>
-          }
-        </div>
-      }
-      @if (allSelectedDocs().length > 0) {
-        <div class="batch-actions">
-          <span class="batch-count">
-            {{ allSelectedDocs().length }}&nbsp;{{ 'sheets.instrumentations.batch.documentsSelected' | translate }}
-          </span>
-          <p-button
-            icon="pi pi-download"
-            [label]="t.t('sheets.instrumentations.batch.downloadAll')"
-            size="small"
-            (onClick)="downloadSelected()"
-          />
-          @if (allSelectedArePdf()) {
-            <p-button
-              icon="pi pi-file-pdf"
-              [label]="t.t('sheets.instrumentations.batch.mergePdf')"
-              size="small"
-              [outlined]="true"
-              (onClick)="mergePdfSelected()"
-            />
-          }
-          <p-button
-            icon="pi pi-times"
-            [rounded]="true"
-            [text]="true"
-            size="small"
-            [pTooltip]="t.t('sheets.instrumentations.batch.clearSelection')"
-            tooltipPosition="top"
-            (onClick)="clearSelection()"
-          />
-        </div>
-      }
-    </div>
-  }
-</ng-template>

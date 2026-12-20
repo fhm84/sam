@@ -23,4 +23,4 @@ Breakdown`) shows richer annotations and two aggregate views that don't exist ye
 - `api/src/main/java/de/halbmann/sam/api/entity/ensembles/VoiceCoverageDetail.java`
 - `api/src/main/java/de/halbmann/sam/api/boundary/SheetsResource.java`, `EnsemblesResource.java`
 - `server/src/main/java/de/halbmann/sam/business/ensembles/controller/` (`CoverageEvaluationService`, `CoverageSnapshotService`)
-- `ui/src/main/webui/src/app/features/sheets/` (`sheet-detail.*`)
+- `ui/src/main/webui/src/app/features/sheets/` (`sheet-coverage-voices/`, `sheet-detail.*`)

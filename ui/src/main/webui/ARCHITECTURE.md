@@ -194,10 +194,11 @@ and optionally feature-specific services.
 features/sheets/
 ├── sheets.ts                  # List/overview component (entry point)
 ├── sheets.routes.ts           # Child routes (optional)
-├── sheet-detail/              # Sub-component
-│   ├── sheet-detail.ts
-│   ├── sheet-detail.html
-│   └── sheet-detail.scss
+├── sheet-detail.ts            # Page piece made of panel components (both layouts)
+├── sheet-documents/           # One panel per folder: input()/output(), OnPush
+│   ├── sheet-documents.ts
+│   ├── sheet-documents.html
+│   └── sheet-documents.scss
 └── services/                  # Feature-specific state/logic (optional)
     └── sheets-state.service.ts
 ```

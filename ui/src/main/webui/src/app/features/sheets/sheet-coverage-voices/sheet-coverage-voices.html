@@ -1,0 +1,24 @@
+<div class="coverage-voice-list">
+  @for (d of details(); track d.voiceId) {
+    <div class="coverage-voice-row" [class.is-missing]="d.missingRequired">
+      <i [class]="coverageIcon(d)"
+         [class.icon-ok]="!d.missingRequired && (d.score ?? 0) >= 0.85"
+         [class.icon-partial]="!d.missingRequired && (d.score ?? 0) > 0 && (d.score ?? 0) < 0.85"
+         [class.icon-missing]="d.missingRequired"></i>
+      <div class="coverage-voice-body">
+        <div class="coverage-voice-title">
+          <span class="coverage-voice-name">{{ d.voiceLabel }}</span>
+          @if (d.required) {
+            <span class="coverage-voice-req">req.</span>
+          }
+          <span class="coverage-voice-score" [class.score-missing]="d.missingRequired">
+            {{ d.missingRequired ? '✗' : pct(d.score) }}
+          </span>
+        </div>
+        @if (d.explanation) {
+          <div class="coverage-voice-expl">{{ d.explanation }}</div>
+        }
+      </div>
+    </div>
+  }
+</div>

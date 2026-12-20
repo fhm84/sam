@@ -1,25 +1,27 @@
-import { Component, inject, OnInit, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Panel } from '@openng/optimus-ui/panel';
 import { Toolbar } from '@openng/optimus-ui/toolbar';
-import { PrimeTemplate } from '@openng/optimus-ui/api';
+import { MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
-import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { TranslationService } from '../../core/translation.service';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { SheetsApiService } from '../../core/api';
 import { SheetMusic } from '../../model/datamodels';
-import { DocumentHandler } from './document-handler';
+import { SheetDocuments } from './sheet-documents/sheet-documents';
 import { SheetForm } from './sheet-form';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-sheet-form-page',
-  imports: [SheetForm, Button, Tooltip, Panel, PrimeTemplate, TranslatePipe, Toolbar],
+  imports: [SheetForm, Button, Panel, Toolbar, TranslatePipe, SheetDocuments],
   templateUrl: './sheet-form-page.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './sheet-form-page.scss',
 })
-export class SheetFormPage extends DocumentHandler implements OnInit {
+export class SheetFormPage implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly t = inject(TranslationService);
+  private readonly messageService = inject(MessageService);
   @ViewChild(SheetForm) protected formRef?: SheetForm;
 
   private readonly route = inject(ActivatedRoute);
@@ -32,10 +34,6 @@ export class SheetFormPage extends DocumentHandler implements OnInit {
 
   protected get isEdit(): boolean {
     return this.sheetId !== null;
-  }
-
-  protected getDocumentBasePath(): string {
-    return this.documentsApi.forSheets(this.sheetId!);
   }
 
   ngOnInit(): void {
@@ -53,7 +51,6 @@ export class SheetFormPage extends DocumentHandler implements OnInit {
           this.router.navigate(['/sheets']);
         },
       });
-      this.loadDocuments();
     }
   }
 

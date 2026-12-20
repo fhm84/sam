@@ -1,0 +1,100 @@
+<p-panel [header]="'sheets.detail.documents' | translate">
+  <!-- Outside @if: Panel collects its pTemplates once, so one inside @if never reaches the header -->
+  <input #fileInput type="file" hidden (change)="uploadFile($event)" />
+  <ng-template pTemplate="icons">
+    @if (canUpload()) {
+      <label class="inline-flex">
+        <p-button
+          icon="pi pi-upload"
+          [label]="'sheets.detail.upload' | translate"
+          size="small"
+          [outlined]="true"
+          (onClick)="fileInput.click()"
+        />
+      </label>
+    }
+  </ng-template>
+  @if (!sheetId()) {
+    <span class="text-[0.9rem] text-[var(--sam-text-muted)] italic">{{ 'sheets.detail.documentsAfterSave' | translate }}</span>
+  } @else if (documentsLoading()) {
+    <div class="flex justify-center p-4 text-[1.2rem] text-[var(--sam-text-muted)]">
+      <i class="pi pi-spinner pi-spin"></i>
+    </div>
+  } @else {
+    @if (documents().length === 0) {
+      <span class="text-[0.9rem] text-[var(--sam-text-muted)] italic">{{ 'sheets.detail.noDocuments' | translate }}</span>
+    } @else {
+      <div class="flex flex-col gap-1">
+        @for (doc of documents(); track doc.id) {
+          <div class="flex items-center gap-2 px-2 py-[0.4rem] rounded-md hover:bg-[var(--p-surface-100)]">
+            <i class="pi pi-file text-[var(--sam-text-muted)]"></i>
+            <span class="flex-1 text-[0.9rem] text-[var(--sam-text)] overflow-hidden text-ellipsis whitespace-nowrap">{{ doc.displayName }}</span>
+            @if (doc.type) {
+              <span class="text-xs text-[var(--sam-text-muted)] bg-[var(--p-surface-200)] rounded px-[0.4rem] py-[0.1rem] whitespace-nowrap shrink-0">{{ 'uploads.attachmentTypes.' + doc.type | translate }}</span>
+            }
+            <span class="text-[0.8rem] text-[var(--sam-text-muted)] whitespace-nowrap">{{ formatSize(doc.fileSize) }}</span>
+            <div class="flex gap-0.5">
+              <p-button
+                icon="pi pi-download"
+                [rounded]="true"
+                [text]="true"
+                size="small"
+                styleClass="row-action"
+                [pTooltip]="'common.download' | translate"
+                tooltipPosition="top"
+                (onClick)="downloadDocument(doc)"
+              />
+              @if (auth.canWrite()) {
+                @if (linkActions()) {
+                  <p-button
+                    icon="pi pi-pencil"
+                    [rounded]="true"
+                    [text]="true"
+                    size="small"
+                    styleClass="row-action"
+                    [pTooltip]="'sheets.detail.relinkDocument.tooltip' | translate"
+                    tooltipPosition="top"
+                    (onClick)="relink.emit(doc)"
+                  />
+                  <p-button
+                    icon="pi pi-share-alt"
+                    [rounded]="true"
+                    [text]="true"
+                    size="small"
+                    styleClass="row-action"
+                    [pTooltip]="'sheets.detail.alsoLinkDocument.tooltip' | translate"
+                    tooltipPosition="top"
+                    (onClick)="alsoLink.emit(doc)"
+                  />
+                }
+                <p-button
+                  icon="pi pi-trash"
+                  [rounded]="true"
+                  [text]="true"
+                  size="small"
+                  styleClass="row-action row-action-danger"
+                  [pTooltip]="'common.delete' | translate"
+                  tooltipPosition="top"
+                  (onClick)="confirmDeleteDocument(doc)"
+                />
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+    @if (dropZone() && canUpload()) {
+      <div
+        class="drop-zone"
+        [class.drop-zone-active]="dragging()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+        (click)="fileInput.click()"
+      >
+        <i class="pi pi-cloud-upload"></i>
+        <span>{{ 'sheets.detail.dropFiles' | translate }}</span>
+      </div>
+    }
+  }
+</p-panel>
