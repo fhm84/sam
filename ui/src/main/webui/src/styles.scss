@@ -455,6 +455,15 @@ body.blocked-scroll {
   .full-width { grid-column: 1 / -1; }
 }
 
+// Three columns on the sheet's own page, two again on a phone
+.detail-meta-wide {
+  grid-template-columns: 1fr 1fr 1fr;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .meta-entry {
   display: flex;
   flex-direction: column;

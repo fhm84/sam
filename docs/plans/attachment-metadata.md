@@ -32,5 +32,5 @@ and shows v1/v2/v3 file lineage. Attachments currently only have `AttachmentType
 
 - `api/src/main/java/de/halbmann/sam/api/entity/documents/Attachment.java`
 - `server/src/main/java/de/halbmann/sam/business/documents/entity/AttachmentEntity.java`
-- `ui/src/main/webui/src/app/features/sheets/` (`sheet-detail.*`, `instrumentation-documents.*`)
+- `ui/src/main/webui/src/app/features/sheets/` (`sheet-documents/`, `sheet-parts/`, `instrumentation-documents.*`)
 - `ui/src/main/webui/src/app/features/collections/` (cover image)

@@ -27,13 +27,18 @@ the templates.
 
 ## Large components
 
-- ⬜ **F2 `sheet-detail` writes its panels twice** (M) — the compact (sidebar drawer)
+- ✅ **F2 `sheet-detail` writes its panels twice** (M) — the compact (sidebar drawer)
   and the full layout each have their own copy of the Base data, Documents, Notes and
   Legal panels: `sheet-detail.html:166` and `:503`, about 130 identical lines. The
   template has 1,239 lines and the class 634. One component per panel
   (`app-sheet-base-data`, `app-sheet-documents`, `app-sheet-notes`,
   `app-sheet-legal`) used by both layouts. The parts table is already shared through an
   `ng-template` (`#partsTable`); make it a component as well.
+  Done: `sheet-base-data`, `sheet-documents`, `sheet-notes`, `sheet-legal`,
+  `sheet-coverage-voices` and `sheet-parts` (table, "only my parts" and the batch
+  toolbar) under `features/sheets/`, all `OnPush`. The template is down to 451 lines,
+  the class to 411; the page keeps loading, favourites and the dialogs, its dialog state
+  now signals, and is `OnPush` too.
 - ⬜ **F3 `collection-sheets` holds a collection's whole editing workflow** (L) — 617 + 705
   lines, 5 dialogs, 15 subscriptions and about 11 sections separated by `// ──` comments
   (add sheet, add text block, edit, preview, attachment upload, AI setlist assistant,
@@ -64,12 +69,15 @@ the templates.
   Done. Since the dialog now outlives the page that asked, the layout closes a pending
   confirmation on navigation; otherwise its "Yes" ran in the destroyed page and did
   nothing.
-- ⬜ **F7 `DocumentHandler` is sheet code in `shared`** (S–M) — used only by
+- ✅ **F7 `DocumentHandler` is sheet code in `shared`** (S–M) — used only by
   `sheet-detail`, `sheet-form-page` and `instrumentation-documents`, and it uses
   `sheets.detail.*` translation keys. Move it to `features/sheets`. Better still, turn
   it into an `<app-document-list [basePath]>` component that also owns the
   drop zone and list markup the three templates repeat.
-  Moved to `features/sheets` with F10; the component is still to do.
+  Moved to `features/sheets` with F10. With F2 the sheet's documents panel is one
+  component, `<app-sheet-documents [sheetId] [dropZone] [linkActions]>`, used by the
+  sheet detail (both layouts) and the sheet's edit page; only it and
+  `instrumentation-documents` (a part's list, with selection) extend `DocumentHandler`.
 
 ## Copied logic
 

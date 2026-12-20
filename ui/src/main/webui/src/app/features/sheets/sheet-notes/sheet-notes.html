@@ -1,0 +1,8 @@
+@let s = sheet();
+<p-panel [header]="'sheets.detail.notes' | translate" [toggleable]="true" [collapsed]="true">
+  @if (s.additionalNotes) {
+    <span class="detail-value">{{ s.additionalNotes }}</span>
+  } @else {
+    <span class="text-[0.9rem] text-[var(--sam-text-muted)] italic">{{ 'sheets.detail.noNotes' | translate }}</span>
+  }
+</p-panel>
