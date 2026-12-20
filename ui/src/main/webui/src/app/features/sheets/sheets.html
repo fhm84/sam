@@ -15,6 +15,7 @@
         icon="pi pi-chart-bar"
         [outlined]="true"
         [severity]="debugMode() ? 'primary' : 'secondary'"
+        [ariaLabel]="debugMode() ? 'Hide match details' : 'Show match details'"
         [pTooltip]="debugMode() ? 'Hide match details' : 'Show match details'"
         tooltipPosition="bottom"
         (onClick)="toggleDebugMode()"
@@ -51,7 +52,8 @@
       (onChange)="onViewModeChange()"
     >
       <ng-template #item let-item>
-        <i [class]="item.icon"></i>
+        <i [class]="item.icon" aria-hidden="true"></i>
+        <span class="sr-only">{{ 'userPreferences.' + item.value | translate }}</span>
       </ng-template>
     </p-selectbutton>
     @if (auth.canWrite()) {
@@ -85,9 +87,9 @@
         <i class="pi pi-check-circle"></i>
         <span>{{ t.t('sheets.coverage.asOf').replace('{{time}}', formatComputedAt(coverageStatus()!.computedAt!)) }}</span>
         @if (auth.canWrite()) {
-          <a class="coverage-recompute" (click)="computeCoverage()">
+          <button type="button" class="link-button coverage-recompute" [disabled]="coverageComputing()" (click)="computeCoverage()">
             {{ coverageComputing() ? t.t('sheets.coverage.computing') : t.t('sheets.coverage.recompute') }}
-          </a>
+          </button>
         }
       </div>
     }
@@ -97,9 +99,9 @@
     <div class="coverage-notice" data-testid="tag-filter-notice">
       <i class="pi pi-tag"></i>
       <span>{{ ('sheets.explore.tagCloud.title' | translate) + ': #' + tagFilter() }}</span>
-      <a class="coverage-recompute" data-testid="btn-clear-tag-filter" (click)="clearTagFilter()">
+      <button type="button" class="link-button coverage-recompute" data-testid="btn-clear-tag-filter" (click)="clearTagFilter()">
         {{ 'sheets.filters.clear' | translate }}
-      </a>
+      </button>
     </div>
   }
 

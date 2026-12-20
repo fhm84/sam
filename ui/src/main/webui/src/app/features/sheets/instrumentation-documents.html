@@ -32,6 +32,7 @@
                 [rounded]="true"
                 [text]="true"
                 size="small"
+                [ariaLabel]="'uploads.download' | translate"
                 [pTooltip]="'uploads.download' | translate"
                 tooltipPosition="top"
                 (onClick)="downloadAttachment(doc)"
@@ -42,6 +43,7 @@
                   [rounded]="true"
                   [text]="true"
                   size="small"
+                  [ariaLabel]="'sheets.detail.relinkDocument.tooltip' | translate"
                   [pTooltip]="'sheets.detail.relinkDocument.tooltip' | translate"
                   tooltipPosition="top"
                   (onClick)="relinkRequested.emit(doc)"
@@ -51,6 +53,7 @@
                   [rounded]="true"
                   [text]="true"
                   size="small"
+                  [ariaLabel]="'sheets.detail.alsoLinkDocument.tooltip' | translate"
                   [pTooltip]="'sheets.detail.alsoLinkDocument.tooltip' | translate"
                   tooltipPosition="top"
                   (onClick)="alsoLinkRequested.emit(doc)"
@@ -61,6 +64,7 @@
                   [text]="true"
                   size="small"
                   severity="danger"
+                  [ariaLabel]="'common.delete' | translate"
                   [pTooltip]="'common.delete' | translate"
                   tooltipPosition="top"
                   (onClick)="confirmDeleteDocument(doc)"
@@ -82,6 +86,11 @@
         (dragleave)="onDragLeave($event)"
         (drop)="onDrop($event)"
         (click)="fileInput.click()"
+        role="button"
+        tabindex="0"
+        [attr.aria-label]="'sheets.detail.dropFiles' | translate"
+        (keydown.enter)="fileInput.click()"
+        (keydown.space)="$event.preventDefault(); fileInput.click()"
       >
         <i class="pi pi-upload"></i>
         <span>{{ 'sheets.detail.dropFiles' | translate }}</span>

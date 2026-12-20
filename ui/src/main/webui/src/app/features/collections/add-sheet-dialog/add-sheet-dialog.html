@@ -99,6 +99,7 @@
                 [text]="true"
                 size="small"
                 [attr.data-testid]="'btn-preview-sheet-' + sheet.id"
+                [ariaLabel]="t.t('collections.items.preview')"
                 [pTooltip]="t.t('collections.items.preview')"
                 (onClick)="openPreview(sheet, $event)"
               />

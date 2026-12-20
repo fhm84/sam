@@ -43,6 +43,7 @@ import { MyAccessService } from '../../core/auth/my-access.service';
               icon="pi pi-download"
               [label]="t.t('sheets.export.zip')"
               [model]="exportMenuItems"
+              [expandAriaLabel]="t.t('common.moreOptions')"
               severity="secondary"
               [outlined]="true"
               size="small"

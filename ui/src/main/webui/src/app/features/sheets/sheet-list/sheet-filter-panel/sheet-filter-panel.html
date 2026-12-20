@@ -1,9 +1,11 @@
 <div class="bg-[var(--sam-surface)] px-5 py-4 rounded-[var(--p-border-radius)] border border-[var(--sam-border)]" data-testid="filter-panel">
   <div class="flex items-end gap-4 flex-wrap">
     <div class="flex flex-col gap-[0.375rem]">
-      <label class="text-[0.85rem] font-medium text-[var(--sam-text-secondary)]">{{ 'sheets.filters.genre' | translate }}</label>
+      <label id="filter-genre-label" for="filter-genre" class="text-[0.85rem] font-medium text-[var(--sam-text-secondary)]">{{ 'sheets.filters.genre' | translate }}</label>
       <p-select
         data-testid="select-filter-genre"
+        inputId="filter-genre"
+        ariaLabelledBy="filter-genre-label"
         [options]="genreOptions()"
         optionLabel="label"
         optionValue="value"
@@ -15,9 +17,9 @@
       />
     </div>
     @if (activeFilterCount() > 0) {
-      <a class="text-[var(--p-primary-color)] cursor-pointer text-[0.85rem] pb-2 hover:underline" (click)="clear.emit()">
+      <button type="button" class="link-button text-[var(--p-primary-color)] text-[0.85rem] pb-2" (click)="clear.emit()">
         {{ 'sheets.filters.clear' | translate }}
-      </a>
+      </button>
     }
   </div>
 

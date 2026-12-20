@@ -109,6 +109,7 @@
           icon="pi pi-user"
           [label]="t.t('collections.myParts.download')"
           [model]="myPartsMenuItems()"
+          [expandAriaLabel]="t.t('common.moreOptions')"
           size="small"
           (onClick)="downloadMyParts(false, 'ZIP')"
         />
@@ -119,6 +120,7 @@
           icon="pi pi-download"
           [label]="t.t('collections.export.zip')"
           [model]="exportMenuItems"
+          [expandAriaLabel]="t.t('common.moreOptions')"
           severity="secondary"
           [outlined]="true"
           size="small"

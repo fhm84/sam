@@ -104,12 +104,13 @@
               >{{ item.textContent }}</span
             >
             @if (isTextExpanded(item.id) || clamp.overflowing()) {
-              <a
-                class="block w-fit text-[0.75rem] text-[var(--p-primary-color)] cursor-pointer hover:underline"
+              <button
+                type="button"
+                class="link-button block w-fit text-[0.75rem] text-[var(--p-primary-color)]"
                 [attr.data-testid]="'btn-toggle-text-' + item.id"
+                [attr.aria-expanded]="isTextExpanded(item.id)"
                 (click)="toggleText(item.id)"
-                >{{ (isTextExpanded(item.id) ? 'collections.items.showLess' : 'collections.items.showMore') | translate }}</a
-              >
+              >{{ (isTextExpanded(item.id) ? 'collections.items.showLess' : 'collections.items.showMore') | translate }}</button>
             }
             @if (item.identifier) {
               <span class="block text-[0.75rem] text-[var(--sam-text-muted)]">{{ item.identifier }}</span>
@@ -173,6 +174,7 @@
                 size="small"
                 styleClass="row-action"
                 [attr.data-testid]="'btn-edit-item-' + item.id"
+                [ariaLabel]="t.t(item.type === 'SHEET' ? 'collections.items.editSheet' : 'collections.items.editTextBlock')"
                 [pTooltip]="t.t(item.type === 'SHEET' ? 'collections.items.editSheet' : 'collections.items.editTextBlock')"
                 (onClick)="openItemDialog(item)"
               />
@@ -184,6 +186,7 @@
                   size="small"
                   styleClass="row-action"
                   [attr.data-testid]="'btn-draft-text-' + item.id"
+                  [ariaLabel]="t.t('collections.items.assistant.draftText')"
                   [pTooltip]="t.t('collections.items.assistant.draftText')"
                   tooltipPosition="top"
                   [loading]="draftingItemId() === item.id"
@@ -198,6 +201,7 @@
                     severity="danger"
                     styleClass="row-action"
                     [attr.data-testid]="'btn-remove-attachment-' + item.id"
+                    [ariaLabel]="t.t('collections.items.attachment.remove')"
                     [pTooltip]="t.t('collections.items.attachment.remove')"
                     tooltipPosition="top"
                     (onClick)="confirmRemoveAttachment(item)"
@@ -211,6 +215,7 @@
                     severity="secondary"
                     styleClass="row-action"
                     [attr.data-testid]="'btn-upload-attachment-' + item.id"
+                    [ariaLabel]="t.t('collections.items.attachment.upload')"
                     [pTooltip]="t.t('collections.items.attachment.upload')"
                     tooltipPosition="top"
                     [loading]="uploadingItemId() === item.id"
@@ -224,6 +229,9 @@
                 [text]="true"
                 size="small"
                 styleClass="row-action row-action-danger"
+                [ariaLabel]="'common.remove' | translate"
+                [pTooltip]="'common.remove' | translate"
+                tooltipPosition="top"
                 [attr.data-testid]="'btn-delete-item-' + item.id"
                 (onClick)="confirmRemove(item)"
               />

@@ -145,6 +145,29 @@ describe('sheet list views', () => {
     expect(host.pages).toEqual([{ first: 20, rows: 20 }]);
   });
 
+  it('a card opens from its title button, the keyboard way in, once', () => {
+    const { host, el } = setup(true);
+    const title = el.querySelector('[data-testid="btn-open-sheet-s1"]') as HTMLButtonElement;
+    expect(title.tagName).toBe('BUTTON');
+    expect(title.type).toBe('button');
+    title.click();
+    expect(host.events).toEqual(['open s1']);
+  });
+
+  for (const [name, cards, rowId] of [
+    ['table', false, 'sheet-row-s1'],
+    ['cards', true, 'sheet-card-s1'],
+  ] as const) {
+    it(`every button in the ${name} has a name`, () => {
+      const { el } = setup(cards);
+      const buttons = [...el.querySelectorAll(`[data-testid="${rowId}"] button`)] as HTMLButtonElement[];
+      expect(buttons.length).toBeGreaterThan(3);
+      for (const b of buttons) {
+        expect(b.getAttribute('aria-label') || b.textContent?.trim(), b.outerHTML.slice(0, 120)).toBeTruthy();
+      }
+    });
+  }
+
   it('the cards go to the next page from their paginator', () => {
     const { fixture, host, el } = setup(true);
     (el.querySelector('.p-paginator-next') as HTMLElement).click();

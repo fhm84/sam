@@ -4,8 +4,10 @@
   <!-- Filters -->
   <div class="flex flex-wrap gap-3 items-end">
     <div class="flex flex-col gap-1">
-      <label class="text-sm font-medium text-[var(--sam-text)]">{{ 'eventLogs.filters.eventType' | translate }}</label>
+      <label id="filter-event-type-label" for="filter-event-type" class="text-sm font-medium text-[var(--sam-text)]">{{ 'eventLogs.filters.eventType' | translate }}</label>
       <p-multiselect
+        inputId="filter-event-type"
+        ariaLabelledBy="filter-event-type-label"
         [(ngModel)]="filterEventTypes"
         [options]="eventTypeOptions"
         placeholder="—"
@@ -18,8 +20,9 @@
     </div>
 
     <div class="flex flex-col gap-1">
-      <label class="text-sm font-medium text-[var(--sam-text)]">{{ 'eventLogs.filters.userId' | translate }}</label>
+      <label for="filter-user-id" class="text-sm font-medium text-[var(--sam-text)]">{{ 'eventLogs.filters.userId' | translate }}</label>
       <input
+        id="filter-user-id"
         pInputText
         [(ngModel)]="filterUserId"
         placeholder="user@example.com"
@@ -29,8 +32,9 @@
     </div>
 
     <div class="flex flex-col gap-1">
-      <label class="text-sm font-medium text-[var(--sam-text)]">{{ 'eventLogs.filters.entityType' | translate }}</label>
+      <label for="filter-entity-type" class="text-sm font-medium text-[var(--sam-text)]">{{ 'eventLogs.filters.entityType' | translate }}</label>
       <input
+        id="filter-entity-type"
         pInputText
         [(ngModel)]="filterEntityType"
         placeholder="document, sheet, …"
@@ -42,12 +46,18 @@
     <div class="flex gap-2">
       <p-button
         icon="pi pi-search"
+        [ariaLabel]="'eventLogs.filters.apply' | translate"
+        [pTooltip]="'eventLogs.filters.apply' | translate"
+        tooltipPosition="top"
         (onClick)="applyFilters()"
       />
       <p-button
         icon="pi pi-times"
         severity="secondary"
         [outlined]="true"
+        [ariaLabel]="'eventLogs.filters.clear' | translate"
+        [pTooltip]="'eventLogs.filters.clear' | translate"
+        tooltipPosition="top"
         (onClick)="clearFilters()"
       />
     </div>

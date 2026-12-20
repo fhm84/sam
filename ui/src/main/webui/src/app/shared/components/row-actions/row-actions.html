@@ -8,6 +8,7 @@
     [text]="true"
     [size]="size()"
     styleClass="row-action"
+    [ariaLabel]="'common.moreActions' | translate"
     (onClick)="menu.toggle($event); $event.stopPropagation()"
   />
   <p-menu #menu [model]="items()" [popup]="true" appendTo="body" />

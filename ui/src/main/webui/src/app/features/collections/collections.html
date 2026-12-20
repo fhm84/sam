@@ -9,7 +9,8 @@
       (onChange)="onViewModeChange()"
     >
       <ng-template #item let-item>
-        <i [class]="item.icon"></i>
+        <i [class]="item.icon" aria-hidden="true"></i>
+        <span class="sr-only">{{ 'userPreferences.' + item.value | translate }}</span>
       </ng-template>
     </p-selectbutton>
     @if (canCreate()) {
@@ -24,8 +25,10 @@
   <div class="bg-[var(--sam-surface)] px-5 py-4 rounded border border-[var(--sam-border)]">
     <div class="flex items-end gap-4 flex-wrap">
       <div class="flex flex-col gap-1.5">
-        <label class="text-sm font-medium text-[var(--sam-text-secondary)]">{{ 'collections.filters.type' | translate }}</label>
+        <label id="filter-collection-type-label" for="filter-collection-type" class="text-sm font-medium text-[var(--sam-text-secondary)]">{{ 'collections.filters.type' | translate }}</label>
         <p-select
+          inputId="filter-collection-type"
+          ariaLabelledBy="filter-collection-type-label"
           [options]="typeFilterOptions"
           [ngModel]="typeFilter()"
           (ngModelChange)="onTypeFilterChange($event)"
@@ -39,12 +42,9 @@
         </p-select>
       </div>
       @if (typeFilter()) {
-        <span
-          class="text-[var(--p-primary-color)] cursor-pointer text-sm pb-2 hover:underline"
-          (click)="clearFilters()"
-        >
+        <button type="button" class="link-button text-[var(--p-primary-color)] text-sm pb-2" (click)="clearFilters()">
           {{ 'collections.filters.clear' | translate }}
-        </span>
+        </button>
       }
     </div>
   </div>
@@ -78,8 +78,8 @@
         <tr>
           <td>
             <a
-              class="block font-medium text-[var(--p-primary-color)] cursor-pointer no-underline hover:underline"
-              (click)="navigateToDetail(collection)"
+              class="block font-medium text-[var(--p-primary-color)] no-underline hover:underline"
+              [routerLink]="['/collections', collection.id]"
             >{{ collection.name }}</a>
             @if (collection.description) {
               <span class="block text-[0.85rem] text-[var(--sam-text-muted)]">{{ collection.description }}</span>
@@ -101,6 +101,7 @@
                     [rounded]="true"
                     [text]="true"
                     styleClass="row-action"
+                    [ariaLabel]="'collections.edit' | translate"
                     [pTooltip]="'collections.edit' | translate"
                     tooltipPosition="top"
                     (onClick)="openEdit(collection)"
@@ -110,6 +111,7 @@
                     [rounded]="true"
                     [text]="true"
                     styleClass="row-action row-action-danger"
+                    [ariaLabel]="'common.delete' | translate"
                     [pTooltip]="'common.delete' | translate"
                     tooltipPosition="top"
                     (onClick)="confirmDelete(collection)"
@@ -146,6 +148,7 @@
                   [text]="true"
                   size="small"
                   styleClass="row-action"
+                  [ariaLabel]="'collections.edit' | translate"
                   [pTooltip]="'collections.edit' | translate"
                   tooltipPosition="top"
                   (onClick)="openEdit(collection)"
@@ -156,18 +159,19 @@
                   [text]="true"
                   size="small"
                   styleClass="row-action row-action-danger"
+                  [ariaLabel]="'common.delete' | translate"
                   [pTooltip]="'common.delete' | translate"
                   tooltipPosition="top"
                   (onClick)="confirmDelete(collection)"
                 />
               </div>
             }
-            <div class="flex flex-col gap-1 cursor-pointer" (click)="navigateToDetail(collection)">
-              <span class="font-semibold text-base text-[var(--p-primary-color)] hover:underline">{{ collection.name }}</span>
+            <a class="group/name flex flex-col gap-1 no-underline" [routerLink]="['/collections', collection.id]">
+              <span class="font-semibold text-base text-[var(--p-primary-color)] group-hover/name:underline">{{ collection.name }}</span>
               @if (collection.description) {
                 <span class="text-sm text-[var(--sam-text-muted)]">{{ collection.description }}</span>
               }
-            </div>
+            </a>
             <div class="flex flex-col gap-1.5 text-[0.85rem] text-[var(--sam-text-secondary)]">
               @if (collection.type) {
                 <p-tag [value]="'collections.types.' + collection.type | translate" severity="secondary" />

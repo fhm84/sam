@@ -181,7 +181,7 @@ the templates.
 
 ## Accessibility
 
-- ⬜ **F13 Keyboard and screen reader gaps flagged by ESLint** (M) — all 53 lint warnings
+- ✅ **F13 Keyboard and screen reader gaps flagged by ESLint** (M) — all 53 lint warnings
   (`npm run lint`, also shown as annotations on PRs) are accessibility rules, in 16
   templates. About 30 are real:
   - Clickable cards are `div (click)`: sheet, ensemble, explore and collection cards can't
@@ -202,6 +202,16 @@ the templates.
   One dedicated PR **after F2–F4**: the splits move most of these templates, so fixing
   them earlier would mean doing it twice. Until then, new components don't add new
   warnings. Check each fix with Tab, Enter and Space in the browser.
+
+  Done: the four rules are errors and ESLint runs with `--max-warnings 0`. Explore cards
+  are buttons. Sheet and ensemble cards hold buttons of their own, so their title is the
+  button and a click elsewhere on the card stays the mouse's way in (`.plain-button`).
+  Collection names are `routerLink`s; the other pseudo-links are `.link-button`s. Drop
+  zones and the menu's group toggle take Enter and Space. Beyond the lint findings: about 60
+  icon-only buttons were named only by their tooltip, which a screen reader doesn't read; they
+  now carry `ariaLabel` as well, like the row-action kebab, the split-button arrows, the
+  view-mode toggles and the breadcrumb's home link. Left: the close button of Optimus dialogs
+  and drawers has no name unless each sets `closeAriaLabel` / `ariaCloseLabel` (31 places).
 
 ## Not recommended
 

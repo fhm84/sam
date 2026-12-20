@@ -11,6 +11,7 @@ import { MultiSelect } from '@openng/optimus-ui/multiselect';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Button } from '@openng/optimus-ui/button';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { EventLogTable } from '../../shared/components/event-log-table/event-log-table';
 import { EventLogsApiService } from '../../core/api';
 import { EventLogEntry, EventLogFilterRequest, EventType } from '../../model/datamodels';
@@ -35,7 +36,7 @@ const ALL_EVENT_TYPES: EventType[] = [
 
 @Component({
   selector: 'app-event-logs',
-  imports: [PageHeader, EventLogTable, MultiSelect, InputText, Button, FormsModule, TranslatePipe],
+  imports: [PageHeader, EventLogTable, MultiSelect, InputText, Button, Tooltip, FormsModule, TranslatePipe],
   templateUrl: './event-logs.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

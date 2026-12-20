@@ -8,7 +8,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "eslint src e2e playwright.config.ts && node scripts/check-i18n.mjs && node scripts/check-layers.mjs",
+    "lint": "eslint --max-warnings 0 src e2e playwright.config.ts && node scripts/check-i18n.mjs && node scripts/check-layers.mjs",
     "guide:screenshots": "playwright test"
   },
   "prettier": {

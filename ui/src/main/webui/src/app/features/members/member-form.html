@@ -130,6 +130,7 @@
             <button
               type="button"
               class="pi pi-times text-[0.6rem] ml-0.5 text-[var(--sam-text-muted)] hover:text-[var(--sam-text-secondary)] transition-colors"
+              [attr.aria-label]="('common.remove' | translate) + ': ' + instrumentLabel(mi)"
               (click)="onInstrumentRemove(mi.instrumentId!)"
             ></button>
           </div>

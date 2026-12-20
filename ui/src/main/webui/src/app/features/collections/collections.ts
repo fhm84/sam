@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { formatLocalDate } from '../../shared/utils/date.utils';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { Button } from '@openng/optimus-ui/button';
@@ -28,6 +28,7 @@ import { SearchInput } from '../../shared/components/search-input/search-input';
 @Component({
   selector: 'app-collections',
   imports: [
+    RouterLink,
     PageHeader,
     SearchInput,
     TableModule,
@@ -58,7 +59,6 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
     return mayEditCollection(collection, this.auth.canWrite(), this.myAccess.conductorOf());
   }
   private readonly layoutPref = inject(LayoutPreferenceService);
-  private readonly router = inject(Router);
   translationPrefix = 'collections';
   getItemId = (c: SheetCollection) => c.id!;
   getItemName = (c: SheetCollection) => c.name;
@@ -110,10 +110,6 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
     this.layoutPref.setViewMode('collections', this.viewMode());
     this.currentPage = 0;
     this.loadData();
-  }
-
-  protected navigateToDetail(collection: SheetCollection): void {
-    this.router.navigate(['/collections', collection.id]);
   }
 
   protected readonly formatDate = formatLocalDate;

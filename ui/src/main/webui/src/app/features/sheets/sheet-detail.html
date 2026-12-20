@@ -77,6 +77,7 @@
           [rounded]="true"
           [text]="true"
           size="small"
+          [ariaLabel]="t.t('sheets.trial.add').replace('{ensemble}', target.name)"
           [pTooltip]="t.t('sheets.trial.add').replace('{ensemble}', target.name)"
           tooltipPosition="top"
           [attr.data-testid]="'add-to-trial-' + target.id"
@@ -90,6 +91,7 @@
             [rounded]="true"
             [text]="true"
             size="small"
+            [ariaLabel]="'common.openInNewTab' | translate"
             [pTooltip]="'common.openInNewTab' | translate"
             tooltipPosition="top"
           />
@@ -101,6 +103,7 @@
           [rounded]="true"
           [text]="true"
           size="small"
+          [ariaLabel]="t.t('sheets.edit')"
           [pTooltip]="t.t('sheets.edit')"
           tooltipPosition="top"
           (onClick)="onEdit()"
@@ -110,6 +113,7 @@
           [rounded]="true"
           [text]="true"
           size="small"
+          [ariaLabel]="t.t('enrichment.action')"
           [pTooltip]="t.t('enrichment.action')"
           tooltipPosition="top"
           (onClick)="openEnrichDialog()"
@@ -119,6 +123,7 @@
           [rounded]="true"
           [text]="true"
           size="small"
+          [ariaLabel]="t.t('sheets.shareSheet')"
           [pTooltip]="t.t('sheets.shareSheet')"
           tooltipPosition="top"
           (onClick)="openShareSheetDialog()"
@@ -312,8 +317,10 @@
   @if (relinkDialogVisible() && relinkingDoc()) {
     <div class="relink-form">
       <div class="relink-field">
-        <label class="relink-label">{{ 'sheets.detail.relinkDocument.type' | translate }}</label>
+        <label id="relink-type-label" for="relink-type" class="relink-label">{{ 'sheets.detail.relinkDocument.type' | translate }}</label>
         <p-select
+          inputId="relink-type"
+          ariaLabelledBy="relink-type-label"
           [options]="attachmentTypeOptions()"
           [(ngModel)]="relinkAttachmentType"
           optionLabel="label"
@@ -323,8 +330,8 @@
         />
       </div>
       <div class="relink-field">
-        <label class="relink-label">{{ 'sheets.detail.relinkDocument.target' | translate }}</label>
-        <div class="relink-target-options">
+        <span id="relink-target-label" class="relink-label">{{ 'sheets.detail.relinkDocument.target' | translate }}</span>
+        <div class="relink-target-options" role="radiogroup" aria-labelledby="relink-target-label">
           <label class="relink-radio-label">
             <input type="radio" name="relinkTarget" value="sheet" [(ngModel)]="relinkTargetType" />
             {{ 'sheets.detail.relinkDocument.targetSheet' | translate }}
