@@ -26,58 +26,60 @@
     } @else {
       <div class="flex flex-col gap-1">
         @for (doc of documents(); track doc.id) {
-          <div class="flex items-center gap-2 px-2 py-[0.4rem] rounded-md hover:bg-[var(--p-surface-100)]">
+          <div class="doc-row px-2 py-[0.4rem] rounded-md hover:bg-[var(--sam-hover)]">
             <i class="pi pi-file text-[var(--sam-text-muted)]"></i>
-            <span class="flex-1 text-[0.9rem] text-[var(--sam-text)] overflow-hidden text-ellipsis whitespace-nowrap">{{ doc.displayName }}</span>
-            @if (doc.type) {
-              <span class="text-xs text-[var(--sam-text-muted)] bg-[var(--p-surface-200)] rounded px-[0.4rem] py-[0.1rem] whitespace-nowrap shrink-0">{{ 'uploads.attachmentTypes.' + doc.type | translate }}</span>
-            }
-            <span class="text-[0.8rem] text-[var(--sam-text-muted)] whitespace-nowrap">{{ formatSize(doc.fileSize) }}</span>
-            <div class="flex gap-0.5">
-              <p-button
-                icon="pi pi-download"
-                [rounded]="true"
-                [text]="true"
-                size="small"
-                styleClass="row-action"
-                [pTooltip]="'common.download' | translate"
-                tooltipPosition="top"
-                (onClick)="downloadDocument(doc)"
-              />
-              @if (auth.canWrite()) {
-                @if (linkActions()) {
-                  <p-button
-                    icon="pi pi-pencil"
-                    [rounded]="true"
-                    [text]="true"
-                    size="small"
-                    styleClass="row-action"
-                    [pTooltip]="'sheets.detail.relinkDocument.tooltip' | translate"
-                    tooltipPosition="top"
-                    (onClick)="relink.emit(doc)"
-                  />
-                  <p-button
-                    icon="pi pi-share-alt"
-                    [rounded]="true"
-                    [text]="true"
-                    size="small"
-                    styleClass="row-action"
-                    [pTooltip]="'sheets.detail.alsoLinkDocument.tooltip' | translate"
-                    tooltipPosition="top"
-                    (onClick)="alsoLink.emit(doc)"
-                  />
-                }
+            <span class="doc-row-name text-[0.9rem] text-[var(--sam-text)]" [pTooltip]="doc.displayName" tooltipPosition="top">{{ doc.displayName }}</span>
+            <div class="doc-row-meta">
+              @if (doc.type) {
+                <span class="text-xs text-[var(--sam-text-muted)] bg-[var(--sam-border)] rounded px-[0.4rem] py-[0.1rem] whitespace-nowrap shrink-0">{{ 'uploads.attachmentTypes.' + doc.type | translate }}</span>
+              }
+              <span class="text-[0.8rem] text-[var(--sam-text-muted)] whitespace-nowrap">{{ formatSize(doc.fileSize) }}</span>
+              <div class="flex gap-0.5">
                 <p-button
-                  icon="pi pi-trash"
+                  icon="pi pi-download"
                   [rounded]="true"
                   [text]="true"
                   size="small"
-                  styleClass="row-action row-action-danger"
-                  [pTooltip]="'common.delete' | translate"
+                  styleClass="row-action"
+                  [pTooltip]="'common.download' | translate"
                   tooltipPosition="top"
-                  (onClick)="confirmDeleteDocument(doc)"
+                  (onClick)="downloadDocument(doc)"
                 />
-              }
+                @if (auth.canWrite()) {
+                  @if (linkActions()) {
+                    <p-button
+                      icon="pi pi-pencil"
+                      [rounded]="true"
+                      [text]="true"
+                      size="small"
+                      styleClass="row-action"
+                      [pTooltip]="'sheets.detail.relinkDocument.tooltip' | translate"
+                      tooltipPosition="top"
+                      (onClick)="relink.emit(doc)"
+                    />
+                    <p-button
+                      icon="pi pi-share-alt"
+                      [rounded]="true"
+                      [text]="true"
+                      size="small"
+                      styleClass="row-action"
+                      [pTooltip]="'sheets.detail.alsoLinkDocument.tooltip' | translate"
+                      tooltipPosition="top"
+                      (onClick)="alsoLink.emit(doc)"
+                    />
+                  }
+                  <p-button
+                    icon="pi pi-trash"
+                    [rounded]="true"
+                    [text]="true"
+                    size="small"
+                    styleClass="row-action row-action-danger"
+                    [pTooltip]="'common.delete' | translate"
+                    tooltipPosition="top"
+                    (onClick)="confirmDeleteDocument(doc)"
+                  />
+                }
+              </div>
             </div>
           </div>
         }

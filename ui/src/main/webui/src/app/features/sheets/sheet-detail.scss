@@ -23,15 +23,16 @@
   }
 }
 
-// ─── Full page: Base data and Documents side by side, one below the other on a phone
+// ─── Full page: Base data and Documents side by side, one below the other on a phone.
+// minmax(0, …): a long document name shortens instead of widening the page.
 .detail-top-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.75rem;
   align-items: start;
 
   @media (max-width: 640px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -102,7 +103,7 @@
   flex-direction: column;
   gap: 0.125rem;
   padding: 0.375rem;
-  background: var(--p-surface-0);
+  background: var(--sam-surface);
   border: 1px solid var(--p-content-border-color);
   border-radius: var(--p-border-radius);
   max-height: 14rem;

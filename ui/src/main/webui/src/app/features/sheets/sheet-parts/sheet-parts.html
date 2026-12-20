@@ -78,7 +78,7 @@
         }
         <th class="docs-col">{{ 'sheets.instrumentations.columns.documents' | translate }}</th>
         @if (auth.canWrite()) {
-          <th pFrozenColumn alignFrozen="right">{{ 'sheets.instrumentations.columns.actions' | translate }}</th>
+          <th pFrozenColumn alignFrozen="right"><span class="actions-label">{{ 'sheets.instrumentations.columns.actions' | translate }}</span></th>
         }
       </tr>
     </ng-template>
