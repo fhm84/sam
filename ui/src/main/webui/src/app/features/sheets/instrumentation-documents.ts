@@ -5,7 +5,7 @@ import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
-import { DocumentHandler } from '../../shared/base/document-handler';
+import { DocumentHandler } from './document-handler';
 import { Attachment, Instrumentation } from '../../model/datamodels';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 

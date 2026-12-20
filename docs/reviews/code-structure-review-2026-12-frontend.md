@@ -69,10 +69,11 @@ the templates.
   `sheets.detail.*` translation keys. Move it to `features/sheets`. Better still, turn
   it into an `<app-document-list [basePath]>` component that also owns the
   drop zone and list markup the three templates repeat.
+  Moved to `features/sheets` with F10; the component is still to do.
 
 ## Copied logic
 
-- ⬜ **F8 Person and instrument lookups in every form** (M):
+- ✅ **F8 Person and instrument lookups in every form** (M):
   - The person autocomplete is written five times: `sheet-form`, `member-form`,
     `ensemble-memberships`, `classification-dialog`, and the merge dialog in `persons`.
     Only `ensemble-memberships` guards against an older, slower answer replacing the
@@ -86,6 +87,19 @@ the templates.
   come from a small cached store in `core/` (`core/api` stays without caching). The
   sheet search (`collection-sheets`, `sheets`, `uploads`, `classification-dialog`) is a
   candidate for the same treatment.
+  Done for persons and instruments; the sheet search is left as it is.
+  - `InstrumentOptionsService` in `core/` loads the catalogue once per session, in pages
+    of 500. Most forms asked for 1000 at once, which only librarians and admins may do; the
+    sheets filter, which musicians also use, asked for 500 and would have missed any
+    instrument past that. Saving or deleting an instrument, and a classification that
+    creates one, refresh it.
+  - `<app-instrument-select>` replaced the copied select in the part, voice option,
+    membership and upload forms; the member form, voice options, the sheets filter and the
+    classification dialog read the service.
+  - `<app-person-picker>` is used by the sheet form, member form, merge dialog and
+    classification dialog. `ensemble-memberships` has no person autocomplete: it lists
+    persons without a member profile under its own search, which already guarded against
+    older answers.
 
 ## Change detection
 
@@ -110,7 +124,7 @@ the templates.
 
 ## Layer rules
 
-- ⬜ **F10 The rules in `ARCHITECTURE.md` are broken in three places** (S):
+- ✅ **F10 The rules in `ARCHITECTURE.md` are broken in three places** (S):
   - `sheets/sheet-form.ts:19` imports `PersonForm` from `features/persons` ("never import
     from another feature"). Move `PersonForm` to `shared/components`, or ask the person
     picker (F8) to offer "create new".
@@ -121,6 +135,11 @@ the templates.
 
   Then enforce whatever stays, e.g. with `eslint-plugin-boundaries` or
   `no-restricted-imports` patterns, like `ArchitectureTest` does for the server.
+  Done. `PersonForm` moved to `shared/components/person-form`, `DocumentHandler` to
+  `features/sheets`, and the `shared/` rule now reads "may use `core/`, including
+  `core/api/`; never `features/`". `scripts/check-layers.mjs` runs in `npm run lint`
+  (no new dependency): a feature importing another feature, `shared/` importing a feature,
+  or `core/` importing a feature or `shared/components` fails it.
 
 ## Smaller items
 

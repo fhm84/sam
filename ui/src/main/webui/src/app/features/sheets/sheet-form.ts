@@ -16,7 +16,7 @@ import { CreateSheetMusic, GemaReportable, Genre, Person, RightsStatus, SheetCol
 import { map, Observable } from 'rxjs';
 import { BaseForm } from '../../shared/base/base-form';
 import { DIFFICULTY_LEVELS, FETCH_ALL_SIZE, GEMA_REPORTABLE_VALUES, GENRES, RIGHTS_STATUSES, STYLES, TONALITIES } from '../../shared/constants';
-import { PersonForm } from '../persons/person-form';
+import { PersonForm } from '../../shared/components/person-form/person-form';
 import { chosenPerson, PersonPicker, PersonPickerValue, personOf } from '../../shared/components/person-picker/person-picker';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 

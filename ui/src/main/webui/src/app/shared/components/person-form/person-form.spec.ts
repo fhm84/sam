@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 
 import { PersonForm } from './person-form';
-import { PersonsApiService } from '../../core/api';
-import { TranslationService } from '../../core/translation.service';
+import { PersonsApiService } from '../../../core/api';
+import { TranslationService } from '../../../core/translation.service';
 
 describe('PersonForm', () => {
   async function create(initialName?: string): Promise<PersonForm> {

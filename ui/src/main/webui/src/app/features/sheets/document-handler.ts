@@ -4,8 +4,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { TranslationService } from '../../core/translation.service';
 import { DocumentsApiService } from '../../core/api/documents-api.service';
 import { Attachment } from '../../model/datamodels';
-import { formatSize } from '../utils/format.utils';
-import { saveDownload } from '../utils/download.utils';
+import { formatSize } from '../../shared/utils/format.utils';
+import { saveDownload } from '../../shared/utils/download.utils';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Directive()

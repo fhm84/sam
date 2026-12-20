@@ -8,7 +8,7 @@ import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { SheetsApiService } from '../../core/api';
 import { SheetMusic } from '../../model/datamodels';
-import { DocumentHandler } from '../../shared/base/document-handler';
+import { DocumentHandler } from './document-handler';
 import { SheetForm } from './sheet-form';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 

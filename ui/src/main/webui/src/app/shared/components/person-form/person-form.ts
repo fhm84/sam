@@ -8,11 +8,11 @@ import { InputNumber } from '@openng/optimus-ui/inputnumber';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { map, Observable } from 'rxjs';
-import { TranslatePipe } from '../../shared/pipes/translate.pipe';
-import { PersonsApiService } from '../../core/api';
-import { convertEmptyStringsToNull } from '../../shared/utils/object.utils';
-import { Person, PersonCredit } from '../../model/datamodels';
-import { BaseForm } from '../../shared/base/base-form';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { PersonsApiService } from '../../../core/api';
+import { convertEmptyStringsToNull } from '../../utils/object.utils';
+import { Person, PersonCredit } from '../../../model/datamodels';
+import { BaseForm } from '../../base/base-form';
 
 @Component({
   selector: 'app-person-form',

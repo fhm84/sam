@@ -13,7 +13,7 @@ import { Person, PersonFilterRequest } from '../../model/datamodels';
 import { BaseCrudList } from '../../shared/base/base-crud-list';
 import { CrudApi } from '../../shared/base/crud-api.interface';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
-import { PersonForm } from './person-form';
+import { PersonForm } from '../../shared/components/person-form/person-form';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { SearchInput } from '../../shared/components/search-input/search-input';
 import { PersonPicker } from '../../shared/components/person-picker/person-picker';
