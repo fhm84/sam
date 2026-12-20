@@ -50,7 +50,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     TranslatePipe,
   ],
   templateUrl: './voice-options.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './voice-options.scss',
 })
 export class VoiceOptions implements OnChanges, OnInit {
@@ -78,9 +78,9 @@ export class VoiceOptions implements OnChanges, OnInit {
   });
 
   // ── Add dialog ─────────────────────────────────────────
-  protected addDialogVisible = false;
-  protected selectedInstrument: Instrument | null = null;
-  protected saving = false;
+  protected readonly addDialogVisible = signal(false);
+  protected readonly selectedInstrument = signal<Instrument | null>(null);
+  protected readonly saving = signal(false);
   protected readonly typeOptions: VoiceOptionType[] = ['PRIMARY', 'ALTERNATE', 'FALLBACK'];
 
   protected readonly addForm = new FormGroup({
@@ -89,8 +89,8 @@ export class VoiceOptions implements OnChanges, OnInit {
   });
 
   // ── Edit dialog ────────────────────────────────────────
-  protected editDialogVisible = false;
-  protected editingOption: VoiceOption | null = null;
+  protected readonly editDialogVisible = signal(false);
+  protected readonly editingOption = signal<VoiceOption | null>(null);
 
   protected readonly editForm = new FormGroup({
     type: new FormControl<VoiceOptionType | null>(null),
@@ -117,10 +117,10 @@ export class VoiceOptions implements OnChanges, OnInit {
 
   // ── Add ───────────────────────────────────────────────
   protected openNewOption(): void {
-    this.selectedInstrument = null;
+    this.selectedInstrument.set(null);
     this.instrumentQuery.set('');
     this.addForm.reset();
-    this.addDialogVisible = true;
+    this.addDialogVisible.set(true);
   }
 
   protected onFilterInput(event: Event): void {
@@ -129,15 +129,15 @@ export class VoiceOptions implements OnChanges, OnInit {
   }
 
   protected selectInstrument(instrument: Instrument): void {
-    this.selectedInstrument = instrument;
+    this.selectedInstrument.set(instrument);
   }
 
   protected isInstrumentSelected(instrument: Instrument): boolean {
-    return this.selectedInstrument?.id === instrument.id;
+    return this.selectedInstrument()?.id === instrument.id;
   }
 
   protected get canAdd(): boolean {
-    return this.selectedInstrument !== null;
+    return this.selectedInstrument() !== null;
   }
 
   protected onAdd(): void {
@@ -147,17 +147,17 @@ export class VoiceOptions implements OnChanges, OnInit {
       factor: number | null;
     };
     const payload: CreateVoiceOption = {
-      instrumentId: this.selectedInstrument!.id!,
+      instrumentId: this.selectedInstrument()!.id!,
       type: raw.type ?? undefined,
       factor: raw.factor ?? undefined,
     };
-    this.saving = true;
+    this.saving.set(true);
     this.api.createVoiceOption(this.ensembleId, this.voiceId, payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.saving = false;
-          this.addDialogVisible = false;
+          this.saving.set(false);
+          this.addDialogVisible.set(false);
           this.messageService.add({
             severity: 'success',
             summary: this.t.t('ensembles.voices.options.messages.created'),
@@ -165,36 +165,37 @@ export class VoiceOptions implements OnChanges, OnInit {
           this.loadOptions();
         },
         error: () => {
-          this.saving = false;
+          this.saving.set(false);
         },
       });
   }
 
   // ── Edit ──────────────────────────────────────────────
   protected openEditOption(option: VoiceOption): void {
-    this.editingOption = { ...option };
+    this.editingOption.set({ ...option });
     this.editForm.reset({ type: option.type ?? null, factor: option.factor ?? null });
-    this.editDialogVisible = true;
+    this.editDialogVisible.set(true);
   }
 
   protected onUpdate(): void {
-    if (!this.editingOption) return;
+    const editing = this.editingOption();
+    if (!editing) return;
     const raw = convertEmptyStringsToNull(this.editForm.getRawValue()) as {
       type: VoiceOptionType | null;
       factor: number | null;
     };
     const payload: VoiceOption = {
-      instrumentId: this.editingOption.instrumentId,
+      instrumentId: editing.instrumentId,
       type: raw.type ?? undefined,
       factor: raw.factor ?? undefined,
     };
-    this.saving = true;
-    this.api.updateVoiceOption(this.ensembleId, this.voiceId, this.editingOption.id!, payload)
+    this.saving.set(true);
+    this.api.updateVoiceOption(this.ensembleId, this.voiceId, editing.id!, payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.saving = false;
-          this.editDialogVisible = false;
+          this.saving.set(false);
+          this.editDialogVisible.set(false);
           this.messageService.add({
             severity: 'success',
             summary: this.t.t('ensembles.voices.options.messages.updated'),
@@ -202,7 +203,7 @@ export class VoiceOptions implements OnChanges, OnInit {
           this.loadOptions();
         },
         error: () => {
-          this.saving = false;
+          this.saving.set(false);
         },
       });
   }
