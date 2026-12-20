@@ -17,12 +17,12 @@
     font-size: 1.5rem;
   }
 
-  &:hover,
   &:focus-visible {
     outline: 2px solid var(--p-primary-color);
     outline-offset: 2px;
   }
 
+  &:hover,
   &.drop-zone-active {
     border-color: var(--p-primary-color);
     color: var(--p-primary-color);
