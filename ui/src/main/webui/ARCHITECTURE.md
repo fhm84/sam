@@ -269,6 +269,13 @@ it at three different locations (top-level, under sheets, under instrumentations
   back. Never `new Date(value)`: that is UTC midnight, the day before west of UTC.
 - **Read access** is the server's job ([access control](../../../../docs/architecture/concepts/access-control.md));
   the UI only hides what a user can't use, through `AuthService` and `MyAccessService`.
+- **Change detection:** new components are `OnPush`. State that changes in a callback (a
+  request's `next` or `error`, a timer) is a signal: a plain field set there doesn't redraw an
+  `OnPush` view, so a Save button stays disabled and spinning after a failed request.
+- **Dialogs** with their own state are components next to the page that opens them (e.g.
+  `features/collections/add-sheet-dialog/`): `visible = model(false)`, inputs for what they
+  work on, an output when they changed something (the page reloads). They reset in an
+  `effect` when opened. The page binds `[(visible)]` to a signal of its own.
 - **Panel header actions:** put buttons into `<ng-template pTemplate="icons">` (Optimus `Panel`
   has no other header slot; an unknown type such as `headeractions` silently becomes the
   content template and renders below the body). Import `PrimeTemplate` from

@@ -33,13 +33,3 @@
     font-weight: 400;
   }
 }
-
-.tag-chip {
-  display: inline-block;
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  background: color-mix(in srgb, var(--p-primary-color) 12%, transparent);
-  color: var(--p-primary-color);
-  border: 1px solid color-mix(in srgb, var(--p-primary-color) 25%, transparent);
-}

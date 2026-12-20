@@ -1,0 +1,76 @@
+@let editing = item();
+<p-dialog
+  [attr.data-testid]="editing ? 'dialog-edit-item' : 'dialog-add-text-block'"
+  [header]="t.t(!editing ? 'collections.items.addTextBlock' : editing.type === 'SHEET' ? 'collections.items.editSheet' : 'collections.items.editTextBlock')"
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '36rem' }"
+>
+  @if (visible()) {
+    @if (editing?.type === 'SHEET') {
+      <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-5">
+        <div
+          class="flex flex-col gap-1 px-4 py-3 border border-[var(--sam-border)] rounded-[var(--p-border-radius)] mb-1"
+          [style.background]="'var(--sam-surface-raised, var(--sam-surface))'"
+        >
+          <span class="text-[0.8rem] font-medium text-[var(--sam-text-secondary)] uppercase tracking-[0.03em]">{{ 'collections.items.form.sheet' | translate }}</span>
+          <span class="font-medium text-[var(--sam-text)]">{{ editing?.title }}</span>
+        </div>
+        <p-floatlabel variant="on" class="block">
+          <input
+            pInputText
+            id="edit-identifier"
+            data-testid="input-identifier"
+            formControlName="identifier"
+            [pTooltip]="t.t('collections.items.form.identifierTooltip')"
+            tooltipPosition="right"
+          />
+          <label for="edit-identifier">{{ 'collections.items.form.identifier' | translate }}</label>
+        </p-floatlabel>
+      </form>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-5 pt-2">
+        <p-floatlabel variant="on" class="w-48 block">
+          <input
+            pInputText
+            id="text-identifier"
+            data-testid="input-identifier"
+            formControlName="identifier"
+            [pTooltip]="t.t('collections.items.form.identifierTooltip')"
+            tooltipPosition="right"
+          />
+          <label for="text-identifier">{{ 'collections.items.form.identifier' | translate }}</label>
+        </p-floatlabel>
+        <p-floatlabel variant="on" class="block">
+          <textarea
+            pTextarea
+            id="text-content"
+            data-testid="input-text-content"
+            formControlName="textContent"
+            rows="5"
+            class="w-full"
+            [placeholder]="editing ? '' : t.t('collections.items.form.textContentPlaceholder')"
+          ></textarea>
+          <label for="text-content">{{ 'collections.items.form.textContent' | translate }}</label>
+        </p-floatlabel>
+      </form>
+    }
+  }
+
+  <ng-template #footer>
+    <p-button
+      [attr.data-testid]="editing ? 'btn-cancel-edit' : 'btn-cancel-add-text-block'"
+      [label]="t.t('collections.items.cancel')"
+      severity="secondary"
+      [text]="true"
+      (onClick)="visible.set(false)"
+    />
+    <p-button
+      [attr.data-testid]="editing ? 'btn-save-edit' : 'btn-save-add-text-block'"
+      [label]="t.t('collections.items.save')"
+      [disabled]="!canSave() || saving()"
+      [loading]="saving()"
+      (onClick)="save()"
+    />
+  </ng-template>
+</p-dialog>

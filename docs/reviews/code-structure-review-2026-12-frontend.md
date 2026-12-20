@@ -39,11 +39,16 @@ the templates.
   toolbar) under `features/sheets/`, all `OnPush`. The template is down to 451 lines,
   the class to 411; the page keeps loading, favourites and the dialogs, its dialog state
   now signals, and is `OnPush` too.
-- ⬜ **F3 `collection-sheets` holds a collection's whole editing workflow** (L) — 617 + 705
+- ✅ **F3 `collection-sheets` holds a collection's whole editing workflow** (L) — 617 + 705
   lines, 5 dialogs, 15 subscriptions and about 11 sections separated by `// ──` comments
   (add sheet, add text block, edit, preview, attachment upload, AI setlist assistant,
   AI text drafting, items table). Each dialog becomes its own component with
   inputs and outputs. The items table stays in the parent.
+  Done: `add-sheet-dialog` (search, "create another"; the table's lazy load is its only
+  search on opening), `sheet-preview-dialog`, `collection-item-dialog` (new text block or
+  edit, with a drafted text), `setlist-assistant-dialog`, all `OnPush` under
+  `features/collections/`. The page keeps the items table, attachments, reordering and
+  drafting: 312 + 262 lines, `OnPush`.
 - ⬜ **F4 `uploads`, `sheets` and `classification-dialog` too** (L) — `uploads` 598 + 528
   lines with 27 signals, `sheets` 556 + 526, `classification-dialog` 544 + 369. Split
   them along the same lines after F2 and F3 (the upload list vs. the sheet picker, the
@@ -128,7 +133,9 @@ the templates.
     - `ensemble-memberships.ts` and `voice-options.ts`: `saving`, under the `OnPush`
       ensemble detail page.
 
-    Fix them with the splits in F3 and F4.
+    Fix them with the splits in F3 and F4. ✅ Fixed in F3: the three flags are signals in
+    the new dialogs and in both ensemble components (now `OnPush`); specs make a request
+    fail late and check that the button works again.
 
 ## Layer rules
 

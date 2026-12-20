@@ -1,69 +1,48 @@
-import { Component, DestroyRef, ElementRef, inject, Input, OnChanges, OnInit, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, Input, OnChanges, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { PAGE_SIZE_LIMIT } from '../../shared/constants';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Subject, debounceTime } from 'rxjs';
 import { TableLazyLoadEvent, TableModule, TableRowReorderEvent } from '@openng/optimus-ui/table';
-import { Dialog } from '@openng/optimus-ui/dialog';
 import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
-import { InputText } from '@openng/optimus-ui/inputtext';
-import { Textarea } from '@openng/optimus-ui/textarea';
-import { IconField } from '@openng/optimus-ui/iconfield';
-import { InputIcon } from '@openng/optimus-ui/inputicon';
-import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
-import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { Tag } from '@openng/optimus-ui/tag';
 import { MyAccessService } from '../../core/auth/my-access.service';
 import { partLabel } from '../../shared/utils/format.utils';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
-import { CollectionsApiService, DocumentsApiService, SheetsApiService } from '../../core/api';
+import { CollectionsApiService, DocumentsApiService } from '../../core/api';
 import { saveDownload } from '../../shared/utils/download.utils';
-import {
-  CollectionItem,
-  CollectionItemType,
-  SheetMusic,
-  SheetMusicSearchResult,
-  SuggestedSetlistItem,
-} from '../../model/datamodels';
-import { DIFFICULTY_LEVELS } from '../../shared/constants';
+import { CollectionItem } from '../../model/datamodels';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { Overflows } from '../../shared/directives/overflows';
 import { AuthService } from '../../core/auth/auth.service';
+import { AddSheetDialog } from './add-sheet-dialog/add-sheet-dialog';
+import { CollectionItemDialog } from './collection-item-dialog/collection-item-dialog';
+import { SetlistAssistantDialog } from './setlist-assistant-dialog/setlist-assistant-dialog';
 
 @Component({
   selector: 'app-collection-sheets',
   imports: [
     RouterLink,
-    FormsModule,
-    ReactiveFormsModule,
     TableModule,
-    Dialog,
     RowActions,
     Overflows,
     Button,
-    InputText,
-    Textarea,
-    IconField,
-    InputIcon,
-    FloatLabel,
     Tooltip,
-    Checkbox,
     Tag,
     TranslatePipe,
+    AddSheetDialog,
+    CollectionItemDialog,
+    SetlistAssistantDialog,
   ],
   templateUrl: './collection-sheets.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './collection-sheets.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CollectionSheets implements OnInit, OnChanges {
+export class CollectionSheets implements OnChanges {
   protected readonly t = inject(TranslationService);
   protected readonly auth = inject(AuthService);
   private readonly collectionsApi = inject(CollectionsApiService);
-  private readonly sheetsApi = inject(SheetsApiService);
   private readonly documentsApi = inject(DocumentsApiService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
@@ -112,75 +91,26 @@ export class CollectionSheets implements OnInit, OnChanges {
       });
   }
   // Every login reads collections: no larger than the limit for members (400 above it)
-  protected rows = PAGE_SIZE_LIMIT;
-  protected currentPage = 0;
+  private rows = PAGE_SIZE_LIMIT;
+  private currentPage = 0;
 
-  // ── Add sheet dialog ───────────────────────────────────
-  protected addSheetDialogVisible = false;
-  protected selectedSheet: SheetMusicSearchResult | null = null;
-  protected saving = false;
-  protected createAnother = false;
-
-  protected readonly searchResults = signal<SheetMusicSearchResult[]>([]);
-  protected readonly searchTotal = signal(0);
-  protected readonly searchLoading = signal(false);
-  protected searchRows = 10;
-  protected searchPage = 0;
-  private currentQuery = '';
-  private readonly searchSubject = new Subject<string>();
-
-  // ── Add text block dialog ──────────────────────────────
-  protected addTextDialogVisible = false;
-
-  // ── Edit dialog ────────────────────────────────────────
-  protected editDialogVisible = false;
-  protected editingItem: CollectionItem | null = null;
-
-  // ── Preview dialog ─────────────────────────────────────
-  protected previewDialogVisible = false;
-  protected readonly previewSheet = signal<SheetMusic | null>(null);
-  protected readonly previewLoading = signal(false);
+  // ── Dialogs ────────────────────────────────────────────
+  protected readonly addSheetOpen = signal(false);
+  protected readonly assistantOpen = signal(false);
+  protected readonly itemDialogOpen = signal(false);
+  /** The item the item dialog edits; none for a new text block. */
+  protected readonly editingItem = signal<CollectionItem | null>(null);
+  /** An AI draft for the edited text block's text. */
+  protected readonly draftText = signal<string | null>(null);
 
   // ── Attachment upload ──────────────────────────────────
   @ViewChild('fileInput') private fileInputRef!: ElementRef<HTMLInputElement>;
-  protected uploadingItem: CollectionItem | null = null;
-  protected uploadingAttachment = false;
-
-  // ── AI setlist assistant ────────────────────────────────
-  protected assistantDialogVisible = false;
-  protected readonly assistantGoal = new FormControl('', {
-    nonNullable: true,
-    validators: [Validators.required],
-  });
-  protected readonly assistantSuggestions = signal<SuggestedSetlistItem[]>([]);
-  protected readonly assistantLoading = signal(false);
-  protected readonly assistantRequested = signal(false);
-  protected addingSuggestionSheetId: string | null = null;
+  private uploadingItem: CollectionItem | null = null;
+  /** The TEXT item whose attachment is uploading (its button spins). */
+  protected readonly uploadingItemId = signal<string | null>(null);
 
   // ── AI text drafting ────────────────────────────────────
   protected readonly draftingItemId = signal<string | null>(null);
-
-  // ── Shared identifier form ─────────────────────────────
-  protected readonly identifierForm = new FormGroup({
-    identifier: new FormControl('', { nonNullable: true }),
-  });
-
-  // ── Text block form ────────────────────────────────────
-  protected readonly textForm = new FormGroup({
-    identifier: new FormControl('', { nonNullable: true }),
-    textContent: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-  });
-
-  ngOnInit(): void {
-    this.searchSubject
-      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
-      .subscribe((query) => {
-        this.currentQuery = query;
-        this.selectedSheet = null;
-        this.searchPage = 0;
-        this.doSearch();
-      });
-  }
 
   ngOnChanges(): void {
     if (this.collectionId) {
@@ -192,182 +122,11 @@ export class CollectionSheets implements OnInit, OnChanges {
     return item.type === 'SHEET';
   }
 
-  // ── Add sheet ──────────────────────────────────────────
-  protected openAddSheet(): void {
-    this.selectedSheet = null;
-    this.currentQuery = '';
-    this.searchPage = 0;
-    this.createAnother = false;
-    this.identifierForm.reset();
-    this.searchResults.set([]);
-    this.addSheetDialogVisible = true;
-    this.doSearch();
-  }
-
-  protected onSearchInput(event: Event): void {
-    this.searchSubject.next((event.target as HTMLInputElement).value);
-  }
-
-  protected onSearchLazyLoad(event: TableLazyLoadEvent): void {
-    this.searchPage = Math.floor((event.first ?? 0) / (event.rows ?? this.searchRows));
-    this.searchRows = event.rows ?? this.searchRows;
-    this.doSearch();
-  }
-
-  protected selectSheet(sheet: SheetMusicSearchResult): void {
-    this.selectedSheet = sheet;
-  }
-
-  protected isSelected(sheet: SheetMusicSearchResult): boolean {
-    return this.selectedSheet?.id === sheet.id;
-  }
-
-  protected difficultyLevelKey(grade: number): string {
-    return DIFFICULTY_LEVELS[grade - 1] ?? '';
-  }
-
-  protected get canAddSheet(): boolean {
-    return !!this.selectedSheet;
-  }
-
-  protected onAddSheet(): void {
-    if (!this.canAddSheet) return;
-    const payload = {
-      type: 'SHEET' as CollectionItemType,
-      identifier: this.identifierForm.controls.identifier.value,
-      sheetId: this.selectedSheet!.id!,
-    };
-    this.saving = true;
-    this.collectionsApi.addItem(this.collectionId, payload)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.saving = false;
-          this.messageService.add({
-            severity: 'success',
-            summary: this.t.t('collections.items.messages.sheetAdded'),
-          });
-          this.loadItems();
-          if (this.createAnother) {
-            this.selectedSheet = null;
-            this.identifierForm.reset();
-          } else {
-            this.addSheetDialogVisible = false;
-          }
-        },
-        error: () => {
-          this.saving = false;
-        },
-      });
-  }
-
-  private doSearch(): void {
-    this.searchLoading.set(true);
-    this.sheetsApi
-      .find({ query: this.currentQuery || undefined, page: this.searchPage, size: this.searchRows })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (res) => {
-          this.searchResults.set(res.data ?? []);
-          this.searchTotal.set(res.totalCount ?? 0);
-          this.searchLoading.set(false);
-        },
-        error: () => {
-          this.searchLoading.set(false);
-        },
-      });
-  }
-
-  // ── Add text block ─────────────────────────────────────
-  protected openAddTextBlock(): void {
-    this.textForm.reset();
-    this.addTextDialogVisible = true;
-  }
-
-  protected onAddTextBlock(): void {
-    if (this.textForm.invalid) return;
-    const payload = {
-      type: 'TEXT' as CollectionItemType,
-      identifier: this.textForm.controls.identifier.value,
-      textContent: this.textForm.controls.textContent.value,
-    };
-    this.saving = true;
-    this.collectionsApi.addItem(this.collectionId, payload)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.saving = false;
-          this.addTextDialogVisible = false;
-          this.messageService.add({
-            severity: 'success',
-            summary: this.t.t('collections.items.messages.textBlockAdded'),
-          });
-          this.loadItems();
-        },
-        error: () => {
-          this.saving = false;
-        },
-      });
-  }
-
-  // ── Preview ───────────────────────────────────────────
-  protected openPreview(sheet: SheetMusicSearchResult, event: MouseEvent): void {
-    event.stopPropagation();
-    this.previewSheet.set(null);
-    this.previewLoading.set(true);
-    this.previewDialogVisible = true;
-    this.sheetsApi.load(sheet.id!).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (s) => {
-        this.previewSheet.set(s);
-        this.previewLoading.set(false);
-      },
-      error: () => {
-        this.previewLoading.set(false);
-      },
-    });
-  }
-
-  // ── Edit ──────────────────────────────────────────────
-  protected openEdit(item: CollectionItem): void {
-    this.editingItem = item;
-    if (item.type === 'SHEET') {
-      this.identifierForm.reset({ identifier: item.identifier });
-    } else {
-      this.textForm.reset({ identifier: item.identifier, textContent: item.textContent ?? '' });
-    }
-    this.editDialogVisible = true;
-  }
-
-  protected onUpdate(): void {
-    if (!this.editingItem) return;
-    const isSheet = this.editingItem.type === 'SHEET';
-    if (!isSheet && this.textForm.invalid) return;
-
-    const payload: CollectionItem = isSheet
-      ? { ...this.editingItem, identifier: this.identifierForm.controls.identifier.value }
-      : {
-          ...this.editingItem,
-          identifier: this.textForm.controls.identifier.value,
-          textContent: this.textForm.controls.textContent.value,
-        };
-
-    this.saving = true;
-    this.collectionsApi.updateItem(this.collectionId, this.editingItem.id!, payload)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.saving = false;
-          this.editDialogVisible = false;
-          this.messageService.add({
-            severity: 'success',
-            summary: this.t.t('collections.items.messages.updated'),
-          });
-          this.loadItems();
-        },
-        error: () => {
-          this.saving = false;
-        },
-      });
+  /** Opens the item dialog: a new text block (`null`), or an item to edit, optionally with a drafted text. */
+  protected openItemDialog(item: CollectionItem | null, draftText: string | null = null): void {
+    this.editingItem.set(item);
+    this.draftText.set(draftText);
+    this.itemDialogOpen.set(true);
   }
 
   // ── Remove ────────────────────────────────────────────
@@ -402,7 +161,7 @@ export class CollectionSheets implements OnInit, OnChanges {
       {
         label: this.t.t(item.type === 'SHEET' ? 'collections.items.editSheet' : 'collections.items.editTextBlock'),
         icon: 'pi pi-pencil',
-        command: () => this.openEdit(item),
+        command: () => this.openItemDialog(item),
       },
     ];
     if (item.type === 'TEXT') {
@@ -433,12 +192,12 @@ export class CollectionSheets implements OnInit, OnChanges {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file || !this.uploadingItem) return;
     const item = this.uploadingItem;
-    this.uploadingAttachment = true;
+    this.uploadingItemId.set(item.id!);
     this.collectionsApi.uploadAttachment(this.collectionId, item.id!, file)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (attachment) => {
-          this.uploadingAttachment = false;
+          this.uploadingItemId.set(null);
           this.items.update((list) =>
             list.map((i) => (i.id === item.id ? { ...i, attachment } : i)),
           );
@@ -447,9 +206,7 @@ export class CollectionSheets implements OnInit, OnChanges {
             summary: this.t.t('collections.items.messages.attachmentUploaded'),
           });
         },
-        error: () => {
-          this.uploadingAttachment = false;
-        },
+        error: () => this.uploadingItemId.set(null),
       });
   }
 
@@ -478,63 +235,6 @@ export class CollectionSheets implements OnInit, OnChanges {
     });
   }
 
-  // ── AI setlist assistant ────────────────────────────────
-  protected openAssistant(): void {
-    this.assistantGoal.reset('');
-    this.assistantSuggestions.set([]);
-    this.assistantRequested.set(false);
-    this.assistantDialogVisible = true;
-  }
-
-  protected requestSuggestions(): void {
-    if (this.assistantGoal.invalid) return;
-    this.assistantLoading.set(true);
-    this.assistantRequested.set(true);
-    this.collectionsApi.suggestItems(this.collectionId, { goal: this.assistantGoal.value })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (result) => {
-          this.assistantSuggestions.set(result.items ?? []);
-          this.assistantLoading.set(false);
-        },
-        error: () => {
-          this.assistantLoading.set(false);
-          this.messageService.add({
-            severity: 'error',
-            summary: this.t.t('collections.items.assistant.suggestError'),
-          });
-        },
-      });
-  }
-
-  protected addSuggestion(suggestion: SuggestedSetlistItem): void {
-    if (!suggestion.sheetId) return;
-    this.addingSuggestionSheetId = suggestion.sheetId;
-    this.collectionsApi
-      .addItem(this.collectionId, { type: 'SHEET' as CollectionItemType, sheetId: suggestion.sheetId })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.addingSuggestionSheetId = null;
-          this.assistantSuggestions.update((list) =>
-            list.filter((s) => s.sheetId !== suggestion.sheetId),
-          );
-          this.messageService.add({
-            severity: 'success',
-            summary: this.t.t('collections.items.messages.sheetAdded'),
-          });
-          this.loadItems();
-        },
-        error: () => {
-          this.addingSuggestionSheetId = null;
-          this.messageService.add({
-            severity: 'error',
-            summary: this.t.t('collections.items.messages.error'),
-          });
-        },
-      });
-  }
-
   // ── AI text drafting ────────────────────────────────────
   protected onDraftText(item: CollectionItem): void {
     this.draftingItemId.set(item.id!);
@@ -543,9 +243,7 @@ export class CollectionSheets implements OnInit, OnChanges {
       .subscribe({
         next: (result) => {
           this.draftingItemId.set(null);
-          this.editingItem = item;
-          this.textForm.reset({ identifier: item.identifier, textContent: result.draftText ?? '' });
-          this.editDialogVisible = true;
+          this.openItemDialog(item, result.draftText ?? '');
           this.messageService.add({
             severity: 'success',
             summary: this.t.t('collections.items.assistant.draftSuccess'),
@@ -595,7 +293,7 @@ export class CollectionSheets implements OnInit, OnChanges {
     this.loadItems();
   }
 
-  private loadItems(): void {
+  protected loadItems(): void {
     this.loading.set(true);
     this.collectionsApi
       .listItems(this.collectionId, { page: this.currentPage, size: this.rows }, this.myPartsOnly())
