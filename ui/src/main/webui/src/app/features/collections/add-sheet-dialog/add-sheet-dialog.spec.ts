@@ -135,4 +135,27 @@ describe('AddSheetDialog', () => {
     expect(button('btn-save-add-sheet').disabled).toBe(false);
     expect(host.open()).toBe(true);
   });
+  it('an add answered after closing and opening again keeps Save disabled until then, and leaves the dialog open', () => {
+    const response = new Subject<void>();
+    collectionsApi.addItem.mockReturnValue(response);
+    const { fixture, host, q, button, pick } = open();
+    pick('s1');
+    button('btn-save-add-sheet').click();
+    fixture.detectChanges();
+
+    host.open.set(false);
+    fixture.detectChanges();
+    host.open.set(true);
+    fixture.detectChanges();
+    pick('s2');
+    expect(button('btn-save-add-sheet').disabled).toBe(true);
+
+    response.next();
+    response.complete();
+    fixture.detectChanges();
+    expect(host.added).toBe(1);
+    expect(host.open()).toBe(true);
+    expect(q('.selected-block')!.textContent).toContain('Waltz');
+    expect(button('btn-save-add-sheet').disabled).toBe(false);
+  });
 });

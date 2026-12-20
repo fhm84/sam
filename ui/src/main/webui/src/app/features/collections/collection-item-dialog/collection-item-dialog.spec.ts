@@ -118,4 +118,44 @@ describe('CollectionItemDialog', () => {
     expect(save.disabled).toBe(false);
     expect(save.querySelector('.pi-spin, .p-button-loading-icon')).toBeNull();
   });
+  it('fills in a draft that arrives while the dialog is open for another block', () => {
+    const blockA = { id: 'a', type: 'TEXT', identifier: 'A', textContent: 'Text A' } as CollectionItem;
+    const blockB = { id: 'b', type: 'TEXT', identifier: 'B', textContent: 'Text B' } as CollectionItem;
+    const { fixture, host, q } = open(blockB);
+    expect(q<HTMLTextAreaElement>('input-text-content')!.value).toBe('Text B');
+
+    host.item.set(blockA);
+    host.draft.set('Draft for A');
+    fixture.detectChanges();
+    expect(q<HTMLInputElement>('input-identifier')!.value).toBe('A');
+    expect(q<HTMLTextAreaElement>('input-text-content')!.value).toBe('Draft for A');
+
+    q('btn-save-edit')!.querySelector('button')!.click();
+    fixture.detectChanges();
+    expect(api.updateItem).toHaveBeenCalledWith('col-1', 'a', { ...blockA, textContent: 'Draft for A' });
+  });
+
+  it('a save answered after closing and opening again keeps Save disabled until then, and leaves the dialog open', () => {
+    const response = new Subject<void>();
+    api.addItem.mockReturnValue(response);
+    const { fixture, host, q, type } = open();
+    type('input-text-content', 'First');
+    q('btn-save-add-text-block')!.querySelector('button')!.click();
+    fixture.detectChanges();
+
+    host.open.set(false);
+    fixture.detectChanges();
+    host.open.set(true);
+    fixture.detectChanges();
+    type('input-text-content', 'Second');
+    expect(q('btn-save-add-text-block')!.querySelector('button')!.disabled).toBe(true);
+
+    response.next();
+    response.complete();
+    fixture.detectChanges();
+    expect(host.saved).toBe(1);
+    expect(host.open()).toBe(true);
+    expect(q<HTMLTextAreaElement>('input-text-content')!.value).toBe('Second');
+    expect(q('btn-save-add-text-block')!.querySelector('button')!.disabled).toBe(false);
+  });
 });

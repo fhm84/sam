@@ -99,4 +99,24 @@ describe('SetlistAssistantDialog', () => {
     expect(host.added).toBe(0);
     expect(q('[data-testid="suggestion-s1"]')).not.toBeNull();
   });
+  it('drops suggestions asked for before the dialog was opened again', () => {
+    const response = new Subject<{ items: { sheetId: string; title: string }[] }>();
+    api.suggestItems.mockReturnValue(response);
+    const { fixture, host, q, ask } = open();
+    ask('Goal');
+    host.open.set(false);
+    fixture.detectChanges();
+    host.open.set(true);
+    fixture.detectChanges();
+
+    response.next({ items: [{ sheetId: 's1', title: 'March' }] });
+    fixture.detectChanges();
+    expect(q('[data-testid="suggestion-s1"]')).toBeNull();
+    // Not still loading: a new goal can be asked for
+    const goal = q('[data-testid="input-assistant-goal"]') as HTMLTextAreaElement;
+    goal.value = 'Another goal';
+    goal.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect((q('[data-testid="btn-request-suggestions"] button') as HTMLButtonElement).disabled).toBe(false);
+  });
 });
