@@ -66,7 +66,7 @@ and [#453](https://github.com/fhm84/sam/issues/453) belong to
 
 - `server/src/main/java/de/halbmann/sam/business/documents/controller/AttachmentLinkService.java`
 - `api/src/main/java/de/halbmann/sam/api/entity/documents/DocumentLinkRequest.java`
-- `ui/src/main/webui/src/app/shared/base/document-handler.ts`
+- `ui/src/main/webui/src/app/features/sheets/document-handler.ts`
 - `ui/src/main/webui/src/app/core/document-preview.service.ts`
 - `ui/src/main/webui/src/app/features/uploads/` (assign dialog)
 - `ui/src/main/webui/src/app/features/sheets/` (`sheet-detail.*`, `instrumentation-documents.*`)

@@ -31,10 +31,13 @@ src/app/
 │   │   ├── collections-api.service.ts
 │   │   └── booklets-api.service.ts
 │   ├── branding.service.ts      # The band's name + logo (public, fetched once)
+│   ├── instrument-options.service.ts # The instrument catalogue, loaded once and shared
 │   ├── theme.service.ts         # Dark mode toggle + persistence
 │   └── translation.service.ts   # Runtime i18n (EN/DE)
 │
 ├── shared/                      # Reusable UI components, pipes, utils
+│   ├── base/                    # Base classes for list pages and forms
+│   ├── components/              # Page building blocks and form fields
 │   ├── pipes/
 │   │   └── translate.pipe.ts    # {{ 'key' | translate }} pipe
 │   └── utils/
@@ -81,7 +84,14 @@ import { SheetsApiService } from '../../core/api';
 ### `core/` — Application Services
 
 Singleton services that don't belong to any feature: theme management, auth,
-global error handling.
+global error handling. `core/` uses neither `features/` nor `shared/components/`.
+
+**Instrument catalogue** (`core/instrument-options.service.ts`): `load()` fetches all
+instruments once per session (in pages of `PAGE_SIZE_LIMIT`, which every role may ask for);
+forms that open at the same time share the request. `instruments()` and `options()` (label and
+ID for a select) are signals, empty until loaded. After writing instruments, call `refresh()`;
+the instruments page does so on save and delete, the classification dialog after creating one.
+Don't fetch the catalogue in a page: read this service or use `<app-instrument-select>`.
 
 **Error toasts** (`core/error.interceptor.ts`): every failed request shows "Request failed",
 with the server's `message` as detail for a 400 or 409 (e.g. why a delete was refused). A
@@ -135,7 +145,7 @@ silent refresh, without a reload.
 Components, directives, pipes, and utility functions used across multiple features.
 
 **Rules:**
-- No dependencies on `features/` or `core/api/`
+- May use `core/`, including `core/api/`; never `features/`
 - Utility functions in `shared/utils/` must be pure (no Angular DI)
 
 **Page building blocks** (`shared/components/`), used instead of copying the markup:
@@ -147,6 +157,20 @@ Components, directives, pipes, and utility functions used across multiple featur
   from it (`BaseCrudList.onSearch`). The same text emits again, so retyping a query retries a
   failed search.
 - `<app-row-actions>`: a table row's action buttons, folded into a menu on phones.
+
+**Form fields** (`shared/components/`), controls for `formControlName` or `ngModel`; inside
+`p-floatlabel variant="on"` give the label `for` = their `inputId`:
+- `<app-instrument-select>`: a searchable select of the instrument catalogue; its value is the
+  instrument ID. Inputs `inputId`, `placeholder`, `showClear`, `appendTo`.
+- `<app-person-picker>`: searches the person catalogue as the user types. Its value is a
+  `Person`, text typed but not chosen, or `null`; the `chosenPerson` validator rejects the
+  text (`personOf()` gets the person to save). Only the latest search's answer is shown, and
+  leaving the field with the exact name of a listed person chooses them. `allowCreate` offers
+  to create a person of a name nobody has, `forceSelection` clears text that matches nobody,
+  `excludeIds` hides persons, `searchFn` replaces the search (e.g. persons without a member
+  profile), and `(selected)` reports a chosen or created person.
+- `<app-person-form>`: the person dialog's form, used by the persons page and by the sheet
+  form's "+" next to composer and arranger.
 
 ### `model/` — Types
 
@@ -161,7 +185,8 @@ and optionally feature-specific services.
 
 **Rules:**
 - Can import from `core/`, `shared/`, `model/`
-- **Never** import from another feature
+- **Never** import from another feature: what two features need goes to `shared/` (a
+  component) or `core/` (a service)
 - Use lazy loading via `loadComponent` in routes
 
 **Internal structure (when a feature grows):**
@@ -176,6 +201,9 @@ features/sheets/
 └── services/                  # Feature-specific state/logic (optional)
     └── sheets-state.service.ts
 ```
+
+`npm run lint` runs `scripts/check-layers.mjs`, which resolves every relative import in
+`src/app` (lazy ones and specs too) and fails on one these rules forbid.
 
 ## API Surface
 

@@ -22,7 +22,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { SheetsApiService, InstrumentationsApiService } from '../../core/api';
 import { Attachment, AttachmentType, CoverageSnapshotSummary, DownloadFormat, Instrumentation, RightsStatus, SheetMusic } from '../../model/datamodels';
 import { ATTACHMENT_TYPES, DIFFICULTY_LEVELS } from '../../shared/constants';
-import { DocumentHandler } from '../../shared/base/document-handler';
+import { DocumentHandler } from './document-handler';
 import { InstrumentationForm } from './instrumentation-form';
 import { InstrumentationDocuments, DocToggleEvent, DocsLoadedEvent } from './instrumentation-documents';
 import { EnrichmentDialog } from './enrichment-dialog/enrichment-dialog';
