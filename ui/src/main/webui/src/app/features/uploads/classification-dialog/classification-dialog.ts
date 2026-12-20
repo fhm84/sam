@@ -6,11 +6,9 @@ import {
   effect,
   inject,
   input,
-  OnDestroy,
   output,
   signal,
 } from '@angular/core';
-import { SafeResourceUrl } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { of, switchMap, map } from 'rxjs';
 import { Dialog } from '@openng/optimus-ui/dialog';
@@ -31,7 +29,7 @@ import { DocumentsApiService } from '../../../core/api/documents-api.service';
 import { SheetsApiService } from '../../../core/api/sheets-api.service';
 import { InstrumentationsApiService } from '../../../core/api/instrumentations-api.service';
 import { InstrumentOptionsService } from '../../../core/instrument-options.service';
-import { DocumentPreviewService } from '../../../core/document-preview.service';
+import { DocumentSplitView } from '../document-split-view/document-split-view';
 import {
   AttachmentType,
   ClassificationApplyRequest,
@@ -74,18 +72,18 @@ type InstrMode = 'none' | 'existing' | 'new';
     PersonPicker,
     Checkbox,
     TranslatePipe,
+    DocumentSplitView,
   ],
   templateUrl: './classification-dialog.html',
   styleUrl: './classification-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ClassificationDialog implements OnDestroy {
+export class ClassificationDialog {
   protected readonly t = inject(TranslationService);
   private readonly documentsApi = inject(DocumentsApiService);
   private readonly sheetsApi = inject(SheetsApiService);
   private readonly instrumentationsApi = inject(InstrumentationsApiService);
   private readonly instrumentCatalogue = inject(InstrumentOptionsService);
-  private readonly previewService = inject(DocumentPreviewService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -94,10 +92,8 @@ export class ClassificationDialog implements OnDestroy {
   readonly visibleChange = output<boolean>();
   readonly applied = output<ClassificationAppliedEvent>();
 
-  // ── Preview ────────────────────────────────────────────────────────
-  protected readonly previewUrl = signal<SafeResourceUrl | null>(null);
-  protected readonly previewLoading = signal(false);
-  private currentBlobUrl: string | null = null;
+  /** The preview is shown or known to be missing: the dialog may close while the analysis runs. */
+  protected readonly previewSettled = signal(false);
 
   // ── Classification phase ───────────────────────────────────────────
   protected readonly phase = signal<'loading' | 'review' | 'error'>('loading');
@@ -200,10 +196,6 @@ export class ClassificationDialog implements OnDestroy {
     return [...matches, ...others];
   });
 
-  protected readonly isPdf = computed(
-    () => this.doc().mimeType === 'application/pdf',
-  );
-
   constructor() {
     effect(() => {
       if (this.visible()) {
@@ -212,13 +204,9 @@ export class ClassificationDialog implements OnDestroy {
     });
   }
 
-  ngOnDestroy(): void {
-    this.revokeBlobUrl();
-  }
-
   // ── Internal ──────────────────────────────────────────────────────
 
-  /** Kick off preview fetch and classification in parallel. */
+  /** Starts the analysis; the split view loads the preview beside it. */
   private startAll(): void {
     this.phase.set('loading');
     this.classification.set(null);
@@ -229,26 +217,8 @@ export class ClassificationDialog implements OnDestroy {
     this.arrangerModel = null;
     this.additionalInstrs.set([]);
     this.additionalInstrIds.set(new Set());
-    this.loadPreview();
     this.instrumentCatalogue.load();
     this.runClassify();
-  }
-
-  private loadPreview(): void {
-    this.revokeBlobUrl();
-    this.previewLoading.set(true);
-
-    this.previewService.load(this.doc().id!).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: ({ safeUrl, rawUrl }) => {
-        this.currentBlobUrl = rawUrl;
-        this.previewUrl.set(safeUrl);
-        this.previewLoading.set(false);
-      },
-      error: () => {
-        // Non-fatal: preview just won't show
-        this.previewLoading.set(false);
-      },
-    });
   }
 
   private runClassify(): void {
@@ -266,14 +236,6 @@ export class ClassificationDialog implements OnDestroy {
         });
       },
     });
-  }
-
-  private revokeBlobUrl(): void {
-    if (this.currentBlobUrl) {
-      URL.revokeObjectURL(this.currentBlobUrl);
-      this.currentBlobUrl = null;
-      this.previewUrl.set(null);
-    }
   }
 
   private prefillFromSuggested(c: SheetClassification): void {

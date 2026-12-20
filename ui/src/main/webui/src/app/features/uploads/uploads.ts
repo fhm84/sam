@@ -1,51 +1,21 @@
-import { saveDownload } from '../../shared/utils/download.utils';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  OnDestroy,
-  OnInit,
-  signal,
-} from '@angular/core';
-import { SafeResourceUrl } from '@angular/platform-browser';
-import { FormsModule } from '@angular/forms';
-import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { Observable, Subject, debounceTime, of, switchMap, tap } from 'rxjs';
 import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
-import { Dialog } from '@openng/optimus-ui/dialog';
 import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { ProgressBar } from '@openng/optimus-ui/progressbar';
 import { FileUpload, FileSelectEvent } from '@openng/optimus-ui/fileupload';
-import { Select } from '@openng/optimus-ui/select';
-import { FloatLabel } from '@openng/optimus-ui/floatlabel';
-import { IconField } from '@openng/optimus-ui/iconfield';
-import { InputIcon } from '@openng/optimus-ui/inputicon';
-import { InputText } from '@openng/optimus-ui/inputtext';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
-import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { DocumentsApiService, UploadProgress } from '../../core/api/documents-api.service';
-import { SheetsApiService } from '../../core/api/sheets-api.service';
-import { InstrumentationsApiService } from '../../core/api/instrumentations-api.service';
-import { InstrumentSelect } from '../../shared/components/instrument-select/instrument-select';
-import {
-  AttachmentType,
-  CreateInstrumentation,
-  DocumentDownload,
-  Instrumentation,
-  SheetMusicSearchResult,
-} from '../../model/datamodels';
+import { AttachmentType, DocumentDownload, Instrumentation, SheetMusicSearchResult } from '../../model/datamodels';
 import { ClassificationAppliedEvent, ClassificationDialog } from './classification-dialog/classification-dialog';
-import { DocumentPreviewService } from '../../core/document-preview.service';
+import { SheetTargetDialog, UploadTarget } from './sheet-target-dialog/sheet-target-dialog';
 import { formatSize } from '../../shared/utils/format.utils';
-import { ATTACHMENT_TYPES, CLEFS, NOTATION_TYPES } from '../../shared/constants';
+import { saveDownload } from '../../shared/utils/download.utils';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 
@@ -54,43 +24,27 @@ interface ActiveUpload {
   progress: number;
 }
 
-/** Single picker dialog serves both "set upload target" and "assign existing doc" */
-type PickerContext = 'upload' | 'assign';
-
 @Component({
   selector: 'app-uploads',
   imports: [
     PageHeader,
-    FormsModule,
-    NgTemplateOutlet,
     TableModule,
-    Dialog,
     Button,
     ProgressBar,
     FileUpload,
-    Select,
-    InstrumentSelect,
-    FloatLabel,
-    IconField,
-    InputIcon,
-    InputText,
     Tag,
     Tooltip,
-    Checkbox,
     RowActions,
     TranslatePipe,
     ClassificationDialog,
+    SheetTargetDialog,
   ],
   templateUrl: './uploads.html',
-  styleUrl: './uploads.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Uploads implements OnInit, OnDestroy {
+export class Uploads {
   protected readonly t = inject(TranslationService);
   private readonly documentsApi = inject(DocumentsApiService);
-  private readonly sheetsApi = inject(SheetsApiService);
-  private readonly instrumentationsApi = inject(InstrumentationsApiService);
-  private readonly previewService = inject(DocumentPreviewService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
@@ -128,65 +82,10 @@ export class Uploads implements OnInit, OnDestroy {
     return sheet.title;
   });
 
-  // ── Shared picker dialog ──────────────────────────────────────────
-  protected readonly pickerVisible = signal(false);
-  protected pickerContext: PickerContext = 'upload';
-  protected readonly pickerDoc = signal<DocumentDownload | null>(null);
-
-  // Picker search
-  protected pickerQuery = '';
-  protected pickerPage = 0;
-  protected pickerRows = 10;
-  private readonly pickerSearch$ = new Subject<string>();
-  protected readonly pickerResults = signal<SheetMusicSearchResult[]>([]);
-  protected readonly pickerTotal = signal(0);
-  protected readonly pickerLoading = signal(false);
-
-  // Picker selection
-  protected readonly pickerSelectedSheet = signal<SheetMusicSearchResult | null>(null);
-  protected readonly pickerInstrs = signal<Instrumentation[]>([]);
-  protected readonly pickerInstrsLoading = signal(false);
-  // upload context: single dropdown
-  protected pickerInstrModel: Instrumentation | null = null;
-  protected readonly pickerSelectedInstr = signal<Instrumentation | null>(null);
-  protected readonly pickerInstrOptions = computed(() =>
-    this.pickerInstrs().map((i) => ({
-      label: this.instrLabel(i),
-      value: i,
-    })),
-  );
-  // assign context: multi-checkbox (id = instrumentation UUID or 'sheet' for sheet-level)
-  protected readonly pickerSelectedInstrIds = signal<Set<string>>(new Set());
-  protected readonly pickerAllSelected = computed(() => {
-    const ids = this.pickerSelectedInstrIds();
-    if (!ids.has('sheet')) return false;
-    return this.pickerInstrs().every((i) => ids.has(i.id!));
-  });
-
-  // a part the sheet doesn't have yet, created on confirm (null = form closed)
-  protected readonly newPart = signal<CreateInstrumentation | null>(null);
-  protected readonly clefOptions = computed(() =>
-    CLEFS.map((c) => ({ label: this.t.t(`instruments.clef.${c}`), value: c })),
-  );
-  protected readonly notationOptions = computed(() =>
-    NOTATION_TYPES.map((n) => ({ label: this.t.t(`instruments.notationType.${n}`), value: n })),
-  );
-
-  protected pickerTypeModel: AttachmentType | null = null;
-  protected readonly pickerTypeOptions = computed(() =>
-    ATTACHMENT_TYPES.map((t) => ({
-      label: this.t.t(`uploads.attachmentTypes.${t}`),
-      value: t,
-    })),
-  );
-
-  protected readonly assigning = signal(false);
-
-  // ── Assign dialog preview ─────────────────────────────────────────
-  protected readonly pickerPreviewUrl = signal<SafeResourceUrl | null>(null);
-  protected readonly pickerPreviewLoading = signal(false);
-  protected readonly pickerPreviewIsPdf = signal(false);
-  private pickerBlobUrl: string | null = null;
+  // ── Sheet target dialog: the upload target, or a document's sheet ──
+  protected readonly targetDialogOpen = signal(false);
+  protected readonly targetDialogMode = signal<'upload' | 'assign'>('upload');
+  protected readonly assignDoc = signal<DocumentDownload | null>(null);
 
   // ── Classification dialog ─────────────────────────────────────────
   protected readonly classifyDoc = signal<DocumentDownload | null>(null);
@@ -194,20 +93,17 @@ export class Uploads implements OnInit, OnDestroy {
 
   private readonly topLevelPath = this.documentsApi.forTopLevel();
 
-  ngOnDestroy(): void {
-    this.revokePickerPreview();
-  }
-
-  ngOnInit(): void {
-    this.pickerSearch$
-      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.doPickerSearch());
-  }
-
   // ── Upload target ─────────────────────────────────────────────────
 
   protected openUploadPicker(): void {
-    this.openPicker('upload', null);
+    this.targetDialogMode.set('upload');
+    this.targetDialogOpen.set(true);
+  }
+
+  protected onTargetChosen(target: UploadTarget): void {
+    this.uploadTargetSheet.set(target.sheet);
+    this.uploadTargetInstr.set(target.instr);
+    this.uploadTargetType.set(target.type);
   }
 
   protected clearUploadTarget(): void {
@@ -216,240 +112,16 @@ export class Uploads implements OnInit, OnDestroy {
     this.uploadTargetType.set(null);
   }
 
-  // ── Assign existing doc ───────────────────────────────────────────
-
   protected openAssignPicker(doc: DocumentDownload): void {
-    this.openPicker('assign', doc);
-  }
-
-  // ── Picker dialog ─────────────────────────────────────────────────
-
-  private openPicker(context: PickerContext, doc: DocumentDownload | null): void {
-    this.pickerContext = context;
-    this.pickerDoc.set(doc);
-    this.pickerQuery = '';
-    this.pickerPage = 0;
-    this.pickerSelectedSheet.set(null);
-    this.pickerInstrs.set([]);
-    this.pickerInstrModel = null;
-    this.pickerSelectedInstr.set(null);
-    this.pickerSelectedInstrIds.set(new Set());
-    this.newPart.set(null);
-    this.pickerTypeModel = null;
-    this.revokePickerPreview();
-    if (context === 'assign' && doc) {
-      this.pickerPreviewLoading.set(true);
-      this.pickerPreviewIsPdf.set(doc.mimeType === 'application/pdf');
-      this.previewService.load(doc.id!).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: ({ safeUrl, rawUrl }) => {
-          this.pickerBlobUrl = rawUrl;
-          this.pickerPreviewUrl.set(safeUrl);
-          this.pickerPreviewLoading.set(false);
-        },
-        error: () => this.pickerPreviewLoading.set(false),
-      });
-    }
-    this.pickerVisible.set(true);
-    this.doPickerSearch();
-  }
-
-  protected onPickerVisibleChange(visible: boolean): void {
-    if (!visible) this.revokePickerPreview();
-    this.pickerVisible.set(visible);
-  }
-
-  private revokePickerPreview(): void {
-    if (this.pickerBlobUrl) {
-      URL.revokeObjectURL(this.pickerBlobUrl);
-      this.pickerBlobUrl = null;
-      this.pickerPreviewUrl.set(null);
-    }
-  }
-
-  protected onPickerSearchInput(event: Event): void {
-    this.pickerPage = 0;
-    this.pickerQuery = (event.target as HTMLInputElement).value;
-    this.pickerSearch$.next(this.pickerQuery);
+    this.assignDoc.set(doc);
+    this.targetDialogMode.set('assign');
+    this.targetDialogOpen.set(true);
   }
 
   protected onDocumentsLazyLoad(event: TableLazyLoadEvent): void {
     this.docsPage = Math.floor((event.first ?? 0) / (event.rows ?? this.docsRows));
     this.docsRows = event.rows ?? this.docsRows;
     this.loadDocuments();
-  }
-
-  protected onPickerLazyLoad(event: TableLazyLoadEvent): void {
-    this.pickerPage = Math.floor((event.first ?? 0) / (event.rows ?? this.pickerRows));
-    this.pickerRows = event.rows ?? this.pickerRows;
-    this.doPickerSearch();
-  }
-
-  protected selectPickerSheet(sheet: SheetMusicSearchResult): void {
-    this.pickerSelectedSheet.set(sheet);
-    this.pickerInstrModel = null;
-    this.pickerSelectedInstr.set(null);
-    this.pickerSelectedInstrIds.set(new Set());
-    this.newPart.set(null);
-    this.pickerInstrs.set([]);
-    this.pickerInstrsLoading.set(true);
-    this.instrumentationsApi.list(sheet.id!).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (list) => {
-        this.pickerInstrs.set(list);
-        this.pickerInstrsLoading.set(false);
-      },
-      error: () => this.pickerInstrsLoading.set(false),
-    });
-  }
-
-  protected pickerInstrIsSelected(id: string): boolean {
-    return this.pickerSelectedInstrIds().has(id);
-  }
-
-  protected togglePickerInstr(id: string): void {
-    this.pickerSelectedInstrIds.update((set) => {
-      const next = new Set(set);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  protected toggleSelectAllInstrs(): void {
-    if (this.pickerAllSelected()) {
-      this.pickerSelectedInstrIds.set(new Set());
-    } else {
-      this.pickerSelectedInstrIds.set(new Set(['sheet', ...this.pickerInstrs().map((i) => i.id!)]));
-    }
-  }
-
-  protected openNewPart(): void {
-    // An upload goes to one part only: the new one takes the place of the selected one
-    this.onPickerInstrClear();
-    this.newPart.set({ instrumentId: '' });
-  }
-
-  protected updateNewPart(changes: Partial<CreateInstrumentation>): void {
-    this.newPart.update((part) => part && { ...part, ...changes });
-  }
-
-  protected canConfirmPicker(): boolean {
-    if (!this.pickerSelectedSheet()) return false;
-    // An open form without an instrument must not be skipped silently
-    const part = this.newPart();
-    if (part) return !!part.instrumentId;
-    return this.pickerContext === 'upload' || this.pickerSelectedInstrIds().size > 0;
-  }
-
-  protected isPickerSheetSelected(sheet: SheetMusicSearchResult): boolean {
-    return this.pickerSelectedSheet()?.id === sheet.id;
-  }
-
-  protected onPickerInstrChange(event: { value: Instrumentation | null }): void {
-    this.pickerSelectedInstr.set(event.value);
-  }
-
-  protected onPickerInstrClear(): void {
-    this.pickerInstrModel = null;
-    this.pickerSelectedInstr.set(null);
-  }
-
-  protected confirmPicker(): void {
-    const sheet = this.pickerSelectedSheet();
-    if (!sheet || !this.canConfirmPicker()) return;
-    const type = this.pickerTypeModel ?? undefined;
-
-    if (this.pickerContext === 'upload') {
-      this.assigning.set(true);
-      this.createNewPart(sheet.id!).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: (created) => {
-          this.assigning.set(false);
-          this.uploadTargetSheet.set(sheet);
-          this.uploadTargetInstr.set(created ?? this.pickerSelectedInstr());
-          this.uploadTargetType.set(type ?? null);
-          this.pickerVisible.set(false);
-          if (created) {
-            this.messageService.add({
-              severity: 'success',
-              summary: this.t.t('sheets.instrumentations.messages.created'),
-              detail: this.assignDetail(sheet, created),
-              life: 6000,
-            });
-          }
-        },
-        // The error interceptor shows the toast
-        error: () => this.assigning.set(false),
-      });
-      return;
-    }
-
-    // assign context — link to every selected target (sheet-level and/or instrumentations)
-    const doc = this.pickerDoc();
-    if (!doc) return;
-
-    this.assigning.set(true);
-    this.createNewPart(sheet.id!).pipe(
-      switchMap(() => this.documentsApi.addLinks(doc.id!, sheet.id!, this.pickerSelectedInstrIds(), type)),
-      takeUntilDestroyed(this.destroyRef),
-    ).subscribe({
-      next: () => {
-        const selectedIds = [...this.pickerSelectedInstrIds()];
-        this.assigning.set(false);
-        this.pickerVisible.set(false);
-        const detail =
-          selectedIds.length === 1
-            ? this.assignDetail(sheet, this.resolveInstr(selectedIds[0]))
-            : `${sheet.title} · ${selectedIds.length} ${this.t.t('uploads.picker.targets')}`;
-        this.messageService.add({
-          severity: 'success',
-          summary: this.t.t('uploads.messages.assigned'),
-          detail,
-          life: 6000,
-        });
-        this.loadDocuments();
-      },
-      error: () => {
-        this.assigning.set(false);
-        this.messageService.add({ severity: 'error', summary: this.t.t('uploads.messages.error') });
-      },
-    });
-  }
-
-  /**
-   * Creates the part entered in the form, if any, and selects it like an existing one. The form
-   * closes with it, so a retry after a failed link doesn't create the part again.
-   */
-  private createNewPart(sheetId: string): Observable<Instrumentation | null> {
-    const part = this.newPart();
-    if (!part) return of(null);
-    return this.instrumentationsApi
-      .create(sheetId, { ...part, partLabel: part.partLabel?.trim() || undefined })
-      .pipe(
-        tap((created) => {
-          this.pickerInstrs.update((list) => [...list, created]);
-          this.pickerSelectedInstrIds.update((ids) => new Set(ids).add(created.id!));
-          this.newPart.set(null);
-        }),
-      );
-  }
-
-  private resolveInstr(id: string): Instrumentation | null {
-    if (id === 'sheet') return null;
-    return this.pickerInstrs().find((i) => i.id === id) ?? null;
-  }
-
-  private doPickerSearch(): void {
-    this.pickerLoading.set(true);
-    this.sheetsApi
-      .find({ query: this.pickerQuery || undefined, page: this.pickerPage, size: this.pickerRows })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (res) => {
-          this.pickerResults.set(res.data ?? []);
-          this.pickerTotal.set(res.totalCount ?? 0);
-          this.pickerLoading.set(false);
-        },
-        error: () => this.pickerLoading.set(false),
-      });
   }
 
   // ── File upload ───────────────────────────────────────────────────
@@ -551,21 +223,7 @@ export class Uploads implements OnInit, OnDestroy {
 
   protected formatSize = formatSize;
 
-  private assignDetail(sheet: SheetMusicSearchResult, instr: Instrumentation | null): string {
-    const parts: string[] = [sheet.title];
-    if (sheet.composer?.name) parts.push(`— ${sheet.composer.name}`);
-    if (instr) parts.push(`· ${this.instrLabel(instr)}`);
-    return parts.join(' ');
-  }
-
-  protected instrLabel(i: Instrumentation): string {
-    const name = i.instrument.displayName || i.instrument.name;
-    const part = i.partLabel ? `${i.partLabel} ` : '';
-    const transposition = i.instrument.transposition ? ` · ${i.instrument.transposition}` : '';
-    return `${part}${name}${transposition}`;
-  }
-
-  private loadDocuments(): void {
+  protected loadDocuments(): void {
     this.loading.set(true);
     this.documentsApi.listUnlinked({ page: this.docsPage, size: this.docsRows })
       .pipe(takeUntilDestroyed(this.destroyRef))

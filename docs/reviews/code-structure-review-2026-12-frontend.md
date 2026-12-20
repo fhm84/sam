@@ -53,6 +53,10 @@ the templates.
   lines with 27 signals, `sheets` 556 + 526, `classification-dialog` 544 + 369. Split
   them along the same lines after F2 and F3 (the upload list vs. the sheet picker, the
   sheets table vs. its filters, the classification steps).
+  Done so far (`uploads`): `sheet-target-dialog` picks a sheet and its parts for the upload
+  target or to link a document; `document-split-view` is the document preview beside a form,
+  used by it and by `classification-dialog` (one copy instead of two). The page is 239 + 185
+  lines. Next: `sheets`, then the classification steps.
 
 ## Copied markup
 
