@@ -58,10 +58,11 @@
       <p-button
         data-testid="btn-new-sheet"
         icon="pi pi-plus"
+        [ariaLabel]="'sheets.new' | translate"
+        [pTooltip]="'sheets.new' | translate"
+        tooltipPosition="bottom"
         (onClick)="openNew()"
-      >
-        <span class="hidden min-[900px]:inline">{{ 'sheets.new' | translate }}</span>
-      </p-button>
+      />
     }
   </app-page-header>
 
