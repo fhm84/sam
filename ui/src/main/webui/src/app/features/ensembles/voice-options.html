@@ -78,17 +78,17 @@
   [style]="{ width: '44rem', 'min-height': '28rem' }"
   [breakpoints]="{ '768px': '95vw' }"
 >
-  @if (addDialogVisible) {
+  @if (addDialogVisible()) {
     <form [formGroup]="addForm" (ngSubmit)="onAdd()" class="flex flex-col gap-4">
 
       <!-- Selected indicator + type + factor (shown when instrument is selected) -->
-      @if (selectedInstrument) {
+      @if (selectedInstrument(); as instrument) {
         <div class="selected-block">
           <div class="selected-indicator">
             <i class="pi pi-check-circle"></i>
-            <span>{{ selectedInstrument.name }}</span>
-            @if (selectedInstrument.transposition) {
-              <span class="selected-transposition">— {{ selectedInstrument.transposition }}</span>
+            <span>{{ instrument.name }}</span>
+            @if (instrument.transposition) {
+              <span class="selected-transposition">— {{ instrument.transposition }}</span>
             }
           </div>
           <div class="flex gap-4 flex-wrap">
@@ -187,12 +187,12 @@
       [label]="t.t('ensembles.voices.options.cancel')"
       severity="secondary"
       [text]="true"
-      (onClick)="addDialogVisible = false"
+      (onClick)="addDialogVisible.set(false)"
     />
     <p-button
       [label]="t.t('ensembles.voices.options.save')"
-      [disabled]="!canAdd || saving"
-      [loading]="saving"
+      [disabled]="!canAdd || saving()"
+      [loading]="saving()"
       (onClick)="onAdd()"
     />
   </ng-template>
@@ -205,11 +205,11 @@
   [modal]="true"
   [style]="{ width: '26rem' }"
 >
-  @if (editDialogVisible && editingOption) {
+  @if (editDialogVisible() && editingOption(); as option) {
     <form [formGroup]="editForm" (ngSubmit)="onUpdate()" class="flex flex-col gap-5">
       <div class="editing-instrument-info">
         <span class="info-label">{{ 'ensembles.voices.options.form.instrument' | translate }}</span>
-        <span class="info-value">{{ instrumentName(editingOption.instrumentId) }}</span>
+        <span class="info-value">{{ instrumentName(option.instrumentId) }}</span>
       </div>
 
       <div class="flex gap-4">
@@ -266,12 +266,12 @@
       [label]="t.t('ensembles.voices.options.cancel')"
       severity="secondary"
       [text]="true"
-      (onClick)="editDialogVisible = false"
+      (onClick)="editDialogVisible.set(false)"
     />
     <p-button
       [label]="t.t('ensembles.voices.options.save')"
-      [disabled]="saving"
-      [loading]="saving"
+      [disabled]="saving()"
+      [loading]="saving()"
       (onClick)="onUpdate()"
     />
   </ng-template>

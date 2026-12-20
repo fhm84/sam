@@ -86,17 +86,17 @@
   [style]="{ width: '44rem', 'min-height': '28rem' }"
   [breakpoints]="{ '768px': '95vw' }"
 >
-  @if (addDialogVisible) {
+  @if (addDialogVisible()) {
     <form [formGroup]="addForm" (ngSubmit)="onAdd()" class="flex flex-col gap-4">
 
       <!-- Selected member indicator + other fields (shown once member chosen) -->
-      @if (selectedMember) {
+      @if (selectedMember(); as member) {
         <div class="flex flex-col gap-4 p-3 rounded border border-[var(--sam-border)] bg-[var(--sam-surface-raised,var(--sam-surface))]">
           <div class="flex flex-col gap-0.5">
             <span class="text-xs font-medium uppercase tracking-wide text-[var(--sam-text-secondary)]">
               {{ 'ensembles.members.form.member' | translate }}
             </span>
-            <span class="font-medium text-[var(--sam-text)]">{{ selectedMember.name }}</span>
+            <span class="font-medium text-[var(--sam-text)]">{{ member.name }}</span>
           </div>
 
           <div class="flex flex-wrap gap-4">
@@ -104,7 +104,7 @@
               <p-select
                 inputId="add-voice"
                 formControlName="voiceId"
-                [options]="voiceOptions"
+                [options]="voiceOptions()"
                 optionLabel="label"
                 optionValue="value"
                 styleClass="w-full"
@@ -203,8 +203,8 @@
               icon="pi pi-user-plus"
               severity="secondary"
               [outlined]="true"
-              [loading]="creatingMember"
-              [disabled]="creatingMember"
+              [loading]="creatingMember()"
+              [disabled]="creatingMember()"
               (onClick)="makeMember(person)"
               styleClass="w-full"
             />
@@ -217,8 +217,8 @@
           [label]="t.t('ensembles.members.member.createWithName').replace('{name}', memberFilterQuery().trim())"
           icon="pi pi-plus"
           severity="secondary"
-          [loading]="creatingMember"
-          [disabled]="creatingMember"
+          [loading]="creatingMember()"
+          [disabled]="creatingMember()"
           (onClick)="createMember()"
           styleClass="w-full"
         />
@@ -231,12 +231,12 @@
       [label]="t.t('common.cancel')"
       severity="secondary"
       [text]="true"
-      (onClick)="addDialogVisible = false"
+      (onClick)="addDialogVisible.set(false)"
     />
     <p-button
       [label]="t.t('common.save')"
-      [disabled]="!canAdd || saving"
-      [loading]="saving"
+      [disabled]="!canAdd || saving()"
+      [loading]="saving()"
       (onClick)="onAdd()"
     />
   </ng-template>
@@ -249,20 +249,20 @@
   [modal]="true"
   [style]="{ width: '32rem' }"
 >
-  @if (editDialogVisible && editingMember) {
+  @if (editDialogVisible() && editingMember(); as membership) {
     <form [formGroup]="editForm" (ngSubmit)="onUpdate()" class="flex flex-col gap-5">
       <div class="flex flex-col gap-0.5 p-3 rounded border border-[var(--sam-border)] bg-[var(--sam-surface-raised,var(--sam-surface))]">
         <span class="text-xs font-medium uppercase tracking-wide text-[var(--sam-text-secondary)]">
           {{ 'ensembles.members.form.member' | translate }}
         </span>
-        <span class="font-medium text-[var(--sam-text)]">{{ editingMember.member.name }}</span>
+        <span class="font-medium text-[var(--sam-text)]">{{ membership.member.name }}</span>
       </div>
 
       <p-floatlabel variant="on" class="block">
         <p-select
           inputId="edit-voice"
           formControlName="voiceId"
-          [options]="voiceOptions"
+          [options]="voiceOptions()"
           optionLabel="label"
           optionValue="value"
           styleClass="w-full"
@@ -319,12 +319,12 @@
       [label]="t.t('common.cancel')"
       severity="secondary"
       [text]="true"
-      (onClick)="editDialogVisible = false"
+      (onClick)="editDialogVisible.set(false)"
     />
     <p-button
       [label]="t.t('common.save')"
-      [disabled]="editForm.invalid || saving"
-      [loading]="saving"
+      [disabled]="editForm.invalid || saving()"
+      [loading]="saving()"
       (onClick)="onUpdate()"
     />
   </ng-template>

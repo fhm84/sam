@@ -69,7 +69,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     DatePicker,
     TranslatePipe,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ensemble-memberships.html',
 })
 export class EnsembleMemberships implements OnChanges, OnInit {
@@ -98,12 +98,15 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   );
 
   // ── Voice options for Select ──────────────────────────
-  protected voiceOptions: { label: string; value: string | null }[] = [];
+  protected readonly voiceOptions = computed<{ label: string; value: string | null }[]>(() => [
+    { label: '—', value: null },
+    ...this.voices().map((v) => ({ label: v.label, value: v.id! })),
+  ]);
 
   // ── Add dialog ────────────────────────────────────────
-  protected addDialogVisible = false;
-  protected selectedMember: Member | null = null;
-  protected saving = false;
+  protected readonly addDialogVisible = signal(false);
+  protected readonly selectedMember = signal<Member | null>(null);
+  protected readonly saving = signal(false);
 
   protected readonly addForm = new FormGroup({
     voiceId: new FormControl<string | null>(null),
@@ -113,8 +116,8 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   }, { validators: instrumentForRole });
 
   // ── Edit dialog ───────────────────────────────────────
-  protected editDialogVisible = false;
-  protected editingMember: EnsembleMembership | null = null;
+  protected readonly editDialogVisible = signal(false);
+  protected readonly editingMember = signal<EnsembleMembership | null>(null);
 
   protected readonly editForm = new FormGroup({
     voiceId: new FormControl<string | null>(null),
@@ -142,7 +145,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
 
   // ── Member filter ───────────────────────────────────
   protected readonly memberFilterQuery = signal('');
-  protected creatingMember = false;
+  protected readonly creatingMember = signal(false);
 
   /** Persons matching the filter who have no member profile yet, e.g. an arranger who joins the band. */
   protected readonly personCandidates = signal<Person[]>([]);
@@ -184,12 +187,12 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   }
 
   private saveNewMember(member: Member): void {
-    this.creatingMember = true;
+    this.creatingMember.set(true);
     this.membersApi.create(member)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (created) => {
-          this.creatingMember = false;
+          this.creatingMember.set(false);
           this.allMembers.update((list) => [...list, created]);
           this.filteredMembers.update((list) => [...list, created]);
           this.personCandidates.update((list) => list.filter((p) => p.id !== created.id));
@@ -200,53 +203,53 @@ export class EnsembleMemberships implements OnChanges, OnInit {
           });
         },
         error: () => {
-          this.creatingMember = false;
+          this.creatingMember.set(false);
         },
       });
   }
 
   protected selectMember(member: Member): void {
-    this.selectedMember = member;
+    this.selectedMember.set(member);
     // A member's voice seats share one role: start from the role they already have here
     const voiceSeat = this.members().find((m) => m.member.id === member.id && m.voiceId);
     this.addForm.controls.role.setValue(voiceSeat?.role ?? 'MEMBER');
   }
 
   protected isMemberSelected(member: Member): boolean {
-    return this.selectedMember?.id === member.id;
+    return this.selectedMember()?.id === member.id;
   }
 
   protected get canAdd(): boolean {
-    return this.selectedMember !== null && this.addForm.valid;
+    return this.selectedMember() !== null && this.addForm.valid;
   }
 
   // ── Add ───────────────────────────────────────────────
   protected openAdd(): void {
-    this.selectedMember = null;
+    this.selectedMember.set(null);
     this.filteredMembers.set(this.allMembers());
     this.memberFilterQuery.set('');
     this.personCandidates.set([]);
     this.addForm.reset({ voiceId: null, instrumentId: null, role: 'MEMBER', activeUntil: null });
-    this.addDialogVisible = true;
+    this.addDialogVisible.set(true);
   }
 
   protected onAdd(): void {
     if (!this.canAdd) return;
     const raw = this.addForm.getRawValue();
     const payload: CreateEnsembleMembership = {
-      memberId: this.selectedMember!.id!,
+      memberId: this.selectedMember()!.id!,
       voiceId: raw.voiceId ?? undefined,
       instrumentId: raw.instrumentId ?? undefined,
       role: raw.role,
       activeUntil: this.untilPayload(raw.activeUntil),
     };
-    this.saving = true;
+    this.saving.set(true);
     this.api.addMember(this.ensembleId, payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.saving = false;
-          this.addDialogVisible = false;
+          this.saving.set(false);
+          this.addDialogVisible.set(false);
           this.messageService.add({
             severity: 'success',
             summary: this.t.t('ensembles.members.messages.created'),
@@ -254,40 +257,41 @@ export class EnsembleMemberships implements OnChanges, OnInit {
           this.loadMembers();
         },
         error: () => {
-          this.saving = false;
+          this.saving.set(false);
         },
       });
   }
 
   // ── Edit ──────────────────────────────────────────────
   protected openEdit(member: EnsembleMembership): void {
-    this.editingMember = { ...member };
+    this.editingMember.set({ ...member });
     this.editForm.reset({
       voiceId: member.voiceId ?? null,
       instrumentId: member.instrumentId ?? null,
       role: member.role ?? 'MEMBER',
       activeUntil: fromLocalDateString(member.activeUntil),
     });
-    this.editDialogVisible = true;
+    this.editDialogVisible.set(true);
   }
 
   protected onUpdate(): void {
-    if (!this.editingMember || this.editForm.invalid) return;
+    const editing = this.editingMember();
+    if (!editing || this.editForm.invalid) return;
     const raw = this.editForm.getRawValue();
     const payload: EnsembleMembership = {
-      member: this.editingMember.member,
+      member: editing.member,
       voiceId: raw.voiceId ?? undefined,
       instrumentId: raw.instrumentId ?? undefined,
       role: raw.role,
       activeUntil: this.untilPayload(raw.activeUntil),
     };
-    this.saving = true;
-    this.api.updateMember(this.ensembleId, this.editingMember.id!, payload)
+    this.saving.set(true);
+    this.api.updateMember(this.ensembleId, editing.id!, payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.saving = false;
-          this.editDialogVisible = false;
+          this.saving.set(false);
+          this.editDialogVisible.set(false);
           this.messageService.add({
             severity: 'success',
             summary: this.t.t('ensembles.members.messages.updated'),
@@ -295,7 +299,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
           this.loadMembers();
         },
         error: () => {
-          this.saving = false;
+          this.saving.set(false);
         },
       });
   }
@@ -369,10 +373,6 @@ export class EnsembleMemberships implements OnChanges, OnInit {
     this.api.listVoices(this.ensembleId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (list) => {
         this.voices.set(list);
-        this.voiceOptions = [
-          { label: '—', value: null },
-          ...list.map((v) => ({ label: v.label, value: v.id! })),
-        ];
       },
       error: () => {},
     });
