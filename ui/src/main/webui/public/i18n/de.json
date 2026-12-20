@@ -131,8 +131,7 @@
       "composer": "Komponist",
       "composerPlaceholder": "Komponist auswählen",
       "arranger": "Arrangeur",
-      "arrangerPlaceholder": "Arrangeur auswählen",
-      "createPerson": "Neu anlegen:",
+      "arrangerPlaceholder": "Arrangeur auswählen",
       "personNotChosen": "Nicht im Katalog: aus der Liste wählen oder neu anlegen.",
       "genre": "Genre",
       "genreTooltip": "Die formale Kategorie des Stücks, z.B. Marsch, Suite oder Ouvertüre.",
@@ -803,6 +802,7 @@
     "title": "Personen",
     "subtitle": "Komponisten, Arrangeure und andere Beteiligte, die in deinen Noten genannt werden.",
     "new": "Neue Person",
+    "createNamed": "Neu anlegen:",
     "edit": "Person bearbeiten",
     "columns": {
       "name": "Name",

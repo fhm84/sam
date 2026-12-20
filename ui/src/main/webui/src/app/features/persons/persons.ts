@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { AutoComplete, AutoCompleteCompleteEvent } from '@openng/optimus-ui/autocomplete';
 import { MenuItem } from '@openng/optimus-ui/api';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Dialog } from '@openng/optimus-ui/dialog';
@@ -17,6 +16,7 @@ import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { PersonForm } from './person-form';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { SearchInput } from '../../shared/components/search-input/search-input';
+import { PersonPicker } from '../../shared/components/person-picker/person-picker';
 
 @Component({
   selector: 'app-persons',
@@ -31,7 +31,7 @@ import { SearchInput } from '../../shared/components/search-input/search-input';
     TranslatePipe,
     PersonForm,
     FormsModule,
-    AutoComplete,
+    PersonPicker,
   ],
   templateUrl: './persons.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,7 +53,6 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
   // ── Merge a duplicate into another person ─────────────
   protected readonly mergeSource = signal<Person | null>(null);
   protected mergeTarget: Person | null = null;
-  protected readonly mergeSuggestions = signal<Person[]>([]);
   protected readonly merging = signal(false);
   /**
    * Counts opened and closed merge dialogs. A merge only finishes the dialog it started in: one
@@ -72,7 +71,6 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
     this.mergeDialog++;
     this.merging.set(false);
     this.mergeTarget = null;
-    this.mergeSuggestions.set([]);
     this.mergeSource.set(person);
   }
 
@@ -80,13 +78,6 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
     this.mergeDialog++;
     this.merging.set(false);
     this.mergeSource.set(null);
-  }
-
-  protected onMergeSearch(event: AutoCompleteCompleteEvent): void {
-    const source = this.mergeSource();
-    this.personsApi.find({ name: event.query.trim() || undefined, size: 20 })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((res) => this.mergeSuggestions.set((res.data ?? []).filter((p) => p.id !== source?.id)));
   }
 
   protected merge(): void {

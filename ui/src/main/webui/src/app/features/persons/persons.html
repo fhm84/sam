@@ -111,19 +111,13 @@
   @if (mergeSource(); as source) {
     <div class="flex flex-col gap-4 pt-2">
       <p class="m-0 text-sm">{{ t.t('persons.merge.intro').replaceAll('{name}', source.name) }}</p>
-      <p-autocomplete
+      <app-person-picker
         inputId="merge-target"
         [(ngModel)]="mergeTarget"
-        [suggestions]="mergeSuggestions()"
-        optionLabel="name"
+        [excludeIds]="[source.id]"
         [forceSelection]="true"
         [dropdown]="true"
-        [minLength]="0"
         [placeholder]="t.t('persons.merge.target')"
-        styleClass="w-full"
-        inputStyleClass="w-full"
-        appendTo="body"
-        (completeMethod)="onMergeSearch($event)"
       />
       <p class="m-0 text-xs text-[var(--sam-text-muted)]">{{ 'persons.merge.hint' | translate }}</p>
       <div class="flex justify-end gap-2">

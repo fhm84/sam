@@ -25,32 +25,13 @@
     <div class="flex flex-col gap-1.5 flex-1 min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
-          <p-autocomplete
+          <app-person-picker
             inputId="sheet-composer"
             formControlName="composer"
-            [suggestions]="personSuggestions()"
-            optionLabel="name"
             [dropdown]="true"
             [showClear]="true"
-            [minLength]="0"
-            styleClass="w-full"
-            inputStyleClass="w-full"
-            appendTo="body"
-            (completeMethod)="onPersonSearch($event)"
-            (onSelect)="onPersonSelect($event, 'composer')"
-            (onBlur)="onPersonBlur('composer')"
-          >
-            <ng-template #item let-person>
-              @if (person.create) {
-                <span class="flex items-center gap-2">
-                  <i class="pi pi-plus text-xs"></i>
-                  {{ 'sheets.form.createPerson' | translate }} <strong>{{ person.name }}</strong>
-                </span>
-              } @else {
-                {{ person.name }}
-              }
-            </ng-template>
-          </p-autocomplete>
+            [allowCreate]="true"
+          />
           <label for="sheet-composer">{{ 'sheets.form.composer' | translate }}</label>
         </p-floatlabel>
         <p-button
@@ -70,32 +51,13 @@
     <div class="flex flex-col gap-1.5 flex-1 min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
-          <p-autocomplete
+          <app-person-picker
             inputId="sheet-arranger"
             formControlName="arranger"
-            [suggestions]="personSuggestions()"
-            optionLabel="name"
             [dropdown]="true"
             [showClear]="true"
-            [minLength]="0"
-            styleClass="w-full"
-            inputStyleClass="w-full"
-            appendTo="body"
-            (completeMethod)="onPersonSearch($event)"
-            (onSelect)="onPersonSelect($event, 'arranger')"
-            (onBlur)="onPersonBlur('arranger')"
-          >
-            <ng-template #item let-person>
-              @if (person.create) {
-                <span class="flex items-center gap-2">
-                  <i class="pi pi-plus text-xs"></i>
-                  {{ 'sheets.form.createPerson' | translate }} <strong>{{ person.name }}</strong>
-                </span>
-              } @else {
-                {{ person.name }}
-              }
-            </ng-template>
-          </p-autocomplete>
+            [allowCreate]="true"
+          />
           <label for="sheet-arranger">{{ 'sheets.form.arranger' | translate }}</label>
         </p-floatlabel>
         <p-button
