@@ -11,14 +11,14 @@ import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { MessageService } from '@openng/optimus-ui/api';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
-import { AdminUsersApiService, InstrumentsApiService, MembersApiService, PersonsApiService } from '../../core/api';
+import { AdminUsersApiService, MembersApiService, PersonsApiService } from '../../core/api';
+import { InstrumentOptionsService } from '../../core/instrument-options.service';
 import { convertEmptyStringsToNull } from '../../shared/utils/object.utils';
 import { Instrument, Member, MemberContact, MemberInstrument, MembershipStatus, Person, UserInfo } from '../../model/datamodels';
-import { debounceTime, distinctUntilChanged, filter, forkJoin, map, Observable, of, shareReplay, switchMap } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { BaseForm } from '../../shared/base/base-form';
 import { AuthService } from '../../core/auth/auth.service';
 import { instrumentLabel } from '../../shared/utils/format.utils';
-import { FETCH_ALL_SIZE } from '../../shared/constants';
 
 /** An autocomplete suggestion: the instrument with its label incl. transposition. */
 type LabelledInstrument = Instrument & { label: string };
@@ -35,7 +35,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
   private readonly api = inject(MembersApiService);
   private readonly personsApi = inject(PersonsApiService);
   private readonly adminUsersApi = inject(AdminUsersApiService);
-  private readonly instrumentsApi = inject(InstrumentsApiService);
+  private readonly instrumentCatalogue = inject(InstrumentOptionsService);
   private readonly messageService = inject(MessageService);
   protected readonly auth = inject(AuthService);
 
@@ -66,10 +66,6 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
   readonly instrumentSuggestions = signal<LabelledInstrument[]>([]);
   // All instruments, loaded on the first search: the server's name filter matches only exactly, so the
   // suggestions are filtered here, as in the other instrument pickers
-  private readonly allInstruments$ = this.instrumentsApi.find({ size: FETCH_ALL_SIZE }).pipe(
-    map((result) => (result.data ?? []).map((i) => ({ ...i, label: instrumentLabel(i) }))),
-    shareReplay(1),
-  );
 
   // On create: an existing person (e.g. a credited arranger) who gets the profile, instead of a new one
   readonly personSuggestions = signal<Person[]>([]);
@@ -260,8 +256,12 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
       return;
     }
     const matches = (text?: string) => !!text && text.toLowerCase().includes(query);
-    this.allInstruments$
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    this.instrumentCatalogue
+      .load()
+      .pipe(
+        map((all) => all.map((i) => ({ ...i, label: instrumentLabel(i) }))),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe((all) =>
         this.instrumentSuggestions.set(all.filter((i) => matches(i.label) || i.aliases?.some(matches))),
       );

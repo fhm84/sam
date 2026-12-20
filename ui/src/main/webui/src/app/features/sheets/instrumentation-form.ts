@@ -1,5 +1,4 @@
-import { Component, computed, inject, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, Input, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { Select } from '@openng/optimus-ui/select';
@@ -8,33 +7,25 @@ import { Textarea } from '@openng/optimus-ui/textarea';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
-import { InstrumentationsApiService, InstrumentsApiService } from '../../core/api';
+import { InstrumentationsApiService } from '../../core/api';
 import { convertEmptyStringsToNull } from '../../shared/utils/object.utils';
-import { instrumentLabel } from '../../shared/utils/format.utils';
-import { Clef, CreateInstrumentation, Instrument, Instrumentation, NotationType, PhysicalCondition } from '../../model/datamodels';
+import { InstrumentSelect } from '../../shared/components/instrument-select/instrument-select';
+import { Clef, CreateInstrumentation, Instrumentation, NotationType, PhysicalCondition } from '../../model/datamodels';
 import { map, Observable } from 'rxjs';
 import { BaseForm } from '../../shared/base/base-form';
-import { CLEFS, FETCH_ALL_SIZE, NOTATION_TYPES, PHYSICAL_CONDITIONS } from '../../shared/constants';
-
-interface InstrumentOption {
-  label: string;
-  value: string;
-}
+import { CLEFS, NOTATION_TYPES, PHYSICAL_CONDITIONS } from '../../shared/constants';
 
 @Component({
   selector: 'app-instrumentation-form',
-  imports: [ReactiveFormsModule, FloatLabel, Select, InputText, Textarea, Button, Tooltip, TranslatePipe],
+  imports: [ReactiveFormsModule, FloatLabel, Select, InstrumentSelect, InputText, Textarea, Button, Tooltip, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './instrumentation-form.html',
 })
-export class InstrumentationForm extends BaseForm<Instrumentation> implements OnInit {
+export class InstrumentationForm extends BaseForm<Instrumentation> {
   private readonly api = inject(InstrumentationsApiService);
-  private readonly instrumentsApi = inject(InstrumentsApiService);
 
   @Input({ required: true }) sheetId!: string;
   @Input() instrumentation: Instrumentation | null = null;
-
-  protected readonly instrumentOptions = signal<InstrumentOption[]>([]);
 
   protected readonly clefOptions = computed(() =>
     CLEFS.map((c) => ({ label: this.t.t(`instruments.clef.${c}`), value: c })),
@@ -58,14 +49,6 @@ export class InstrumentationForm extends BaseForm<Instrumentation> implements On
   });
 
   getEntity = () => this.instrumentation;
-
-  ngOnInit(): void {
-    this.instrumentsApi.find({ size: FETCH_ALL_SIZE }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((res) => {
-      this.instrumentOptions.set(
-        (res.data ?? []).map((i: Instrument) => ({ label: instrumentLabel(i), value: i.id! })),
-      );
-    });
-  }
 
   patchFormValues(inst: Instrumentation): void {
     this.form.patchValue({

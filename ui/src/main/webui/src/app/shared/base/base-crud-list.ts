@@ -80,6 +80,7 @@ export abstract class BaseCrudList<T, F extends PaginationRequest> implements On
               severity: 'success',
               summary: this.t.t(`${this.translationPrefix}.messages.deleted`),
             });
+            this.onChanged();
             this.loadData();
           },
           error: () => {},
@@ -94,8 +95,12 @@ export abstract class BaseCrudList<T, F extends PaginationRequest> implements On
       ? `${this.translationPrefix}.messages.updated`
       : `${this.translationPrefix}.messages.created`;
     this.messageService.add({ severity: 'success', summary: this.t.t(key) });
+    this.onChanged();
     this.loadData();
   }
+
+  /** Called after an item was created, updated or deleted, before the list reloads. */
+  protected onChanged(): void {}
 
   protected loadData(): void {
     this.loading.set(true);

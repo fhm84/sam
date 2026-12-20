@@ -16,18 +16,18 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { LayoutPreferenceService } from '../../core/layout-preference.service';
-import { EnsemblesApiService, InstrumentsApiService, SheetsApiService } from '../../core/api';
+import { EnsemblesApiService, SheetsApiService } from '../../core/api';
+import { InstrumentOptionsService } from '../../core/instrument-options.service';
 import {
   CoverageSnapshotSummary,
   Ensemble,
   EnsembleCoverageStatus,
   Genre,
-  Instrument,
   SearchResultMetrics,
   SheetMusic,
   SheetMusicSearchResult,
 } from '../../model/datamodels';
-import { GENRES, PAGE_SIZE_LIMIT, STYLES } from '../../shared/constants';
+import { GENRES, STYLES } from '../../shared/constants';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { SheetDetail } from './sheet-detail';
 import { SheetCollections } from './sheet-collections';
@@ -72,7 +72,7 @@ export class Sheets implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly api = inject(SheetsApiService);
   private readonly ensemblesApi = inject(EnsemblesApiService);
-  private readonly instrumentsApi = inject(InstrumentsApiService);
+  private readonly instrumentCatalogue = inject(InstrumentOptionsService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly confirmationService = inject(ConfirmationService);
@@ -108,10 +108,9 @@ export class Sheets implements OnInit {
   protected readonly debugMode = signal(false);
 
   // ── Part count filter ─────────────────────────────────
-  protected readonly instruments = signal<Instrument[]>([]);
+  protected readonly instruments = this.instrumentCatalogue.instruments;
   protected readonly partCountRows = signal<PartCountRow[]>([]);
   private readonly partCounts = computed(() => partCountParams(this.partCountRows()));
-  private instrumentsFetch: 'none' | 'pending' | 'done' = 'none';
 
   protected readonly activeFilterCount = computed(
     () => [this.selectedGenre(), this.selectedLetter()].filter(Boolean).length + this.partCounts().length,
@@ -199,24 +198,6 @@ export class Sheets implements OnInit {
     this.loadAvailableLetters();
     this.loadData();
     this.loadEnsembles();
-  }
-
-  /** Only the part count filter needs the instruments, so they are fetched on the panel's first opening. */
-  private loadInstruments(): void {
-    if (this.instrumentsFetch !== 'none') return;
-    this.instrumentsFetch = 'pending';
-    this.instrumentsApi
-      // Members filter by part count too: no larger than their limit
-      .find({ size: PAGE_SIZE_LIMIT })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (page) => {
-          this.instruments.set(page.data ?? []);
-          this.instrumentsFetch = 'done';
-        },
-        // The next opening of the panel tries again
-        error: () => (this.instrumentsFetch = 'none'),
-      });
   }
 
   protected onLazyLoad(event: TableLazyLoadEvent): void {
@@ -320,8 +301,9 @@ export class Sheets implements OnInit {
 
   protected toggleFilterPanel(): void {
     this.filterPanelOpen.update((v) => !v);
+    // Only the part count filter needs the instruments: loaded on the panel's first opening
     if (this.filterPanelOpen()) {
-      this.loadInstruments();
+      this.instrumentCatalogue.load();
     }
   }
 

@@ -74,7 +74,6 @@ describe('Uploads: sheet picker', () => {
 
   it('creates the new part and links the document to it', () => {
     component.openNewPart();
-    expect(component.instrumentOptions()).toEqual([{ label: 'Tuba', value: 'tuba' }]);
     component.updateNewPart({ instrumentId: 'tuba', partLabel: ' 1. ', clef: 'BASS' });
     component.confirmPicker();
 

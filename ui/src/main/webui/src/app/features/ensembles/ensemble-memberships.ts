@@ -31,8 +31,8 @@ import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { DatePicker } from '@openng/optimus-ui/datepicker';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
-import { EnsemblesApiService, InstrumentsApiService, MembersApiService, PersonsApiService } from '../../core/api';
-import { CreateEnsembleMembership, EnsembleMembership, EnsembleRole, EnsembleVoice, Instrument, Member, Person } from '../../model/datamodels';
+import { EnsemblesApiService, MembersApiService, PersonsApiService } from '../../core/api';
+import { CreateEnsembleMembership, EnsembleMembership, EnsembleRole, EnsembleVoice, Member, Person } from '../../model/datamodels';
 
 const ROLES: EnsembleRole[] = ['MEMBER', 'GUEST', 'SUBSTITUTE', 'CONDUCTOR'];
 
@@ -45,7 +45,7 @@ const instrumentForRole: ValidatorFn = (group: AbstractControl): ValidationError
     ? { instrumentRequired: true }
     : null;
 import { FETCH_ALL_SIZE } from '../../shared/constants';
-import { instrumentLabel } from '../../shared/utils/format.utils';
+import { InstrumentSelect } from '../../shared/components/instrument-select/instrument-select';
 import { fromLocalDateString, toLocalDateString, todayLocalDateString, formatLocalDate } from '../../shared/utils/date.utils';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -60,6 +60,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     Button,
     Tag,
     Select,
+    InstrumentSelect,
     Tooltip,
     IconField,
     InputIcon,
@@ -78,7 +79,6 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   private readonly api = inject(EnsemblesApiService);
   private readonly membersApi = inject(MembersApiService);
   private readonly personsApi = inject(PersonsApiService);
-  private readonly instrumentsApi = inject(InstrumentsApiService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
 
@@ -92,7 +92,6 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   protected readonly voices = signal<EnsembleVoice[]>([]);
   private readonly allMembers = signal<Member[]>([]);
   protected readonly filteredMembers = signal<Member[]>([]);
-  protected readonly instrumentOptions = signal<{ label: string; value: string }[]>([]);
 
   protected readonly roleOptions = computed(() =>
     ROLES.map((r) => ({ label: this.t.t(`ensembles.members.role.${r}`), value: r })),
@@ -131,13 +130,6 @@ export class EnsembleMemberships implements OnChanges, OnInit {
         const members = res.data ?? [];
         this.allMembers.set(members);
         this.filteredMembers.set(members);
-      });
-    this.instrumentsApi.find({ size: FETCH_ALL_SIZE })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((res) => {
-        this.instrumentOptions.set(
-          (res.data ?? []).map((i: Instrument) => ({ label: instrumentLabel(i), value: i.id! })),
-        );
       });
   }
 
@@ -358,10 +350,6 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   protected hasEnded(member: EnsembleMembership): boolean {
     const until = fromLocalDateString(member.activeUntil);
     return until !== null && toLocalDateString(until) < todayLocalDateString();
-  }
-  protected instrumentName(id: string | undefined): string {
-    if (!id) return '—';
-    return this.instrumentOptions().find((o) => o.value === id)?.label ?? id;
   }
 
   private loadMembers(): void {
