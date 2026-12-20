@@ -114,18 +114,7 @@
             </p-floatlabel>
 
             <p-floatlabel variant="on" class="flex-1 min-w-40 block">
-              <p-select
-                inputId="add-instrument"
-                formControlName="instrumentId"
-                [options]="instrumentOptions()"
-                optionLabel="label"
-                optionValue="value"
-                [filter]="true"
-                filterBy="label"
-                [showClear]="true"
-                styleClass="w-full"
-                appendTo="body"
-              />
+              <app-instrument-select inputId="add-instrument" formControlName="instrumentId" [showClear]="true" />
               <label for="add-instrument">{{ 'ensembles.members.form.instrument' | translate }}</label>
             </p-floatlabel>
 
@@ -283,18 +272,7 @@
       </p-floatlabel>
 
       <p-floatlabel variant="on" class="block">
-        <p-select
-          inputId="edit-instrument"
-          formControlName="instrumentId"
-          [options]="instrumentOptions()"
-          optionLabel="label"
-          optionValue="value"
-          [filter]="true"
-          filterBy="label"
-          [showClear]="true"
-          styleClass="w-full"
-          appendTo="body"
-        />
+        <app-instrument-select inputId="edit-instrument" formControlName="instrumentId" [showClear]="true" />
         <label for="edit-instrument">{{ 'ensembles.members.form.instrument' | translate }}</label>
       </p-floatlabel>
 

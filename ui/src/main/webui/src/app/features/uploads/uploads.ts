@@ -34,19 +34,18 @@ import { TranslationService } from '../../core/translation.service';
 import { DocumentsApiService, UploadProgress } from '../../core/api/documents-api.service';
 import { SheetsApiService } from '../../core/api/sheets-api.service';
 import { InstrumentationsApiService } from '../../core/api/instrumentations-api.service';
-import { InstrumentsApiService } from '../../core/api/instruments-api.service';
+import { InstrumentSelect } from '../../shared/components/instrument-select/instrument-select';
 import {
   AttachmentType,
   CreateInstrumentation,
   DocumentDownload,
-  Instrument,
   Instrumentation,
   SheetMusicSearchResult,
 } from '../../model/datamodels';
 import { ClassificationAppliedEvent, ClassificationDialog } from './classification-dialog/classification-dialog';
 import { DocumentPreviewService } from '../../core/document-preview.service';
-import { formatSize, instrumentLabel } from '../../shared/utils/format.utils';
-import { ATTACHMENT_TYPES, CLEFS, FETCH_ALL_SIZE, NOTATION_TYPES } from '../../shared/constants';
+import { formatSize } from '../../shared/utils/format.utils';
+import { ATTACHMENT_TYPES, CLEFS, NOTATION_TYPES } from '../../shared/constants';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 
@@ -70,6 +69,7 @@ type PickerContext = 'upload' | 'assign';
     ProgressBar,
     FileUpload,
     Select,
+    InstrumentSelect,
     FloatLabel,
     IconField,
     InputIcon,
@@ -90,7 +90,6 @@ export class Uploads implements OnInit, OnDestroy {
   private readonly documentsApi = inject(DocumentsApiService);
   private readonly sheetsApi = inject(SheetsApiService);
   private readonly instrumentationsApi = inject(InstrumentationsApiService);
-  private readonly instrumentsApi = inject(InstrumentsApiService);
   private readonly previewService = inject(DocumentPreviewService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
@@ -166,11 +165,6 @@ export class Uploads implements OnInit, OnDestroy {
 
   // a part the sheet doesn't have yet, created on confirm (null = form closed)
   protected readonly newPart = signal<CreateInstrumentation | null>(null);
-  private readonly instruments = signal<Instrument[]>([]);
-  protected readonly instrumentsLoading = signal(false);
-  protected readonly instrumentOptions = computed(() =>
-    this.instruments().map((i) => ({ label: instrumentLabel(i), value: i.id! })),
-  );
   protected readonly clefOptions = computed(() =>
     CLEFS.map((c) => ({ label: this.t.t(`instruments.clef.${c}`), value: c })),
   );
@@ -332,14 +326,6 @@ export class Uploads implements OnInit, OnDestroy {
     // An upload goes to one part only: the new one takes the place of the selected one
     this.onPickerInstrClear();
     this.newPart.set({ instrumentId: '' });
-    this.instrumentsLoading.set(true);
-    this.instrumentsApi.find({ size: FETCH_ALL_SIZE }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (res) => {
-        this.instruments.set(res.data ?? []);
-        this.instrumentsLoading.set(false);
-      },
-      error: () => this.instrumentsLoading.set(false),
-    });
   }
 
   protected updateNewPart(changes: Partial<CreateInstrumentation>): void {

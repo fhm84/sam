@@ -30,7 +30,7 @@ import { DocumentsApiService } from '../../../core/api/documents-api.service';
 import { SheetsApiService } from '../../../core/api/sheets-api.service';
 import { PersonsApiService } from '../../../core/api/persons-api.service';
 import { InstrumentationsApiService } from '../../../core/api/instrumentations-api.service';
-import { InstrumentsApiService } from '../../../core/api/instruments-api.service';
+import { InstrumentOptionsService } from '../../../core/instrument-options.service';
 import { DocumentPreviewService } from '../../../core/document-preview.service';
 import {
   AttachmentType,
@@ -39,7 +39,6 @@ import {
   Clef,
   DocumentDownload,
   Genre,
-  Instrument,
   Instrumentation,
   Person,
   NotationType,
@@ -51,7 +50,7 @@ export interface ClassificationAppliedEvent {
   result: ClassificationApplyResult;
   isNewSheet: boolean;
 }
-import { ATTACHMENT_TYPES, CLEFS, FETCH_ALL_SIZE, GENRES, NOTATION_TYPES } from '../../../shared/constants';
+import { ATTACHMENT_TYPES, CLEFS, GENRES, NOTATION_TYPES } from '../../../shared/constants';
 import { instrumentLabel } from '../../../shared/utils/format.utils';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -85,7 +84,7 @@ export class ClassificationDialog implements OnDestroy {
   private readonly sheetsApi = inject(SheetsApiService);
   private readonly personsApi = inject(PersonsApiService);
   private readonly instrumentationsApi = inject(InstrumentationsApiService);
-  private readonly instrumentsApi = inject(InstrumentsApiService);
+  private readonly instrumentCatalogue = inject(InstrumentOptionsService);
   private readonly previewService = inject(DocumentPreviewService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
@@ -106,8 +105,8 @@ export class ClassificationDialog implements OnDestroy {
   protected readonly applying = signal(false);
 
   // ── Instrument catalogue ───────────────────────────────────────────
-  private readonly instruments = signal<Instrument[]>([]);
-  protected readonly instrumentsLoading = signal(false);
+  private readonly instruments = this.instrumentCatalogue.instruments;
+  protected readonly instrumentsLoading = this.instrumentCatalogue.loading;
 
   // ── Additional instrumentation links (existing sheet only) ────────
   protected readonly additionalInstrs = signal<Instrumentation[]>([]);
@@ -234,20 +233,8 @@ export class ClassificationDialog implements OnDestroy {
     this.additionalInstrs.set([]);
     this.additionalInstrIds.set(new Set());
     this.loadPreview();
-    this.loadInstruments();
+    this.instrumentCatalogue.load();
     this.runClassify();
-  }
-
-  private loadInstruments(): void {
-    this.instrumentsLoading.set(true);
-    this.instrumentsApi.find({ size: FETCH_ALL_SIZE }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (res) => {
-        this.instruments.set(res.data ?? []);
-        this.instrumentsLoading.set(false);
-      },
-      // The error interceptor shows the toast; the AI's matches stay selectable
-      error: () => this.instrumentsLoading.set(false),
-    });
   }
 
   private loadPreview(): void {
@@ -426,6 +413,8 @@ export class ClassificationDialog implements OnDestroy {
       .subscribe({
         next: (result) => {
           this.applying.set(false);
+          // A new instrument from this form belongs in every instrument select from now on
+          if (this.instrMode === 'new') this.instrumentCatalogue.refresh();
           this.messageService.add({
             severity: 'success',
             summary: this.t.t('classification.messages.applied'),

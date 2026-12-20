@@ -352,17 +352,10 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <p-floatlabel variant="on">
-                    <p-select
+                    <app-instrument-select
                       inputId="new-part-instrument"
                       [ngModel]="part.instrumentId"
-                      (ngModelChange)="updateNewPart({ instrumentId: $event })"
-                      [options]="instrumentOptions()"
-                      optionLabel="label"
-                      optionValue="value"
-                      [filter]="true"
-                      [loading]="instrumentsLoading()"
-                      styleClass="w-full"
-                      appendTo="body"
+                      (ngModelChange)="updateNewPart({ instrumentId: $event ?? '' })"
                     />
                     <label for="new-part-instrument">{{ 'sheets.instrumentations.form.instrument' | translate }} *</label>
                   </p-floatlabel>

@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   inject,
   Input,
   OnChanges,
@@ -23,9 +24,9 @@ import { InputIcon } from '@openng/optimus-ui/inputicon';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
-import { EnsemblesApiService, InstrumentsApiService } from '../../core/api';
+import { EnsemblesApiService } from '../../core/api';
+import { InstrumentOptionsService } from '../../core/instrument-options.service';
 import { CreateVoiceOption, Instrument, VoiceOption, VoiceOptionType } from '../../model/datamodels';
-import { FETCH_ALL_SIZE } from '../../shared/constants';
 import { convertEmptyStringsToNull } from '../../shared/utils/object.utils';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -57,7 +58,7 @@ export class VoiceOptions implements OnChanges, OnInit {
 
   protected readonly t = inject(TranslationService);
   private readonly api = inject(EnsemblesApiService);
-  private readonly instrumentsApi = inject(InstrumentsApiService);
+  private readonly instrumentCatalogue = inject(InstrumentOptionsService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
 
@@ -69,8 +70,12 @@ export class VoiceOptions implements OnChanges, OnInit {
   protected readonly loading = signal(true);
 
   // ── Instruments ────────────────────────────────────────
-  private readonly allInstruments = signal<Instrument[]>([]);
-  protected readonly filteredInstruments = signal<Instrument[]>([]);
+  private readonly allInstruments = this.instrumentCatalogue.instruments;
+  private readonly instrumentQuery = signal('');
+  protected readonly filteredInstruments = computed(() => {
+    const query = this.instrumentQuery();
+    return this.allInstruments().filter((i) => i.name.toLowerCase().includes(query));
+  });
 
   // ── Add dialog ─────────────────────────────────────────
   protected addDialogVisible = false;
@@ -93,13 +98,7 @@ export class VoiceOptions implements OnChanges, OnInit {
   });
 
   ngOnInit(): void {
-    this.instrumentsApi.find({ size: FETCH_ALL_SIZE })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((res) => {
-        const instruments = res.data ?? [];
-        this.allInstruments.set(instruments);
-        this.filteredInstruments.set(instruments);
-      });
+    this.instrumentCatalogue.load();
   }
 
   ngOnChanges(): void {
@@ -119,16 +118,14 @@ export class VoiceOptions implements OnChanges, OnInit {
   // ── Add ───────────────────────────────────────────────
   protected openNewOption(): void {
     this.selectedInstrument = null;
-    this.filteredInstruments.set(this.allInstruments());
+    this.instrumentQuery.set('');
     this.addForm.reset();
     this.addDialogVisible = true;
   }
 
   protected onFilterInput(event: Event): void {
     const query = (event.target as HTMLInputElement).value.toLowerCase();
-    this.filteredInstruments.set(
-      this.allInstruments().filter((i) => i.name.toLowerCase().includes(query)),
-    );
+    this.instrumentQuery.set(query);
   }
 
   protected selectInstrument(instrument: Instrument): void {

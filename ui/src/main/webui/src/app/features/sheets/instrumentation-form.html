@@ -4,15 +4,7 @@
   <div class="flex flex-col gap-1.5">
     <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
       <p-floatlabel variant="on" class="block">
-        <p-select
-          inputId="instr-instrument"
-          formControlName="instrumentId"
-          [options]="instrumentOptions()"
-          optionLabel="label"
-          optionValue="value"
-          [filter]="true"
-          styleClass="w-full"
-        />
+        <app-instrument-select inputId="instr-instrument" formControlName="instrumentId" />
         <label for="instr-instrument">{{ 'sheets.instrumentations.form.instrument' | translate }}</label>
       </p-floatlabel>
     </div>
