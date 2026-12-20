@@ -89,6 +89,15 @@ the templates.
   changes in callbacks to signals (`saving`, `dialogVisible`, `editingItem` in the base
   classes first), then make `OnPush` the rule and add the ESLint rule
   `@angular-eslint/prefer-on-push-component-change-detection`.
+  - **Bug, same as F1:** dialogs inside `OnPush` pages keep their Save or Upload button
+    disabled and spinning after a failed request, because a plain flag is reset only in
+    the error callback. Found in the review of the F1 fix:
+    - `collection-sheets.ts`: `saving` (add sheet, add text block, edit) and
+      `uploadingAttachment`, under the `OnPush` collection detail page;
+    - `ensemble-memberships.ts` and `voice-options.ts`: `saving`, under the `OnPush`
+      ensemble detail page.
+
+    Fix them with the splits in F3 and F4.
 
 ## Layer rules
 
@@ -115,6 +124,30 @@ the templates.
   (`ng generate @angular/core:signal-input-migration`, `…:output-migration`), which
   also helps F9.
 
+## Accessibility
+
+- ⬜ **F13 Keyboard and screen reader gaps flagged by ESLint** (M) — all 53 lint warnings
+  (`npm run lint`, also shown as annotations on PRs) are accessibility rules, in 16
+  templates. About 30 are real:
+  - Clickable cards are `div (click)`: sheet, ensemble, explore and collection cards can't
+    be reached or opened with the keyboard.
+  - Pseudo-links without `href` (`<a (click)>`, `<span (click)>`): "Recompute coverage",
+    "Clear filters", "Show more" on text blocks, collection names. Tab skips them. Use
+    buttons, or real links (`routerLink`, which also opens in a new tab).
+  - Filter labels aren't tied to their select (`for` + `inputId`): genre, type, event
+    type, transposition, share expiry, relink type.
+  - Icon-only buttons without a name: the colour swatches in the collection form, the
+    "×" on member instrument chips. Add `aria-label`.
+
+  False positives: a `<label>` wrapping `p-checkbox` works (tell the rule through its
+  `controlComponents` option), and the mobile menu's backdrop isn't meant to be focusable
+  (disable the rule on that line with the reason). Then run ESLint with
+  `--max-warnings 0` so new warnings fail CI.
+
+  One dedicated PR **after F2–F4**: the splits move most of these templates, so fixing
+  them earlier would mean doing it twice. Until then, new components don't add new
+  warnings. Check each fix with Tab, Enter and Space in the browser.
+
 ## Not recommended
 
 - **A generic "CRUD page" component wrapping `p-table`.** The column and body templates
@@ -130,6 +163,7 @@ the templates.
 3. F2, then F3, then F4.
 4. F9 alongside the splits: each new component starts `OnPush` with signal inputs (F12).
 5. F7, F10, F11 whenever the files are touched anyway.
+6. F13 after the splits, as its own PR.
 
 ## Outlook: customisable dashboards
 
