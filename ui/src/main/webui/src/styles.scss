@@ -591,6 +591,38 @@ body.blocked-scroll {
   .pi { font-size: 0.65rem; }
 }
 
+// ─── Search match score (sheet list) ─────────────────────────────
+
+.score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-family: monospace;
+  padding: 0.15rem 0.5rem;
+  border-radius: 1rem;
+  letter-spacing: 0.03em;
+
+  &.good {
+    background: color-mix(in srgb, var(--p-green-500) 15%, transparent);
+    color: var(--p-green-600);
+    border: 1px solid color-mix(in srgb, var(--p-green-500) 30%, transparent);
+  }
+  &.fair {
+    background: color-mix(in srgb, var(--p-amber-500) 12%, transparent);
+    color: var(--p-amber-700);
+    border: 1px solid color-mix(in srgb, var(--p-amber-500) 30%, transparent);
+  }
+  &.low {
+    background: var(--sam-hover);
+    color: var(--sam-text-muted);
+    border: 1px solid var(--sam-border);
+  }
+
+  .pi { font-size: 0.65rem; }
+}
+
 // ─── Row-level action icons ───────────────────────────────────────
 // Muted at rest, colored on hover — reduces visual noise in dense table rows.
 

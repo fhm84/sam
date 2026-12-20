@@ -1,0 +1,33 @@
+// Kept in SCSS: compound :hover/:disabled states + dynamic .active/.unavailable
+.alpha-btn {
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--p-border-radius);
+  background: transparent;
+  color: var(--sam-text);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  font-family: inherit;
+
+  &:hover:not(:disabled) {
+    background: var(--sam-hover);
+    border-color: var(--sam-border);
+  }
+
+  &.active {
+    background: var(--p-primary-color);
+    color: var(--p-primary-contrast-color);
+    border-color: var(--p-primary-color);
+  }
+
+  &.unavailable,
+  &:disabled {
+    color: var(--sam-text-muted);
+    cursor: default;
+    opacity: 0.4;
+  }
+}

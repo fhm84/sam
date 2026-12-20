@@ -1,16 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, catchError, debounceTime, distinctUntilChanged, map, of, skip, switchMap } from 'rxjs';
-import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
-import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
+import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Select } from '@openng/optimus-ui/select';
 import { Badge } from '@openng/optimus-ui/badge';
-import { Paginator } from '@openng/optimus-ui/paginator';
 import { Drawer } from '@openng/optimus-ui/drawer';
-import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
@@ -23,41 +20,42 @@ import {
   Ensemble,
   EnsembleCoverageStatus,
   Genre,
-  SearchResultMetrics,
   SheetMusic,
   SheetMusicSearchResult,
 } from '../../model/datamodels';
-import { GENRES, STYLES } from '../../shared/constants';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { SheetDetail } from './sheet-detail';
 import { SheetCollections } from './sheet-collections';
-import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { AuthService } from '../../core/auth/auth.service';
-import { PartCountFilter, PartCountRow, partCountParams } from './part-count-filter';
+import { PartCountRow, partCountParams } from './part-count-filter';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { SearchInput } from '../../shared/components/search-input/search-input';
+import { SheetTable } from './sheet-list/sheet-table/sheet-table';
+import { SheetCards } from './sheet-list/sheet-cards/sheet-cards';
+import { SheetPage } from './sheet-list/sheet-list-view';
+import { LetterFilter } from './sheet-list/letter-filter/letter-filter';
+import { SheetFilterPanel } from './sheet-list/sheet-filter-panel/sheet-filter-panel';
 
 @Component({
   selector: 'app-sheets',
   imports: [
     PageHeader,
     SearchInput,
-    TableModule,
-    RowActions,
+    SheetTable,
+    SheetCards,
+    LetterFilter,
+    SheetFilterPanel,
     Button,
     SelectButton,
     Select,
     Badge,
-    Paginator,
     FormsModule,
     TranslatePipe,
     SheetDetail,
     SheetCollections,
     Drawer,
     Dialog,
-    Tag,
     Tooltip,
-    PartCountFilter,
   ],
   templateUrl: './sheets.html',
   styleUrl: './sheets.scss',
@@ -66,7 +64,7 @@ import { SearchInput } from '../../shared/components/search-input/search-input';
 export class Sheets implements OnInit {
   private static readonly DRAWER_BREAKPOINT = '(min-width: 960px)';
 
-  @ViewChild(SheetCollections) protected collectionsDialogPanel?: SheetCollections;
+  protected readonly collectionsPanel = viewChild(SheetCollections);
 
   protected readonly t = inject(TranslationService);
   protected readonly auth = inject(AuthService);
@@ -80,21 +78,11 @@ export class Sheets implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly layoutPref = inject(LayoutPreferenceService);
 
-  protected readonly ALL_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-
   protected readonly sheets = signal<SheetMusicSearchResult[]>([]);
   protected readonly totalRecords = signal(0);
   protected readonly loading = signal(true);
   protected readonly viewMode = signal<'list' | 'cards'>('cards');
   protected readonly filterPanelOpen = signal(false);
-  protected readonly genreOptions = computed(() =>
-    GENRES.map((g) => ({ label: this.t.t(`sheets.genres.${g}`), value: g })),
-  );
-
-  protected readonly styleOptions = computed(() =>
-    STYLES.map((s) => ({ label: this.t.t(`sheets.styles.${s}`), value: s })),
-  );
-
   protected readonly selectedGenre = signal<Genre | null>(null);
   protected readonly selectedLetter = signal<string | null>(null);
   protected readonly availableLetters = signal<string[]>([]);
@@ -119,7 +107,7 @@ export class Sheets implements OnInit {
   protected readonly noFavoritesYet = computed(
     () => this.favoritesOnly() && !this.searchText() && !this.tagFilter() && this.activeFilterCount() === 0,
   );
-  protected rows = 20;
+  protected readonly emptyKey = computed(() => (this.noFavoritesYet() ? 'sheets.emptyFavorites' : 'sheets.empty'));
 
   // ── Ensemble context ──────────────────────────────────
   protected readonly ensembles = signal<Ensemble[]>([]);
@@ -127,18 +115,20 @@ export class Sheets implements OnInit {
   protected readonly coverageStatus = signal<EnsembleCoverageStatus | null>(null);
   protected readonly coverageComputing = signal(false);
 
-  protected detailDrawerVisible = false;
-  protected selectedSheetId: string | null = null;
-  protected collectionsDialogVisible = false;
-  protected collectionsDialogSheetId: string | null = null;
-  protected selectedSheetCoverage = signal<CoverageSnapshotSummary | null>(null);
+  protected readonly detailDrawerVisible = signal(false);
+  protected readonly selectedSheetId = signal<string | null>(null);
+  protected readonly selectedSheetCoverage = signal<CoverageSnapshotSummary | null>(null);
+  protected readonly collectionsDialogVisible = signal(false);
+  protected readonly collectionsDialogSheetId = signal<string | null>(null);
 
   protected readonly viewOptions = [
     { icon: 'pi pi-th-large', value: 'cards' },
     { icon: 'pi pi-list', value: 'list' },
   ];
 
-  protected currentPage = 0;
+  private readonly currentPage = signal(0);
+  protected readonly rows = signal(20);
+  protected readonly first = computed(() => this.currentPage() * this.rows());
   private searchFilter = '';
   private readonly partCountsEdited = new Subject<void>();
   private readonly loadRequests = new Subject<void>();
@@ -153,7 +143,7 @@ export class Sheets implements OnInit {
       .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         if (this.partCounts().join('|') !== this.requestedPartCounts) {
-          this.currentPage = 0;
+          this.currentPage.set(0);
           this.loadData();
         }
       });
@@ -192,7 +182,7 @@ export class Sheets implements OnInit {
       )
       .subscribe((tag) => {
         this.tagFilter.set(tag);
-        this.currentPage = 0;
+        this.currentPage.set(0);
         this.loadData();
       });
     this.loadAvailableLetters();
@@ -200,15 +190,10 @@ export class Sheets implements OnInit {
     this.loadEnsembles();
   }
 
-  protected onLazyLoad(event: TableLazyLoadEvent): void {
-    this.currentPage = (event.first ?? 0) / (event.rows ?? this.rows);
-    this.rows = event.rows ?? this.rows;
-    this.loadData();
-  }
-
-  protected onPageChange(event: { first?: number; rows?: number }): void {
-    this.currentPage = (event.first ?? 0) / (event.rows ?? this.rows);
-    this.rows = event.rows ?? this.rows;
+  /** Another page or page size, chosen in the table or below the cards. */
+  protected onPageChange({ first, rows }: SheetPage): void {
+    this.rows.set(rows);
+    this.currentPage.set(first / rows);
     this.loadData();
   }
 
@@ -220,7 +205,7 @@ export class Sheets implements OnInit {
     if (value) {
       this.selectedLetter.set(null);
     }
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.loadData();
   }
 
@@ -228,63 +213,9 @@ export class Sheets implements OnInit {
     this.debugMode.update((v) => !v);
   }
 
-  protected formatScore(rank: number): string {
-    return Math.min(Math.round(rank * 100), 100) + '%';
-  }
-
-  protected scoreSeverity(rank: number): 'good' | 'fair' | 'low' {
-    if (rank >= 0.4) return 'good';
-    if (rank >= 0.15) return 'fair';
-    return 'low';
-  }
-
-  protected pct(val: number | undefined): string {
-    return Math.round((val ?? 0) * 100) + '%';
-  }
-
-  protected metricsTooltip(m: SearchResultMetrics): string {
-    const rows: [string, string][] = [
-      ['FTS rank', m.ftsRank?.toFixed(3) ?? '–'],
-      ['Title', this.pct(m.titleSimilarity)],
-      ['Composer', this.pct(m.composerSimilarity)],
-      ['Phonetic', m.phoneticMatch ? '✓' : '–'],
-    ];
-    const rowsHtml = rows
-      .map(
-        ([k, v]) =>
-          `<div style="display:flex;justify-content:space-between;gap:1.5rem">` +
-          `<span style="opacity:.65">${k}</span><strong>${v}</strong></div>`,
-      )
-      .join('');
-    return `<div style="font-family:monospace;font-size:.75rem;line-height:1.7">${rowsHtml}</div>`;
-  }
-
-  protected coverageTooltip(c: CoverageSnapshotSummary): string {
-    if (!c.details?.length) return '';
-    const cells = c.details
-      .map((d) => {
-        const scoreColor = d.missingRequired
-          ? '#e53e3e'
-          : (d.score ?? 0) >= 0.85
-            ? '#38a169'
-            : (d.score ?? 0) > 0
-              ? '#d97706'
-              : '#718096';
-        return (
-          `<span style="opacity:.75;padding-right:1.5rem">${d.voiceLabel ?? '?'}</span>` +
-          `<strong style="color:${scoreColor}">${d.missingRequired ? '✗' : this.pct(d.score)}</strong>`
-        );
-      })
-      .join('');
-    return (
-      `<div style="display:grid;grid-template-columns:1fr auto;align-items:center;` +
-      `font-family:monospace;font-size:.73rem;line-height:1.9">${cells}</div>`
-    );
-  }
-
   protected onViewModeChange(): void {
     this.layoutPref.setViewMode('sheets', this.viewMode());
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.loadData();
   }
 
@@ -295,7 +226,7 @@ export class Sheets implements OnInit {
 
   protected toggleFavoritesOnly(): void {
     this.favoritesOnly.update((v) => !v);
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.loadData();
   }
 
@@ -310,7 +241,7 @@ export class Sheets implements OnInit {
   protected onGenreChange(genre: Genre | null): void {
     this.selectedGenre.set(genre);
     this.selectedLetter.set(null);
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.loadAvailableLetters();
     this.loadData();
   }
@@ -319,7 +250,7 @@ export class Sheets implements OnInit {
     this.selectedGenre.set(null);
     this.selectedLetter.set(null);
     this.partCountRows.set([]);
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.loadAvailableLetters();
     this.loadData();
   }
@@ -332,7 +263,7 @@ export class Sheets implements OnInit {
 
   protected onLetterSelect(letter: string): void {
     this.selectedLetter.update((current) => (current === letter ? null : letter));
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.loadData();
   }
 
@@ -351,10 +282,9 @@ export class Sheets implements OnInit {
     this.router.navigate(['/sheets', sheet.id, 'edit']);
   }
 
-  protected openCollectionsDialog(sheet: SheetMusicSearchResult, event: MouseEvent): void {
-    event.stopPropagation();
-    this.collectionsDialogSheetId = sheet.id ?? null;
-    this.collectionsDialogVisible = true;
+  protected openCollectionsDialog(sheet: SheetMusicSearchResult): void {
+    this.collectionsDialogSheetId.set(sheet.id ?? null);
+    this.collectionsDialogVisible.set(true);
   }
 
   protected confirmDelete(sheet: SheetMusic): void {
@@ -378,36 +308,23 @@ export class Sheets implements OnInit {
     });
   }
 
-  protected rowMenuItems(sheet: SheetMusicSearchResult): MenuItem[] {
-    return [
-      { label: this.t.t('common.addToCollection'), icon: 'pi pi-folder-plus', command: (e) => this.openCollectionsDialog(sheet, e.originalEvent as MouseEvent) },
-      { label: this.t.t('sheets.edit'), icon: 'pi pi-pencil', command: () => this.openEdit(sheet) },
-      { label: this.t.t('common.delete'), icon: 'pi pi-trash', styleClass: 'row-menu-danger', command: () => this.confirmDelete(sheet) },
-    ];
-  }
-
   protected openDetail(sheet: SheetMusicSearchResult): void {
     if (window.matchMedia(Sheets.DRAWER_BREAKPOINT).matches) {
-      this.selectedSheetId = sheet.id!;
+      this.selectedSheetId.set(sheet.id!);
       this.selectedSheetCoverage.set(sheet.coverage ?? null);
-      this.detailDrawerVisible = true;
+      this.detailDrawerVisible.set(true);
     } else {
       this.router.navigate(['/sheets', sheet.id]);
     }
   }
 
-  protected onDetailEdit(sheet: SheetMusic): void {
-    this.router.navigate(['/sheets', sheet.id, 'edit']);
-  }
-
   protected onDetailDeleted(): void {
-    this.detailDrawerVisible = false;
-    this.selectedSheetId = null;
+    this.detailDrawerVisible.set(false);
+    this.selectedSheetId.set(null);
     this.loadData();
   }
 
-  protected toggleFavorite(sheet: SheetMusicSearchResult, event: Event): void {
-    event.stopPropagation();
+  protected toggleFavorite(sheet: SheetMusicSearchResult): void {
     const wasFavorite = sheet.favorite;
     this.sheets.update((list) => list.map((s) => (s.id === sheet.id ? { ...s, favorite: !wasFavorite } : s)));
     const req = wasFavorite ? this.api.unfavorite(sheet.id!) : this.api.favorite(sheet.id!);
@@ -440,7 +357,7 @@ export class Sheets implements OnInit {
   protected onEnsembleChange(ensemble: Ensemble | null): void {
     this.selectedEnsemble.set(ensemble ?? null);
     this.coverageStatus.set(null);
-    this.currentPage = 0;
+    this.currentPage.set(0);
     if (ensemble?.id) {
       this.loadCoverageStatus(ensemble.id);
     }
@@ -468,30 +385,6 @@ export class Sheets implements OnInit {
     });
   }
 
-  protected totalAttachments(sheet: SheetMusic): number {
-    const sheetLevel = sheet.attachments?.length ?? 0;
-    const instrLevel = (sheet.instrumentations ?? []).reduce(
-      (sum, i) => sum + (i.attachments?.length ?? 0),
-      0,
-    );
-    return sheetLevel + instrLevel;
-  }
-
-  protected attachmentTooltip(sheet: SheetMusic): string {
-    const sheetLevel = sheet.attachments?.length ?? 0;
-    const instrLevel = (sheet.instrumentations ?? []).reduce(
-      (sum, i) => sum + (i.attachments?.length ?? 0),
-      0,
-    );
-    if (sheetLevel === 0 && instrLevel === 0) return '';
-    const parts: string[] = [];
-    if (sheetLevel > 0)
-      parts.push(this.t.t('sheets.columns.attachmentsTooltip.sheetLevel').replace('{{count}}', String(sheetLevel)));
-    if (instrLevel > 0)
-      parts.push(this.t.t('sheets.columns.attachmentsTooltip.instrLevel').replace('{{count}}', String(instrLevel)));
-    return parts.join(', ');
-  }
-
   protected formatComputedAt(date: Date | string | null | undefined): string {
     if (!date) return '';
     const d = new Date(date as string);
@@ -511,8 +404,8 @@ export class Sheets implements OnInit {
     const partCounts = this.partCounts();
     this.requestedPartCounts = partCounts.join('|');
     return this.api.find({
-      page: this.currentPage,
-      size: this.rows,
+      page: this.currentPage(),
+      size: this.rows(),
       query: this.searchFilter || undefined,
       genre: this.selectedGenre() || undefined,
       titleStartsWith: this.selectedLetter() || undefined,

@@ -103,364 +103,57 @@
   }
 
   @if (!hasTextSearch()) {
-    <div class="flex flex-wrap gap-0.5 py-[0.375rem]" data-testid="alpha-filter">
-      @for (letter of ALL_LETTERS; track letter) {
-        <button
-          class="alpha-btn"
-          [class.active]="selectedLetter() === letter"
-          [class.unavailable]="!availableLetters().includes(letter)"
-          [disabled]="!availableLetters().includes(letter)"
-          [attr.data-testid]="'alpha-btn-' + letter"
-          (click)="onLetterSelect(letter)"
-        >{{ letter }}</button>
-      }
-    </div>
+    <app-letter-filter [available]="availableLetters()" [selected]="selectedLetter()" (letterSelect)="onLetterSelect($event)" />
   }
 
   @if (filterPanelOpen()) {
-    <div class="bg-[var(--sam-surface)] px-5 py-4 rounded-[var(--p-border-radius)] border border-[var(--sam-border)]" data-testid="filter-panel">
-      <div class="flex items-end gap-4 flex-wrap">
-        <div class="flex flex-col gap-[0.375rem]">
-          <label class="text-[0.85rem] font-medium text-[var(--sam-text-secondary)]">{{ 'sheets.filters.genre' | translate }}</label>
-          <p-select
-            data-testid="select-filter-genre"
-            [options]="genreOptions()"
-            optionLabel="label"
-            optionValue="value"
-            [ngModel]="selectedGenre()"
-            (ngModelChange)="onGenreChange($event)"
-            [placeholder]="t.t('sheets.filters.genrePlaceholder')"
-            [showClear]="true"
-            [style]="{ minWidth: '200px' }"
-          />
-        </div>
-        @if (activeFilterCount() > 0) {
-          <a class="text-[var(--p-primary-color)] cursor-pointer text-[0.85rem] pb-2 hover:underline" (click)="clearFilters()">
-            {{ 'sheets.filters.clear' | translate }}
-          </a>
-        }
-      </div>
-
-      <app-part-count-filter
-        [instruments]="instruments()"
-        [rows]="partCountRows()"
-        (rowsChange)="onPartCountRowsChange($event)"
-      />
-    </div>
+    <app-sheet-filter-panel
+      [genre]="selectedGenre()"
+      [instruments]="instruments()"
+      [partCountRows]="partCountRows()"
+      [activeFilterCount]="activeFilterCount()"
+      (genreChange)="onGenreChange($event)"
+      (partCountRowsChange)="onPartCountRowsChange($event)"
+      (clear)="clearFilters()"
+    />
   }
 
   @if (viewMode() === 'list') {
-    <p-table
-      data-testid="sheets-table"
-      [value]="sheets()"
-      [lazy]="true"
-      [paginator]="true"
-      [first]="currentPage * rows"
-      [rows]="rows"
-      [totalRecords]="totalRecords()"
+    <app-sheet-table
+      [sheets]="sheets()"
       [loading]="loading()"
-      [rowsPerPageOptions]="[20, 50, 100]"
-      [scrollable]="true"
-      (onLazyLoad)="onLazyLoad($event)"
-    >
-      <ng-template #header>
-        <tr>
-          <th class="w-10 !pr-0"></th>
-          <th>{{ 'sheets.columns.title' | translate }}</th>
-          <th>{{ 'sheets.columns.composer' | translate }}</th>
-          <th>{{ 'sheets.columns.genre' | translate }}</th>
-          <th>{{ 'sheets.columns.style' | translate }}</th>
-          <th>{{ 'sheets.columns.year' | translate }}</th>
-          <th class="w-12 !text-center" [pTooltip]="'sheets.columns.attachments' | translate" tooltipPosition="top"><i class="pi pi-paperclip"></i></th>
-          @if (hasTextSearch()) {
-            <th class="w-20 !text-center">Match</th>
-          }
-          @if (selectedEnsemble()) {
-            <th class="w-20 !text-center">{{ 'sheets.columns.coverage' | translate }}</th>
-          }
-          @if (auth.canWrite()) {
-            <th pFrozenColumn alignFrozen="right">{{ 'sheets.columns.actions' | translate }}</th>
-          }
-        </tr>
-      </ng-template>
-
-      <ng-template #body let-sheet>
-        <tr class="cursor-pointer" [attr.data-testid]="'sheet-row-' + sheet.id" (click)="openDetail(sheet)">
-          <td class="w-10 !pr-0">
-            <p-button
-              [icon]="sheet.favorite ? 'pi pi-star-fill' : 'pi pi-star'"
-              [severity]="sheet.favorite ? 'warn' : 'secondary'"
-              [rounded]="true"
-              [text]="true"
-              size="small"
-              [attr.data-testid]="'btn-favorite-' + sheet.id"
-              [ariaLabel]="(sheet.favorite ? 'common.removeFromFavorites' : 'common.addToFavorites') | translate"
-              [pTooltip]="(sheet.favorite ? 'common.removeFromFavorites' : 'common.addToFavorites') | translate"
-              tooltipPosition="top"
-              (onClick)="toggleFavorite(sheet, $event)"
-            />
-          </td>
-          <td>
-            <span class="block font-medium">{{ sheet.title }}</span>
-            @if (sheet.subtitle) {
-              <span class="block text-[0.85rem] text-[var(--sam-text-muted)]">{{ sheet.subtitle }}</span>
-            }
-          </td>
-          <td>{{ sheet.composer?.name }}</td>
-          <td>{{ sheet.genre ? ('sheets.genres.' + sheet.genre | translate) : '' }}</td>
-          <td>{{ sheet.style ? ('sheets.styles.' + sheet.style | translate) : '' }}</td>
-          <td>{{ sheet.yearOfComposition }}</td>
-          <td class="w-12 !text-center">
-            @if (totalAttachments(sheet) > 0) {
-              <span
-                class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--p-text-muted-color)] cursor-default"
-                [pTooltip]="attachmentTooltip(sheet)"
-                tooltipPosition="left"
-              >{{ totalAttachments(sheet) }}</span>
-            } @else {
-              <span class="text-[var(--p-text-muted-color)] opacity-40">—</span>
-            }
-          </td>
-          @if (hasTextSearch()) {
-            <td class="w-20 !text-center">
-              @if (sheet.metrics) {
-                <span
-                  class="score-pill"
-                  [class]="scoreSeverity(sheet.metrics.finalRank!)"
-                  [pTooltip]="debugMode() ? metricsTooltip(sheet.metrics) : ''"
-                  [escape]="false"
-                  tooltipPosition="left"
-                >{{ formatScore(sheet.metrics.finalRank!) }}</span>
-              }
-            </td>
-          }
-          @if (selectedEnsemble()) {
-            <td class="w-20 !text-center">
-              @if (sheet.coverage) {
-                <span
-                  class="coverage-badge"
-                  [class]="sheet.coverage.status!.toLowerCase()"
-                  [pTooltip]="coverageTooltip(sheet.coverage)"
-                  [escape]="false"
-                  tooltipPosition="left"
-                >
-                  <i [class]="'pi ' + (sheet.coverage.status === 'COMPLETE' ? 'pi-check-circle' : sheet.coverage.status === 'PLAYABLE' ? 'pi-minus-circle' : 'pi-times-circle')"></i>
-                  {{ sheet.coverage.status === 'COMPLETE' ? pct(sheet.coverage.coverageScore) : sheet.coverage.status }}
-                </span>
-              }
-            </td>
-          }
-          @if (auth.canWrite()) {
-            <td pFrozenColumn alignFrozen="right">
-              <app-row-actions [items]="rowMenuItems(sheet)">
-                <p-button
-                  icon="pi pi-folder-plus"
-                  [rounded]="true"
-                  [text]="true"
-                  styleClass="row-action"
-                  [attr.data-testid]="'btn-add-to-collection-' + sheet.id"
-                  [pTooltip]="'common.addToCollection' | translate"
-                  tooltipPosition="top"
-                  (onClick)="openCollectionsDialog(sheet, $event)"
-                />
-                <p-button
-                  icon="pi pi-pencil"
-                  [rounded]="true"
-                  [text]="true"
-                  styleClass="row-action"
-                  [attr.data-testid]="'btn-edit-sheet-' + sheet.id"
-                  [pTooltip]="'sheets.edit' | translate"
-                  tooltipPosition="top"
-                  (onClick)="openEdit(sheet); $event.stopPropagation()"
-                />
-                <p-button
-                  icon="pi pi-trash"
-                  [rounded]="true"
-                  [text]="true"
-                  styleClass="row-action row-action-danger"
-                  [attr.data-testid]="'btn-delete-sheet-' + sheet.id"
-                  [pTooltip]="'common.delete' | translate"
-                  tooltipPosition="top"
-                  (onClick)="confirmDelete(sheet); $event.stopPropagation()"
-                />
-              </app-row-actions>
-            </td>
-          }
-        </tr>
-      </ng-template>
-
-      <ng-template #emptymessage>
-        <tr>
-          <td colspan="5" class="!p-8 text-center text-[var(--sam-text-muted)]">{{ (noFavoritesYet() ? 'sheets.emptyFavorites' : 'sheets.empty') | translate }}</td>
-        </tr>
-      </ng-template>
-    </p-table>
+      [first]="first()"
+      [rows]="rows()"
+      [totalRecords]="totalRecords()"
+      [showMatch]="hasTextSearch()"
+      [debugMode]="debugMode()"
+      [showCoverage]="!!selectedEnsemble()"
+      [emptyKey]="emptyKey()"
+      (pageChange)="onPageChange($event)"
+      (sheetOpen)="openDetail($event)"
+      (favoriteToggle)="toggleFavorite($event)"
+      (addToCollection)="openCollectionsDialog($event)"
+      (edit)="openEdit($event)"
+      (remove)="confirmDelete($event)"
+    />
   } @else {
-    @if (loading()) {
-      <div class="flex justify-center p-12 text-[2rem] text-[var(--sam-text-muted)]">
-        <i class="pi pi-spinner pi-spin"></i>
-      </div>
-    } @else if (sheets().length === 0) {
-      <div class="p-8 text-center text-[var(--sam-text-muted)]">{{ (noFavoritesYet() ? 'sheets.emptyFavorites' : 'sheets.empty') | translate }}</div>
-    } @else {
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4" data-testid="sheets-cards">
-        @for (sheet of sheets(); track sheet.id) {
-          <div
-            class="sheet-card cursor-pointer relative flex flex-col p-5 bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[var(--p-border-radius)] transition-shadow duration-200 hover:shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
-            [attr.data-testid]="'sheet-card-' + sheet.id"
-            (click)="openDetail(sheet)"
-          >
-            @if (auth.canWrite()) {
-              <div class="card-actions">
-                <p-button
-                  icon="pi pi-folder-plus"
-                  [rounded]="true"
-                  [text]="true"
-                  size="small"
-                  styleClass="row-action"
-                  [attr.data-testid]="'btn-add-to-collection-' + sheet.id"
-                  [pTooltip]="'common.addToCollection' | translate"
-                  tooltipPosition="top"
-                  (onClick)="openCollectionsDialog(sheet, $event)"
-                />
-                <p-button
-                  icon="pi pi-pencil"
-                  [rounded]="true"
-                  [text]="true"
-                  size="small"
-                  styleClass="row-action"
-                  [attr.data-testid]="'btn-edit-sheet-' + sheet.id"
-                  [pTooltip]="'sheets.edit' | translate"
-                  tooltipPosition="top"
-                  (onClick)="openEdit(sheet); $event.stopPropagation()"
-                />
-                <p-button
-                  icon="pi pi-trash"
-                  [rounded]="true"
-                  [text]="true"
-                  size="small"
-                  styleClass="row-action row-action-danger"
-                  [attr.data-testid]="'btn-delete-sheet-' + sheet.id"
-                  [pTooltip]="'common.delete' | translate"
-                  tooltipPosition="top"
-                  (onClick)="confirmDelete(sheet); $event.stopPropagation()"
-                />
-              </div>
-            }
-            <div class="flex flex-row items-start gap-0.5 mb-3">
-              <p-button
-                [icon]="sheet.favorite ? 'pi pi-star-fill' : 'pi pi-star'"
-                [severity]="sheet.favorite ? 'warn' : 'secondary'"
-                [rounded]="true"
-                [text]="true"
-                size="small"
-                [attr.data-testid]="'btn-favorite-' + sheet.id"
-                [ariaLabel]="(sheet.favorite ? 'common.removeFromFavorites' : 'common.addToFavorites') | translate"
-                [pTooltip]="(sheet.favorite ? 'common.removeFromFavorites' : 'common.addToFavorites') | translate"
-                tooltipPosition="top"
-                (onClick)="toggleFavorite(sheet, $event)"
-              />
-              <div class="flex flex-col gap-0.5 flex-1 min-w-0">
-                <span class="font-semibold text-[1.05rem] text-[var(--sam-text)] leading-[1.3]">{{ sheet.title }}</span>
-                @if (sheet.subtitle) {
-                  <span class="text-[0.85rem] text-[var(--sam-text-muted)]">{{ sheet.subtitle }}</span>
-                }
-              </div>
-            </div>
-            <div class="flex flex-col gap-2 mb-3">
-              @if (sheet.composer?.name) {
-                <div class="flex items-center gap-2">
-                  <i class="pi pi-user text-[0.8rem] text-[var(--sam-text-muted)] w-4 text-center shrink-0 cursor-default" [pTooltip]="'sheets.detail.composer' | translate" tooltipPosition="right"></i>
-                  <span class="text-[0.875rem] text-[var(--sam-text)] whitespace-nowrap overflow-hidden text-ellipsis">{{ sheet.composer?.name }}</span>
-                </div>
-              }
-              @if (sheet.arranger?.name) {
-                <div class="flex items-center gap-2">
-                  <i class="pi pi-users text-[0.8rem] text-[var(--sam-text-muted)] w-4 text-center shrink-0 cursor-default" [pTooltip]="'sheets.detail.arranger' | translate" tooltipPosition="right"></i>
-                  <span class="text-[0.875rem] text-[var(--sam-text)] whitespace-nowrap overflow-hidden text-ellipsis">{{ sheet.arranger?.name }}</span>
-                </div>
-              }
-              @if (sheet.publisher) {
-                <div class="flex items-center gap-2">
-                  <i class="pi pi-building text-[0.8rem] text-[var(--sam-text-muted)] w-4 text-center shrink-0 cursor-default" [pTooltip]="'sheets.detail.publisher' | translate" tooltipPosition="right"></i>
-                  <span class="text-[0.875rem] text-[var(--sam-text)] whitespace-nowrap overflow-hidden text-ellipsis">{{ sheet.publisher }}</span>
-                </div>
-              }
-            </div>
-            <div class="flex flex-wrap gap-[0.375rem] mb-2">
-              @if (sheet.genre) {
-                <p-tag icon="pi pi-tag" [value]="'sheets.genres.' + sheet.genre | translate" severity="secondary" />
-              }
-              @if (sheet.style) {
-                <p-tag icon="pi pi-palette" [value]="'sheets.styles.' + sheet.style | translate" severity="secondary" />
-              }
-              @if (sheet.yearOfComposition) {
-                <p-tag icon="pi pi-calendar" [value]="'' + sheet.yearOfComposition" severity="secondary" />
-              }
-              @for (tag of sheet.tags; track tag) {
-                <p-tag [value]="'#' + tag" severity="secondary" />
-              }
-            </div>
-            <div class="min-h-0">
-              @if (totalAttachments(sheet) > 0) {
-                <span
-                  class="attachment-count"
-                  [pTooltip]="attachmentTooltip(sheet)"
-                  tooltipPosition="left"
-                >
-                  <i class="pi pi-paperclip"></i>
-                  {{ totalAttachments(sheet) }}
-                </span>
-              }
-              @if (selectedEnsemble() && sheet.coverage) {
-                <span
-                  class="coverage-badge"
-                  [class]="sheet.coverage.status!.toLowerCase()"
-                  [pTooltip]="coverageTooltip(sheet.coverage)"
-                  [escape]="false"
-                  tooltipPosition="left"
-                >
-                  <i [class]="'pi ' + (sheet.coverage.status === 'COMPLETE' ? 'pi-check-circle' : sheet.coverage.status === 'PLAYABLE' ? 'pi-minus-circle' : 'pi-times-circle')"></i>
-                  {{ pct(sheet.coverage.coverageScore) }}
-                </span>
-              }
-              @if (hasTextSearch() && sheet.metrics) {
-                <span
-                  class="score-pill"
-                  [class]="scoreSeverity(sheet.metrics.finalRank!)"
-                >
-                  <i class="pi pi-chart-bar"></i>
-                  {{ formatScore(sheet.metrics.finalRank!) }}
-                </span>
-                @if (debugMode()) {
-                  <div class="score-breakdown">
-                    <div class="breakdown-row">
-                      <span>FTS rank</span><span>{{ sheet.metrics.ftsRank?.toFixed(3) }}</span>
-                    </div>
-                    <div class="breakdown-row">
-                      <span>Title sim.</span><span>{{ pct(sheet.metrics.titleSimilarity) }}</span>
-                    </div>
-                    <div class="breakdown-row">
-                      <span>Composer sim.</span><span>{{ pct(sheet.metrics.composerSimilarity) }}</span>
-                    </div>
-                    <div class="breakdown-row">
-                      <span>Phonetic</span><span>{{ sheet.metrics.phoneticMatch ? '✓' : '–' }}</span>
-                    </div>
-                  </div>
-                }
-              }
-            </div>
-          </div>
-        }
-      </div>
-      <p-paginator
-        [first]="currentPage * rows"
-        [rows]="rows"
-        [totalRecords]="totalRecords()"
-        [rowsPerPageOptions]="[20, 50, 100]"
-        (onPageChange)="onPageChange($event)"
-      />
-    }
+    <app-sheet-cards
+      [sheets]="sheets()"
+      [loading]="loading()"
+      [first]="first()"
+      [rows]="rows()"
+      [totalRecords]="totalRecords()"
+      [showMatch]="hasTextSearch()"
+      [debugMode]="debugMode()"
+      [showCoverage]="!!selectedEnsemble()"
+      [emptyKey]="emptyKey()"
+      (pageChange)="onPageChange($event)"
+      (sheetOpen)="openDetail($event)"
+      (favoriteToggle)="toggleFavorite($event)"
+      (addToCollection)="openCollectionsDialog($event)"
+      (edit)="openEdit($event)"
+      (remove)="confirmDelete($event)"
+    />
   }
 </div>
 
@@ -469,18 +162,17 @@
   position="right"
   [style]="{ width: '42rem' }"
 >
-  @if (detailDrawerVisible && selectedSheetId) {
+  @if (detailDrawerVisible() && selectedSheetId(); as sheetId) {
     <app-sheet-detail
-      [sheetId]="selectedSheetId"
+      [sheetId]="sheetId"
       [coverage]="selectedSheetCoverage()"
-      [ensembleName]="$safeNavigationMigration(selectedEnsemble()?.name)"
-      (edit)="onDetailEdit($event)"
+      [ensembleName]="selectedEnsemble()?.name"
+      (edit)="openEdit($event)"
       (deleted)="onDetailDeleted()"
       (favoriteChange)="onFavoriteChange($event.id, $event.favorite)"
     />
   }
 </p-drawer>
-
 
 <p-dialog
   data-testid="dialog-sheet-collections"
@@ -490,8 +182,8 @@
   [style]="{ width: '52rem', height: '32rem' }"
   [breakpoints]="{ '768px': '95vw' }"
 >
-  @if (collectionsDialogVisible && collectionsDialogSheetId) {
-    <app-sheet-collections [sheetId]="collectionsDialogSheetId" />
+  @if (collectionsDialogVisible() && collectionsDialogSheetId(); as sheetId) {
+    <app-sheet-collections [sheetId]="sheetId" />
   }
   <ng-template #footer>
     <p-button
@@ -500,7 +192,7 @@
       [label]="'sheets.collections.add' | translate"
       size="small"
       [outlined]="true"
-      (onClick)="collectionsDialogPanel?.openAdd()"
+      (onClick)="collectionsPanel()?.openAdd()"
     />
   </ng-template>
 </p-dialog>

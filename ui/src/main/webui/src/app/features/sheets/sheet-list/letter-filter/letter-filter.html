@@ -1,0 +1,14 @@
+<div class="flex flex-wrap gap-0.5 py-[0.375rem]" data-testid="alpha-filter">
+  @for (letter of letters; track letter) {
+    <button
+      type="button"
+      class="alpha-btn"
+      [class.active]="selected() === letter"
+      [class.unavailable]="!available().includes(letter)"
+      [disabled]="!available().includes(letter)"
+      [attr.aria-pressed]="selected() === letter"
+      [attr.data-testid]="'alpha-btn-' + letter"
+      (click)="letterSelect.emit(letter)"
+    >{{ letter }}</button>
+  }
+</div>
