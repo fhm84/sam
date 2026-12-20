@@ -25,7 +25,7 @@ import { AutoComplete, AutoCompleteCompleteEvent, AutoCompleteSelectEvent } from
 import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { MessageService } from '@openng/optimus-ui/api';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
-import { PersonPicker } from '../../../shared/components/person-picker/person-picker';
+import { PersonPicker, PersonPickerValue, personOf } from '../../../shared/components/person-picker/person-picker';
 import { TranslationService } from '../../../core/translation.service';
 import { DocumentsApiService } from '../../../core/api/documents-api.service';
 import { SheetsApiService } from '../../../core/api/sheets-api.service';
@@ -123,9 +123,10 @@ export class ClassificationDialog implements OnDestroy {
   protected sheetSearchModel: SheetMusicSearchResult | null = null;
   protected readonly sheetSuggestions = signal<SheetMusicSearchResult[]>([]);
 
-  protected composerModel: Person | null = null;
+  /** The picker's value: a person, or text typed but not chosen (which blocks Apply). */
+  protected composerModel: PersonPickerValue = null;
 
-  protected arrangerModel: Person | null = null;
+  protected arrangerModel: PersonPickerValue = null;
 
   // ── Sheet fields ───────────────────────────────────────────────────
   protected sheetTitle = '';
@@ -345,9 +346,9 @@ export class ClassificationDialog implements OnDestroy {
     if (this.sheetMode === 'existing' && !this.sheetSearchModel?.id) return false;
     if (this.sheetMode === 'new' && !this.sheetTitle.trim()) return false;
     if (this.sheetMode === 'new') {
-      if (this.composerMode === 'existing' && !this.composerModel?.id) return false;
+      if (this.composerMode === 'existing' && !personOf(this.composerModel)) return false;
       if (this.composerMode === 'new' && !this.composerName.trim()) return false;
-      if (this.arrangerMode === 'existing' && !this.arrangerModel?.id) return false;
+      if (this.arrangerMode === 'existing' && !personOf(this.arrangerModel)) return false;
       if (this.arrangerMode === 'new' && !this.arrangerName.trim()) return false;
     }
     if (this.instrMode === 'existing' && !this.instrId) return false;
@@ -371,10 +372,10 @@ export class ClassificationDialog implements OnDestroy {
       if (this.sheetIswc.trim()) req.iswc = this.sheetIswc.trim();
 
       // An existing piece keeps its composer and arranger
-      if (this.composerMode === 'existing') req.composerId = this.composerModel?.id;
+      if (this.composerMode === 'existing') req.composerId = personOf(this.composerModel)?.id;
       else if (this.composerMode === 'new') req.composerName = this.composerName.trim();
 
-      if (this.arrangerMode === 'existing') req.arrangerId = this.arrangerModel?.id;
+      if (this.arrangerMode === 'existing') req.arrangerId = personOf(this.arrangerModel)?.id;
       else if (this.arrangerMode === 'new') req.arrangerName = this.arrangerName.trim();
     }
 
@@ -434,7 +435,7 @@ export class ClassificationDialog implements OnDestroy {
       this.sheetMode === 'existing' ? (this.sheetSearchModel?.title ?? '') : this.sheetTitle;
     const composerName =
       this.composerMode === 'existing'
-        ? (this.composerModel?.name ?? null)
+        ? (personOf(this.composerModel)?.name ?? null)
         : this.composerMode === 'new'
           ? this.composerName
           : null;

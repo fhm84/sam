@@ -136,4 +136,20 @@ describe('ClassificationDialog instrument options', () => {
     component.apply();
     expect(apply.mock.calls[0][1].composerName).toBe('New Composer');
   });
+
+  it('typed text in the composer picker blocks Apply until a person is chosen', async () => {
+    classify.mockReturnValue(
+      of({ instrumentCandidates: [], composer: 'Brahms', suggested: { title: 'March', composerId: 'p1' } }),
+    );
+    const component = await open();
+    expect(component.composerMode).toBe('existing');
+    expect(component.canApply()).toBe(true);
+
+    component.composerModel = 'Brahm';
+    expect(component.canApply()).toBe(false);
+
+    component.composerModel = { id: 'p2', name: 'Johannes Brahms' };
+    component.apply();
+    expect(apply.mock.calls[0][1].composerId).toBe('p2');
+  });
 });
