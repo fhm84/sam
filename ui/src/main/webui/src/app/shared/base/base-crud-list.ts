@@ -50,7 +50,7 @@ export abstract class BaseCrudList<T, F extends PaginationRequest> implements On
     this.loadData();
   }
 
-  /** From `<app-search-input (search)>`, which already waits for typing to pause. */
+  /** From `<app-search-input (queryChange)>`, which already waits for typing to pause. */
   protected onSearch(value: string): void {
     this.nameFilter = value;
     this.currentPage = 0;

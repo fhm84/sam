@@ -26,11 +26,18 @@ import { Toolbar } from '@openng/optimus-ui/toolbar';
         </div>
       </ng-template>
       <ng-template #end>
-        <div class="flex flex-wrap items-center justify-end gap-2">
+        <div class="page-header-actions flex flex-wrap items-center justify-end gap-2">
           <ng-content />
         </div>
       </ng-template>
     </p-toolbar>
+  `,
+  // A page without actions gets no empty end group: on a phone it would wrap below the title
+  // and add the toolbar's gap as blank space
+  styles: `
+    :host ::ng-deep .p-toolbar-end:has(> .page-header-actions:empty) {
+      display: none;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -102,4 +102,35 @@ describe('Persons', () => {
     expect(personsApi.find).toHaveBeenCalled();
     fixture.destroy();
   });
+
+  // Cancel doesn't stop the request: its late answer belongs to the dialog it started in
+  it('leaves the next merge dialog alone when a cancelled merge finishes late', () => {
+    const third: Person = { id: 'p3', name: 'Eduard Strauss' };
+    const reply = new Subject<Person>();
+    personsApi.mergeInto.mockReturnValue(reply);
+    const messages = TestBed.inject(MessageService);
+    const toast = vi.spyOn(messages, 'add');
+    const fixture = TestBed.createComponent(Persons);
+    const component = fixture.componentInstance as any;
+    fixture.detectChanges();
+
+    component.openMerge(source);
+    component.mergeTarget = target;
+    component.merge();
+    component.closeMerge();
+
+    component.openMerge(third);
+    expect(component.merging()).toBe(false);
+    personsApi.find.mockClear();
+
+    reply.next(target);
+    reply.complete();
+
+    expect(component.mergeSource()).toBe(third);
+    expect(component.merging()).toBe(false);
+    // The first merge still happened: it is reported and the list reloads
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }));
+    expect(personsApi.find).toHaveBeenCalled();
+    fixture.destroy();
+  });
 });

@@ -95,6 +95,7 @@ doesn't redirect by itself, so unsaved input can still be copied. Components use
 **Confirmations** work the same way: inject the app-wide `ConfirmationService` and call
 `confirm()`; the one `<p-confirmdialog>` in the layout shows it. Don't provide a local service
 or add another `<p-confirmdialog>`: every dialog listening to the same service would open.
+The layout closes a pending confirmation on navigation, since the page that asked is gone.
 Specs provide `ConfirmationService` in their TestBed providers.
 
 **Band branding** (`core/branding.service.ts`): signals `name()`, `logoUrl()` and `active()`,
@@ -141,9 +142,10 @@ Components, directives, pipes, and utility functions used across multiple featur
 - `<app-page-header [title] [subtitle]>`: a list page's toolbar with its `h1`; the page's
   actions (search, filters, "New") go between the tags and appear on the right. Both inputs
   are already translated.
-- `<app-search-input [placeholder] (search)>`: the search field with its icon. `search`
-  emits the trimmed text once typing pauses (300 ms) and only when it changed, so the page
-  loads straight from it (`BaseCrudList.onSearch`).
+- `<app-search-input [placeholder] (queryChange)>`: the search field with its icon.
+  `queryChange` emits the trimmed text once typing pauses (300 ms), so the page loads straight
+  from it (`BaseCrudList.onSearch`). The same text emits again, so retyping a query retries a
+  failed search.
 - `<app-row-actions>`: a table row's action buttons, folded into a menu on phones.
 
 ### `model/` — Types

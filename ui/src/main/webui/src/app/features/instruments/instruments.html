@@ -1,6 +1,6 @@
 <div class="flex flex-col gap-4">
   <app-page-header [title]="'instruments.title' | translate" [subtitle]="'instruments.subtitle' | translate">
-    <app-search-input [placeholder]="t.t('instruments.search')" (search)="onSearch($event)" />
+    <app-search-input [placeholder]="t.t('instruments.search')" (queryChange)="onSearch($event)" />
     <p-button
       [label]="t.t('instruments.new')"
       icon="pi pi-plus"

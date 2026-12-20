@@ -1,70 +1,68 @@
 <div class="flex flex-col gap-4" data-testid="sheets-page">
   <app-page-header [title]="'sheets.title' | translate" [subtitle]="'sheets.subtitle' | translate">
-    <div class="flex flex-wrap items-center justify-end gap-2">
-      <app-search-input testId="input-search" [placeholder]="t.t('sheets.search')" (search)="onSearch($event)" />
-      <p-select
-        [options]="ensembles()"
-        optionLabel="name"
-        [ngModel]="selectedEnsemble()"
-        (ngModelChange)="onEnsembleChange($event)"
-        [placeholder]="t.t('sheets.ensemble.placeholder')"
-        [showClear]="true"
-        [style]="{ minWidth: '180px' }"
-      />
-      @if (hasTextSearch()) {
-        <p-button
-          icon="pi pi-chart-bar"
-          [outlined]="true"
-          [severity]="debugMode() ? 'primary' : 'secondary'"
-          [pTooltip]="debugMode() ? 'Hide match details' : 'Show match details'"
-          tooltipPosition="bottom"
-          (onClick)="toggleDebugMode()"
-        />
-      }
+    <app-search-input testId="input-search" [placeholder]="t.t('sheets.search')" (queryChange)="onSearch($event)" />
+    <p-select
+      [options]="ensembles()"
+      optionLabel="name"
+      [ngModel]="selectedEnsemble()"
+      (ngModelChange)="onEnsembleChange($event)"
+      [placeholder]="t.t('sheets.ensemble.placeholder')"
+      [showClear]="true"
+      [style]="{ minWidth: '180px' }"
+    />
+    @if (hasTextSearch()) {
       <p-button
-        data-testid="btn-favorites-only"
-        [icon]="favoritesOnly() ? 'pi pi-star-fill' : 'pi pi-star'"
-        [outlined]="!favoritesOnly()"
-        [severity]="favoritesOnly() ? 'warn' : 'secondary'"
-        [pTooltip]="(favoritesOnly() ? 'sheets.filters.allSheets' : 'sheets.filters.favoritesOnly') | translate"
-        tooltipPosition="bottom"
-        [ariaLabel]="(favoritesOnly() ? 'sheets.filters.allSheets' : 'sheets.filters.favoritesOnly') | translate"
-        (onClick)="toggleFavoritesOnly()"
-      />
-      <p-button
-        data-testid="btn-toggle-filters"
+        icon="pi pi-chart-bar"
         [outlined]="true"
-        [severity]="activeFilterCount() > 0 ? 'primary' : 'secondary'"
-        (onClick)="toggleFilterPanel()"
-      >
-        <i class="pi pi-filter"></i>
-        <span>{{ 'sheets.filters.toggle' | translate }}</span>
-        @if (activeFilterCount() > 0) {
-          <p-badge [value]="'' + activeFilterCount()" />
-        }
-      </p-button>
-      <p-selectbutton
-        data-testid="view-mode-toggle"
-        [options]="viewOptions"
-        [(ngModel)]="viewMode"
-        optionLabel="icon"
-        optionValue="value"
-        (onChange)="onViewModeChange()"
-      >
-        <ng-template #item let-item>
-          <i [class]="item.icon"></i>
-        </ng-template>
-      </p-selectbutton>
-      @if (auth.canWrite()) {
-        <p-button
-          data-testid="btn-new-sheet"
-          icon="pi pi-plus"
-          (onClick)="openNew()"
-        >
-          <span class="hidden min-[900px]:inline">{{ 'sheets.new' | translate }}</span>
-        </p-button>
+        [severity]="debugMode() ? 'primary' : 'secondary'"
+        [pTooltip]="debugMode() ? 'Hide match details' : 'Show match details'"
+        tooltipPosition="bottom"
+        (onClick)="toggleDebugMode()"
+      />
+    }
+    <p-button
+      data-testid="btn-favorites-only"
+      [icon]="favoritesOnly() ? 'pi pi-star-fill' : 'pi pi-star'"
+      [outlined]="!favoritesOnly()"
+      [severity]="favoritesOnly() ? 'warn' : 'secondary'"
+      [pTooltip]="(favoritesOnly() ? 'sheets.filters.allSheets' : 'sheets.filters.favoritesOnly') | translate"
+      tooltipPosition="bottom"
+      [ariaLabel]="(favoritesOnly() ? 'sheets.filters.allSheets' : 'sheets.filters.favoritesOnly') | translate"
+      (onClick)="toggleFavoritesOnly()"
+    />
+    <p-button
+      data-testid="btn-toggle-filters"
+      [outlined]="true"
+      [severity]="activeFilterCount() > 0 ? 'primary' : 'secondary'"
+      (onClick)="toggleFilterPanel()"
+    >
+      <i class="pi pi-filter"></i>
+      <span>{{ 'sheets.filters.toggle' | translate }}</span>
+      @if (activeFilterCount() > 0) {
+        <p-badge [value]="'' + activeFilterCount()" />
       }
-    </div>
+    </p-button>
+    <p-selectbutton
+      data-testid="view-mode-toggle"
+      [options]="viewOptions"
+      [(ngModel)]="viewMode"
+      optionLabel="icon"
+      optionValue="value"
+      (onChange)="onViewModeChange()"
+    >
+      <ng-template #item let-item>
+        <i [class]="item.icon"></i>
+      </ng-template>
+    </p-selectbutton>
+    @if (auth.canWrite()) {
+      <p-button
+        data-testid="btn-new-sheet"
+        icon="pi pi-plus"
+        (onClick)="openNew()"
+      >
+        <span class="hidden min-[900px]:inline">{{ 'sheets.new' | translate }}</span>
+      </p-button>
+    }
   </app-page-header>
 
   @if (selectedEnsemble()) {

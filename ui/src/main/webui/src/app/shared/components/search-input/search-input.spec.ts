@@ -5,7 +5,7 @@ import { SEARCH_DEBOUNCE_MS, SearchInput } from './search-input';
 
 @Component({
   imports: [SearchInput],
-  template: `<app-search-input testId="search" placeholder="Search persons" (search)="searches.push($event)" />`,
+  template: `<app-search-input testId="search" placeholder="Search persons" (queryChange)="searches.push($event)" />`,
 })
 class Host {
   searches: string[] = [];
@@ -45,7 +45,8 @@ describe('SearchInput', () => {
     expect(fixture.componentInstance.searches).toEqual(['Strauss']);
   });
 
-  it('does not emit again for the same text', () => {
+  // After a failed request, retyping the same query is how the user retries
+  it('emits again for the same text after another pause', () => {
     type('Strauss');
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
     type('Strauss ');
@@ -53,6 +54,6 @@ describe('SearchInput', () => {
     type('');
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 
-    expect(fixture.componentInstance.searches).toEqual(['Strauss', '']);
+    expect(fixture.componentInstance.searches).toEqual(['Strauss', 'Strauss', '']);
   });
 });

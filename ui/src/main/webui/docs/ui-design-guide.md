@@ -145,20 +145,19 @@ The page toolbar is the consistent top strip of every list and detail page.
 └─────────────────────────────────────────────────────────┘
 ```
 
+Use `<app-page-header>` (`shared/components/page-header`); don't build the toolbar by hand:
+
 ```html
-<div class="page-toolbar">
-  <div class="page-title-group">
-    <h1>{{ 'feature.title' | translate }}</h1>
-    <p class="page-subtitle">{{ 'feature.subtitle' | translate }}</p>
-  </div>
-  <div class="toolbar-actions">
-    <!-- search field (if used in toolbar) -->
-    <!-- filter toggle (if feature has a filter panel) -->
-    <!-- view mode toggle (if feature supports cards/list) -->
-    <!-- primary create button -->
-  </div>
-</div>
+<app-page-header [title]="'feature.title' | translate" [subtitle]="'feature.subtitle' | translate">
+  <!-- search field (if used in toolbar) -->
+  <!-- filter toggle (if feature has a filter panel) -->
+  <!-- view mode toggle (if feature supports cards/list) -->
+  <!-- primary create button -->
+</app-page-header>
 ```
+
+The actions go between the tags; the header lines them up on the right with a gap and wraps
+them on narrow screens.
 
 ### Toolbar action ordering (left → right)
 
@@ -170,13 +169,12 @@ The page toolbar is the consistent top strip of every list and detail page.
 ### Search field
 
 ```html
-<p-iconfield>
-  <p-inputicon styleClass="pi pi-search" />
-  <input pInputText type="text" [placeholder]="t.t('feature.search')" (input)="onFilter($event)" />
-</p-iconfield>
+<app-search-input [placeholder]="t.t('feature.search')" (queryChange)="onSearch($event)" />
 ```
 
-Search is **debounced 300 ms** in the component. Never trigger a server call on every keystroke.
+`<app-search-input>` (`shared/components/search-input`) waits until typing has paused for
+**300 ms** and emits the trimmed text, so the page can load straight from `queryChange`
+(`BaseCrudList.onSearch` does). Never trigger a server call on every keystroke.
 The search field is **always placed in the toolbar** — never inside the table `#caption` template.
 
 ### View mode toggle
@@ -442,7 +440,10 @@ Cancel always on the left, Save on the right, right-aligned as a block:
 
 ### Confirmation dialogs
 
-Use Optimus UI `ConfirmationService` + `<p-confirmdialog />`. The accept button is always danger:
+Inject the app-wide `ConfirmationService` and call `confirm()`. The one `<p-confirmdialog />`
+sits in the layout: don't add another one or provide the service locally, or every dialog
+listening to it opens. The layout closes a pending confirmation when the user navigates away.
+The accept button is always danger:
 
 ```typescript
 this.confirmationService.confirm({
