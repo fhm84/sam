@@ -9,6 +9,39 @@
   width: 8rem;
 }
 
+// ─── Phone: narrower cells; should the table still need more room, it scrolls inside
+// its own container (contain) instead of widening the page ──────────────────────────
+
+:host ::ng-deep p-table {
+  display: block;
+  contain: inline-size;
+}
+
+@media (max-width: 640px) {
+  :host ::ng-deep .p-datatable-thead > tr > th,
+  :host ::ng-deep .p-datatable-tbody > tr:not(.expansion-row) > td {
+    padding-inline: 0.5rem;
+  }
+
+  :host ::ng-deep .p-datatable-thead > tr > th {
+    font-size: 0.875rem;
+  }
+
+  .docs-col {
+    width: auto;
+  }
+
+  // The column holds only the menu button: its header for screen readers only
+  .actions-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 // ─── Compact instrumentation table — fixed layout so expanded rows never push the table wider ──
 
 :host ::ng-deep .compact-instr-table .p-datatable-table {
@@ -83,9 +116,9 @@ tr.part-standin > td:first-child {
   gap: 0.5rem;
   margin-top: 0.75rem;
   padding: 0.625rem 0.75rem;
-  border: 1px solid var(--p-surface-200);
+  border: 1px solid var(--sam-border);
   border-radius: var(--p-border-radius-md, 6px);
-  background: var(--p-surface-50);
+  background: var(--sam-bg);
 }
 
 .batch-quick-select {
@@ -109,7 +142,7 @@ tr.part-standin > td:first-child {
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
-  border-top: 1px solid var(--p-surface-200);
+  border-top: 1px solid var(--sam-border);
   padding-top: 0.5rem;
   margin-top: 0.125rem;
 }

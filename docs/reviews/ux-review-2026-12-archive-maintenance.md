@@ -171,10 +171,13 @@ five fit into the list without scrolling.
 
 ## D. Musician on the phone
 
-### 20. The piece's page is wider than the screen ⬜ High
+### 20. The piece's page is wider than the screen ✅ High
 
 [#454](https://github.com/fhm84/sam/issues/454). At 390 px the content is about 570 px wide and scrolls sideways. With a part opened, its
 download button sits at 499 px, so it can't be seen without scrolling to the right.
+Fixed: no sideways scrolling from 375 px up. A document's name shortens, its type, size and buttons
+move below it on a phone, and the parts table fits (below 375 px it scrolls inside itself, the
+actions pinned).
 
 ### 21. "My parts" doesn't lead to the part ⬜ Medium
 

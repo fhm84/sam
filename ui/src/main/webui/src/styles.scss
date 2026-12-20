@@ -523,6 +523,42 @@ body.blocked-scroll {
   font-size: 0.875rem;
 }
 
+// ─── Document row: a sheet's and a part's documents ─────────────────
+// Name, then type, size and buttons. The name shortens with an ellipsis; on a phone the
+// rest moves to a second line, so the buttons stay on the screen.
+
+.doc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+  row-gap: 0.125rem;
+}
+
+.doc-row-name {
+  flex: 1 1 0;
+  min-width: 0;
+  // Its full width never counts towards the panel's: else a long name widens the page
+  contain: inline-size;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+
+  @media (max-width: 640px) {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 0.125rem;
+  }
+}
+
 // ─── Coverage badge ───────────────────────────────────────────────
 
 .coverage-badge {

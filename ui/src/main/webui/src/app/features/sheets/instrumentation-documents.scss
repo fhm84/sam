@@ -2,27 +2,32 @@
 :host {
   display: block;
   padding: 0.75rem 1rem 0.75rem 2.5rem;
-  background: var(--p-surface-50);
-  border-top: 1px solid var(--p-surface-200);
+  background: var(--sam-bg);
+  border-top: 1px solid var(--sam-border);
   overflow: hidden;
+  // Takes the row's width and never widens the parts table
+  contain: inline-size;
+
+  // Phone: less indent, the row needs the width
+  @media (max-width: 640px) {
+    padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  }
 }
 
 // ─── Document row — :hover and .is-selected states ───────────────────────────
 
+// Layout from the global .doc-row
 .instr-doc-row {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
   padding: 0.375rem 0.5rem;
   border-radius: var(--p-border-radius-md, 6px);
   transition: background 0.15s;
 
   &:hover {
-    background: var(--p-surface-100);
+    background: var(--sam-hover);
   }
 
   &.is-selected {
-    background: var(--p-primary-50);
+    background: color-mix(in srgb, var(--p-primary-color) 8%, transparent);
   }
 }
 
@@ -35,7 +40,7 @@
   gap: 0.25rem;
   text-align: center;
   padding: 0.5rem 0.75rem;
-  border: 1px dashed var(--p-surface-300);
+  border: 1px dashed color-mix(in srgb, var(--sam-text-muted) 50%, transparent);
   border-radius: var(--p-border-radius-md, 6px);
   color: var(--sam-text-muted);
   font-size: 0.8rem;
@@ -45,7 +50,7 @@
   &:hover,
   &.drop-zone-active {
     border-color: var(--p-primary-color);
-    background: var(--p-primary-50);
+    background: color-mix(in srgb, var(--p-primary-color) 8%, transparent);
     color: var(--p-primary-color);
   }
 
