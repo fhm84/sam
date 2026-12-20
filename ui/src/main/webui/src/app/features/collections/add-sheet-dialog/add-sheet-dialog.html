@@ -1,0 +1,146 @@
+<p-dialog
+  data-testid="dialog-add-sheet"
+  [header]="t.t('collections.items.addSheet')"
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '56rem' }"
+  [breakpoints]="{ '768px': '95vw' }"
+>
+  @if (visible()) {
+    <div class="flex flex-col gap-4">
+
+      <!-- Selected sheet + identifier -->
+      @if (selected(); as selectedSheet) {
+        <div class="selected-block">
+          <div class="selected-indicator">
+            <i class="pi pi-check-circle"></i>
+            <span>{{ selectedSheet.title }}</span>
+            @if (selectedSheet.composer?.name) {
+              <span class="selected-composer">— {{ selectedSheet.composer!.name }}</span>
+            }
+          </div>
+          <form [formGroup]="identifierForm" (ngSubmit)="add()">
+            <p-floatlabel variant="on" class="w-48 block">
+              <input
+                pInputText
+                id="add-identifier"
+                data-testid="input-identifier"
+                formControlName="identifier"
+                [pTooltip]="t.t('collections.items.form.identifierTooltip')"
+                tooltipPosition="right"
+              />
+              <label for="add-identifier">{{ 'collections.items.form.identifier' | translate }}</label>
+            </p-floatlabel>
+          </form>
+        </div>
+      }
+
+      <!-- Search -->
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-search" />
+        <input
+          pInputText
+          type="text"
+          data-testid="input-search-sheet"
+          [placeholder]="t.t('collections.items.form.sheetPlaceholder')"
+          (input)="onSearchInput($event)"
+        />
+      </p-iconfield>
+
+      <!-- Results table -->
+      <p-table
+        data-testid="sheet-search-results"
+        [value]="searchResults()"
+        [lazy]="true"
+        [paginator]="true"
+        [first]="searchPage() * searchRows()"
+        [rows]="searchRows()"
+        [totalRecords]="searchTotal()"
+        [loading]="searchLoading()"
+        [rowsPerPageOptions]="[10, 25]"
+        (onLazyLoad)="onSearchLazyLoad($event)"
+        [rowHover]="true"
+        styleClass="search-results-table"
+      >
+        <ng-template #header>
+          <tr>
+            <th>{{ 'sheets.columns.title' | translate }}</th>
+            <th class="w-56">{{ 'sheets.columns.composer' | translate }}</th>
+            <th class="w-40">{{ 'sheets.columns.genre' | translate }}</th>
+            <th class="w-12"></th>
+          </tr>
+        </ng-template>
+
+        <ng-template #body let-sheet>
+          <tr
+            class="cursor-pointer transition-colors duration-150 search-row"
+            [class.search-row--selected]="selected()?.id === sheet.id"
+            [attr.data-testid]="'sheet-search-row-' + sheet.id"
+            (click)="selected.set(sheet)"
+          >
+            <td>
+              <span class="font-medium">{{ sheet.title }}</span>
+              @if (sheet.subtitle) {
+                <span class="block text-[0.82rem] text-[var(--sam-text-muted)]">{{ sheet.subtitle }}</span>
+              }
+            </td>
+            <td>{{ sheet.composer?.name ?? '—' }}</td>
+            <td>
+              @if (sheet.genre) {
+                {{ 'sheets.genres.' + sheet.genre | translate }}
+              } @else {
+                —
+              }
+            </td>
+            <td class="text-center">
+              <p-button
+                icon="pi pi-eye"
+                [rounded]="true"
+                [text]="true"
+                size="small"
+                [attr.data-testid]="'btn-preview-sheet-' + sheet.id"
+                [pTooltip]="t.t('collections.items.preview')"
+                (onClick)="openPreview(sheet, $event)"
+              />
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="4" class="text-center text-[var(--sam-text-muted)] !p-8">
+              {{ 'collections.items.form.noResults' | translate }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+
+  <ng-template #footer>
+    <div class="flex items-center justify-between w-full">
+      <label class="flex items-center gap-2 cursor-pointer text-sm text-[var(--sam-text-secondary)] select-none">
+        <p-checkbox [(ngModel)]="createAnother" [binary]="true" inputId="create-another" />
+        {{ 'collections.items.createAnother' | translate }}
+      </label>
+      <div class="flex gap-2">
+        <p-button
+          data-testid="btn-cancel-add-sheet"
+          [label]="t.t('collections.items.cancel')"
+          severity="secondary"
+          [text]="true"
+          (onClick)="visible.set(false)"
+        />
+        <p-button
+          data-testid="btn-save-add-sheet"
+          [label]="t.t('collections.items.save')"
+          [disabled]="!selected() || saving()"
+          [loading]="saving()"
+          (onClick)="add()"
+        />
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<app-sheet-preview-dialog [sheetId]="previewSheetId()" [(visible)]="previewVisible" />

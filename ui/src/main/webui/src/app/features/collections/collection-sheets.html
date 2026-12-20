@@ -22,7 +22,7 @@
           icon="pi pi-music"
           [label]="t.t('collections.items.addSheet')"
           size="small"
-          (onClick)="openAddSheet()"
+          (onClick)="addSheetOpen.set(true)"
         />
         <p-button
           data-testid="btn-add-text-block"
@@ -30,7 +30,7 @@
           [label]="t.t('collections.items.addTextBlock')"
           size="small"
           severity="secondary"
-          (onClick)="openAddTextBlock()"
+          (onClick)="openItemDialog(null)"
         />
         <p-button
           data-testid="btn-ai-assistant"
@@ -42,7 +42,7 @@
           [disabled]="!ensembleId"
           [pTooltip]="ensembleId ? undefined : t.t('collections.items.assistant.needsEnsembleTooltip')"
           tooltipPosition="top"
-          (onClick)="openAssistant()"
+          (onClick)="assistantOpen.set(true)"
         />
       }
     </div>
@@ -174,7 +174,7 @@
                 styleClass="row-action"
                 [attr.data-testid]="'btn-edit-item-' + item.id"
                 [pTooltip]="t.t(item.type === 'SHEET' ? 'collections.items.editSheet' : 'collections.items.editTextBlock')"
-                (onClick)="openEdit(item)"
+                (onClick)="openItemDialog(item)"
               />
               @if (item.type === 'TEXT') {
                 <p-button
@@ -213,7 +213,7 @@
                     [attr.data-testid]="'btn-upload-attachment-' + item.id"
                     [pTooltip]="t.t('collections.items.attachment.upload')"
                     tooltipPosition="top"
-                    [loading]="uploadingAttachment && uploadingItem?.id === item.id"
+                    [loading]="uploadingItemId() === item.id"
                     (onClick)="triggerAttachmentUpload(item)"
                   />
                 }
@@ -249,455 +249,14 @@
   (change)="onFileSelected($event)"
 />
 
-<!-- ── Add sheet dialog ─────────────────────────────────── -->
-<p-dialog
-  data-testid="dialog-add-sheet"
-  [header]="t.t('collections.items.addSheet')"
-  [(visible)]="addSheetDialogVisible"
-  [modal]="true"
-  [style]="{ width: '56rem' }"
-  [breakpoints]="{ '768px': '95vw' }"
->
-  @if (addSheetDialogVisible) {
-    <div class="flex flex-col gap-4">
+<app-add-sheet-dialog [collectionId]="collectionId" [(visible)]="addSheetOpen" (added)="loadItems()" />
 
-      <!-- Selected sheet + identifier -->
-      @if (selectedSheet) {
-        <div class="selected-block">
-          <div class="selected-indicator">
-            <i class="pi pi-check-circle"></i>
-            <span>{{ selectedSheet.title }}</span>
-            @if (selectedSheet.composer?.name) {
-              <span class="selected-composer">— {{ selectedSheet.composer!.name }}</span>
-            }
-          </div>
-          <form [formGroup]="identifierForm" (ngSubmit)="onAddSheet()">
-            <p-floatlabel variant="on" class="w-48 block">
-              <input
-                pInputText
-                id="add-identifier"
-                data-testid="input-identifier"
-                formControlName="identifier"
-                [pTooltip]="t.t('collections.items.form.identifierTooltip')"
-                tooltipPosition="right"
-              />
-              <label for="add-identifier">{{ 'collections.items.form.identifier' | translate }}</label>
-            </p-floatlabel>
-          </form>
-        </div>
-      }
+<app-collection-item-dialog
+  [collectionId]="collectionId"
+  [item]="editingItem()"
+  [draftText]="draftText()"
+  [(visible)]="itemDialogOpen"
+  (saved)="loadItems()"
+/>
 
-      <!-- Search -->
-      <p-iconfield>
-        <p-inputicon styleClass="pi pi-search" />
-        <input
-          pInputText
-          type="text"
-          data-testid="input-search-sheet"
-          [placeholder]="t.t('collections.items.form.sheetPlaceholder')"
-          (input)="onSearchInput($event)"
-        />
-      </p-iconfield>
-
-      <!-- Results table -->
-      <p-table
-        data-testid="sheet-search-results"
-        [value]="searchResults()"
-        [lazy]="true"
-        [paginator]="true"
-        [first]="searchPage * searchRows"
-        [rows]="searchRows"
-        [totalRecords]="searchTotal()"
-        [loading]="searchLoading()"
-        [rowsPerPageOptions]="[10, 25]"
-        (onLazyLoad)="onSearchLazyLoad($event)"
-        [rowHover]="true"
-        styleClass="search-results-table"
-      >
-        <ng-template #header>
-          <tr>
-            <th>{{ 'sheets.columns.title' | translate }}</th>
-            <th class="w-56">{{ 'sheets.columns.composer' | translate }}</th>
-            <th class="w-40">{{ 'sheets.columns.genre' | translate }}</th>
-            <th class="w-12"></th>
-          </tr>
-        </ng-template>
-
-        <ng-template #body let-sheet>
-          <tr
-            class="cursor-pointer transition-colors duration-150 search-row"
-            [class.search-row--selected]="isSelected(sheet)"
-            [attr.data-testid]="'sheet-search-row-' + sheet.id"
-            (click)="selectSheet(sheet)"
-          >
-            <td>
-              <span class="font-medium">{{ sheet.title }}</span>
-              @if (sheet.subtitle) {
-                <span class="block text-[0.82rem] text-[var(--sam-text-muted)]">{{ sheet.subtitle }}</span>
-              }
-            </td>
-            <td>{{ sheet.composer?.name ?? '—' }}</td>
-            <td>
-              @if (sheet.genre) {
-                {{ 'sheets.genres.' + sheet.genre | translate }}
-              } @else {
-                —
-              }
-            </td>
-            <td class="text-center">
-              <p-button
-                icon="pi pi-eye"
-                [rounded]="true"
-                [text]="true"
-                size="small"
-                [attr.data-testid]="'btn-preview-sheet-' + sheet.id"
-                [pTooltip]="t.t('collections.items.preview')"
-                (onClick)="openPreview(sheet, $event)"
-              />
-            </td>
-          </tr>
-        </ng-template>
-
-        <ng-template #emptymessage>
-          <tr>
-            <td colspan="4" class="text-center text-[var(--sam-text-muted)] !p-8">
-              {{ 'collections.items.form.noResults' | translate }}
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </div>
-  }
-
-  <ng-template #footer>
-    <div class="flex items-center justify-between w-full">
-      <label class="flex items-center gap-2 cursor-pointer text-sm text-[var(--sam-text-secondary)] select-none">
-        <p-checkbox [(ngModel)]="createAnother" [binary]="true" inputId="create-another" />
-        {{ 'collections.items.createAnother' | translate }}
-      </label>
-      <div class="flex gap-2">
-        <p-button
-          data-testid="btn-cancel-add-sheet"
-          [label]="t.t('collections.items.cancel')"
-          severity="secondary"
-          [text]="true"
-          (onClick)="addSheetDialogVisible = false"
-        />
-        <p-button
-          data-testid="btn-save-add-sheet"
-          [label]="t.t('collections.items.save')"
-          [disabled]="!canAddSheet || saving"
-          [loading]="saving"
-          (onClick)="onAddSheet()"
-        />
-      </div>
-    </div>
-  </ng-template>
-</p-dialog>
-
-<!-- ── Add text block dialog ────────────────────────────── -->
-<p-dialog
-  data-testid="dialog-add-text-block"
-  [header]="t.t('collections.items.addTextBlock')"
-  [(visible)]="addTextDialogVisible"
-  [modal]="true"
-  [style]="{ width: '36rem' }"
->
-  @if (addTextDialogVisible) {
-    <form [formGroup]="textForm" (ngSubmit)="onAddTextBlock()" class="flex flex-col gap-5 pt-2">
-      <p-floatlabel variant="on" class="w-48 block">
-        <input
-          pInputText
-          id="text-identifier"
-          data-testid="input-identifier"
-          formControlName="identifier"
-          [pTooltip]="t.t('collections.items.form.identifierTooltip')"
-          tooltipPosition="right"
-        />
-        <label for="text-identifier">{{ 'collections.items.form.identifier' | translate }}</label>
-      </p-floatlabel>
-
-      <p-floatlabel variant="on" class="block">
-        <textarea
-          pTextarea
-          id="text-content"
-          data-testid="input-text-content"
-          formControlName="textContent"
-          rows="5"
-          class="w-full"
-          [placeholder]="t.t('collections.items.form.textContentPlaceholder')"
-        ></textarea>
-        <label for="text-content">{{ 'collections.items.form.textContent' | translate }}</label>
-      </p-floatlabel>
-    </form>
-  }
-
-  <ng-template #footer>
-    <p-button
-      data-testid="btn-cancel-add-text-block"
-      [label]="t.t('collections.items.cancel')"
-      severity="secondary"
-      [text]="true"
-      (onClick)="addTextDialogVisible = false"
-    />
-    <p-button
-      data-testid="btn-save-add-text-block"
-      [label]="t.t('collections.items.save')"
-      [disabled]="textForm.invalid || saving"
-      [loading]="saving"
-      (onClick)="onAddTextBlock()"
-    />
-  </ng-template>
-</p-dialog>
-
-<!-- ── Edit dialog ──────────────────────────────────────── -->
-<p-dialog
-  data-testid="dialog-edit-item"
-  [header]="t.t(editingItem?.type === 'SHEET' ? 'collections.items.editSheet' : 'collections.items.editTextBlock')"
-  [(visible)]="editDialogVisible"
-  [modal]="true"
-  [style]="{ width: '36rem' }"
->
-  @if (editDialogVisible && editingItem) {
-    @if (editingItem.type === 'SHEET') {
-      <form [formGroup]="identifierForm" (ngSubmit)="onUpdate()" class="flex flex-col gap-5">
-        <div
-          class="flex flex-col gap-1 px-4 py-3 border border-[var(--sam-border)] rounded-[var(--p-border-radius)] mb-1"
-          [style.background]="'var(--sam-surface-raised, var(--sam-surface))'"
-        >
-          <span class="text-[0.8rem] font-medium text-[var(--sam-text-secondary)] uppercase tracking-[0.03em]">{{ 'collections.items.form.sheet' | translate }}</span>
-          <span class="font-medium text-[var(--sam-text)]">{{ editingItem.title }}</span>
-        </div>
-        <p-floatlabel variant="on" class="block">
-          <input
-            pInputText
-            id="edit-identifier"
-            data-testid="input-identifier"
-            formControlName="identifier"
-            [pTooltip]="t.t('collections.items.form.identifierTooltip')"
-            tooltipPosition="right"
-          />
-          <label for="edit-identifier">{{ 'collections.items.form.identifier' | translate }}</label>
-        </p-floatlabel>
-      </form>
-    } @else {
-      <form [formGroup]="textForm" (ngSubmit)="onUpdate()" class="flex flex-col gap-5 pt-2">
-        <p-floatlabel variant="on" class="w-48 block">
-          <input
-            pInputText
-            id="edit-text-identifier"
-            data-testid="input-identifier"
-            formControlName="identifier"
-            [pTooltip]="t.t('collections.items.form.identifierTooltip')"
-            tooltipPosition="right"
-          />
-          <label for="edit-text-identifier">{{ 'collections.items.form.identifier' | translate }}</label>
-        </p-floatlabel>
-        <p-floatlabel variant="on" class="block">
-          <textarea
-            pTextarea
-            id="edit-text-content"
-            data-testid="input-text-content"
-            formControlName="textContent"
-            rows="5"
-            class="w-full"
-          ></textarea>
-          <label for="edit-text-content">{{ 'collections.items.form.textContent' | translate }}</label>
-        </p-floatlabel>
-      </form>
-    }
-  }
-
-  <ng-template #footer>
-    <p-button
-      data-testid="btn-cancel-edit"
-      [label]="t.t('collections.items.cancel')"
-      severity="secondary"
-      [text]="true"
-      (onClick)="editDialogVisible = false"
-    />
-    <p-button
-      data-testid="btn-save-edit"
-      [label]="t.t('collections.items.save')"
-      [disabled]="(editingItem?.type !== 'SHEET' && textForm.invalid) || saving"
-      [loading]="saving"
-      (onClick)="onUpdate()"
-    />
-  </ng-template>
-</p-dialog>
-
-<!-- ── Preview dialog ───────────────────────────────────── -->
-<p-dialog
-  data-testid="dialog-sheet-preview"
-  [header]="previewSheet()?.title ?? ''"
-  [(visible)]="previewDialogVisible"
-  [modal]="true"
-  [style]="{ width: '44rem' }"
-  [breakpoints]="{ '768px': '95vw' }"
->
-  @if (previewLoading()) {
-    <div class="flex justify-center p-8 text-2xl text-[var(--sam-text-muted)]">
-      <i class="pi pi-spin pi-spinner"></i>
-    </div>
-  } @else if (previewSheet(); as sheet) {
-    <div class="grid grid-cols-2 gap-4 gap-x-6">
-      @if (sheet.subtitle) {
-        <div class="col-span-2 flex flex-col gap-0.5">
-          <span class="text-[0.95rem] text-[var(--sam-text-secondary)] italic">{{ sheet.subtitle }}</span>
-        </div>
-      }
-
-      <div class="flex flex-col gap-0.5">
-        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.composer' | translate }}</span>
-        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.composer?.name ?? '—' }}</span>
-      </div>
-      <div class="flex flex-col gap-0.5">
-        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.arranger' | translate }}</span>
-        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.arranger?.name ?? '—' }}</span>
-      </div>
-
-      <div class="flex flex-col gap-0.5">
-        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.genre' | translate }}</span>
-        <span class="text-[0.9rem] text-[var(--sam-text)]">
-          @if (sheet.genre) { {{ 'sheets.genres.' + sheet.genre | translate }} } @else { — }
-        </span>
-      </div>
-      <div class="flex flex-col gap-0.5">
-        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.style' | translate }}</span>
-        <span class="text-[0.9rem] text-[var(--sam-text)]">
-          @if (sheet.style) { {{ 'sheets.styles.' + sheet.style | translate }} } @else { — }
-        </span>
-      </div>
-
-      <div class="flex flex-col gap-0.5">
-        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.year' | translate }}</span>
-        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.yearOfComposition ?? '—' }}</span>
-      </div>
-      <div class="flex flex-col gap-0.5">
-        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.difficulty' | translate }}</span>
-        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.difficultyLevel ? ('sheets.difficultyLevels.' + difficultyLevelKey(sheet.difficultyLevel) | translate) : '—' }}</span>
-      </div>
-
-      <div class="flex flex-col gap-0.5">
-        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.publisher' | translate }}</span>
-        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.publisher ?? '—' }}</span>
-      </div>
-      <div class="flex flex-col gap-0.5">
-        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.edition' | translate }}</span>
-        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.edition ?? '—' }}</span>
-      </div>
-
-      <div class="flex flex-col gap-0.5">
-        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.copyright' | translate }}</span>
-        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.copyright ?? '—' }}</span>
-      </div>
-      <div class="flex flex-col gap-0.5">
-        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.originalBy' | translate }}</span>
-        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.originalBy ?? '—' }}</span>
-      </div>
-
-      @if (sheet.tags?.length) {
-        <div class="col-span-2 flex flex-col gap-0.5">
-          <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.tags' | translate }}</span>
-          <div class="flex flex-wrap gap-1.5 mt-0.5">
-            @for (tag of sheet.tags; track tag) {
-              <span class="tag-chip">{{ tag }}</span>
-            }
-          </div>
-        </div>
-      }
-
-      @if (sheet.additionalNotes) {
-        <div class="col-span-2 flex flex-col gap-0.5">
-          <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.notes' | translate }}</span>
-          <span class="whitespace-pre-wrap text-[0.88rem] text-[var(--sam-text-secondary)]">{{ sheet.additionalNotes }}</span>
-        </div>
-      }
-    </div>
-  }
-</p-dialog>
-
-<!-- ── AI setlist assistant dialog ──────────────────────── -->
-<p-dialog
-  data-testid="dialog-ai-assistant"
-  [header]="t.t('collections.items.assistant.title')"
-  [(visible)]="assistantDialogVisible"
-  [modal]="true"
-  [style]="{ width: '42rem' }"
-  [breakpoints]="{ '768px': '95vw' }"
->
-  @if (assistantDialogVisible) {
-    <div class="flex flex-col gap-4">
-      <p-floatlabel variant="on" class="block">
-        <textarea
-          pTextarea
-          id="assistant-goal"
-          data-testid="input-assistant-goal"
-          [formControl]="assistantGoal"
-          rows="3"
-          class="w-full"
-          [placeholder]="t.t('collections.items.assistant.goalPlaceholder')"
-        ></textarea>
-        <label for="assistant-goal">{{ 'collections.items.assistant.goal' | translate }}</label>
-      </p-floatlabel>
-
-      <div class="flex justify-end">
-        <p-button
-          data-testid="btn-request-suggestions"
-          icon="pi pi-sparkles"
-          [label]="t.t('collections.items.assistant.suggest')"
-          [disabled]="assistantGoal.invalid || assistantLoading()"
-          [loading]="assistantLoading()"
-          (onClick)="requestSuggestions()"
-        />
-      </div>
-
-      @if (assistantLoading()) {
-        <div class="flex justify-center p-6 text-2xl text-[var(--sam-text-muted)]">
-          <i class="pi pi-spin pi-spinner"></i>
-        </div>
-      } @else if (assistantRequested() && assistantSuggestions().length === 0) {
-        <p class="text-center text-[var(--sam-text-muted)] !p-4">{{ 'collections.items.assistant.noResults' | translate }}</p>
-      } @else if (assistantSuggestions().length) {
-        <div class="flex flex-col gap-2">
-          @for (suggestion of assistantSuggestions(); track suggestion.sheetId) {
-            <div
-              class="flex items-start justify-between gap-3 px-4 py-3 border border-[var(--sam-border)] rounded-[var(--p-border-radius)]"
-              [attr.data-testid]="'suggestion-' + suggestion.sheetId"
-            >
-              <div class="flex flex-col gap-0.5">
-                <span class="font-medium text-[var(--sam-text)]">{{ suggestion.title }}</span>
-                @if (suggestion.composer) {
-                  <span class="text-[0.82rem] text-[var(--sam-text-muted)]">{{ suggestion.composer }}</span>
-                }
-                @if (suggestion.rationale) {
-                  <span class="text-[0.82rem] text-[var(--sam-text-secondary)] italic mt-1">{{ suggestion.rationale }}</span>
-                }
-              </div>
-              <p-button
-                icon="pi pi-plus"
-                [rounded]="true"
-                size="small"
-                [attr.data-testid]="'btn-add-suggestion-' + suggestion.sheetId"
-                [pTooltip]="t.t('collections.items.addSheet')"
-                tooltipPosition="top"
-                [loading]="addingSuggestionSheetId === suggestion.sheetId"
-                (onClick)="addSuggestion(suggestion)"
-              />
-            </div>
-          }
-        </div>
-      }
-    </div>
-  }
-
-  <ng-template #footer>
-    <p-button
-      data-testid="btn-close-assistant"
-      [label]="t.t('collections.items.cancel')"
-      severity="secondary"
-      [text]="true"
-      (onClick)="assistantDialogVisible = false"
-    />
-  </ng-template>
-</p-dialog>
+<app-setlist-assistant-dialog [collectionId]="collectionId" [(visible)]="assistantOpen" (added)="loadItems()" />

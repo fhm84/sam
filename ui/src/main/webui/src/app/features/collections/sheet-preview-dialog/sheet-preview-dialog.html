@@ -1,0 +1,89 @@
+<p-dialog
+  data-testid="dialog-sheet-preview"
+  [header]="sheet()?.title ?? ''"
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '44rem' }"
+  [breakpoints]="{ '768px': '95vw' }"
+>
+  @if (loading()) {
+    <div class="flex justify-center p-8 text-2xl text-[var(--sam-text-muted)]">
+      <i class="pi pi-spin pi-spinner"></i>
+    </div>
+  } @else if (sheet(); as sheet) {
+    <div class="grid grid-cols-2 gap-4 gap-x-6">
+      @if (sheet.subtitle) {
+        <div class="col-span-2 flex flex-col gap-0.5">
+          <span class="text-[0.95rem] text-[var(--sam-text-secondary)] italic">{{ sheet.subtitle }}</span>
+        </div>
+      }
+
+      <div class="flex flex-col gap-0.5">
+        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.composer' | translate }}</span>
+        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.composer?.name ?? '—' }}</span>
+      </div>
+      <div class="flex flex-col gap-0.5">
+        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.arranger' | translate }}</span>
+        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.arranger?.name ?? '—' }}</span>
+      </div>
+
+      <div class="flex flex-col gap-0.5">
+        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.genre' | translate }}</span>
+        <span class="text-[0.9rem] text-[var(--sam-text)]">
+          @if (sheet.genre) { {{ 'sheets.genres.' + sheet.genre | translate }} } @else { — }
+        </span>
+      </div>
+      <div class="flex flex-col gap-0.5">
+        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.style' | translate }}</span>
+        <span class="text-[0.9rem] text-[var(--sam-text)]">
+          @if (sheet.style) { {{ 'sheets.styles.' + sheet.style | translate }} } @else { — }
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-0.5">
+        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.year' | translate }}</span>
+        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.yearOfComposition ?? '—' }}</span>
+      </div>
+      <div class="flex flex-col gap-0.5">
+        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.difficulty' | translate }}</span>
+        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.difficultyLevel ? ('sheets.difficultyLevels.' + difficultyLevelKey(sheet.difficultyLevel) | translate) : '—' }}</span>
+      </div>
+
+      <div class="flex flex-col gap-0.5">
+        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.publisher' | translate }}</span>
+        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.publisher ?? '—' }}</span>
+      </div>
+      <div class="flex flex-col gap-0.5">
+        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.edition' | translate }}</span>
+        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.edition ?? '—' }}</span>
+      </div>
+
+      <div class="flex flex-col gap-0.5">
+        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.copyright' | translate }}</span>
+        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.copyright ?? '—' }}</span>
+      </div>
+      <div class="flex flex-col gap-0.5">
+        <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.originalBy' | translate }}</span>
+        <span class="text-[0.9rem] text-[var(--sam-text)]">{{ sheet.originalBy ?? '—' }}</span>
+      </div>
+
+      @if (sheet.tags?.length) {
+        <div class="col-span-2 flex flex-col gap-0.5">
+          <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.tags' | translate }}</span>
+          <div class="flex flex-wrap gap-1.5 mt-0.5">
+            @for (tag of sheet.tags; track tag) {
+              <span class="tag-chip">{{ tag }}</span>
+            }
+          </div>
+        </div>
+      }
+
+      @if (sheet.additionalNotes) {
+        <div class="col-span-2 flex flex-col gap-0.5">
+          <span class="text-[0.75rem] font-semibold uppercase tracking-[0.04em] text-[var(--sam-text-secondary)]">{{ 'sheets.detail.notes' | translate }}</span>
+          <span class="whitespace-pre-wrap text-[0.88rem] text-[var(--sam-text-secondary)]">{{ sheet.additionalNotes }}</span>
+        </div>
+      }
+    </div>
+  }
+</p-dialog>
