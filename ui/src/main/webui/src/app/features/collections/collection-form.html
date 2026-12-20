@@ -149,8 +149,10 @@
       @for (color of coverColors; track color) {
         <button
           type="button"
-          class="w-7 h-7 rounded-full border-2 transition-all focus:outline-none"
+          class="w-7 h-7 rounded-full border-2 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-primary-color)]"
           [style.background-color]="color"
+          [attr.aria-label]="('collections.form.coverColor' | translate) + ' ' + ($index + 1)"
+          [attr.aria-pressed]="form.controls.coverColor.value === color"
           [class.border-[var(--p-primary-color)]]="form.controls.coverColor.value === color"
           [class.scale-110]="form.controls.coverColor.value === color"
           [class.border-transparent]="form.controls.coverColor.value !== color"

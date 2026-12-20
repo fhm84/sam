@@ -60,11 +60,11 @@ module.exports = defineConfig(
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
     rules: {
       '@angular-eslint/template/eqeqeq': ['error', { allowNullOrUndefined: true }],
-      // Warnings until the existing findings are fixed with browser verification, then errors.
-      '@angular-eslint/template/label-has-associated-control': 'warn',
-      '@angular-eslint/template/click-events-have-key-events': 'warn',
-      '@angular-eslint/template/interactive-supports-focus': 'warn',
-      '@angular-eslint/template/elements-content': 'warn',
+      // A <label> wrapping an Optimus checkbox or radio button labels it
+      '@angular-eslint/template/label-has-associated-control': [
+        'error',
+        { controlComponents: ['p-checkbox', 'p-radiobutton'] },
+      ],
     },
   },
 );

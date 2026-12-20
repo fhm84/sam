@@ -1116,7 +1116,9 @@
     "openInNewTab": "In neuem Tab öffnen",
     "expandRow": "Ausklappen",
     "collapseRow": "Einklappen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "moreActions": "Weitere Aktionen",
+    "moreOptions": "Weitere Optionen"
   },
   "errors": {
     "requestFailed": "Anfrage fehlgeschlagen",
@@ -1166,6 +1168,7 @@
       "eventType": "Ereignistyp",
       "userId": "Benutzer-ID",
       "entityType": "Entitätstyp",
+      "apply": "Filter anwenden",
       "clear": "Filter zurücksetzen"
     },
     "eventTypes": {
@@ -1280,6 +1283,7 @@
       "selectAll": "Alle Einträge ausgewählt",
       "unselectAll": "Alle Einträge abgewählt",
       "close": "Schließen",
+      "home": "Startseite",
       "previous": "Zurück",
       "next": "Weiter",
       "navigation": "Navigation",

@@ -13,5 +13,8 @@
       <app-legal-links />
     </footer>
   </div>
+  <!-- The backdrop behind the open mobile menu: a click beside the menu closes it. Not for the
+       keyboard, which closes the menu with its toggle button in the top bar. -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
   <div class="layout-mask" (click)="hideMenu()"></div>
 </div>

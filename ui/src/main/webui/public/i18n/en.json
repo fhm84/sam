@@ -1116,7 +1116,9 @@
     "openInNewTab": "Open in new tab",
     "expandRow": "Expand",
     "collapseRow": "Collapse",
-    "close": "Close"
+    "close": "Close",
+    "moreActions": "More actions",
+    "moreOptions": "More options"
   },
   "errors": {
     "requestFailed": "Request failed",
@@ -1166,6 +1168,7 @@
       "eventType": "Event type",
       "userId": "User ID",
       "entityType": "Entity type",
+      "apply": "Apply filters",
       "clear": "Clear filters"
     },
     "eventTypes": {
@@ -1280,6 +1283,7 @@
       "selectAll": "All items selected",
       "unselectAll": "All items unselected",
       "close": "Close",
+      "home": "Home",
       "previous": "Previous",
       "next": "Next",
       "navigation": "Navigation",

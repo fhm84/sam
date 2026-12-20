@@ -44,6 +44,7 @@
               size="small"
               styleClass="row-action"
               (onClick)="openOptions(voice)"
+              [ariaLabel]="t.t('ensembles.voices.options.title')"
               [pTooltip]="t.t('ensembles.voices.options.title')"
             />
             <p-button
@@ -52,6 +53,7 @@
               [text]="true"
               size="small"
               styleClass="row-action"
+              [ariaLabel]="'ensembles.voices.edit' | translate"
               [pTooltip]="'ensembles.voices.edit' | translate"
               tooltipPosition="top"
               (onClick)="openEditVoice(voice)"
@@ -62,6 +64,7 @@
               [text]="true"
               size="small"
               styleClass="row-action row-action-danger"
+              [ariaLabel]="'common.delete' | translate"
               [pTooltip]="'common.delete' | translate"
               tooltipPosition="top"
               (onClick)="confirmDeleteVoice(voice)"

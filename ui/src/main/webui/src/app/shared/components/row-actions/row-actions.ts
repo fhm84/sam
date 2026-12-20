@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MenuItem } from '@openng/optimus-ui/api';
 import { Menu } from '@openng/optimus-ui/menu';
 import { Button } from '@openng/optimus-ui/button';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 
 /**
  * Row-actions cell for a p-table: renders the given buttons (projected content) on
@@ -11,7 +12,7 @@ import { Button } from '@openng/optimus-ui/button';
  */
 @Component({
   selector: 'app-row-actions',
-  imports: [Menu, Button],
+  imports: [Menu, Button, TranslatePipe],
   templateUrl: './row-actions.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

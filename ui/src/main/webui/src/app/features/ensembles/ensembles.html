@@ -9,7 +9,8 @@
       (onChange)="onViewModeChange()"
     >
       <ng-template #item let-item>
-        <i [class]="item.icon"></i>
+        <i [class]="item.icon" aria-hidden="true"></i>
+        <span class="sr-only">{{ 'userPreferences.' + item.value | translate }}</span>
       </ng-template>
     </p-selectbutton>
     <p-button
@@ -53,6 +54,7 @@
                 [rounded]="true"
                 [text]="true"
                 styleClass="row-action"
+                [ariaLabel]="'ensembles.edit' | translate"
                 [pTooltip]="'ensembles.edit' | translate"
                 tooltipPosition="top"
                 (onClick)="openEdit(ensemble); $event.stopPropagation()"
@@ -62,6 +64,7 @@
                 [rounded]="true"
                 [text]="true"
                 styleClass="row-action row-action-danger"
+                [ariaLabel]="'common.delete' | translate"
                 [pTooltip]="'common.delete' | translate"
                 tooltipPosition="top"
                 (onClick)="confirmDelete(ensemble); $event.stopPropagation()"
@@ -89,17 +92,20 @@
     } @else {
       <div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
         @for (ensemble of items(); track ensemble.id) {
+          <!-- The title button is the keyboard way in; a click anywhere on the card is the mouse's -->
+          <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
           <div
             class="relative flex flex-col p-5 bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[var(--p-border-radius)] transition-shadow duration-200 cursor-pointer group hover:shadow-md"
             (click)="openDetail(ensemble)"
           >
-            <div class="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+            <div class="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
               <p-button
                 icon="pi pi-pencil"
                 [rounded]="true"
                 [text]="true"
                 size="small"
                 styleClass="row-action"
+                [ariaLabel]="'ensembles.edit' | translate"
                 [pTooltip]="'ensembles.edit' | translate"
                 tooltipPosition="top"
                 (onClick)="openEdit(ensemble); $event.stopPropagation()"
@@ -110,13 +116,14 @@
                 [text]="true"
                 size="small"
                 styleClass="row-action row-action-danger"
+                [ariaLabel]="'common.delete' | translate"
                 [pTooltip]="'common.delete' | translate"
                 tooltipPosition="top"
                 (onClick)="confirmDelete(ensemble); $event.stopPropagation()"
               />
             </div>
             <div class="flex flex-col gap-0.5 mb-2">
-              <span class="font-semibold text-[1.05rem] text-[var(--sam-text)] leading-tight">{{ ensemble.name }}</span>
+              <button type="button" class="plain-button font-semibold text-[1.05rem] text-[var(--sam-text)] leading-tight">{{ ensemble.name }}</button>
             </div>
             @if (ensemble.description) {
               <p class="text-sm text-[var(--sam-text-secondary)] m-0 mb-3 line-clamp-2">{{ ensemble.description }}</p>

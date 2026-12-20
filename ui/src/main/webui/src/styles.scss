@@ -428,6 +428,36 @@ body.blocked-scroll {
   }
 }
 
+// ─── Link-looking buttons ─────────────────────────────────────────
+// An action that looks like a link ("Clear filters", "Show more") is a <button>, so Tab
+// reaches it and Enter or Space runs it. Colour and size come from the element's own classes.
+
+// .plain-button is the same without the underline: a card's title, whose click goes on to
+// the card's own handler (the card holds buttons of its own, so it can't be one).
+
+// :where() keeps the reset at zero specificity, so any Tailwind class on the element wins.
+
+:where(.plain-button, .link-button) {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+:where(.link-button):hover {
+  text-decoration: underline;
+}
+
 // ─── Shared card utilities ─────────────────────────────────────────
 
 .card-actions {
@@ -443,6 +473,12 @@ body.blocked-scroll {
   border-radius: var(--p-border-radius);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
   padding: 0.125rem;
+  z-index: 1;
+
+  // Shown for the keyboard as well as on hover
+  &:focus-within {
+    opacity: 1;
+  }
 }
 
 // ─── Detail meta grid ─────────────────────────────────────────────

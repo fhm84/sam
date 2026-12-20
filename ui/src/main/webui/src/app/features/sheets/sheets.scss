@@ -37,4 +37,10 @@
   &:hover {
     opacity: 0.75;
   }
+
+  &:disabled {
+    cursor: default;
+    text-decoration: none;
+    opacity: 0.75;
+  }
 }

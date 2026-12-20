@@ -17,8 +17,12 @@
       class="layout-menuitem-link"
       [pTooltip]="isCollapsed() ? item().label : undefined"
       tooltipPosition="right"
-      (click)="itemClick($event)"
+      role="button"
       tabindex="0"
+      [attr.aria-expanded]="submenuOpen()"
+      (click)="itemClick($event)"
+      (keydown.enter)="itemClick($event)"
+      (keydown.space)="$event.preventDefault(); itemClick($event)"
     >
       <i [ngClass]="item().icon" class="layout-menuitem-icon"></i>
       <span class="layout-menuitem-text">{{ item().label }}</span>

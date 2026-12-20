@@ -11,10 +11,12 @@
   <div class="bg-[var(--sam-surface)] px-5 py-4 rounded border border-[var(--sam-border)]">
     <div class="flex items-end gap-4 flex-wrap">
       <div class="flex flex-col gap-1.5">
-        <label class="text-sm font-medium text-[var(--sam-text-secondary)]">
+        <label id="filter-transposition-label" for="filter-transposition" class="text-sm font-medium text-[var(--sam-text-secondary)]">
           {{ 'instruments.filters.transposition' | translate }}
         </label>
         <p-select
+          inputId="filter-transposition"
+          ariaLabelledBy="filter-transposition-label"
           [options]="transpositionOptions"
           [ngModel]="transpositionFilter()"
           (ngModelChange)="onTranspositionFilterChange($event)"
@@ -24,12 +26,9 @@
         />
       </div>
       @if (transpositionFilter()) {
-        <span
-          class="text-[var(--p-primary-color)] cursor-pointer text-sm pb-2 hover:underline"
-          (click)="clearFilters()"
-        >
+        <button type="button" class="link-button text-[var(--p-primary-color)] text-sm pb-2" (click)="clearFilters()">
           {{ 'instruments.filters.clear' | translate }}
-        </span>
+        </button>
       }
     </div>
   </div>
@@ -67,6 +66,7 @@
               [rounded]="true"
               [text]="true"
               styleClass="row-action"
+              [ariaLabel]="'instruments.edit' | translate"
               [pTooltip]="'instruments.edit' | translate"
               tooltipPosition="top"
               (onClick)="openEdit(instrument)"
@@ -76,6 +76,7 @@
               [rounded]="true"
               [text]="true"
               styleClass="row-action row-action-danger"
+              [ariaLabel]="'common.delete' | translate"
               [pTooltip]="'common.delete' | translate"
               tooltipPosition="top"
               (onClick)="confirmDelete(instrument)"

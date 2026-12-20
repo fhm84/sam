@@ -41,6 +41,7 @@
               size="small"
               severity="danger"
               [attr.data-testid]="'btn-remove-from-collection-' + col.id"
+              [ariaLabel]="'common.remove' | translate"
               [pTooltip]="'common.remove' | translate"
               tooltipPosition="top"
               (onClick)="confirmRemove(col)"

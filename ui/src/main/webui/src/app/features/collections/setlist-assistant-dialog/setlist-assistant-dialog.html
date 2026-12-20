@@ -59,6 +59,7 @@
                 [rounded]="true"
                 size="small"
                 [attr.data-testid]="'btn-add-suggestion-' + suggestion.sheetId"
+                [ariaLabel]="t.t('collections.items.addSheet')"
                 [pTooltip]="t.t('collections.items.addSheet')"
                 tooltipPosition="top"
                 [loading]="addingSheetId() === suggestion.sheetId"
