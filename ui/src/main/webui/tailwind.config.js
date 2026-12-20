@@ -1,15 +1,14 @@
+const plugin = require('tailwindcss/plugin');
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{html,ts}'],
   corePlugins: {
     preflight: false, // Avoid conflicts with Optimus UI and existing styles
   },
-  theme: {
-    extend: {
-      screens: {
-        xs: { max: '540px' },
-      },
-    },
-  },
-  plugins: [],
+  plugins: [
+    // Phones up to 540px. A variant, not a screen: Tailwind offers min-[…] and max-[…] only
+    // while every screen is a plain min-width, and a { max } screen switched them off.
+    plugin(({ addVariant }) => addVariant('xs', '@media (max-width: 540px)')),
+  ],
 };
