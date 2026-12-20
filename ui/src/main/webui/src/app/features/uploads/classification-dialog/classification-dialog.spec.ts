@@ -1,5 +1,8 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { DomSanitizer } from '@angular/platform-browser';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { NEVER, of, Subject, throwError } from 'rxjs';
 
 import { MessageService } from '@openng/optimus-ui/api';
 
@@ -9,8 +12,9 @@ import { SheetsApiService } from '../../../core/api/sheets-api.service';
 import { PersonsApiService } from '../../../core/api/persons-api.service';
 import { InstrumentationsApiService } from '../../../core/api/instrumentations-api.service';
 import { InstrumentsApiService } from '../../../core/api/instruments-api.service';
-import { DocumentPreviewService } from '../../../core/document-preview.service';
+import { DocumentPreviewService, PreviewBlob } from '../../../core/document-preview.service';
 import { TranslationService } from '../../../core/translation.service';
+import { DocumentDownload } from '../../../model/datamodels';
 
 const CATALOGUE = [
   { id: 'flute', name: 'Flute' },
@@ -151,5 +155,78 @@ describe('ClassificationDialog instrument options', () => {
     component.composerModel = { id: 'p2', name: 'Johannes Brahms' };
     component.apply();
     expect(apply.mock.calls[0][1].composerId).toBe('p2');
+  });
+});
+
+@Component({
+  imports: [ClassificationDialog],
+  template: `<app-classification-dialog [doc]="doc()" [visible]="open()" (visibleChange)="open.set($event)" />`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class ClassifyHost {
+  readonly doc = signal<DocumentDownload>({ id: 'doc-1', mimeType: 'application/pdf', filename: 'a.pdf' } as DocumentDownload);
+  readonly open = signal(false);
+}
+
+describe('ClassificationDialog while the analysis runs', () => {
+  let previews: Subject<PreviewBlob>[];
+
+  beforeEach(() => {
+    previews = [];
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    TestBed.configureTestingModule({
+      providers: [
+        provideNoopAnimations(),
+        MessageService,
+        { provide: DocumentsApiService, useValue: { classify: () => NEVER } },
+        { provide: SheetsApiService, useValue: {} },
+        { provide: PersonsApiService, useValue: {} },
+        { provide: InstrumentationsApiService, useValue: { list: () => of([]) } },
+        { provide: InstrumentsApiService, useValue: { find: () => of({ data: [], totalCount: 0 }) } },
+        {
+          provide: DocumentPreviewService,
+          useValue: {
+            load: () => {
+              const preview = new Subject<PreviewBlob>();
+              previews.push(preview);
+              return preview;
+            },
+          },
+        },
+        { provide: TranslationService, useValue: { t: (k: string) => k } },
+      ],
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.querySelectorAll('.p-dialog-mask, .p-dialog').forEach((e) => e.remove());
+  });
+
+  it('can be closed once the preview of the document it shows has loaded', () => {
+    const fixture = TestBed.createComponent(ClassifyHost);
+    const host = fixture.componentInstance;
+    const closeButton = () => document.querySelector('.p-dialog .p-dialog-close-button');
+    const showPreview = (i: number) => {
+      previews[i].next({ rawUrl: 'blob:' + i, safeUrl: TestBed.inject(DomSanitizer).bypassSecurityTrustResourceUrl('about:blank') });
+      fixture.detectChanges();
+    };
+
+    host.open.set(true);
+    fixture.detectChanges();
+    expect(closeButton()).toBeNull();
+    showPreview(0);
+    expect(closeButton()).not.toBeNull();
+
+    // The page opens it again for another document
+    host.open.set(false);
+    fixture.detectChanges();
+    host.doc.set({ id: 'doc-2', mimeType: 'application/pdf', filename: 'b.pdf' } as DocumentDownload);
+    host.open.set(true);
+    fixture.detectChanges();
+    expect(previews.length).toBe(2);
+    expect(closeButton()).toBeNull();
+    showPreview(1);
+    expect(closeButton()).not.toBeNull();
   });
 });

@@ -196,6 +196,27 @@ describe('SheetTargetDialog', () => {
       expect(dialog.newPart()).toBeNull();
     });
 
+    it('links to the targets confirmed, whatever is clicked while the new part is created', () => {
+      const created = new Subject<Instrumentation>();
+      instrumentationsApi.create.mockReturnValue(created);
+      const { dialog } = open();
+      dialog.toggleInstr('part-1');
+      dialog.openNewPart();
+      dialog.updateNewPart({ instrumentId: 'tuba' });
+      dialog.confirm();
+
+      instrumentationsApi.list.mockReturnValue(of([{ id: 'part-9', instrument: { id: 'horn', name: 'Horn' } }]));
+      dialog.selectSheet({ id: 'sheet-2', title: 'Waltz' });
+      dialog.toggleInstr('part-9');
+      created.next(TUBA_PART);
+      created.complete();
+
+      expect(addLinks.mock.calls).toEqual([['doc-1', 'sheet-1', new Set(['part-1', 'part-2']), undefined]]);
+      // The other sheet now shown keeps its own parts and selection
+      expect(dialog.instrs().map((i: Instrumentation) => i.id)).toEqual(['part-9']);
+      expect(dialog.selectedInstrIds()).toEqual(new Set(['part-9']));
+    });
+
     it('a link answered after closing and opening again keeps the button disabled until then, and leaves the dialog open', () => {
       const response = new Subject<void>();
       addLinks.mockReturnValue(response);
