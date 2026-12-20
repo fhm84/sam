@@ -8,73 +8,52 @@ import {
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { of, switchMap, map } from 'rxjs';
-import { Dialog } from '@openng/optimus-ui/dialog';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { map, of, Subscription, switchMap } from 'rxjs';
 import { Button } from '@openng/optimus-ui/button';
-import { Select } from '@openng/optimus-ui/select';
-import { FloatLabel } from '@openng/optimus-ui/floatlabel';
-import { InputText } from '@openng/optimus-ui/inputtext';
-import { InputNumber } from '@openng/optimus-ui/inputnumber';
-import { Divider } from '@openng/optimus-ui/divider';
-import { SelectButton } from '@openng/optimus-ui/selectbutton';
-import { AutoComplete, AutoCompleteCompleteEvent, AutoCompleteSelectEvent } from '@openng/optimus-ui/autocomplete';
-import { Checkbox } from '@openng/optimus-ui/checkbox';
+import { Dialog } from '@openng/optimus-ui/dialog';
 import { MessageService } from '@openng/optimus-ui/api';
+
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
-import { PersonPicker, PersonPickerValue, personOf } from '../../../shared/components/person-picker/person-picker';
 import { TranslationService } from '../../../core/translation.service';
 import { DocumentsApiService } from '../../../core/api/documents-api.service';
-import { SheetsApiService } from '../../../core/api/sheets-api.service';
-import { InstrumentationsApiService } from '../../../core/api/instrumentations-api.service';
 import { InstrumentOptionsService } from '../../../core/instrument-options.service';
+import { instrumentLabel } from '../../../shared/utils/format.utils';
+import { ClassificationApplyResult, DocumentDownload, SheetClassification } from '../../../model/datamodels';
 import { DocumentSplitView } from '../document-split-view/document-split-view';
 import {
-  AttachmentType,
-  ClassificationApplyRequest,
-  ClassificationApplyResult,
-  Clef,
-  DocumentDownload,
-  Genre,
-  Instrumentation,
-  Person,
-  NotationType,
-  SheetClassification,
-  SheetMusicSearchResult,
-} from '../../../model/datamodels';
+  applyDetail,
+  applyRequest,
+  ClassificationChoices,
+  choicesComplete,
+  choicesFrom,
+  chosenSheet,
+  emptyChoices,
+  PartChoice,
+  PersonChoice,
+  SheetChoice,
+} from './classification-form';
+import { SheetStep } from './sheet-step/sheet-step';
+import { PersonField } from './person-field/person-field';
+import { InstrumentOption, PartStep } from './part-step/part-step';
+import { ExistingPartsPicker } from './existing-parts-picker/existing-parts-picker';
 
 export interface ClassificationAppliedEvent {
   result: ClassificationApplyResult;
   isNewSheet: boolean;
 }
-import { ATTACHMENT_TYPES, CLEFS, GENRES, NOTATION_TYPES } from '../../../shared/constants';
-import { instrumentLabel } from '../../../shared/utils/format.utils';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-type SheetMode = 'existing' | 'new';
-type PersonMode = 'none' | 'existing' | 'new';
-type InstrMode = 'none' | 'existing' | 'new';
-
+/**
+ * Lets the AI analyse a document, then shows what it found as a form to check: the sheet
+ * (existing or new), for a new one its composer and arranger, the part and the document type.
+ * Apply creates what's missing and links the document.
+ */
 @Component({
   selector: 'app-classification-dialog',
-  imports: [
-    FormsModule,
-    Dialog,
-    Button,
-    Select,
-    FloatLabel,
-    InputText,
-    InputNumber,
-    Divider,
-    SelectButton,
-    AutoComplete,
-    PersonPicker,
-    Checkbox,
-    TranslatePipe,
-    DocumentSplitView,
-  ],
+  imports: [Dialog, Button, TranslatePipe, DocumentSplitView, SheetStep, PersonField, PartStep, ExistingPartsPicker],
   templateUrl: './classification-dialog.html',
   styleUrl: './classification-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,8 +61,6 @@ type InstrMode = 'none' | 'existing' | 'new';
 export class ClassificationDialog {
   protected readonly t = inject(TranslationService);
   private readonly documentsApi = inject(DocumentsApiService);
-  private readonly sheetsApi = inject(SheetsApiService);
-  private readonly instrumentationsApi = inject(InstrumentationsApiService);
   private readonly instrumentCatalogue = inject(InstrumentOptionsService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
@@ -96,95 +73,33 @@ export class ClassificationDialog {
   /** The dialog may close while the analysis runs once the preview is shown or known to be missing. */
   protected readonly previewView = viewChild(DocumentSplitView);
 
-  // ── Classification phase ───────────────────────────────────────────
   protected readonly phase = signal<'loading' | 'review' | 'error'>('loading');
   protected readonly classification = signal<SheetClassification | null>(null);
   protected readonly applying = signal(false);
+  private analysis: Subscription | null = null;
 
-  // ── Instrument catalogue ───────────────────────────────────────────
   private readonly instruments = this.instrumentCatalogue.instruments;
   protected readonly instrumentsLoading = this.instrumentCatalogue.loading;
 
-  // ── Additional instrumentation links (existing sheet only) ────────
-  protected readonly additionalInstrs = signal<Instrumentation[]>([]);
-  protected readonly additionalInstrsLoading = signal(false);
-  protected readonly additionalInstrIds = signal<Set<string>>(new Set());
+  // ── The form, one value per step ──────────────────────────────────
+  protected readonly sheet = signal<SheetChoice>(emptyChoices().sheet);
+  protected readonly composer = signal<PersonChoice>(emptyChoices().composer);
+  protected readonly arranger = signal<PersonChoice>(emptyChoices().arranger);
+  protected readonly part = signal<PartChoice>(emptyChoices().part);
+  /** Other parts of the existing sheet the document is linked to as well. */
+  protected readonly extraPartIds = signal<Set<string>>(new Set());
 
-  // ── Form modes ─────────────────────────────────────────────────────
-  protected sheetMode: SheetMode = 'new';
-  protected composerMode: PersonMode = 'none';
-  protected arrangerMode: PersonMode = 'none';
-  protected instrMode: InstrMode = 'none';
-
-  // ── Autocomplete selections (for 'existing' modes) ─────────────────
-  protected sheetSearchModel: SheetMusicSearchResult | null = null;
-  protected readonly sheetSuggestions = signal<SheetMusicSearchResult[]>([]);
-
-  /** The picker's value: a person, or text typed but not chosen (which blocks Apply). */
-  protected composerModel: PersonPickerValue = null;
-
-  protected arrangerModel: PersonPickerValue = null;
-
-  // ── Sheet fields ───────────────────────────────────────────────────
-  protected sheetTitle = '';
-  protected sheetSubtitle = '';
-  protected sheetPublisher = '';
-  protected sheetGenre: Genre | null = null;
-  protected sheetYear: number | null = null;
-  protected sheetEdition = '';
-  protected sheetIswc = '';
-
-  // ── Composer / Arranger ───────────────────────────────────────────
-  protected composerName = '';
-  protected arrangerName = '';
-
-  // ── Instrumentation ───────────────────────────────────────────────
-  protected instrId: string | null = null;
-  protected instrName = '';
-  protected instrPartLabel = '';
-  protected instrClef: Clef | null = null;
-  protected instrNotation: NotationType | null = null;
-  protected attachmentType: AttachmentType | null = 'UNSPECIFIED';
-
-  // ── Select options ────────────────────────────────────────────────
-  protected readonly sheetModeOptions = computed(() => [
-    { label: this.t.t('classification.sheet.existingMode'), value: 'existing' as SheetMode },
-    { label: this.t.t('classification.sheet.newMode'), value: 'new' as SheetMode },
-  ]);
-
-  protected readonly composerModeOptions = computed(() => [
-    { label: this.t.t('classification.person.none'), value: 'none' as PersonMode },
-    { label: this.t.t('classification.person.existing'), value: 'existing' as PersonMode },
-    { label: this.t.t('classification.person.new'), value: 'new' as PersonMode },
-  ]);
-
-  protected readonly instrModeOptions = computed(() => [
-    { label: this.t.t('classification.instr.none'), value: 'none' as InstrMode },
-    { label: this.t.t('classification.instr.existing'), value: 'existing' as InstrMode },
-    { label: this.t.t('classification.instr.new'), value: 'new' as InstrMode },
-  ]);
-
-  protected readonly genreOptions = computed(() =>
-    GENRES.map((g) => ({ label: this.t.t(`sheets.genres.${g}`), value: g })),
-  );
-
-  protected readonly clefOptions = computed(() =>
-    CLEFS.map((c) => ({ label: this.t.t(`instruments.clef.${c}`), value: c })),
-  );
-
-  protected readonly notationOptions = computed(() =>
-    NOTATION_TYPES.map((n) => ({ label: this.t.t(`instruments.notationType.${n}`), value: n })),
-  );
-
-  protected readonly typeOptions = computed(() =>
-    ATTACHMENT_TYPES.map((a) => ({
-      label: this.t.t(`uploads.attachmentTypes.${a}`),
-      value: a,
-    })),
-  );
+  private readonly choices = computed<ClassificationChoices>(() => ({
+    sheet: this.sheet(),
+    composer: this.composer(),
+    arranger: this.arranger(),
+    part: this.part(),
+  }));
+  protected readonly existingSheetId = computed(() => chosenSheet(this.sheet())?.id ?? null);
+  protected readonly canApply = computed(() => this.phase() === 'review' && choicesComplete(this.choices()));
 
   /** The AI's matches first (with their score), then the rest of the instrument catalogue. */
-  protected readonly instrumentOptions = computed(() => {
+  protected readonly instrumentOptions = computed<InstrumentOption[]>(() => {
     const candidates = this.classification()?.instrumentCandidates ?? [];
     const candidateIds = new Set(candidates.map((ic) => ic.id));
     const matches = candidates.map((ic) => ({
@@ -199,273 +114,83 @@ export class ClassificationDialog {
 
   constructor() {
     effect(() => {
-      if (this.visible()) {
-        this.startAll();
-      }
+      if (this.visible()) untracked(() => this.startAll());
     });
+    this.destroyRef.onDestroy(() => this.analysis?.unsubscribe());
   }
-
-  // ── Internal ──────────────────────────────────────────────────────
 
   /** Starts the analysis; the split view loads the preview beside it. */
   private startAll(): void {
     this.phase.set('loading');
     this.classification.set(null);
-    this.applying.set(false);
-    this.sheetSearchModel = null;
-    this.sheetSuggestions.set([]);
-    this.composerModel = null;
-    this.arrangerModel = null;
-    this.additionalInstrs.set([]);
-    this.additionalInstrIds.set(new Set());
+    this.fill(emptyChoices());
     this.instrumentCatalogue.load();
-    this.runClassify();
-  }
-
-  private runClassify(): void {
-    this.documentsApi.classify(this.doc().id!).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    // An analysis from an earlier opening, maybe of another document, doesn't fill this form
+    this.analysis?.unsubscribe();
+    this.analysis = this.documentsApi.classify(this.doc().id!).subscribe({
       next: (result) => {
         this.classification.set(result);
-        this.prefillFromSuggested(result);
+        this.fill(choicesFrom(result));
         this.phase.set('review');
       },
       error: () => {
         this.phase.set('error');
-        this.messageService.add({
-          severity: 'error',
-          summary: this.t.t('classification.messages.classifyError'),
-        });
+        this.messageService.add({ severity: 'error', summary: this.t.t('classification.messages.classifyError') });
       },
     });
   }
 
-  private prefillFromSuggested(c: SheetClassification): void {
-    const s = c.suggested;
-    if (!s) return;
-
-    this.sheetMode = s.sheetId ? 'existing' : 'new';
-    if (s.sheetId) {
-      this.sheetSearchModel = { id: s.sheetId, title: c.matchedSheetTitle ?? '' } as SheetMusicSearchResult;
-      this.loadAdditionalInstrs(s.sheetId);
-    }
-    this.sheetTitle = s.title ?? '';
-    this.sheetSubtitle = s.subtitle ?? '';
-    this.sheetPublisher = s.publisher ?? '';
-    this.sheetGenre = (s.genre as Genre) ?? null;
-    this.sheetYear = s.yearOfComposition ?? null;
-    this.sheetEdition = s.edition ?? '';
-    this.sheetIswc = s.iswc ?? '';
-
-    if (s.composerId) {
-      this.composerMode = 'existing';
-      this.composerModel = { id: s.composerId, name: c.composer ?? '' } as Person;
-    } else if (s.composerName) {
-      this.composerMode = 'new';
-      this.composerName = s.composerName;
-    } else {
-      this.composerMode = 'none';
-      this.composerName = '';
-    }
-
-    if (s.arrangerId) {
-      this.arrangerMode = 'existing';
-      this.arrangerModel = { id: s.arrangerId, name: c.arranger ?? '' } as Person;
-    } else if (s.arrangerName) {
-      this.arrangerMode = 'new';
-      this.arrangerName = s.arrangerName;
-    } else {
-      this.arrangerMode = 'none';
-      this.arrangerName = '';
-    }
-
-    if (s.instrumentId) {
-      this.instrMode = 'existing';
-      this.instrId = s.instrumentId;
-    } else if (s.instrumentName) {
-      this.instrMode = 'new';
-      this.instrName = s.instrumentName;
-      this.instrId = null;
-    } else if (c.instrumentCandidates?.length) {
-      // Several instruments match equally (e.g. the same name in other keys): the user picks one
-      this.instrMode = 'existing';
-      this.instrId = null;
-      this.instrName = '';
-    } else {
-      this.instrMode = 'none';
-      this.instrId = null;
-      this.instrName = '';
-    }
-
-    this.instrPartLabel = s.partLabel ?? '';
-    this.instrClef = s.clef ?? null;
-    this.instrNotation = s.notationType ?? null;
-    this.attachmentType = s.attachmentType ?? 'UNSPECIFIED';
-  }
-
-  // ── Public actions ─────────────────────────────────────────────────
-
-  protected canApply(): boolean {
-    if (this.phase() !== 'review') return false;
-    if (this.sheetMode === 'existing' && !this.sheetSearchModel?.id) return false;
-    if (this.sheetMode === 'new' && !this.sheetTitle.trim()) return false;
-    if (this.sheetMode === 'new') {
-      if (this.composerMode === 'existing' && !personOf(this.composerModel)) return false;
-      if (this.composerMode === 'new' && !this.composerName.trim()) return false;
-      if (this.arrangerMode === 'existing' && !personOf(this.arrangerModel)) return false;
-      if (this.arrangerMode === 'new' && !this.arrangerName.trim()) return false;
-    }
-    if (this.instrMode === 'existing' && !this.instrId) return false;
-    if (this.instrMode === 'new' && !this.instrName.trim()) return false;
-    return true;
+  private fill(choices: ClassificationChoices): void {
+    this.sheet.set(choices.sheet);
+    this.composer.set(choices.composer);
+    this.arranger.set(choices.arranger);
+    this.part.set(choices.part);
+    this.extraPartIds.set(new Set());
   }
 
   protected apply(): void {
-    if (!this.canApply()) return;
-    const req: ClassificationApplyRequest = {};
-
-    if (this.sheetMode === 'existing') {
-      req.sheetId = this.sheetSearchModel?.id;
-    } else {
-      req.title = this.sheetTitle.trim();
-      if (this.sheetSubtitle.trim()) req.subtitle = this.sheetSubtitle.trim();
-      if (this.sheetPublisher.trim()) req.publisher = this.sheetPublisher.trim();
-      if (this.sheetGenre) req.genre = this.sheetGenre;
-      if (this.sheetYear) req.yearOfComposition = this.sheetYear;
-      if (this.sheetEdition.trim()) req.edition = this.sheetEdition.trim();
-      if (this.sheetIswc.trim()) req.iswc = this.sheetIswc.trim();
-
-      // An existing piece keeps its composer and arranger
-      if (this.composerMode === 'existing') req.composerId = personOf(this.composerModel)?.id;
-      else if (this.composerMode === 'new') req.composerName = this.composerName.trim();
-
-      if (this.arrangerMode === 'existing') req.arrangerId = personOf(this.arrangerModel)?.id;
-      else if (this.arrangerMode === 'new') req.arrangerName = this.arrangerName.trim();
-    }
-
-    if (this.instrMode === 'existing') req.instrumentId = this.instrId ?? undefined;
-    else if (this.instrMode === 'new') req.instrumentName = this.instrName.trim();
-
-    if (this.instrMode !== 'none') {
-      if (this.instrPartLabel.trim()) req.partLabel = this.instrPartLabel.trim();
-      if (this.instrClef) req.clef = this.instrClef;
-      if (this.instrNotation) req.notationType = this.instrNotation;
-    }
-
-    req.attachmentType = this.attachmentType ?? 'UNSPECIFIED';
-
-    const detail = this.buildApplyDetail();
-    const isNewSheet = this.sheetMode === 'new';
-    const extraIds = [...this.additionalInstrIds()];
-    const attachType = this.attachmentType ?? undefined;
+    if (!this.canApply() || this.applying()) return;
+    const choices = this.choices();
+    const docId = this.doc().id!;
+    const req = applyRequest(choices);
+    const detail = applyDetail(choices, (id) => this.instrumentName(id));
+    const isNewSheet = choices.sheet.mode === 'new';
+    const newInstrument = choices.part.mode === 'new';
+    const extraIds = this.existingSheetId() ? [...this.extraPartIds()] : [];
+    const attachmentType = choices.part.attachmentType;
 
     this.applying.set(true);
     this.documentsApi
-      .apply(this.doc().id!, req)
+      .apply(docId, req)
       .pipe(
-        switchMap((result) => {
-          if (extraIds.length === 0) return of(result);
-          return this.documentsApi
-            .addLinks(this.doc().id!, result.sheetId!, extraIds, attachType)
-            .pipe(map(() => result));
-        }),
+        switchMap((result) =>
+          extraIds.length === 0
+            ? of(result)
+            : this.documentsApi.addLinks(docId, result.sheetId!, extraIds, attachmentType).pipe(map(() => result)),
+        ),
+        takeUntilDestroyed(this.destroyRef),
       )
-      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
           this.applying.set(false);
           // A new instrument from this form belongs in every instrument select from now on
-          if (this.instrMode === 'new') this.instrumentCatalogue.refresh();
-          this.messageService.add({
-            severity: 'success',
-            summary: this.t.t('classification.messages.applied'),
-            detail,
-            life: 6000,
-          });
+          if (newInstrument) this.instrumentCatalogue.refresh();
+          this.messageService.add({ severity: 'success', summary: this.t.t('classification.messages.applied'), detail, life: 6000 });
           this.applied.emit({ result, isNewSheet });
         },
         error: () => {
           this.applying.set(false);
-          this.messageService.add({
-            severity: 'error',
-            summary: this.t.t('classification.messages.applyError'),
-          });
+          this.messageService.add({ severity: 'error', summary: this.t.t('classification.messages.applyError') });
         },
       });
   }
 
-  private buildApplyDetail(): string {
-    const sheetTitle =
-      this.sheetMode === 'existing' ? (this.sheetSearchModel?.title ?? '') : this.sheetTitle;
-    const composerName =
-      this.composerMode === 'existing'
-        ? (personOf(this.composerModel)?.name ?? null)
-        : this.composerMode === 'new'
-          ? this.composerName
-          : null;
-    const parts = [sheetTitle];
-    if (composerName) parts.push(`— ${composerName}`);
-    if (this.instrMode !== 'none') {
-      const instrName =
-        this.instrMode === 'existing'
-          ? (this.classification()?.instrumentCandidates?.find((ic) => ic.id === this.instrId)?.name ??
-            this.instruments().find((i) => i.id === this.instrId)?.name ??
-            '')
-          : this.instrName;
-      if (instrName) parts.push(`· ${instrName}${this.instrPartLabel ? ` (${this.instrPartLabel})` : ''}`);
-    }
-    return parts.join(' ');
-  }
-
-  protected onSheetSearch(event: AutoCompleteCompleteEvent): void {
-    this.sheetsApi.find({ query: event.query || undefined, size: 10 })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (res) => this.sheetSuggestions.set(res.data ?? []),
-        error: () => this.sheetSuggestions.set([]),
-      });
-  }
-
-  protected onSheetSelect(event: AutoCompleteSelectEvent): void {
-    const sheet = event.value as SheetMusicSearchResult;
-    this.loadAdditionalInstrs(sheet.id!);
-  }
-
-  protected onSheetClear(): void {
-    this.additionalInstrs.set([]);
-    this.additionalInstrIds.set(new Set());
-  }
-
-  protected onSheetModeChange(mode: SheetMode): void {
-    if (mode === 'new') {
-      this.additionalInstrs.set([]);
-      this.additionalInstrIds.set(new Set());
-    }
-  }
-
-  protected additionalInstrIsSelected(id: string): boolean {
-    return this.additionalInstrIds().has(id);
-  }
-
-  protected toggleAdditionalInstr(id: string): void {
-    this.additionalInstrIds.update((set) => {
-      const next = new Set(set);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  private loadAdditionalInstrs(sheetId: string): void {
-    this.additionalInstrs.set([]);
-    this.additionalInstrIds.set(new Set());
-    this.additionalInstrsLoading.set(true);
-    this.instrumentationsApi.list(sheetId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (list) => {
-        this.additionalInstrs.set(list);
-        this.additionalInstrsLoading.set(false);
-      },
-      error: () => this.additionalInstrsLoading.set(false),
-    });
+  private instrumentName(id: string | null): string {
+    return (
+      this.classification()?.instrumentCandidates?.find((ic) => ic.id === id)?.name ??
+      this.instruments().find((i) => i.id === id)?.name ??
+      ''
+    );
   }
 
   protected close(): void {

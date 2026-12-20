@@ -49,7 +49,7 @@ the templates.
   edit, with a drafted text), `setlist-assistant-dialog`, all `OnPush` under
   `features/collections/`. The page keeps the items table, attachments, reordering and
   drafting: 312 + 262 lines, `OnPush`.
-- ⬜ **F4 `uploads`, `sheets` and `classification-dialog` too** (L) — `uploads` 598 + 528
+- ✅ **F4 `uploads`, `sheets` and `classification-dialog` too** (L) — `uploads` 598 + 528
   lines with 27 signals, `sheets` 556 + 526, `classification-dialog` 544 + 369. Split
   them along the same lines after F2 and F3 (the upload list vs. the sheet picker, the
   sheets table vs. its filters, the classification steps).
@@ -60,7 +60,11 @@ the templates.
   a page of sheets in, the user's choices out), plus `letter-filter` and
   `sheet-filter-panel`, all under `features/sheets/sheet-list/`. The page keeps the filter
   state, loading and the drawer and dialog; it is 418 + 198 lines. The table no longer loads
-  the first page a second time. Next: the classification steps.
+  the first page a second time. `classification-dialog`: one component per step
+  (`sheet-step`, `person-field` for composer and arranger, `part-step` with the document type,
+  `existing-parts-picker`), each with a `model()` of its step's value; whether the form is complete
+  and the request it sends are plain functions in `classification-form.ts`. The dialog is
+  203 + 83 lines.
 
 ## Copied markup
 

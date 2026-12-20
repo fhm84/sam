@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomSanitizer } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { NEVER, of, Subject, throwError } from 'rxjs';
@@ -27,6 +27,8 @@ describe('ClassificationDialog instrument options', () => {
   let classify: ReturnType<typeof vi.fn>;
   let apply: ReturnType<typeof vi.fn>;
 
+  let fixture: ComponentFixture<ClassificationDialog>;
+
   async function open(): Promise<any> {
     await TestBed.overrideComponent(ClassificationDialog, {
       set: { imports: [], template: '<div></div>' },
@@ -46,7 +48,7 @@ describe('ClassificationDialog instrument options', () => {
       })
       .compileComponents();
 
-    const fixture = TestBed.createComponent(ClassificationDialog);
+    fixture = TestBed.createComponent(ClassificationDialog);
     fixture.componentRef.setInput('doc', { id: 'doc-1' });
     fixture.componentRef.setInput('visible', true);
     fixture.detectChanges();
@@ -75,7 +77,7 @@ describe('ClassificationDialog instrument options', () => {
     );
     const component = await open();
 
-    expect(component.instrId).toBe('tuba');
+    expect(component.part().instrumentId).toBe('tuba');
     expect(component.instrumentOptions()).toEqual([
       { label: 'Tuba (80%)', value: 'tuba' },
       { label: 'Flute', value: 'flute' },
@@ -105,10 +107,10 @@ describe('ClassificationDialog instrument options', () => {
     );
     const component = await open();
 
-    expect(component.instrMode).toBe('existing');
-    expect(component.instrId).toBeNull();
+    expect(component.part().mode).toBe('existing');
+    expect(component.part().instrumentId).toBeNull();
     expect(component.canApply()).toBe(false);
-    component.instrId = 'horn-f';
+    component.part.update((p: any) => ({ ...p, instrumentId: 'horn-f' }));
     expect(component.canApply()).toBe(true);
   });
 
@@ -146,15 +148,48 @@ describe('ClassificationDialog instrument options', () => {
       of({ instrumentCandidates: [], composer: 'Brahms', suggested: { title: 'March', composerId: 'p1' } }),
     );
     const component = await open();
-    expect(component.composerMode).toBe('existing');
+    expect(component.composer().mode).toBe('existing');
     expect(component.canApply()).toBe(true);
 
-    component.composerModel = 'Brahm';
+    component.composer.update((c: any) => ({ ...c, picked: 'Brahm' }));
     expect(component.canApply()).toBe(false);
 
-    component.composerModel = { id: 'p2', name: 'Johannes Brahms' };
+    component.composer.update((c: any) => ({ ...c, picked: { id: 'p2', name: 'Johannes Brahms' } }));
     component.apply();
     expect(apply.mock.calls[0][1].composerId).toBe('p2');
+  });
+
+  it('fills the form only from the analysis of the latest opening', async () => {
+    const first = new Subject<any>();
+    const second = new Subject<any>();
+    classify.mockReturnValueOnce(first).mockReturnValueOnce(second);
+    const component = await open();
+
+    // Closed during the analysis, then opened for another document
+    fixture.componentRef.setInput('visible', false);
+    fixture.componentRef.setInput('doc', { id: 'doc-2' });
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    expect(classify).toHaveBeenLastCalledWith('doc-2');
+
+    second.next({ instrumentCandidates: [], suggested: { title: 'Waltz' } });
+    first.next({ instrumentCandidates: [], suggested: { title: 'March' } });
+    expect(component.sheet().title).toBe('Waltz');
+  });
+
+  it('starts empty when the analysis suggests nothing, whatever the last opening held', async () => {
+    classify.mockReturnValueOnce(of({ instrumentCandidates: [], suggested: { title: 'March', composerName: 'Brahms' } }));
+    classify.mockReturnValueOnce(of({ instrumentCandidates: [] }));
+    const component = await open();
+    expect(component.sheet().title).toBe('March');
+
+    fixture.componentRef.setInput('visible', false);
+    fixture.componentRef.setInput('doc', { id: 'doc-2' });
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    expect(component.sheet().title).toBe('');
+    expect(component.composer().mode).toBe('none');
+    expect(component.canApply()).toBe(false);
   });
 });
 
@@ -170,15 +205,19 @@ class ClassifyHost {
 
 describe('ClassificationDialog while the analysis runs', () => {
   let previews: Subject<PreviewBlob>[];
+  let classifyAnswer: () => any;
+  let applyAnswer: Subject<any>;
 
   beforeEach(() => {
     previews = [];
+    classifyAnswer = () => NEVER;
+    applyAnswer = new Subject();
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     TestBed.configureTestingModule({
       providers: [
         provideNoopAnimations(),
         MessageService,
-        { provide: DocumentsApiService, useValue: { classify: () => NEVER } },
+        { provide: DocumentsApiService, useValue: { classify: () => classifyAnswer(), apply: () => applyAnswer } },
         { provide: SheetsApiService, useValue: {} },
         { provide: PersonsApiService, useValue: {} },
         { provide: InstrumentationsApiService, useValue: { list: () => of([]) } },
@@ -228,5 +267,25 @@ describe('ClassificationDialog while the analysis runs', () => {
     expect(closeButton()).toBeNull();
     showPreview(1);
     expect(closeButton()).not.toBeNull();
+  });
+
+  it('cannot be closed while the result is applied', () => {
+    classifyAnswer = () => of({ instrumentCandidates: [], suggested: { title: 'March' } });
+    const fixture = TestBed.createComponent(ClassifyHost);
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+    const closeButton = () => document.querySelector('.p-dialog .p-dialog-close-button');
+    const cancel = () => [...document.querySelectorAll<HTMLButtonElement>('.p-dialog-footer button')].find((b) => b.textContent?.includes('uploads.picker.cancel'))!;
+    expect(closeButton()).not.toBeNull();
+
+    (document.querySelector('[data-testid="btn-apply-classification"] button') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(closeButton()).toBeNull();
+    expect(cancel().disabled).toBe(true);
+
+    applyAnswer.error(new Error('failed'));
+    fixture.detectChanges();
+    expect(closeButton()).not.toBeNull();
+    expect(cancel().disabled).toBe(false);
   });
 });

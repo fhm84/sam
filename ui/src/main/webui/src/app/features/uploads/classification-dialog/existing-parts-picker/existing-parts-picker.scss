@@ -1,0 +1,20 @@
+// :hover and the child label selector
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: calc(var(--p-border-radius) - 2px);
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover {
+    background: var(--sam-hover);
+  }
+}
+
+.check-label {
+  font-size: 0.9375rem;
+  cursor: pointer;
+  flex: 1;
+}
