@@ -1,0 +1,77 @@
+<p-divider align="left">
+  <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.sheet.title' | translate }}</span>
+</p-divider>
+
+<div class="flex items-center gap-3">
+  <p-selectbutton
+    [ngModel]="value().mode"
+    (ngModelChange)="patch({ mode: $event })"
+    [options]="modeOptions()"
+    optionLabel="label"
+    optionValue="value"
+  />
+</div>
+
+@if (value().mode === 'existing') {
+  <p-autocomplete
+    data-testid="input-classify-sheet"
+    [ngModel]="value().existing"
+    (ngModelChange)="patch({ existing: $event })"
+    [suggestions]="suggestions()"
+    (completeMethod)="onSearch($event)"
+    optionLabel="title"
+    [minLength]="1"
+    styleClass="w-full"
+    [placeholder]="t.t('classification.sheet.searchPlaceholder')"
+  />
+} @else {
+  <div class="grid grid-cols-1 min-[560px]:grid-cols-2 gap-x-4 gap-y-6">
+    <p-floatlabel variant="on" class="min-[560px]:col-span-2">
+      <input pInputText [fluid]="true" id="sheet-title" [ngModel]="value().title" (ngModelChange)="patch({ title: $event })" />
+      <label for="sheet-title">{{ 'classification.sheet.titleField' | translate }} *</label>
+    </p-floatlabel>
+
+    <p-floatlabel variant="on">
+      <input pInputText [fluid]="true" id="sheet-subtitle" [ngModel]="value().subtitle" (ngModelChange)="patch({ subtitle: $event })" />
+      <label for="sheet-subtitle">{{ 'classification.sheet.subtitle' | translate }}</label>
+    </p-floatlabel>
+
+    <p-floatlabel variant="on">
+      <input pInputText [fluid]="true" id="sheet-publisher" [ngModel]="value().publisher" (ngModelChange)="patch({ publisher: $event })" />
+      <label for="sheet-publisher">{{ 'classification.sheet.publisher' | translate }}</label>
+    </p-floatlabel>
+
+    <p-floatlabel variant="on">
+      <p-select
+        inputId="sheet-genre"
+        [ngModel]="value().genre"
+        (ngModelChange)="patch({ genre: $event })"
+        [options]="genreOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [showClear]="true"
+        styleClass="w-full"
+        appendTo="body"
+      />
+      <label for="sheet-genre">{{ 'classification.sheet.genre' | translate }}</label>
+    </p-floatlabel>
+
+    <p-floatlabel variant="on">
+      <p-inputnumber
+        inputId="sheet-year"
+        [ngModel]="value().year"
+        (ngModelChange)="patch({ year: $event })"
+        [useGrouping]="false"
+        [fluid]="true"
+        [min]="1000"
+        [max]="2100"
+      />
+      <label for="sheet-year">{{ 'classification.sheet.year' | translate }}</label>
+    </p-floatlabel>
+
+    <p-floatlabel variant="on">
+      <input pInputText [fluid]="true" id="sheet-edition" [ngModel]="value().edition" (ngModelChange)="patch({ edition: $event })" />
+      <label for="sheet-edition">{{ 'classification.sheet.edition' | translate }}</label>
+    </p-floatlabel>
+  </div>
+}

@@ -1,0 +1,54 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Divider } from '@openng/optimus-ui/divider';
+import { FloatLabel } from '@openng/optimus-ui/floatlabel';
+import { InputText } from '@openng/optimus-ui/inputtext';
+import { Select } from '@openng/optimus-ui/select';
+import { SelectButton } from '@openng/optimus-ui/selectbutton';
+
+import { TranslationService } from '../../../../core/translation.service';
+import { ATTACHMENT_TYPES, CLEFS, NOTATION_TYPES } from '../../../../shared/constants';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { PartChoice, PartMode } from '../classification-form';
+
+export interface InstrumentOption {
+  label: string;
+  value: string;
+}
+
+/** Classification step: the part the document is for (none, an existing instrument or a new one) and the document's type. */
+@Component({
+  selector: 'app-classification-part-step',
+  imports: [FormsModule, Divider, FloatLabel, InputText, Select, SelectButton, TranslatePipe],
+  templateUrl: './part-step.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  // Its fields sit in the dialog's form column, spaced like the others
+  host: { class: 'contents' },
+})
+export class PartStep {
+  protected readonly t = inject(TranslationService);
+
+  readonly value = model.required<PartChoice>();
+  /** The AI's matches first, then the rest of the catalogue. */
+  readonly instrumentOptions = input<InstrumentOption[]>([]);
+  readonly instrumentsLoading = input(false);
+
+  protected readonly modeOptions = computed(() => [
+    { label: this.t.t('classification.instr.none'), value: 'none' as PartMode },
+    { label: this.t.t('classification.instr.existing'), value: 'existing' as PartMode },
+    { label: this.t.t('classification.instr.new'), value: 'new' as PartMode },
+  ]);
+  protected readonly clefOptions = computed(() =>
+    CLEFS.map((c) => ({ label: this.t.t(`instruments.clef.${c}`), value: c })),
+  );
+  protected readonly notationOptions = computed(() =>
+    NOTATION_TYPES.map((n) => ({ label: this.t.t(`instruments.notationType.${n}`), value: n })),
+  );
+  protected readonly typeOptions = computed(() =>
+    ATTACHMENT_TYPES.map((a) => ({ label: this.t.t(`uploads.attachmentTypes.${a}`), value: a })),
+  );
+
+  protected patch(change: Partial<PartChoice>): void {
+    this.value.update((v) => ({ ...v, ...change }));
+  }
+}

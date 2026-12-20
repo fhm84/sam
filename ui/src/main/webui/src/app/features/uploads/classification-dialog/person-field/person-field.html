@@ -1,0 +1,28 @@
+<p-divider align="left">
+  <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.' + role() + '.title' | translate }}</span>
+</p-divider>
+
+<div class="flex items-center gap-3">
+  <p-selectbutton
+    [ngModel]="value().mode"
+    (ngModelChange)="patch({ mode: $event })"
+    [options]="modeOptions()"
+    optionLabel="label"
+    optionValue="value"
+  />
+</div>
+
+@if (value().mode === 'existing') {
+  <app-person-picker
+    [ngModel]="value().picked"
+    (ngModelChange)="patch({ picked: $event })"
+    [minLength]="1"
+    [placeholder]="t.t('classification.person.searchPlaceholder')"
+  />
+}
+@if (value().mode === 'new') {
+  <p-floatlabel variant="on">
+    <input pInputText [fluid]="true" [id]="role() + '-name'" [ngModel]="value().name" (ngModelChange)="patch({ name: $event })" />
+    <label [for]="role() + '-name'">{{ 'classification.' + role() + '.name' | translate }} *</label>
+  </p-floatlabel>
+}

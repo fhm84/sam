@@ -1,0 +1,31 @@
+<p-divider align="left">
+  <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.additionalLinks.title' | translate }}</span>
+</p-divider>
+
+@if (loading()) {
+  <span class="flex items-center gap-2 text-[0.875rem] text-[var(--p-text-muted-color)]">
+    <i class="pi pi-spin pi-spinner"></i>
+    {{ 'classification.additionalLinks.loading' | translate }}
+  </span>
+} @else if (parts().length === 0) {
+  <span class="flex items-center gap-2 text-[0.875rem] text-[var(--p-text-muted-color)]">{{ 'classification.additionalLinks.empty' | translate }}</span>
+} @else {
+  <div class="flex flex-col gap-0.5 p-[0.375rem] bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[var(--p-border-radius)] max-h-40 overflow-y-auto">
+    @for (part of parts(); track part.id) {
+      <div class="check-item">
+        <p-checkbox
+          [inputId]="'add-instr-' + part.id"
+          [binary]="true"
+          [ngModel]="selected().has(part.id!)"
+          (ngModelChange)="toggle(part.id!)"
+        />
+        <label [for]="'add-instr-' + part.id" class="check-label">
+          {{ part.partLabel ? part.partLabel + ' – ' : '' }}{{ part.instrument.displayName || part.instrument.name }}
+          @if (part.instrument.transposition) {
+            <span class="text-[0.8125rem] text-[var(--sam-text-muted)] ml-1">· {{ part.instrument.transposition }}</span>
+          }
+        </label>
+      </div>
+    }
+  </div>
+}

@@ -7,7 +7,7 @@
   [contentStyle]="{ padding: '0', display: 'flex', overflow: 'hidden', flex: '1' }"
   [breakpoints]="{ '900px': '98vw' }"
   [draggable]="false"
-  [closable]="phase() !== 'loading' || !!previewView()?.ready()"
+  [closable]="!applying() && (phase() !== 'loading' || !!previewView()?.ready())"
 >
 
   <app-document-split-view [doc]="doc()">
@@ -31,272 +31,24 @@
 
       <!-- Review form -->
       @if (phase() === 'review' && classification()) {
-        <div class="flex flex-col gap-4">
-
-          <!-- ── SHEET ─────────────────────────────────────────── -->
-          <p-divider align="left">
-            <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.sheet.title' | translate }}</span>
-          </p-divider>
-
-          <div class="flex items-center gap-3">
-            <p-selectbutton
-              [(ngModel)]="sheetMode"
-              [options]="sheetModeOptions()"
-              optionLabel="label"
-              optionValue="value"
-              (ngModelChange)="onSheetModeChange($event)"
-            />
-          </div>
-
-          @if (sheetMode === 'existing') {
-            <p-autocomplete
-              [(ngModel)]="sheetSearchModel"
-              [suggestions]="sheetSuggestions()"
-              (completeMethod)="onSheetSearch($event)"
-              (onSelect)="onSheetSelect($event)"
-              (onClear)="onSheetClear()"
-              optionLabel="title"
-              [minLength]="1"
-              styleClass="w-full"
-              [placeholder]="t.t('classification.sheet.searchPlaceholder')"
-            />
-          }
-
-          @if (sheetMode === 'new') {
-            <div class="grid grid-cols-2 gap-x-4 gap-y-6">
-              <p-floatlabel variant="on" class="col-span-2">
-                <input pInputText id="sheet-title" [(ngModel)]="sheetTitle" />
-                <label for="sheet-title">{{ 'classification.sheet.titleField' | translate }} *</label>
-              </p-floatlabel>
-
-              <p-floatlabel variant="on">
-                <input pInputText id="sheet-subtitle" [(ngModel)]="sheetSubtitle" />
-                <label for="sheet-subtitle">{{ 'classification.sheet.subtitle' | translate }}</label>
-              </p-floatlabel>
-
-              <p-floatlabel variant="on">
-                <input pInputText id="sheet-publisher" [(ngModel)]="sheetPublisher" />
-                <label for="sheet-publisher">{{ 'classification.sheet.publisher' | translate }}</label>
-              </p-floatlabel>
-
-              <p-floatlabel variant="on">
-                <p-select
-                  inputId="sheet-genre"
-                  [(ngModel)]="sheetGenre"
-                  [options]="genreOptions()"
-                  optionLabel="label"
-                  optionValue="value"
-                  [showClear]="true"
-                  styleClass="w-full"
-                  appendTo="body"
-                />
-                <label for="sheet-genre">{{ 'classification.sheet.genre' | translate }}</label>
-              </p-floatlabel>
-
-              <p-floatlabel variant="on">
-                <p-inputnumber
-                  inputId="sheet-year"
-                  [(ngModel)]="sheetYear"
-                  [useGrouping]="false"
-                  [min]="1000"
-                  [max]="2100"
-                />
-                <label for="sheet-year">{{ 'classification.sheet.year' | translate }}</label>
-              </p-floatlabel>
-
-              <p-floatlabel variant="on">
-                <input pInputText id="sheet-edition" [(ngModel)]="sheetEdition" />
-                <label for="sheet-edition">{{ 'classification.sheet.edition' | translate }}</label>
-              </p-floatlabel>
-            </div>
-          }
+        <div class="flex flex-col gap-4" data-testid="classification-form">
+          <app-classification-sheet-step [(value)]="sheet" />
 
           <!-- An existing piece keeps its composer and arranger: only a new one gets them -->
-          @if (sheetMode === 'new') {
-            <!-- ── COMPOSER ───────────────────────────────────────── -->
-            <p-divider align="left">
-              <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.composer.title' | translate }}</span>
-            </p-divider>
-
-            <div class="flex items-center gap-3">
-              <p-selectbutton
-                [(ngModel)]="composerMode"
-                [options]="composerModeOptions()"
-                optionLabel="label"
-                optionValue="value"
-              />
-            </div>
-
-            @if (composerMode === 'existing') {
-              <app-person-picker
-                [(ngModel)]="composerModel"
-                [minLength]="1"
-                [placeholder]="t.t('classification.person.searchPlaceholder')"
-              />
-            }
-            @if (composerMode === 'new') {
-              <p-floatlabel variant="on">
-                <input pInputText id="composer-name" [(ngModel)]="composerName" />
-                <label for="composer-name">{{ 'classification.composer.name' | translate }} *</label>
-              </p-floatlabel>
-            }
-
-            <!-- ── ARRANGER ───────────────────────────────────────── -->
-            <p-divider align="left">
-              <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.arranger.title' | translate }}</span>
-            </p-divider>
-
-            <div class="flex items-center gap-3">
-              <p-selectbutton
-                [(ngModel)]="arrangerMode"
-                [options]="composerModeOptions()"
-                optionLabel="label"
-                optionValue="value"
-              />
-            </div>
-
-            @if (arrangerMode === 'existing') {
-              <app-person-picker
-                [(ngModel)]="arrangerModel"
-                [minLength]="1"
-                [placeholder]="t.t('classification.person.searchPlaceholder')"
-              />
-            }
-            @if (arrangerMode === 'new') {
-              <p-floatlabel variant="on">
-                <input pInputText id="arranger-name" [(ngModel)]="arrangerName" />
-                <label for="arranger-name">{{ 'classification.arranger.name' | translate }} *</label>
-              </p-floatlabel>
-            }
+          @if (sheet().mode === 'new') {
+            <app-classification-person-field role="composer" [(value)]="composer" />
+            <app-classification-person-field role="arranger" [(value)]="arranger" />
           }
 
-          <!-- ── INSTRUMENTATION ────────────────────────────────── -->
-          <p-divider align="left">
-            <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.instr.title' | translate }}</span>
-          </p-divider>
+          <app-classification-part-step
+            [(value)]="part"
+            [instrumentOptions]="instrumentOptions()"
+            [instrumentsLoading]="instrumentsLoading()"
+          />
 
-          <div class="flex items-center gap-3">
-            <p-selectbutton
-              [(ngModel)]="instrMode"
-              [options]="instrModeOptions()"
-              optionLabel="label"
-              optionValue="value"
-            />
-          </div>
-
-          @if (instrMode === 'existing') {
-            <p-floatlabel variant="on">
-              <p-select
-                inputId="instr-id"
-                [(ngModel)]="instrId"
-                [options]="instrumentOptions()"
-                optionLabel="label"
-                optionValue="value"
-                [filter]="true"
-                [loading]="instrumentsLoading()"
-                styleClass="w-full"
-                appendTo="body"
-              />
-              <label for="instr-id">{{ 'classification.instr.select' | translate }} *</label>
-            </p-floatlabel>
+          @if (existingSheetId(); as sheetId) {
+            <app-existing-parts-picker [sheetId]="sheetId" [(selected)]="extraPartIds" />
           }
-          @if (instrMode === 'new') {
-            <p-floatlabel variant="on">
-              <input pInputText id="instr-name" [(ngModel)]="instrName" />
-              <label for="instr-name">{{ 'classification.instr.name' | translate }} *</label>
-            </p-floatlabel>
-          }
-
-          @if (instrMode !== 'none') {
-            <div class="grid grid-cols-3 gap-x-4 gap-y-6 mt-2">
-              <p-floatlabel variant="on">
-                <input pInputText id="instr-part" [(ngModel)]="instrPartLabel" />
-                <label for="instr-part">{{ 'classification.instr.partLabel' | translate }}</label>
-              </p-floatlabel>
-
-              <p-floatlabel variant="on">
-                <p-select
-                  inputId="instr-clef"
-                  [(ngModel)]="instrClef"
-                  [options]="clefOptions()"
-                  optionLabel="label"
-                  optionValue="value"
-                  [showClear]="true"
-                  styleClass="w-full"
-                  appendTo="body"
-                />
-                <label for="instr-clef">{{ 'classification.instr.clef' | translate }}</label>
-              </p-floatlabel>
-
-              <p-floatlabel variant="on">
-                <p-select
-                  inputId="instr-notation"
-                  [(ngModel)]="instrNotation"
-                  [options]="notationOptions()"
-                  optionLabel="label"
-                  optionValue="value"
-                  [showClear]="true"
-                  styleClass="w-full"
-                  appendTo="body"
-                />
-                <label for="instr-notation">{{ 'classification.instr.notation' | translate }}</label>
-              </p-floatlabel>
-            </div>
-          }
-
-          <!-- ── ATTACHMENT TYPE ────────────────────────────────── -->
-          <p-divider align="left">
-            <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.attachmentType' | translate }}</span>
-          </p-divider>
-
-          <p-floatlabel variant="on">
-            <p-select
-              inputId="attachment-type"
-              [(ngModel)]="attachmentType"
-              [options]="typeOptions()"
-              optionLabel="label"
-              optionValue="value"
-              styleClass="w-full"
-              appendTo="body"
-            />
-            <label for="attachment-type">{{ 'classification.attachmentType' | translate }}</label>
-          </p-floatlabel>
-
-          <!-- ── ADDITIONAL INSTRUMENTATION LINKS ──────────────── -->
-          @if (sheetMode === 'existing' && sheetSearchModel?.id) {
-            <p-divider align="left">
-              <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.additionalLinks.title' | translate }}</span>
-            </p-divider>
-
-            @if (additionalInstrsLoading()) {
-              <span class="flex items-center gap-2 text-[0.875rem] text-[var(--p-text-muted-color)]">
-                <i class="pi pi-spin pi-spinner"></i>
-                {{ 'classification.additionalLinks.loading' | translate }}
-              </span>
-            } @else if (additionalInstrs().length === 0) {
-              <span class="flex items-center gap-2 text-[0.875rem] text-[var(--p-text-muted-color)]">{{ 'classification.additionalLinks.empty' | translate }}</span>
-            } @else {
-              <div class="flex flex-col gap-0.5 p-[0.375rem] bg-[var(--p-surface-0)] border border-[var(--p-content-border-color)] rounded-[var(--p-border-radius)] max-h-40 overflow-y-auto">
-                @for (instr of additionalInstrs(); track instr.id) {
-                  <div class="additional-instr-check-item">
-                    <p-checkbox
-                      [inputId]="'add-instr-' + instr.id"
-                      [binary]="true"
-                      [ngModel]="additionalInstrIsSelected(instr.id!)"
-                      (ngModelChange)="toggleAdditionalInstr(instr.id!)"
-                    />
-                    <label [for]="'add-instr-' + instr.id" class="additional-instr-check-label">
-                      {{ instr.partLabel ? instr.partLabel + ' – ' : '' }}{{ instr.instrument.displayName || instr.instrument.name }}
-                      @if (instr.instrument.transposition) {
-                        <span class="text-[0.8125rem] text-[var(--sam-text-muted)] ml-1">· {{ instr.instrument.transposition }}</span>
-                      }
-                    </label>
-                  </div>
-                }
-              </div>
-            }
-          }
-
         </div>
       }
   </app-document-split-view>
@@ -314,6 +66,7 @@
       [label]="'uploads.picker.cancel' | translate"
       severity="secondary"
       [text]="true"
+      [disabled]="applying()"
       (onClick)="close()"
     />
     @if (phase() === 'review') {
@@ -321,6 +74,7 @@
         [label]="'classification.apply' | translate"
         icon="pi pi-check"
         [disabled]="!canApply()"
+        data-testid="btn-apply-classification"
         [loading]="applying()"
         (onClick)="apply()"
       />

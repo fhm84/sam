@@ -1,0 +1,94 @@
+<p-divider align="left">
+  <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.instr.title' | translate }}</span>
+</p-divider>
+
+<div class="flex items-center gap-3">
+  <p-selectbutton
+    [ngModel]="value().mode"
+    (ngModelChange)="patch({ mode: $event })"
+    [options]="modeOptions()"
+    optionLabel="label"
+    optionValue="value"
+  />
+</div>
+
+@if (value().mode === 'existing') {
+  <p-floatlabel variant="on">
+    <p-select
+      inputId="instr-id"
+      [ngModel]="value().instrumentId"
+      (ngModelChange)="patch({ instrumentId: $event })"
+      [options]="instrumentOptions()"
+      optionLabel="label"
+      optionValue="value"
+      [filter]="true"
+      [loading]="instrumentsLoading()"
+      styleClass="w-full"
+      appendTo="body"
+    />
+    <label for="instr-id">{{ 'classification.instr.select' | translate }} *</label>
+  </p-floatlabel>
+}
+@if (value().mode === 'new') {
+  <p-floatlabel variant="on">
+    <input pInputText [fluid]="true" id="instr-name" [ngModel]="value().instrumentName" (ngModelChange)="patch({ instrumentName: $event })" />
+    <label for="instr-name">{{ 'classification.instr.name' | translate }} *</label>
+  </p-floatlabel>
+}
+
+@if (value().mode !== 'none') {
+  <div class="grid grid-cols-1 min-[560px]:grid-cols-3 gap-x-4 gap-y-6 mt-2">
+    <p-floatlabel variant="on">
+      <input pInputText [fluid]="true" id="instr-part" [ngModel]="value().partLabel" (ngModelChange)="patch({ partLabel: $event })" />
+      <label for="instr-part">{{ 'classification.instr.partLabel' | translate }}</label>
+    </p-floatlabel>
+
+    <p-floatlabel variant="on">
+      <p-select
+        inputId="instr-clef"
+        [ngModel]="value().clef"
+        (ngModelChange)="patch({ clef: $event })"
+        [options]="clefOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [showClear]="true"
+        styleClass="w-full"
+        appendTo="body"
+      />
+      <label for="instr-clef">{{ 'classification.instr.clef' | translate }}</label>
+    </p-floatlabel>
+
+    <p-floatlabel variant="on">
+      <p-select
+        inputId="instr-notation"
+        [ngModel]="value().notation"
+        (ngModelChange)="patch({ notation: $event })"
+        [options]="notationOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [showClear]="true"
+        styleClass="w-full"
+        appendTo="body"
+      />
+      <label for="instr-notation">{{ 'classification.instr.notation' | translate }}</label>
+    </p-floatlabel>
+  </div>
+}
+
+<p-divider align="left">
+  <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.attachmentType' | translate }}</span>
+</p-divider>
+
+<p-floatlabel variant="on">
+  <p-select
+    inputId="attachment-type"
+    [ngModel]="value().attachmentType"
+    (ngModelChange)="patch({ attachmentType: $event })"
+    [options]="typeOptions()"
+    optionLabel="label"
+    optionValue="value"
+    styleClass="w-full"
+    appendTo="body"
+  />
+  <label for="attachment-type">{{ 'classification.attachmentType' | translate }}</label>
+</p-floatlabel>
