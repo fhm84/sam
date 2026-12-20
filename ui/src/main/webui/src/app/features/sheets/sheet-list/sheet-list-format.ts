@@ -39,7 +39,14 @@ export function metricsTooltip(m: SearchResultMetrics): string {
   return `<div style="font-family:monospace;font-size:.75rem;line-height:1.7">${rowsHtml}</div>`;
 }
 
-/** The coverage per voice, as tooltip HTML. */
+const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+/** Text for tooltip HTML: the tooltip writes it to innerHTML unsanitised, so nothing in it may be markup. */
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
+}
+
+/** The coverage per voice, as tooltip HTML. Voice labels are user input: escaped. */
 export function coverageTooltip(c: CoverageSnapshotSummary): string {
   if (!c.details?.length) return '';
   const cells = c.details
@@ -52,7 +59,7 @@ export function coverageTooltip(c: CoverageSnapshotSummary): string {
             ? '#d97706'
             : '#718096';
       return (
-        `<span style="opacity:.75;padding-right:1.5rem">${d.voiceLabel ?? '?'}</span>` +
+        `<span style="opacity:.75;padding-right:1.5rem">${escapeHtml(d.voiceLabel ?? '?')}</span>` +
         `<strong style="color:${scoreColor}">${d.missingRequired ? '✗' : pct(d.score)}</strong>`
       );
     })
