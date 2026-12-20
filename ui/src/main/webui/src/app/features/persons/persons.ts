@@ -55,6 +55,11 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
   protected mergeTarget: Person | null = null;
   protected readonly mergeSuggestions = signal<Person[]>([]);
   protected readonly merging = signal(false);
+  /**
+   * Counts opened and closed merge dialogs. A merge only finishes the dialog it started in: one
+   * still running after Cancel must not close the next person's dialog or block its button.
+   */
+  private mergeDialog = 0;
 
   protected override rowMenuItems(item: Person): MenuItem[] {
     return [
@@ -64,12 +69,16 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
   }
 
   protected openMerge(person: Person): void {
+    this.mergeDialog++;
+    this.merging.set(false);
     this.mergeTarget = null;
     this.mergeSuggestions.set([]);
     this.mergeSource.set(person);
   }
 
   protected closeMerge(): void {
+    this.mergeDialog++;
+    this.merging.set(false);
     this.mergeSource.set(null);
   }
 
@@ -84,13 +93,15 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
     const source = this.mergeSource();
     const target = this.mergeTarget;
     if (!source || !target) return;
+    const dialog = this.mergeDialog;
+    const stillOpen = () => dialog === this.mergeDialog;
     this.merging.set(true);
     this.personsApi.mergeInto(source.id!, target.id!)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
+        // The merge happened even if its dialog was closed meanwhile: report it and reload
         next: () => {
-          this.merging.set(false);
-          this.mergeSource.set(null);
+          if (stillOpen()) this.closeMerge();
           this.messageService.add({
             severity: 'success',
             summary: this.t.t('persons.merge.success').replace('{source}', source.name).replace('{target}', target.name),
@@ -98,7 +109,7 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
           this.loadData();
         },
         error: () => {
-          this.merging.set(false);
+          if (stillOpen()) this.merging.set(false);
         },
       });
   }

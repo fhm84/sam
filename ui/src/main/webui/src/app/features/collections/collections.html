@@ -1,6 +1,6 @@
 <div class="flex flex-col gap-4">
   <app-page-header [title]="'collections.title' | translate" [subtitle]="'collections.subtitle' | translate">
-    <app-search-input [placeholder]="t.t('collections.search')" (search)="onSearch($event)" />
+    <app-search-input [placeholder]="t.t('collections.search')" (queryChange)="onSearch($event)" />
     <p-selectbutton
       [options]="viewOptions"
       [ngModel]="viewMode()" (ngModelChange)="viewMode.set($event)"

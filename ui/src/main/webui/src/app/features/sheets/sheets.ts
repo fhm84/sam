@@ -231,7 +231,7 @@ export class Sheets implements OnInit {
     this.loadData();
   }
 
-  /** From `<app-search-input (search)>`, which already waits for typing to pause. */
+  /** From `<app-search-input (queryChange)>`, which already waits for typing to pause. */
   protected onSearch(value: string): void {
     this.searchFilter = value;
     this.searchText.set(value);

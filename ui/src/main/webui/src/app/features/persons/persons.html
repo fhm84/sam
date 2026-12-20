@@ -1,6 +1,6 @@
 <div class="flex flex-col gap-4">
   <app-page-header [title]="'persons.title' | translate" [subtitle]="'persons.subtitle' | translate">
-    <app-search-input [placeholder]="t.t('persons.search')" (search)="onSearch($event)" />
+    <app-search-input [placeholder]="t.t('persons.search')" (queryChange)="onSearch($event)" />
     @if (auth.canWrite()) {
       <p-button
         [label]="t.t('persons.new')"

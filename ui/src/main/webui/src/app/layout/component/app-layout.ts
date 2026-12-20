@@ -1,6 +1,9 @@
 import { Component, computed, effect, inject, ChangeDetectionStrategy } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationStart, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { NgClass } from '@angular/common';
+import { ConfirmationService } from '@openng/optimus-ui/api';
 import { Toast } from '@openng/optimus-ui/toast';
 import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { LayoutService } from '../service/layout.service';
@@ -33,6 +36,16 @@ export class AppLayout {
   });
 
   constructor() {
+    // The one confirm dialog outlives the page that asked: close it when the user leaves the page
+    // (back button, swipe), or its "Yes" would run in a destroyed page and do nothing.
+    const confirmations = inject(ConfirmationService);
+    inject(Router)
+      .events.pipe(
+        filter((event) => event instanceof NavigationStart),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => confirmations.close());
+
     effect(() => {
       if (this.layoutService.layoutState().mobileMenuActive) {
         document.body.classList.add('blocked-scroll');

@@ -11,7 +11,7 @@
       styleClass="min-w-36"
       appendTo="body"
     />
-    <app-search-input [placeholder]="t.t('members.search')" (search)="onSearch($event)" />
+    <app-search-input [placeholder]="t.t('members.search')" (queryChange)="onSearch($event)" />
     @if (auth.canWrite()) {
       <p-button
         [label]="t.t('members.new')"
