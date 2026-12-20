@@ -36,6 +36,9 @@ export class SetlistAssistantDialog {
   protected readonly requested = signal(false);
   protected readonly addingSheetId = signal<string | null>(null);
 
+  /** Counts the openings, so suggestions asked for before the dialog was opened again are dropped. */
+  private opening = 0;
+
   constructor() {
     effect(() => {
       if (this.visible()) untracked(() => this.reset());
@@ -44,6 +47,7 @@ export class SetlistAssistantDialog {
 
   protected requestSuggestions(): void {
     if (this.goal.invalid) return;
+    const opening = this.opening;
     this.loading.set(true);
     this.requested.set(true);
     this.collectionsApi
@@ -51,10 +55,12 @@ export class SetlistAssistantDialog {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
+          if (opening !== this.opening) return;
           this.suggestions.set(result.items ?? []);
           this.loading.set(false);
         },
         error: () => {
+          if (opening !== this.opening) return;
           this.loading.set(false);
           this.messageService.add({ severity: 'error', summary: this.t.t('collections.items.assistant.suggestError') });
         },
@@ -83,6 +89,7 @@ export class SetlistAssistantDialog {
   }
 
   private reset(): void {
+    this.opening++;
     this.goal.reset('');
     this.suggestions.set([]);
     this.requested.set(false);

@@ -58,6 +58,8 @@ export class AddSheetDialog {
 
   protected readonly selected = signal<SheetMusicSearchResult | null>(null);
   protected readonly saving = signal(false);
+  /** Counts the openings, so an add answered after the dialog was opened again leaves it alone. */
+  private opening = 0;
   protected readonly createAnother = signal(false);
   protected readonly identifierForm = new FormGroup({
     identifier: new FormControl('', { nonNullable: true }),
@@ -107,6 +109,7 @@ export class AddSheetDialog {
   protected add(): void {
     const sheet = this.selected();
     if (!sheet || this.saving()) return;
+    const opening = this.opening;
     this.saving.set(true);
     this.collectionsApi
       .addItem(this.collectionId(), {
@@ -120,6 +123,7 @@ export class AddSheetDialog {
           this.saving.set(false);
           this.messageService.add({ severity: 'success', summary: this.t.t('collections.items.messages.sheetAdded') });
           this.added.emit();
+          if (opening !== this.opening) return;
           if (this.createAnother()) {
             this.selected.set(null);
             this.identifierForm.reset();
@@ -136,7 +140,8 @@ export class AddSheetDialog {
     this.query = '';
     this.searchPage.set(0);
     this.createAnother.set(false);
-    this.saving.set(false);
+    this.opening++;
+    // An add still on its way keeps Save disabled until it is answered
     this.identifierForm.reset();
     this.searchResults.set([]);
   }

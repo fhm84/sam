@@ -39,14 +39,20 @@ export class CollectionItemDialog {
   readonly saved = output<void>();
 
   protected readonly saving = signal(false);
+  /** Counts the openings, so a save answered after the dialog was opened again leaves it alone. */
+  private opening = 0;
   protected readonly form = new FormGroup({
     identifier: new FormControl('', { nonNullable: true }),
     textContent: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
   constructor() {
+    // Opening, or another item or draft while open (a draft that arrives late), fills the form afresh
     effect(() => {
-      if (this.visible()) untracked(() => this.reset());
+      const open = this.visible();
+      this.item();
+      this.draftText();
+      if (open) untracked(() => this.reset());
     });
   }
 
@@ -66,16 +72,17 @@ export class CollectionItemDialog {
           item.id!,
           item.type === 'SHEET' ? { ...item, identifier } : { ...item, identifier, textContent },
         );
+    const opening = this.opening;
     this.saving.set(true);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.saving.set(false);
-        this.visible.set(false);
         this.messageService.add({
           severity: 'success',
           summary: this.t.t(item ? 'collections.items.messages.updated' : 'collections.items.messages.textBlockAdded'),
         });
         this.saved.emit();
+        if (opening === this.opening) this.visible.set(false);
       },
       error: () => this.saving.set(false),
     });
@@ -83,7 +90,8 @@ export class CollectionItemDialog {
 
   private reset(): void {
     const item = this.item();
-    this.saving.set(false);
+    this.opening++;
+    // A save still on its way keeps Save disabled until it is answered
     this.form.reset({
       identifier: item?.identifier ?? '',
       textContent: this.draftText() ?? item?.textContent ?? '',
