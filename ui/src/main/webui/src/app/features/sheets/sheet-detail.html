@@ -84,8 +84,8 @@
           (onClick)="addToTrial(target)"
         />
       }
-      @if (mode === 'compact') {
-        <a [href]="'/sheets/' + sheetId" target="_blank" rel="noopener" class="no-underline leading-none">
+      @if (mode() === 'compact') {
+        <a [href]="'/sheets/' + sheetId()" target="_blank" rel="noopener" class="no-underline leading-none">
           <p-button
             icon="pi pi-external-link"
             [rounded]="true"
@@ -152,14 +152,14 @@
     </div>
   }
 
-  @if (mode === 'compact') {
+  @if (mode() === 'compact') {
     <!-- ── Sidebar: tabbed layout ─────────────────────── -->
     <p-tabs [value]="0" class="detail-tabs">
       <p-tablist>
         <p-tab [value]="0">{{ 'sheets.detail.tabs.details' | translate }}</p-tab>
         <p-tab [value]="1">{{ 'sheets.instrumentations.title' | translate }}</p-tab>
         <p-tab [value]="3">{{ 'sheets.collections.title' | translate }}</p-tab>
-        @if (coverage) {
+        @if (coverage()) {
           <p-tab [value]="2">{{ 'sheets.detail.tabs.coverage' | translate }}</p-tab>
         }
       </p-tablist>
@@ -170,7 +170,7 @@
           <div class="flex flex-col gap-3 pt-3">
             <app-sheet-base-data [sheet]="s" />
             <app-sheet-documents
-              [sheetId]="sheetId"
+              [sheetId]="sheetId()"
               [linkActions]="true"
               (relink)="openRelinkDialog($event)"
               (alsoLink)="openAlsoLinkDialog($event, null)"
@@ -202,24 +202,24 @@
         <!-- Tab 3: Collections -->
         <p-tabpanel [value]="3">
           <div class="flex flex-col gap-3 pt-3">
-            <app-sheet-collections [sheetId]="sheetId" />
+            <app-sheet-collections [sheetId]="sheetId()" />
           </div>
         </p-tabpanel>
 
         <!-- Tab 4: Coverage -->
-        @if (coverage) {
+        @if (coverage(); as cov) {
           <p-tabpanel [value]="2">
             <div class="flex flex-col gap-3 pt-3">
               <div class="coverage-summary">
-                <span class="coverage-badge" [class]="coverage.status!.toLowerCase()">
-                  <i [class]="'pi ' + (coverage.status === 'COMPLETE' ? 'pi-check-circle' : coverage.status === 'PLAYABLE' ? 'pi-minus-circle' : 'pi-times-circle')"></i>
-                  {{ pct(coverage.coverageScore) }}
+                <span class="coverage-badge" [class]="cov.status!.toLowerCase()">
+                  <i [class]="'pi ' + (cov.status === 'COMPLETE' ? 'pi-check-circle' : cov.status === 'PLAYABLE' ? 'pi-minus-circle' : 'pi-times-circle')"></i>
+                  {{ pct(cov.coverageScore) }}
                 </span>
-                @if (ensembleName) {
-                  <span class="coverage-ensemble-name">{{ ensembleName }}</span>
+                @if (ensembleName()) {
+                  <span class="coverage-ensemble-name">{{ ensembleName() }}</span>
                 }
               </div>
-              <app-sheet-coverage-voices [details]="coverage.details ?? []" />
+              <app-sheet-coverage-voices [details]="cov.details ?? []" />
             </div>
           </p-tabpanel>
         }
@@ -233,7 +233,7 @@
       <div class="detail-top-row">
         <app-sheet-base-data [sheet]="s" [wide]="true" />
         <app-sheet-documents
-          [sheetId]="sheetId"
+          [sheetId]="sheetId()"
           [dropZone]="true"
           [linkActions]="true"
           (relink)="openRelinkDialog($event)"
@@ -267,22 +267,22 @@
             />
           }
         </ng-template>
-        <app-sheet-collections #collectionsPanel [sheetId]="sheetId" />
+        <app-sheet-collections #collectionsPanel [sheetId]="sheetId()" />
       </p-panel>
 
       <!-- Coverage -->
-      @if (coverage) {
+      @if (coverage(); as cov) {
         <p-panel [header]="'sheets.detail.tabs.coverage' | translate" [toggleable]="true">
           <ng-template pTemplate="icons">
-            <span class="coverage-badge" [class]="coverage.status!.toLowerCase()">
-              <i [class]="'pi ' + (coverage.status === 'COMPLETE' ? 'pi-check-circle' : coverage.status === 'PLAYABLE' ? 'pi-minus-circle' : 'pi-times-circle')"></i>
-              {{ pct(coverage.coverageScore) }}
+            <span class="coverage-badge" [class]="cov.status!.toLowerCase()">
+              <i [class]="'pi ' + (cov.status === 'COMPLETE' ? 'pi-check-circle' : cov.status === 'PLAYABLE' ? 'pi-minus-circle' : 'pi-times-circle')"></i>
+              {{ pct(cov.coverageScore) }}
             </span>
-            @if (ensembleName) {
-              <span class="coverage-ensemble-name">{{ ensembleName }}</span>
+            @if (ensembleName()) {
+              <span class="coverage-ensemble-name">{{ ensembleName() }}</span>
             }
           </ng-template>
-          <app-sheet-coverage-voices [details]="coverage.details ?? []" />
+          <app-sheet-coverage-voices [details]="cov.details ?? []" />
         </p-panel>
       }
 
@@ -300,7 +300,7 @@
 >
   @if (instrumentationDialogVisible()) {
     <app-instrumentation-form
-      [sheetId]="sheetId"
+      [sheetId]="sheetId()"
       [instrumentation]="editingInstrumentation()"
       (saved)="onInstrumentationSaved()"
       (cancelled)="instrumentationDialogVisible.set(false)"
@@ -450,7 +450,7 @@
 @if (sheet(); as s) {
   <app-share-dialog
     resourceType="SHEET"
-    [resourceId]="sheetId"
+    [resourceId]="sheetId()"
     [resourceLabel]="s.title"
     [visible]="shareSheetDialogVisible()"
     (visibleChange)="shareSheetDialogVisible.set($event)"

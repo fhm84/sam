@@ -2,12 +2,12 @@ import {
   Component,
   computed,
   inject,
-  Input,
   OnChanges,
   OnInit,
   signal,
   ChangeDetectionStrategy,
   DestroyRef,
+  input
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TableModule } from '@openng/optimus-ui/table';
@@ -62,8 +62,8 @@ export class VoiceOptions implements OnChanges, OnInit {
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
 
-  @Input({ required: true }) ensembleId!: string;
-  @Input({ required: true }) voiceId!: string;
+  readonly ensembleId = input.required<string>();
+  readonly voiceId = input.required<string>();
 
   // ── Options table ──────────────────────────────────────
   protected readonly options = signal<VoiceOption[]>([]);
@@ -102,7 +102,7 @@ export class VoiceOptions implements OnChanges, OnInit {
   }
 
   ngOnChanges(): void {
-    if (this.ensembleId && this.voiceId) {
+    if (this.ensembleId() && this.voiceId()) {
       this.loadOptions();
     }
   }
@@ -152,7 +152,7 @@ export class VoiceOptions implements OnChanges, OnInit {
       factor: raw.factor ?? undefined,
     };
     this.saving.set(true);
-    this.api.createVoiceOption(this.ensembleId, this.voiceId, payload)
+    this.api.createVoiceOption(this.ensembleId(), this.voiceId(), payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -190,7 +190,7 @@ export class VoiceOptions implements OnChanges, OnInit {
       factor: raw.factor ?? undefined,
     };
     this.saving.set(true);
-    this.api.updateVoiceOption(this.ensembleId, this.voiceId, editing.id!, payload)
+    this.api.updateVoiceOption(this.ensembleId(), this.voiceId(), editing.id!, payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -216,7 +216,7 @@ export class VoiceOptions implements OnChanges, OnInit {
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',
       accept: () => {
-        this.api.deleteVoiceOption(this.ensembleId, this.voiceId, option.id!)
+        this.api.deleteVoiceOption(this.ensembleId(), this.voiceId(), option.id!)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: () => {
@@ -253,7 +253,7 @@ export class VoiceOptions implements OnChanges, OnInit {
 
   private loadOptions(): void {
     this.loading.set(true);
-    this.api.listVoiceOptions(this.ensembleId, this.voiceId)
+    this.api.listVoiceOptions(this.ensembleId(), this.voiceId())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (opts) => {

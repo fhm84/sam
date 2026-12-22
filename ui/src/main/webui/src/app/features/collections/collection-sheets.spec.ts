@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
@@ -23,6 +23,7 @@ function makeCollectionItem(id: string, sheetId: string, identifier = 'A1'): Col
 
 describe('CollectionSheets', () => {
   let component: CollectionSheets;
+  let fixture: ComponentFixture<CollectionSheets>;
   let collectionsApi: {
     listItems: ReturnType<typeof vi.fn>;
     addItem: ReturnType<typeof vi.fn>;
@@ -82,9 +83,9 @@ describe('CollectionSheets', () => {
       })
       .compileComponents();
 
-    const fixture = TestBed.createComponent(CollectionSheets);
+    fixture = TestBed.createComponent(CollectionSheets);
     component = fixture.componentInstance;
-    component.collectionId = 'col-1';
+    fixture.componentRef.setInput('collectionId', 'col-1');
     fixture.detectChanges();
     confirmationService = (component as any).confirmationService as ConfirmationService;
   });
@@ -130,7 +131,7 @@ describe('CollectionSheets', () => {
 
   it('ngOnChanges triggers loadItems with collectionId', () => {
     collectionsApi.listItems.mockClear();
-    component.collectionId = 'col-2';
+    fixture.componentRef.setInput('collectionId', 'col-2');
     component.ngOnChanges();
     expect(collectionsApi.listItems).toHaveBeenCalledWith(
       'col-2',

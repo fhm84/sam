@@ -1,4 +1,4 @@
-import { Component, inject, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { InputText } from '@openng/optimus-ui/inputtext';
@@ -22,8 +22,8 @@ import { BaseForm } from '../../shared/base/base-form';
 export class VoiceForm extends BaseForm<EnsembleVoice> {
   private readonly api = inject(EnsemblesApiService);
 
-  @Input({ required: true }) ensembleId!: string;
-  @Input() voice: EnsembleVoice | null = null;
+  readonly ensembleId = input.required<string>();
+  readonly voice = input<EnsembleVoice | null>(null);
 
   readonly form = new FormGroup({
     label: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -31,7 +31,7 @@ export class VoiceForm extends BaseForm<EnsembleVoice> {
     required: new FormControl(false, { nonNullable: true }),
   });
 
-  getEntity = () => this.voice;
+  getEntity = () => this.voice();
 
   patchFormValues(v: EnsembleVoice): void {
     this.form.patchValue({
@@ -44,7 +44,7 @@ export class VoiceForm extends BaseForm<EnsembleVoice> {
   buildSaveRequest(): Observable<void> {
     const payload = convertEmptyStringsToNull(this.form.getRawValue());
     return this.isEdit
-      ? this.api.updateVoice(this.ensembleId, this.voice!.id!, payload as EnsembleVoice)
-      : this.api.createVoice(this.ensembleId, payload as CreateEnsembleVoice).pipe(map(() => {}));
+      ? this.api.updateVoice(this.ensembleId(), this.voice()!.id!, payload as EnsembleVoice)
+      : this.api.createVoice(this.ensembleId(), payload as CreateEnsembleVoice).pipe(map(() => {}));
   }
 }

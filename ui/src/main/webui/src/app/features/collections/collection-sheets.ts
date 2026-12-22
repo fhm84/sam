@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, inject, Input, OnChanges, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, OnChanges, signal, ViewChild, ChangeDetectionStrategy, input } from '@angular/core';
 import { PAGE_SIZE_LIMIT } from '../../shared/constants';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -52,10 +52,10 @@ export class CollectionSheets implements OnChanges {
   protected readonly hasOwnParts = this.myAccess.hasOwnParts;
   protected readonly partLabel = partLabel;
 
-  @Input({ required: true }) collectionId!: string;
-  @Input() ensembleId?: string;
+  readonly collectionId = input.required<string>();
+  readonly ensembleId = input<string>();
   /** Whether the user may change this collection's items (the detail page decides, ADR-0021). */
-  @Input() editable = false;
+  readonly editable = input(false);
 
   // ── Items table ────────────────────────────────────────
   protected readonly items = signal<CollectionItem[]>([]);
@@ -113,7 +113,7 @@ export class CollectionSheets implements OnChanges {
   protected readonly draftingItemId = signal<string | null>(null);
 
   ngOnChanges(): void {
-    if (this.collectionId) {
+    if (this.collectionId()) {
       this.loadItems();
     }
   }
@@ -140,7 +140,7 @@ export class CollectionSheets implements OnChanges {
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',
       accept: () => {
-        this.collectionsApi.removeItem(this.collectionId, item.id!)
+        this.collectionsApi.removeItem(this.collectionId(), item.id!)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: () => {
@@ -193,7 +193,7 @@ export class CollectionSheets implements OnChanges {
     if (!file || !this.uploadingItem) return;
     const item = this.uploadingItem;
     this.uploadingItemId.set(item.id!);
-    this.collectionsApi.uploadAttachment(this.collectionId, item.id!, file)
+    this.collectionsApi.uploadAttachment(this.collectionId(), item.id!, file)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (attachment) => {
@@ -217,7 +217,7 @@ export class CollectionSheets implements OnChanges {
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',
       accept: () => {
-        this.collectionsApi.removeAttachment(this.collectionId, item.id!)
+        this.collectionsApi.removeAttachment(this.collectionId(), item.id!)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: () => {
@@ -238,7 +238,7 @@ export class CollectionSheets implements OnChanges {
   // ── AI text drafting ────────────────────────────────────
   protected onDraftText(item: CollectionItem): void {
     this.draftingItemId.set(item.id!);
-    this.collectionsApi.draftText(this.collectionId, item.id!, this.t.locale())
+    this.collectionsApi.draftText(this.collectionId(), item.id!, this.t.locale())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
@@ -274,7 +274,7 @@ export class CollectionSheets implements OnChanges {
     const reordered = [...this.items()];
     this.items.set(reordered);
     const orderedIds = reordered.map((i) => i.id!);
-    this.collectionsApi.reorderItems(this.collectionId, orderedIds)
+    this.collectionsApi.reorderItems(this.collectionId(), orderedIds)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         error: () => {
@@ -296,7 +296,7 @@ export class CollectionSheets implements OnChanges {
   protected loadItems(): void {
     this.loading.set(true);
     this.collectionsApi
-      .listItems(this.collectionId, { page: this.currentPage, size: this.rows }, this.myPartsOnly())
+      .listItems(this.collectionId(), { page: this.currentPage, size: this.rows }, this.myPartsOnly())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {

@@ -28,6 +28,12 @@ module.exports = defineConfig(
       // Off for now: switching a component to OnPush can silently stop re-renders where state
       // is mutated in place (e.g. p-table rows); convert when touching a component.
       '@angular-eslint/prefer-on-push-component-change-detection': 'off',
+      // Inputs and outputs are signals (`input()`, `output()`), not `@Input()` / `@Output()`.
+      '@angular-eslint/prefer-signals': [
+        'error',
+        { preferInputSignals: true, preferQuerySignals: false, preferReadonlySignalProperties: false },
+      ],
+      '@angular-eslint/prefer-output-emitter-ref': 'error',
       // Empty `error() {}` handlers are deliberate (errorInterceptor shows the toast), as are
       // the no-op ControlValueAccessor callbacks.
       '@typescript-eslint/no-empty-function': 'off',

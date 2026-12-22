@@ -1,4 +1,4 @@
-import { Component, computed, inject, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { Select } from '@openng/optimus-ui/select';
@@ -24,8 +24,8 @@ import { CLEFS, NOTATION_TYPES, PHYSICAL_CONDITIONS } from '../../shared/constan
 export class InstrumentationForm extends BaseForm<Instrumentation> {
   private readonly api = inject(InstrumentationsApiService);
 
-  @Input({ required: true }) sheetId!: string;
-  @Input() instrumentation: Instrumentation | null = null;
+  readonly sheetId = input.required<string>();
+  readonly instrumentation = input<Instrumentation | null>(null);
 
   protected readonly clefOptions = computed(() =>
     CLEFS.map((c) => ({ label: this.t.t(`instruments.clef.${c}`), value: c })),
@@ -48,7 +48,7 @@ export class InstrumentationForm extends BaseForm<Instrumentation> {
     physicalCondition: new FormControl<PhysicalCondition | null>(null),
   });
 
-  getEntity = () => this.instrumentation;
+  getEntity = () => this.instrumentation();
 
   patchFormValues(inst: Instrumentation): void {
     this.form.patchValue({
@@ -77,8 +77,8 @@ export class InstrumentationForm extends BaseForm<Instrumentation> {
     });
 
     return this.isEdit
-      ? this.api.update(this.sheetId, this.instrumentation!.id!, {
-          ...this.instrumentation!,
+      ? this.api.update(this.sheetId(), this.instrumentation()!.id!, {
+          ...this.instrumentation()!,
           instrument: { id: raw.instrumentId, name: '' },
           partLabel: payload.partLabel,
           pages: payload.pages,
@@ -88,6 +88,6 @@ export class InstrumentationForm extends BaseForm<Instrumentation> {
           physicalLocation: payload.physicalLocation,
           physicalCondition: payload.physicalCondition,
         })
-      : this.api.create(this.sheetId, payload).pipe(map(() => {}));
+      : this.api.create(this.sheetId(), payload).pipe(map(() => {}));
   }
 }

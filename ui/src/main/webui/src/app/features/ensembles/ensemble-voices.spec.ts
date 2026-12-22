@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
@@ -16,6 +16,7 @@ function makeVoice(overrides: Partial<EnsembleVoice> = {}): EnsembleVoice {
 
 describe('EnsembleVoices', () => {
   let component: EnsembleVoices;
+  let fixture: ComponentFixture<EnsembleVoices>;
   let ensemblesApi: {
     listVoices: ReturnType<typeof vi.fn>;
     createVoice: ReturnType<typeof vi.fn>;
@@ -53,9 +54,9 @@ describe('EnsembleVoices', () => {
       })
       .compileComponents();
 
-    const fixture = TestBed.createComponent(EnsembleVoices);
+    fixture = TestBed.createComponent(EnsembleVoices);
     component = fixture.componentInstance;
-    component.ensembleId = 'ens-1';
+    fixture.componentRef.setInput('ensembleId', 'ens-1');
     fixture.detectChanges();
     confirmationService = (component as any).confirmationService as ConfirmationService;
   });
@@ -157,7 +158,7 @@ describe('EnsembleVoices', () => {
 
   it('ngOnChanges loads voices for the given ensembleId', () => {
     ensemblesApi.listVoices.mockClear();
-    component.ensembleId = 'ens-2';
+    fixture.componentRef.setInput('ensembleId', 'ens-2');
     component.ngOnChanges();
     expect(ensemblesApi.listVoices).toHaveBeenCalledWith('ens-2');
   });

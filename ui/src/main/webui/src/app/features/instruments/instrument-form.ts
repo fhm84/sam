@@ -1,4 +1,4 @@
-import { Component, inject, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { InputText } from '@openng/optimus-ui/inputtext';
@@ -33,7 +33,7 @@ const CLEFS: Clef[] = ['TREBLE', 'ALTO', 'TENOR', 'BASS'];
 export class InstrumentForm extends BaseForm<Instrument> {
   private readonly api = inject(InstrumentsApiService);
 
-  @Input() instrument: Instrument | null = null;
+  readonly instrument = input<Instrument | null>(null);
 
   protected readonly transpositionOptions: string[] = ['C', 'Db', 'D', 'Eb', 'F', 'G', 'A', 'Ab', 'Bb'];
 
@@ -57,7 +57,7 @@ export class InstrumentForm extends BaseForm<Instrument> {
     transposition: new FormControl<InstrumentTransposing | null>(null),
   });
 
-  getEntity = () => this.instrument;
+  getEntity = () => this.instrument();
 
   patchFormValues(i: Instrument): void {
     this.form.patchValue({
@@ -82,7 +82,7 @@ export class InstrumentForm extends BaseForm<Instrument> {
   buildSaveRequest(): Observable<void> {
     const payload = convertEmptyStringsToNull(this.form.getRawValue());
     return this.isEdit
-      ? this.api.update(this.instrument!.id!, payload as Instrument)
+      ? this.api.update(this.instrument()!.id!, payload as Instrument)
       : this.api.create(payload as CreateInstrument).pipe(map(() => {}));
   }
 }

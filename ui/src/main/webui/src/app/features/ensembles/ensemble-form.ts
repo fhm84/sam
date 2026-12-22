@@ -1,4 +1,4 @@
-import { Component, inject, Input, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, signal, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FETCH_ALL_SIZE } from '../../shared/constants';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
@@ -29,7 +29,7 @@ export class EnsembleForm extends BaseForm<Ensemble> {
   /** The ensemble's own collections: one of them is its collection for trying out pieces. */
   protected readonly ownCollections = signal<SheetCollection[]>([]);
 
-  @Input() ensemble: Ensemble | null = null;
+  readonly ensemble = input<Ensemble | null>(null);
 
   readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -37,7 +37,7 @@ export class EnsembleForm extends BaseForm<Ensemble> {
     trialCollectionId: new FormControl<string | null>(null),
   });
 
-  getEntity = () => this.ensemble;
+  getEntity = () => this.ensemble();
 
   patchFormValues(e: Ensemble): void {
     this.form.patchValue({
@@ -56,7 +56,7 @@ export class EnsembleForm extends BaseForm<Ensemble> {
   buildSaveRequest(): Observable<void> {
     const payload = convertEmptyStringsToNull(this.form.getRawValue());
     return this.isEdit
-      ? this.api.update(this.ensemble!.id!, payload as Ensemble)
+      ? this.api.update(this.ensemble()!.id!, payload as Ensemble)
       : this.api.create(payload as CreateEnsemble).pipe(map(() => {}));
   }
 }
