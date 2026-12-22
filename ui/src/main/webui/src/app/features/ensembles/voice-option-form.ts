@@ -1,4 +1,4 @@
-import { Component, inject, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { Select } from '@openng/optimus-ui/select';
@@ -22,9 +22,9 @@ import { BaseForm } from '../../shared/base/base-form';
 export class VoiceOptionForm extends BaseForm<VoiceOption> {
   private readonly api = inject(EnsemblesApiService);
 
-  @Input({ required: true }) ensembleId!: string;
-  @Input({ required: true }) voiceId!: string;
-  @Input() option: VoiceOption | null = null;
+  readonly ensembleId = input.required<string>();
+  readonly voiceId = input.required<string>();
+  readonly option = input<VoiceOption | null>(null);
 
   protected readonly typeOptions: VoiceOptionType[] = ['PRIMARY', 'ALTERNATE', 'FALLBACK'];
 
@@ -34,7 +34,7 @@ export class VoiceOptionForm extends BaseForm<VoiceOption> {
     factor: new FormControl<number | null>(null),
   });
 
-  getEntity = () => this.option;
+  getEntity = () => this.option();
 
   patchFormValues(o: VoiceOption): void {
     this.form.patchValue({
@@ -47,7 +47,7 @@ export class VoiceOptionForm extends BaseForm<VoiceOption> {
   buildSaveRequest(): Observable<void> {
     const payload = convertEmptyStringsToNull(this.form.getRawValue());
     return this.isEdit
-      ? this.api.updateVoiceOption(this.ensembleId, this.voiceId, this.option!.id!, payload as VoiceOption)
-      : this.api.createVoiceOption(this.ensembleId, this.voiceId, payload as CreateVoiceOption).pipe(map(() => {}));
+      ? this.api.updateVoiceOption(this.ensembleId(), this.voiceId(), this.option()!.id!, payload as VoiceOption)
+      : this.api.createVoiceOption(this.ensembleId(), this.voiceId(), payload as CreateVoiceOption).pipe(map(() => {}));
   }
 }

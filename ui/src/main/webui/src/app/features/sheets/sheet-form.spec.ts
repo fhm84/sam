@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
@@ -24,6 +24,7 @@ function paginatedOf<T>(data: T[]) {
 
 describe('SheetForm', () => {
   let component: SheetForm;
+  let fixture: ComponentFixture<SheetForm>;
   let collectionsApi: { find: ReturnType<typeof vi.fn> };
   let sheetsApi: { create: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
 
@@ -56,7 +57,7 @@ describe('SheetForm', () => {
       })
       .compileComponents();
 
-    const fixture = TestBed.createComponent(SheetForm);
+    fixture = TestBed.createComponent(SheetForm);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -64,12 +65,12 @@ describe('SheetForm', () => {
   // ── isEdit ─────────────────────────────────────────────
 
   it('isEdit is false when no sheet is provided', () => {
-    component.sheet = null;
+    fixture.componentRef.setInput('sheet', null);
     expect((component as any).isEdit).toBe(false);
   });
 
   it('isEdit is true when a sheet is provided', () => {
-    component.sheet = makeSheet();
+    fixture.componentRef.setInput('sheet', makeSheet());
     expect((component as any).isEdit).toBe(true);
   });
 

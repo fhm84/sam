@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnChanges, OnInit, SimpleChanges, computed, inject, signal, output, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Button } from '@openng/optimus-ui/button';
 import { Tag } from '@openng/optimus-ui/tag';
@@ -17,9 +17,9 @@ import { formatDuration } from '../../../shared/utils/format.utils';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExploreView implements OnInit, OnChanges {
-  @Input() ensembleId: string | null = null;
-  @Output() tagSelected = new EventEmitter<string>();
-  @Output() openSheet = new EventEmitter<SheetMusicSearchResult>();
+  readonly ensembleId = input<string | null>(null);
+  readonly tagSelected = output<string>();
+  readonly openSheet = output<SheetMusicSearchResult>();
 
   protected readonly t = inject(TranslationService);
   private readonly api = inject(SheetsApiService);
@@ -37,7 +37,7 @@ export class ExploreView implements OnInit, OnChanges {
     return [
       // Needs-attention is ensemble-relative; without a selected ensemble the backend
       // always returns it empty, so don't render an empty shelf in that case.
-      ...(this.ensembleId ? [{ key: 'needsAttention', items: shelves?.needsAttention }] : []),
+      ...(this.ensembleId() ? [{ key: 'needsAttention', items: shelves?.needsAttention }] : []),
       { key: 'crowdPleasers', items: shelves?.crowdPleasers },
       { key: 'hiddenGems', items: shelves?.hiddenGems },
       { key: 'quickFillers', items: shelves?.quickFillers },
@@ -93,7 +93,7 @@ export class ExploreView implements OnInit, OnChanges {
   private loadShelves(): void {
     this.loadingShelves.set(true);
     this.api
-      .explore(this.ensembleId ?? undefined)
+      .explore(this.ensembleId() ?? undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (shelves) => {
@@ -107,7 +107,7 @@ export class ExploreView implements OnInit, OnChanges {
   private loadSurprise(): void {
     this.loadingSurprise.set(true);
     this.api
-      .surprise(this.ensembleId ?? undefined)
+      .surprise(this.ensembleId() ?? undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (pick) => {

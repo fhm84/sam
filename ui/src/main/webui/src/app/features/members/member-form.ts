@@ -1,4 +1,4 @@
-import { Component, computed, inject, Input, OnChanges, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, OnChanges, signal, ChangeDetectionStrategy, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
@@ -40,7 +40,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
   private readonly messageService = inject(MessageService);
   protected readonly auth = inject(AuthService);
 
-  @Input() member: Member | null = null;
+  readonly member = input<Member | null>(null);
 
   protected readonly statusOptions = computed(() =>
     STATUSES.map((s) => ({ label: this.t.t(`members.status.${s}`), value: s })),
@@ -105,7 +105,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
     }
   }
 
-  getEntity = () => this.member;
+  getEntity = () => this.member();
 
   patchFormValues(m: Member): void {
     this.form.patchValue({
@@ -153,7 +153,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
     };
 
     return this.isEdit
-      ? this.api.update(this.member!.id!, payload).pipe(map(() => ({ ...payload, id: this.member!.id, userId: this.member!.userId }) as Member))
+      ? this.api.update(this.member()!.id!, payload).pipe(map(() => ({ ...payload, id: this.member()!.id, userId: this.member()!.userId }) as Member))
       : this.api.create(payload);
   }
 
@@ -179,7 +179,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
 
   onUserSelect(user: UserInfo): void {
     this.linking.set(true);
-    this.api.linkUser(this.member!.id!, user.id)
+    this.api.linkUser(this.member()!.id!, user.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -204,7 +204,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
 
   onUnlink(): void {
     this.linking.set(true);
-    this.api.unlinkUser(this.member!.id!)
+    this.api.unlinkUser(this.member()!.id!)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

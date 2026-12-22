@@ -1,11 +1,11 @@
 import {
   Component,
   inject,
-  Input,
   OnChanges,
   signal,
   ChangeDetectionStrategy,
   DestroyRef,
+  input
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TableModule } from '@openng/optimus-ui/table';
@@ -62,7 +62,7 @@ export class EnsembleVoices implements OnChanges {
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
 
-  @Input({ required: true }) ensembleId!: string;
+  readonly ensembleId = input.required<string>();
 
   // ── Voices table ───────────────────────────────────────
   protected readonly voices = signal<EnsembleVoice[]>([]);
@@ -89,7 +89,7 @@ export class EnsembleVoices implements OnChanges {
   });
 
   ngOnChanges(): void {
-    if (this.ensembleId) {
+    if (this.ensembleId()) {
       this.loadVoices();
     }
   }
@@ -104,7 +104,7 @@ export class EnsembleVoices implements OnChanges {
     if (this.addForm.invalid) return;
     const raw = convertEmptyStringsToNull(this.addForm.getRawValue()) as CreateEnsembleVoice;
     this.saving = true;
-    this.api.createVoice(this.ensembleId, raw).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.createVoice(this.ensembleId(), raw).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (created) => {
         this.saving = false;
         this.addDialogVisible = false;
@@ -153,7 +153,7 @@ export class EnsembleVoices implements OnChanges {
       required: raw.required,
     };
     this.saving = true;
-    this.api.updateVoice(this.ensembleId, this.editingVoice.id!, payload)
+    this.api.updateVoice(this.ensembleId(), this.editingVoice.id!, payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -179,7 +179,7 @@ export class EnsembleVoices implements OnChanges {
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',
       accept: () => {
-        this.api.deleteVoice(this.ensembleId, voice.id!)
+        this.api.deleteVoice(this.ensembleId(), voice.id!)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: () => {
@@ -205,7 +205,7 @@ export class EnsembleVoices implements OnChanges {
 
   private loadVoices(): void {
     this.loading.set(true);
-    this.api.listVoices(this.ensembleId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.listVoices(this.ensembleId()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (voices) => {
         this.voices.set(voices);
         this.loading.set(false);

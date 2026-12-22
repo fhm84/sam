@@ -1,4 +1,4 @@
-import { Component, computed, inject, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy, input } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { InputText } from '@openng/optimus-ui/inputtext';
@@ -55,7 +55,7 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
       : this.allEnsembles().filter((e) => this.myAccess.conductorOf().has(e.id!)),
   );
 
-  @Input() collection: SheetCollection | null = null;
+  readonly collection = input<SheetCollection | null>(null);
 
   protected readonly coverColors = COVER_COLORS;
 
@@ -110,7 +110,7 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
       });
   }
 
-  getEntity = () => this.collection;
+  getEntity = () => this.collection();
 
   patchFormValues(c: SheetCollection): void {
     this.form.patchValue({
@@ -155,7 +155,7 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
     }) as SheetCollection;
 
     return this.isEdit
-      ? this.api.update(this.collection!.id!, payload)
+      ? this.api.update(this.collection()!.id!, payload)
       : this.api.create(payload).pipe(map(() => {}));
   }
 }

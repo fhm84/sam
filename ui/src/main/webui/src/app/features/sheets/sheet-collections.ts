@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, Input, OnChanges, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, inject, OnChanges, OnInit, signal, ChangeDetectionStrategy, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -47,7 +47,7 @@ export class SheetCollections implements OnInit, OnChanges {
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
 
-  @Input({ required: true }) sheetId!: string;
+  readonly sheetId = input.required<string>();
 
   // ── Membership table ───────────────────────────────────
   protected readonly collections = signal<SheetCollection[]>([]);
@@ -90,14 +90,14 @@ export class SheetCollections implements OnInit, OnChanges {
   }
 
   ngOnChanges(): void {
-    if (this.sheetId) {
+    if (this.sheetId()) {
       this.loadCollections();
     }
   }
 
   private loadCollections(): void {
     this.loading.set(true);
-    this.collectionsApi.getCollectionsForSheet(this.sheetId, { page: 0, size: 100 }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.collectionsApi.getCollectionsForSheet(this.sheetId(), { page: 0, size: 100 }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {
         this.collections.set(res.data ?? []);
         this.loading.set(false);
@@ -156,7 +156,7 @@ export class SheetCollections implements OnInit, OnChanges {
     const payload = {
       type: 'SHEET' as const,
       identifier: this.identifierForm.controls.identifier.value,
-      sheetId: this.sheetId,
+      sheetId: this.sheetId(),
     };
     this.saving = true;
     this.collectionsApi.addItem(this.selectedCollection!.id!.toString(), payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

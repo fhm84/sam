@@ -174,10 +174,15 @@ the templates.
   parameters, so 30 calls do `.replace('{name}', …)`. Some use `.replace`, which only
   replaces the first match, others `.replaceAll`. Add `t(key, params)` (and
   `| translate: params`).
-- ⬜ **F12 Two input/output styles** (S) — 29 `@Input()` / `@Output()` decorators next to 20
+- ✅ **F12 Two input/output styles** (S) — 29 `@Input()` / `@Output()` decorators next to 20
   `input()` / `output()` / `model()` signals. Migrate with the Angular schematic
   (`ng generate @angular/core:signal-input-migration`, `…:output-migration`), which
   also helps F9.
+  Done: both schematics (31 inputs, 11 outputs); ESLint's `prefer-signals` (inputs) and
+  `prefer-output-emitter-ref` keep it that way. Specs set inputs with
+  `fixture.componentRef.setInput`, which also runs `ngOnChanges` as the app does. The one
+  input the component wrote to, `sheet-detail`'s `autoEnrich`, keeps its once-only prompt
+  in a private flag.
 
 ## Accessibility
 

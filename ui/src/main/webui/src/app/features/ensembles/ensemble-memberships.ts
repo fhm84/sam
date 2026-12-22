@@ -2,12 +2,12 @@ import {
   Component,
   computed,
   inject,
-  Input,
   OnChanges,
   OnInit,
   signal,
   ChangeDetectionStrategy,
   DestroyRef,
+  input
 } from '@angular/core';
 import {
   AbstractControl,
@@ -82,7 +82,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
 
-  @Input({ required: true }) ensembleId!: string;
+  readonly ensembleId = input.required<string>();
 
   // ── Table data ────────────────────────────────────────
   protected readonly members = signal<EnsembleMembership[]>([]);
@@ -137,7 +137,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   }
 
   ngOnChanges(): void {
-    if (this.ensembleId) {
+    if (this.ensembleId()) {
       this.loadMembers();
       this.loadVoices();
     }
@@ -244,7 +244,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
       activeUntil: this.untilPayload(raw.activeUntil),
     };
     this.saving.set(true);
-    this.api.addMember(this.ensembleId, payload)
+    this.api.addMember(this.ensembleId(), payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -286,7 +286,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
       activeUntil: this.untilPayload(raw.activeUntil),
     };
     this.saving.set(true);
-    this.api.updateMember(this.ensembleId, editing.id!, payload)
+    this.api.updateMember(this.ensembleId(), editing.id!, payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -314,7 +314,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',
       accept: () => {
-        this.api.deleteMember(this.ensembleId, member.id!)
+        this.api.deleteMember(this.ensembleId(), member.id!)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: () => {
@@ -358,7 +358,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
 
   private loadMembers(): void {
     this.loading.set(true);
-    this.api.listMembers(this.ensembleId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.listMembers(this.ensembleId()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (list) => {
         this.members.set(list);
         this.loading.set(false);
@@ -370,7 +370,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   }
 
   private loadVoices(): void {
-    this.api.listVoices(this.ensembleId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api.listVoices(this.ensembleId()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (list) => {
         this.voices.set(list);
       },

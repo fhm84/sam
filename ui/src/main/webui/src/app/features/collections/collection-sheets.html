@@ -16,7 +16,7 @@
           (onClick)="toggleMyPartsOnly()"
         />
       }
-      @if (editable) {
+      @if (editable()) {
         <p-button
           data-testid="btn-add-sheet"
           icon="pi pi-music"
@@ -39,8 +39,8 @@
           size="small"
           severity="secondary"
           [outlined]="true"
-          [disabled]="!ensembleId"
-          [pTooltip]="ensembleId ? undefined : t.t('collections.items.assistant.needsEnsembleTooltip')"
+          [disabled]="!ensembleId()"
+          [pTooltip]="ensembleId() ? undefined : t.t('collections.items.assistant.needsEnsembleTooltip')"
           tooltipPosition="top"
           (onClick)="assistantOpen.set(true)"
         />
@@ -57,7 +57,7 @@
   >
     <ng-template #header>
       <tr>
-        @if (editable) {
+        @if (editable()) {
           <th class="w-8"></th>
         }
         <th class="w-12 text-right tabular-nums">{{ 'collections.items.columns.nr' | translate }}</th>
@@ -67,7 +67,7 @@
         }
         <th class="w-28">{{ 'collections.items.columns.type' | translate }}</th>
         <th class="w-32">{{ 'collections.items.columns.genre' | translate }}</th>
-        @if (editable) {
+        @if (editable()) {
           <th class="w-32" pFrozenColumn alignFrozen="right">{{ 'collections.items.columns.actions' | translate }}</th>
         }
       </tr>
@@ -75,7 +75,7 @@
 
     <ng-template #body let-item let-i="rowIndex">
       <tr [pReorderableRow]="i" [attr.data-testid]="'collection-item-row-' + item.id">
-        @if (editable) {
+        @if (editable()) {
           <td class="cursor-grab text-[var(--sam-text-muted)]">
             <i class="pi pi-bars" pReorderableRowHandle></i>
           </td>
@@ -164,7 +164,7 @@
             —
           }
         </td>
-        @if (editable) {
+        @if (editable()) {
           <td pFrozenColumn alignFrozen="right">
             <app-row-actions [items]="rowMenuItems(item)" size="small">
               <p-button
@@ -257,14 +257,14 @@
   (change)="onFileSelected($event)"
 />
 
-<app-add-sheet-dialog [collectionId]="collectionId" [(visible)]="addSheetOpen" (added)="loadItems()" />
+<app-add-sheet-dialog [collectionId]="collectionId()" [(visible)]="addSheetOpen" (added)="loadItems()" />
 
 <app-collection-item-dialog
-  [collectionId]="collectionId"
+  [collectionId]="collectionId()"
   [item]="editingItem()"
   [draftText]="draftText()"
   [(visible)]="itemDialogOpen"
   (saved)="loadItems()"
 />
 
-<app-setlist-assistant-dialog [collectionId]="collectionId" [(visible)]="assistantOpen" (added)="loadItems()" />
+<app-setlist-assistant-dialog [collectionId]="collectionId()" [(visible)]="assistantOpen" (added)="loadItems()" />

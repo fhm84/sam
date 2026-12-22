@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
@@ -22,6 +22,7 @@ function makeCollection(overrides: Partial<SheetCollection> = {}): SheetCollecti
 
 describe('SheetCollections', () => {
   let component: SheetCollections;
+  let fixture: ComponentFixture<SheetCollections>;
   let collectionsApi: { find: ReturnType<typeof vi.fn>; getCollectionsForSheet: ReturnType<typeof vi.fn>; addItem: ReturnType<typeof vi.fn>; removeItem: ReturnType<typeof vi.fn> };
   let confirmationService: ConfirmationService;
 
@@ -56,9 +57,9 @@ describe('SheetCollections', () => {
       })
       .compileComponents();
 
-    const fixture = TestBed.createComponent(SheetCollections);
+    fixture = TestBed.createComponent(SheetCollections);
     component = fixture.componentInstance;
-    component.sheetId = 'sheet-123';
+    fixture.componentRef.setInput('sheetId', 'sheet-123');
     fixture.detectChanges();
     confirmationService = (component as any).confirmationService as ConfirmationService;
   });
@@ -182,7 +183,7 @@ describe('SheetCollections', () => {
 
   it('loadCollections is called with sheetId on ngOnChanges', () => {
     collectionsApi.getCollectionsForSheet.mockClear();
-    component.sheetId = 'new-sheet';
+    fixture.componentRef.setInput('sheetId', 'new-sheet');
     component.ngOnChanges();
     expect(collectionsApi.getCollectionsForSheet).toHaveBeenCalledWith('new-sheet', expect.any(Object));
   });

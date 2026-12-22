@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideHttpClient } from '@angular/common/http';
@@ -17,6 +17,7 @@ function makeCollection(overrides: Partial<SheetCollection> = {}): SheetCollecti
 
 describe('CollectionForm', () => {
   let component: CollectionForm;
+  let fixture: ComponentFixture<CollectionForm>;
   let collectionsApi: { create: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
@@ -48,7 +49,7 @@ describe('CollectionForm', () => {
       })
       .compileComponents();
 
-    const fixture = TestBed.createComponent(CollectionForm);
+    fixture = TestBed.createComponent(CollectionForm);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -56,12 +57,12 @@ describe('CollectionForm', () => {
   // ── isEdit ─────────────────────────────────────────────
 
   it('isEdit is false when no collection is passed', () => {
-    component.collection = null;
+    fixture.componentRef.setInput('collection', null);
     expect((component as any).isEdit).toBe(false);
   });
 
   it('isEdit is true when a collection is passed', () => {
-    component.collection = makeCollection();
+    fixture.componentRef.setInput('collection', makeCollection());
     expect((component as any).isEdit).toBe(true);
   });
 
@@ -166,8 +167,8 @@ describe('CollectionForm', () => {
   });
 
   it("keeps a released collection's visibility and ensemble: they change only by withdrawing the release", () => {
-    component.collection = makeCollection({ visibility: 'WHOLE_ENSEMBLE', ensembleId: 'ens-1' as any });
-    component.patchFormValues(component.collection);
+    fixture.componentRef.setInput('collection', makeCollection({ visibility: 'WHOLE_ENSEMBLE', ensembleId: 'ens-1' as any }));
+    component.patchFormValues(component.collection()!);
 
     expect(component.form.controls.visibility.disabled).toBe(true);
     expect(component.form.controls.ensembleId.disabled).toBe(true);

@@ -1,4 +1,4 @@
-import { Component, computed, inject, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { InputText } from '@openng/optimus-ui/inputtext';
@@ -30,7 +30,7 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
   private readonly api = inject(SheetsApiService);
   private readonly collectionsApi = inject(CollectionsApiService);
 
-  @Input() sheet: SheetMusic | null = null;
+  readonly sheet = input<SheetMusic | null>(null);
 
   protected readonly collections = signal<SheetCollection[]>([]);
 
@@ -93,7 +93,7 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
     collectionId: new FormControl<string | null>(null),
   });
 
-  getEntity = () => this.sheet;
+  getEntity = () => this.sheet();
 
   ngOnInit(): void {
     if (!this.isEdit) {
@@ -186,8 +186,8 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
     });
 
     return this.isEdit
-      ? this.api.update(this.sheet!.id!, { ...payload, id: this.sheet!.id } as SheetMusic).pipe(
-          map(() => ({ ...payload, id: this.sheet!.id }) as SheetMusic),
+      ? this.api.update(this.sheet()!.id!, { ...payload, id: this.sheet()!.id } as SheetMusic).pipe(
+          map(() => ({ ...payload, id: this.sheet()!.id }) as SheetMusic),
         )
       : this.api.create(payload);
   }

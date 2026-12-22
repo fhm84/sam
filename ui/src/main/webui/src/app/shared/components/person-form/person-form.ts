@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Input, OnChanges, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnChanges, signal, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -23,10 +23,10 @@ import { BaseForm } from '../../base/base-form';
 export class PersonForm extends BaseForm<Person, Person> implements OnChanges {
   private readonly api = inject(PersonsApiService);
 
-  @Input() person: Person | null = null;
+  readonly person = input<Person | null>(null);
 
   /** Name a new person starts with, e.g. what was typed into a composer field. */
-  @Input() initialName = '';
+  readonly initialName = input('');
 
   /** The sheets that credit the person (edit mode). */
   protected readonly credits = signal<PersonCredit[] | null>(null);
@@ -38,10 +38,10 @@ export class PersonForm extends BaseForm<Person, Person> implements OnChanges {
     deathYear: new FormControl<number | null>(null),
   });
 
-  getEntity = () => this.person;
+  getEntity = () => this.person();
 
   protected override resetForm(): void {
-    this.form.reset({ name: this.initialName });
+    this.form.reset({ name: this.initialName() });
   }
 
   patchFormValues(p: Person): void {
@@ -66,7 +66,7 @@ export class PersonForm extends BaseForm<Person, Person> implements OnChanges {
       deathYear: raw['deathYear'] as number | undefined,
     };
     return this.isEdit
-      ? this.api.update(this.person!.id!, payload).pipe(map(() => ({ ...payload, id: this.person!.id }) as Person))
+      ? this.api.update(this.person()!.id!, payload).pipe(map(() => ({ ...payload, id: this.person()!.id }) as Person))
       : this.api.create(payload);
   }
 }

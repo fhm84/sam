@@ -1,7 +1,7 @@
 import { Ensemble } from '../../model/datamodels';
 import { MyAccessService } from '../../core/auth/my-access.service';
 import { EnsemblesApiService, CollectionsApiService } from '../../core/api';
-import { Component, computed, DestroyRef, EventEmitter, HostBinding, inject, Input, OnChanges, Output, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, DestroyRef, HostBinding, inject, OnChanges, signal, viewChild, ChangeDetectionStrategy, output, input } from '@angular/core';
 import { ConfirmationService, MessageService, PrimeTemplate } from '@openng/optimus-ui/api';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { Button } from '@openng/optimus-ui/button';
@@ -77,11 +77,11 @@ export class SheetDetail implements OnChanges {
   /** The sheet's own documents panel, to reload after a document moved. */
   private readonly documentsPanel = viewChild(SheetDocuments);
 
-  @Input() mode: 'compact' | 'full' = 'compact';
+  readonly mode = input<'compact' | 'full'>('compact');
 
   @HostBinding('class.mode-full')
   get isFullMode() {
-    return this.mode === 'full';
+    return this.mode() === 'full';
   }
   private readonly sheetsApi = inject(SheetsApiService);
   private readonly instrumentationsApi = inject(InstrumentationsApiService);
@@ -102,14 +102,19 @@ export class SheetDetail implements OnChanges {
     ),
   );
 
-  @Input({ required: true }) sheetId!: string;
-  @Input() autoEnrich = false;
-  @Input() coverage: CoverageSnapshotSummary | null = null;
-  @Input() ensembleName?: string;
-  @Output() edit = new EventEmitter<SheetMusic>();
-  @Output() deleted = new EventEmitter<void>();
+  readonly sheetId = input.required<string>();
+  readonly autoEnrich = input(false);
+  /** `autoEnrich` asks once per component, not on every reload. */
+  private autoEnrichPrompted = false;
+  readonly coverage = input<CoverageSnapshotSummary | null>(null);
+  readonly ensembleName = input<string>();
+  readonly edit = output<SheetMusic>();
+  readonly deleted = output<void>();
   /** The caller starred or un-starred the sheet (after the server accepted it). */
-  @Output() favoriteChange = new EventEmitter<{ id: string; favorite: boolean }>();
+  readonly favoriteChange = output<{
+    id: string;
+    favorite: boolean;
+}>();
 
   protected readonly sheet = signal<SheetMusic | null>(null);
   protected readonly instrumentations = signal<Instrumentation[]>([]);
@@ -161,7 +166,7 @@ export class SheetDetail implements OnChanges {
   );
 
   ngOnChanges(): void {
-    if (this.sheetId) {
+    if (this.sheetId()) {
       this.loadTrialTargets();
       this.loadSheet();
       this.loadInstrumentations();
@@ -181,7 +186,7 @@ export class SheetDetail implements OnChanges {
     this.collectionsApi
       .addItem(ensemble.trialCollectionId!, {
         type: 'SHEET',
-        sheetId: this.sheetId,
+        sheetId: this.sheetId(),
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -250,7 +255,7 @@ export class SheetDetail implements OnChanges {
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',
       accept: () => {
-        this.instrumentationsApi.delete(this.sheetId, instr.id!)
+        this.instrumentationsApi.delete(this.sheetId(), instr.id!)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: () => {
@@ -310,7 +315,7 @@ export class SheetDetail implements OnChanges {
     const instrId =
       this.relinkTargetType() === 'instrumentation' ? (this.relinkInstrumentationId() ?? undefined) : undefined;
     this.documentsApi
-      .linkToSheet(doc.id, this.sheetId, instrId, this.relinkAttachmentType() ?? undefined)
+      .linkToSheet(doc.id, this.sheetId(), instrId, this.relinkAttachmentType() ?? undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -360,7 +365,7 @@ export class SheetDetail implements OnChanges {
     if (!doc?.id || this.alsoLinkSelectedIds().size === 0) return;
     // One request for all targets: it adds links and keeps the one the document came from
     this.alsoLinkApplying.set(true);
-    this.documentsApi.addLinks(doc.id, this.sheetId, this.alsoLinkSelectedIds()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.documentsApi.addLinks(doc.id, this.sheetId(), this.alsoLinkSelectedIds()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.alsoLinkDialogVisible.set(false);
         this.alsoLinkApplying.set(false);
@@ -380,12 +385,12 @@ export class SheetDetail implements OnChanges {
 
   private loadSheet(): void {
     this.loading.set(true);
-    this.sheetsApi.load(this.sheetId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.sheetsApi.load(this.sheetId()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (sheet) => {
         this.sheet.set(sheet);
         this.loading.set(false);
-        if (this.autoEnrich) {
-          this.autoEnrich = false;
+        if (this.autoEnrich() && !this.autoEnrichPrompted) {
+          this.autoEnrichPrompted = true;
           this.showEnrichPrompt.set(true);
         }
       },
@@ -397,7 +402,7 @@ export class SheetDetail implements OnChanges {
 
   private loadInstrumentations(): void {
     this.instrumentationsLoading.set(true);
-    this.instrumentationsApi.list(this.sheetId)
+    this.instrumentationsApi.list(this.sheetId())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (items) => {

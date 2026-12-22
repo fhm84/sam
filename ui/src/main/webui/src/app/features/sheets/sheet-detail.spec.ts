@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -6,7 +6,7 @@ import { of, throwError } from 'rxjs';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 
 import { SheetDetail } from './sheet-detail';
-import { SheetsApiService, InstrumentationsApiService } from '../../core/api';
+import { SheetsApiService, InstrumentationsApiService, EnsemblesApiService } from '../../core/api';
 import { DocumentsApiService } from '../../core/api/documents-api.service';
 import { TranslationService } from '../../core/translation.service';
 import { Attachment, AttachmentType, Instrumentation } from '../../model/datamodels';
@@ -22,6 +22,7 @@ function makeDoc(id: string, type: AttachmentType, mimeType = 'application/pdf')
 
 describe('SheetDetail', () => {
   let component: SheetDetail;
+  let fixture: ComponentFixture<SheetDetail>;
   let sheetsApi: { load: ReturnType<typeof vi.fn>; favorite: ReturnType<typeof vi.fn>; unfavorite: ReturnType<typeof vi.fn> };
   let instrumentationsApi: { list: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
   let documentsApi: { forSheets: ReturnType<typeof vi.fn>; list: ReturnType<typeof vi.fn>; linkToSheet: ReturnType<typeof vi.fn>; addLinks: ReturnType<typeof vi.fn>; downloadBatchByIds: ReturnType<typeof vi.fn> };
@@ -66,6 +67,7 @@ describe('SheetDetail', () => {
           { provide: SheetsApiService, useValue: sheetsApi },
           { provide: InstrumentationsApiService, useValue: instrumentationsApi },
           { provide: DocumentsApiService, useValue: documentsApi },
+          { provide: EnsemblesApiService, useValue: { find: vi.fn().mockReturnValue(of({ data: [], totalCount: 0 })) } },
           {
             provide: TranslationService,
             useValue: { t: (k: string) => k, version: { subscribe: () => {} } },
@@ -74,9 +76,9 @@ describe('SheetDetail', () => {
       })
       .compileComponents();
 
-    const fixture = TestBed.createComponent(SheetDetail);
+    fixture = TestBed.createComponent(SheetDetail);
     const created = fixture.componentInstance;
-    created.sheetId = 's1';
+    fixture.componentRef.setInput('sheetId', 's1');
     fixture.detectChanges();
     return created;
   }
@@ -110,8 +112,23 @@ describe('SheetDetail', () => {
   });
 
   it('isFullMode is true when mode is full', () => {
-    component.mode = 'full';
+    fixture.componentRef.setInput('mode', 'full');
     expect((component as any).isFullMode).toBe(true);
+  });
+
+  // ── autoEnrich ─────────────────────────────────────────
+
+  it('autoEnrich asks to enrich once, not again after a reload', () => {
+    const prompt = (component as any).showEnrichPrompt;
+    expect(prompt()).toBe(false);
+
+    fixture.componentRef.setInput('autoEnrich', true);
+    fixture.detectChanges();
+    expect(prompt()).toBe(true);
+
+    prompt.set(false);
+    component.reloadSheet();
+    expect(prompt()).toBe(false);
   });
 
   // ── instrumentationOptions ─────────────────────────────
