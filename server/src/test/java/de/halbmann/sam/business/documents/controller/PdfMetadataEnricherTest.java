@@ -4,6 +4,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import com.sun.management.ThreadMXBean;
 import de.halbmann.sam.api.entity.documents.DocumentDownload;
 import de.halbmann.sam.api.entity.sheets.Genre;
 import de.halbmann.sam.api.entity.sheets.Style;
@@ -15,13 +16,22 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.lang.management.ManagementFactory;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.common.PDStream;
 import org.junit.jupiter.api.Test;
 
 class PdfMetadataEnricherTest {
@@ -196,14 +206,67 @@ class PdfMetadataEnricherTest {
         assertThat(result.size(), is((long) enrichedBytes.length));
     }
 
+    /** With uploads of up to 100 MB, a few downloads at once must not fill the server's heap. */
     @Test
-    void corruptedPdfFallsBackGracefully() {
+    void largePdfIsNotLoadedIntoMemory() throws IOException {
+        int size = 30 * 1024 * 1024;
+        byte[] pdf = largePdf(size);
+        SheetMusicEntity sheet = sheet("Large scan");
+        enricher.enrich(downloadFor(minimalPdf(), "application/pdf"), sheet, null).stream()
+                .close(); // loads PDFBox's classes, which would count below
+
+        ThreadMXBean threads = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        long before = threads.getCurrentThreadAllocatedBytes();
+        DocumentDownload result = enricher.enrich(downloadFor(pdf, "application/pdf"), sheet, null);
+        try (InputStream in = result.stream()) {
+            in.transferTo(OutputStream.nullOutputStream());
+        }
+        long allocated = threads.getCurrentThreadAllocatedBytes() - before;
+
+        assertThat(result.size(), greaterThan((long) size));
+        assertThat("bytes allocated for a 30 MB file", allocated, lessThan(size / 2L));
+    }
+
+    private static byte[] largePdf(int size) throws IOException {
+        byte[] scan = new byte[size];
+        new Random(1).nextBytes(scan);
+        try (PDDocument doc = new PDDocument();
+                ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            doc.addPage(new PDPage());
+            doc.getDocumentCatalog()
+                    .getCOSObject()
+                    .setItem(COSName.getPDFName("Scan"), new PDStream(doc, new ByteArrayInputStream(scan)));
+            doc.save(baos);
+            return baos.toByteArray();
+        }
+    }
+
+    @Test
+    void temporaryFilesAreGoneOnceTheStreamIsClosed() throws IOException {
+        Set<Path> before = temporaryFiles();
+        enricher.enrich(downloadFor(minimalPdf(), "application/pdf"), sheet("Test"), null).stream()
+                .close();
+        enricher.enrich(downloadFor(new byte[] {0x25, 0x50}, "application/pdf"), sheet("Test"), null).stream()
+                .close();
+        assertThat(temporaryFiles(), is(before));
+    }
+
+    private static Set<Path> temporaryFiles() throws IOException {
+        try (Stream<Path> files = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+            return files.filter(f -> f.getFileName().toString().startsWith("sam-download-"))
+                    .collect(Collectors.toSet());
+        }
+    }
+
+    @Test
+    void corruptedPdfFallsBackGracefully() throws IOException {
         byte[] garbage = new byte[] {0x25, 0x50, 0x44, 0x00, (byte) 0xFF}; // not a valid PDF
         DocumentDownload original = downloadFor(garbage, "application/pdf");
 
         DocumentDownload result = enricher.enrich(original, sheet("Test"), null);
 
-        // no exception; size and checksum preserved from the original
+        // no exception; content, size and checksum preserved from the original
+        assertThat(readAll(result.stream()), is(garbage));
         assertThat(result.size(), is(original.size()));
         assertThat(result.checksumSha256(), is(original.checksumSha256()));
     }

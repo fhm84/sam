@@ -2,12 +2,16 @@ package de.halbmann.sam.classification.boundary;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.lessThan;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+import com.sun.management.ThreadMXBean;
 import de.halbmann.sam.business.shared.exception.ValidationException;
 import dev.langchain4j.data.image.Image;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -15,8 +19,17 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.util.Base64;
+import java.util.Random;
 import javax.imageio.ImageIO;
+import org.apache.pdfbox.cos.COSName;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.common.PDStream;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -48,5 +61,42 @@ class ClassificationServiceTest {
 
         assertThrows(ValidationException.class, () -> service.analyzeImage(new ByteArrayInputStream(heicLike)));
         verify(analyzer, never()).analyze(any(Image.class));
+    }
+
+    /** With uploads of up to 100 MB, classifying a scan must not fill the server's heap. */
+    @Test
+    void largePdf_isClassifiedByItsText_withoutLoadingItIntoMemory() throws IOException {
+        int size = 30 * 1024 * 1024;
+        byte[] pdf = pdfWithText(size);
+        service.analyzePdf(new ByteArrayInputStream(pdfWithText(10))); // loads PDFBox's classes and fonts
+
+        ThreadMXBean threads = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        long before = threads.getCurrentThreadAllocatedBytes();
+        service.analyzePdf(new ByteArrayInputStream(pdf));
+        long allocated = threads.getCurrentThreadAllocatedBytes() - before;
+
+        verify(analyzer, times(2)).analyzeText(contains("Radetzky March"));
+        assertThat("bytes allocated for a 30 MB file", allocated, lessThan(size / 2L));
+    }
+
+    private static byte[] pdfWithText(int extraBytes) throws IOException {
+        byte[] scan = new byte[extraBytes];
+        new Random(1).nextBytes(scan);
+        try (PDDocument doc = new PDDocument();
+                ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            PDPage page = new PDPage();
+            doc.addPage(page);
+            try (PDPageContentStream content = new PDPageContentStream(doc, page)) {
+                content.beginText();
+                content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
+                content.showText("Radetzky March, composed by Johann Strauss, arranged for wind band, Horn in F 2");
+                content.endText();
+            }
+            doc.getDocumentCatalog()
+                    .getCOSObject()
+                    .setItem(COSName.getPDFName("Scan"), new PDStream(doc, new ByteArrayInputStream(scan)));
+            doc.save(out);
+            return out.toByteArray();
+        }
     }
 }

@@ -10,14 +10,20 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import javax.imageio.ImageIO;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class AttachmentEntityUtilsTest {
+
+    @TempDir
+    Path tempDir;
 
     /**
      * Creates a single-page PDF with three distinct horizontal bands:
@@ -70,7 +76,8 @@ class AttachmentEntityUtilsTest {
         byte[] pdfBytes = createTestPdf();
 
         ByteArrayOutputStream pngOutput = new ByteArrayOutputStream();
-        DocumentUtils.pdfToImage(new ByteArrayInputStream(pdfBytes), pngOutput);
+        Path pdf = Files.write(tempDir.resolve("scan.pdf"), pdfBytes);
+        DocumentUtils.pdfToImage(pdf, pngOutput);
 
         // Read back the produced PNG
         BufferedImage result = ImageIO.read(new ByteArrayInputStream(pngOutput.toByteArray()));
