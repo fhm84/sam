@@ -47,6 +47,32 @@ describe('TranslationService', () => {
     expect(service.t('nav.sheets')).toBe('nav.sheets');
   });
 
+  // ── t() placeholders ───────────────────────────────────
+
+  function text(value: string): void {
+    (service as any).translations.set({ text: value });
+  }
+
+  it('fills a placeholder everywhere it occurs, also with a number', () => {
+    text('{name} joins {ensemble}, {name} is number {count}');
+    expect(service.t('text', { name: 'Anna', ensemble: 'Big Band', count: 0 })).toBe(
+      'Anna joins Big Band, Anna is number 0',
+    );
+  });
+
+  it('shows a value as it is, even if it looks like a placeholder or a replacement pattern', () => {
+    text('Release to "{ensemble}"? {count} pieces');
+    expect(service.t('text', { ensemble: "{count} $& $' Band", count: 3 })).toBe(
+      `Release to "{count} $& $' Band"? 3 pieces`,
+    );
+  });
+
+  it('leaves a placeholder without a value as it is', () => {
+    text('{name} and {toString}');
+    expect(service.t('text', {})).toBe('{name} and {toString}');
+    expect(service.t('text')).toBe('{name} and {toString}');
+  });
+
   // ── localeLabel ────────────────────────────────────────
 
   it('localeLabel is "DE" when locale is "en"', () => {

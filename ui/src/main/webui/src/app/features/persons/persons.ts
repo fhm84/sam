@@ -95,7 +95,7 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
           if (stillOpen()) this.closeMerge();
           this.messageService.add({
             severity: 'success',
-            summary: this.t.t('persons.merge.success').replace('{source}', source.name).replace('{target}', target.name),
+            summary: this.t.t('persons.merge.success', { source: source.name, target: target.name }),
           });
           this.loadData();
         },

@@ -180,9 +180,7 @@ export class SheetCollections implements OnInit, OnChanges {
     const collectionSheetId = collection.items?.[0]?.id?.toString();
     if (!collectionSheetId) return;
     this.confirmationService.confirm({
-      message: this.t
-        .t('sheets.collections.remove.confirm')
-        .replace('{name}', collection.name ?? ''),
+      message: this.t.t('sheets.collections.remove.confirm', { name: collection.name ?? '' }),
       header: this.t.t('sheets.collections.remove.header'),
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',

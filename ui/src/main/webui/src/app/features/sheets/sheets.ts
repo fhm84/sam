@@ -289,7 +289,7 @@ export class Sheets implements OnInit {
 
   protected confirmDelete(sheet: SheetMusic): void {
     this.confirmationService.confirm({
-      message: this.t.t('sheets.delete.confirm').replace('{title}', sheet.title),
+      message: this.t.t('sheets.delete.confirm', { title: sheet.title }),
       header: this.t.t('sheets.delete.header'),
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',

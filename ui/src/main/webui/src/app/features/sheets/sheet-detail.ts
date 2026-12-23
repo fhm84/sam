@@ -193,7 +193,7 @@ export class SheetDetail implements OnChanges {
         next: () =>
           this.messageService.add({
             severity: 'success',
-            summary: this.t.t('sheets.trial.added').replace('{ensemble}', ensemble.name),
+            summary: this.t.t('sheets.trial.added', { ensemble: ensemble.name }),
           }),
         error: () => this.messageService.add({ severity: 'error', summary: this.t.t('sheets.trial.error') }),
       });
@@ -250,7 +250,7 @@ export class SheetDetail implements OnChanges {
   protected confirmDeleteInstrumentation(instr: Instrumentation): void {
     const instrumentName = instr.instrument?.name ?? '';
     this.confirmationService.confirm({
-      message: this.t.t('sheets.instrumentations.delete.confirm').replace('{instrument}', instrumentName),
+      message: this.t.t('sheets.instrumentations.delete.confirm', { instrument: instrumentName }),
       header: this.t.t('sheets.instrumentations.delete.header'),
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',

@@ -175,7 +175,7 @@ export class EnsembleVoices implements OnChanges {
   // ── Delete ────────────────────────────────────────────
   protected confirmDeleteVoice(voice: EnsembleVoice): void {
     this.confirmationService.confirm({
-      message: this.t.t('ensembles.voices.delete.confirm').replace('{label}', voice.label),
+      message: this.t.t('ensembles.voices.delete.confirm', { label: voice.label }),
       header: this.t.t('ensembles.voices.delete.header'),
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',

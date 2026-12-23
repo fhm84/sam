@@ -1,6 +1,6 @@
 // Checks the translations in public/i18n: de and en have the same keys, value types and
-// placeholders, no text is empty, and every key the app names literally exists. Runs as part
-// of `npm run lint`. Keys the code builds at runtime ('sheets.genres.' + genre) are not checked.
+// placeholders (written `{name}`, filled by `t(key, params)`), no text is empty, and every key the
+// app names literally exists. Runs as part of `npm run lint`. Keys the code builds at runtime ('sheets.genres.' + genre) are not checked.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -32,6 +32,7 @@ for (const [key, value] of texts[first]) {
   for (const lang of languages) {
     const text = texts[lang].get(key);
     if (text === '') problems.push(`${key}: empty in ${lang}.json`);
+    if (typeof text === 'string' && text.includes('{{')) problems.push(`${key}: "{{…}}" in ${lang}.json, write placeholders as "{…}"`);
   }
   for (const lang of others) {
     if (!texts[lang].has(key)) continue;
@@ -51,6 +52,9 @@ const sources = readdirSync(join(root, 'src/app'), { recursive: true })
   .filter((file) => /\.(ts|html)$/.test(file) && !file.endsWith('.spec.ts'));
 for (const file of sources) {
   const content = readFileSync(join(root, 'src/app', file), 'utf8');
+  for (const [, name] of content.matchAll(/\.replace(?:All)?\(\s*['"`]\{+(\w+)\}/g)) {
+    problems.push(`{${name}}: filled in by hand in src/app/${file.replaceAll('\\', '/')}, use t(key, { ${name}: … })`);
+  }
   for (const [, name] of content.matchAll(/['"`]([a-zA-Z]\w*(?:\.[\w-]+)+)['"`]/g)) {
     if (sections.has(name.split('.')[0]) && !isKey(name)) problems.push(`${name}: used in src/app/${file.replaceAll('\\', '/')}, missing in the translations`);
   }

@@ -110,8 +110,8 @@
       "actions": "Actions",
       "attachments": "Attachments",
       "attachmentsTooltip": {
-        "sheetLevel": "{{count}} on the piece",
-        "instrLevel": "{{count}} instrumentation"
+        "sheetLevel": "{count} on the piece",
+        "instrLevel": "{count} instrumentation"
       }
     },
     "ensemble": {
@@ -119,9 +119,9 @@
       "clear": "Clear ensemble"
     },
     "coverage": {
-      "notComputed": "Coverage not yet computed for {{name}}.",
+      "notComputed": "Coverage not yet computed for {name}.",
       "computeNow": "Compute now",
-      "asOf": "Coverage as of {{time}}.",
+      "asOf": "Coverage as of {time}.",
       "recompute": "Recompute",
       "computing": "Computing…"
     },
@@ -862,7 +862,7 @@
     "noSeats": "No ensemble seats",
     "favorites": "My favourites",
     "noFavorites": "No favourites",
-    "hiddenFavorites": "Plus {{count}} favourite(s) of pieces not released to you at the moment. They stay stored and show up again once the pieces are released.",
+    "hiddenFavorites": "Plus {count} favourite(s) of pieces not released to you at the moment. They stay stored and show up again once the pieces are released.",
     "correction": "Something wrong? The music librarian can correct or delete your data."
   },
   "myActivity": {
@@ -1465,7 +1465,7 @@
       "revokeConfirm": "This link will no longer work. Are you sure?",
       "revokeSuccess": "Link revoked",
       "empty": "You haven't shared any links yet.",
-      "limitedTo": "Only {{instruments}}"
+      "limitedTo": "Only {instruments}"
     }
   },
   "myParts": {
@@ -1491,7 +1491,7 @@
     "sheetDocuments": "Documents of the piece",
     "parts": "Parts",
     "by": "by",
-    "limitedTo": "This link holds only the parts for: {{instruments}}",
+    "limitedTo": "This link holds only the parts for: {instruments}",
     "noPart": "No part for it",
     "partWithoutFile": "Part without a file yet"
   }

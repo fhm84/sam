@@ -5,6 +5,9 @@ import { firstValueFrom } from 'rxjs';
 
 export type Locale = 'en' | 'de';
 
+/** Values for a text's `{name}` placeholders. */
+export type TranslationParams = Record<string, string | number>;
+
 const STORAGE_KEY = 'sam-locale';
 const SUPPORTED_LOCALES: Locale[] = ['en', 'de'];
 
@@ -23,9 +26,10 @@ export class TranslationService {
 
   /**
    * Look up a dotted key path (e.g. "nav.sheets") in the loaded translations.
-   * Falls back to the key itself if not found.
+   * Falls back to the key itself if not found. `params` fill the text's `{name}` placeholders,
+   * each one everywhere it occurs; one without a value stays as it is.
    */
-  t(key: string): string {
+  t(key: string, params?: TranslationParams): string {
     // Touch version so computed/pipe consumers re-evaluate
     this.version();
     const parts = key.split('.');
@@ -37,7 +41,12 @@ export class TranslationService {
         return key;
       }
     }
-    return typeof current === 'string' ? current : key;
+    if (typeof current !== 'string') return key;
+    if (!params) return current;
+    // One pass with a function: a value may itself contain `{…}` or `$&`, and shows as it is
+    return current.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
+      Object.hasOwn(params, name) ? String(params[name]) : placeholder,
+    );
   }
 
   /**

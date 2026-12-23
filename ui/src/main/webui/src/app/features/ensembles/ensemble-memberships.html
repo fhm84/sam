@@ -201,7 +201,7 @@
           <span class="text-sm text-[var(--sam-text-muted)]">{{ 'ensembles.members.member.existingPersons' | translate }}</span>
           @for (person of personCandidates(); track person.id) {
             <p-button
-              [label]="t.t('ensembles.members.member.makeMember').replace('{name}', person.name)"
+              [label]="t.t('ensembles.members.member.makeMember', { name: person.name })"
               icon="pi pi-user-plus"
               severity="secondary"
               [outlined]="true"
@@ -216,7 +216,7 @@
 
       @if (memberFilterQuery().trim()) {
         <p-button
-          [label]="t.t('ensembles.members.member.createWithName').replace('{name}', memberFilterQuery().trim())"
+          [label]="t.t('ensembles.members.member.createWithName', { name: memberFilterQuery().trim() })"
           icon="pi pi-plus"
           severity="secondary"
           [loading]="creatingMember()"

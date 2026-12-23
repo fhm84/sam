@@ -3,11 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
+import { Tooltip } from '@openng/optimus-ui/tooltip';
+
 import { SheetTable } from './sheet-table/sheet-table';
 import { SheetCards } from './sheet-cards/sheet-cards';
 import { LetterFilter } from './letter-filter/letter-filter';
 import { SheetPage } from './sheet-list-view';
-import { TranslationService } from '../../../core/translation.service';
+import { TranslationParams, TranslationService } from '../../../core/translation.service';
 import { provideAuthStub } from '../../../core/auth/auth.testing';
 import { SheetMusicSearchResult } from '../../../model/datamodels';
 
@@ -63,7 +65,10 @@ function setup(cards: boolean) {
     providers: [
       provideNoopAnimations(),
       provideAuthStub(),
-      { provide: TranslationService, useValue: { t: (k: string) => k } },
+      {
+        provide: TranslationService,
+        useValue: { t: (k: string, params?: TranslationParams) => (params ? `${k} ${JSON.stringify(params)}` : k) },
+      },
     ],
   });
   const fixture = TestBed.createComponent(Host);
@@ -103,6 +108,16 @@ describe('sheet list views', () => {
         click('btn-edit-sheet-s1');
         click('btn-delete-sheet-s1');
         expect(host.events).toEqual(['open s1', 'favorite s1', 'collection s1', 'edit s1', 'remove s1']);
+      });
+
+      it('counts the attachments in the tooltip', () => {
+        const { fixture, host } = setup(cards);
+        host.sheets.set([{ ...MARCH, attachments: [{}, {}] } as SheetMusicSearchResult]);
+        fixture.detectChanges();
+        const tooltips = fixture.debugElement
+          .queryAll(By.directive(Tooltip))
+          .map((el) => el.injector.get(Tooltip).content);
+        expect(tooltips).toContain('sheets.columns.attachmentsTooltip.sheetLevel {"count":2}');
       });
 
       it('shows the match score only after a text search', () => {

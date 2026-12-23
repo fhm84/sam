@@ -72,7 +72,7 @@
     @if (!coverageStatus()?.computedAt) {
       <div class="coverage-notice">
         <i class="pi pi-info-circle"></i>
-        <span>{{ t.t('sheets.coverage.notComputed').replace('{{name}}', selectedEnsemble()!.name) }}</span>
+        <span>{{ t.t('sheets.coverage.notComputed', { name: selectedEnsemble()!.name }) }}</span>
         @if (auth.canWrite()) {
           <p-button
             [label]="t.t('sheets.coverage.computeNow')"
@@ -85,7 +85,7 @@
     } @else {
       <div class="coverage-notice coverage-notice--computed">
         <i class="pi pi-check-circle"></i>
-        <span>{{ t.t('sheets.coverage.asOf').replace('{{time}}', formatComputedAt(coverageStatus()!.computedAt!)) }}</span>
+        <span>{{ t.t('sheets.coverage.asOf', { time: formatComputedAt(coverageStatus()!.computedAt!) }) }}</span>
         @if (auth.canWrite()) {
           <button type="button" class="link-button coverage-recompute" [disabled]="coverageComputing()" (click)="computeCoverage()">
             {{ coverageComputing() ? t.t('sheets.coverage.computing') : t.t('sheets.coverage.recompute') }}

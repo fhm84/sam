@@ -88,7 +88,7 @@
         <p class="m-0 text-[var(--sam-text-muted)]">{{ 'myData.noFavorites' | translate }}</p>
       }
       @if (own.hiddenFavorites) {
-        <p class="mt-3 mb-0 text-xs text-[var(--sam-text-muted)]">{{ t.t('myData.hiddenFavorites').replace('{{count}}', '' + own.hiddenFavorites) }}</p>
+        <p class="mt-3 mb-0 text-xs text-[var(--sam-text-muted)]">{{ t.t('myData.hiddenFavorites', { count: own.hiddenFavorites }) }}</p>
       }
     </div>
 

@@ -250,6 +250,9 @@ it at three different locations (top-level, under sheets, under instrumentations
 - Use dotted key paths: `"nav.sheets"`, `"nav.admin.ensembles"`, etc.
 - In templates: `{{ 'key.path' | translate }}` or `[attr.aria-label]="'key' | translate"`
 - In TypeScript: `inject(TranslationService).t('key.path')`
+- Values in a text: write `{name}` in the JSON and pass them, `t('key', { name: person.name })` or
+  `{{ 'key' | translate: { name: person.name } }}`. Never `.replace()` them yourself: it fills only
+  the first match, and `$&` in a value is a pattern to it. `npm run lint` rejects that and `{{name}}`
 - Optimus UI component labels are auto-configured from the `optimus` section of each locale file
 - Locale is persisted to `localStorage` (`sam-locale`) and defaults to browser language
 - To add a new locale: create `public/i18n/<locale>.json` and add the code to `SUPPORTED_LOCALES` in `translation.service.ts` (and to `languages` in `scripts/check-i18n.mjs`)
