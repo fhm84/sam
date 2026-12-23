@@ -199,7 +199,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
           this.selectMember(created);
           this.messageService.add({
             severity: 'success',
-            summary: this.t.t('ensembles.members.messages.memberCreated').replace('{name}', created.name),
+            summary: this.t.t('ensembles.members.messages.memberCreated', { name: created.name }),
           });
         },
         error: () => {
@@ -307,9 +307,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   // ── Delete ────────────────────────────────────────────
   protected confirmDelete(member: EnsembleMembership): void {
     this.confirmationService.confirm({
-      message: this.t
-        .t('ensembles.members.delete.confirm')
-        .replace('{name}', member.member.name),
+      message: this.t.t('ensembles.members.delete.confirm', { name: member.member.name }),
       header: this.t.t('ensembles.members.delete.header'),
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',
@@ -348,7 +346,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   protected untilLabel(member: EnsembleMembership): string | null {
     const formatted = formatLocalDate(member.activeUntil, this.t.locale() === 'de' ? 'de-DE' : 'en-GB');
     if (!formatted) return null;
-    return this.t.t(this.hasEnded(member) ? 'ensembles.members.ended' : 'ensembles.members.until').replace('{date}', formatted);
+    return this.t.t(this.hasEnded(member) ? 'ensembles.members.ended' : 'ensembles.members.until', { date: formatted });
   }
 
   protected hasEnded(member: EnsembleMembership): boolean {

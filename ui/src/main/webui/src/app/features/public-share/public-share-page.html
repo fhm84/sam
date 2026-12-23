@@ -123,7 +123,7 @@
             @if (data.instrumentNames?.length) {
               <p class="m-0 text-sm text-[var(--sam-text-secondary)]">
                 <i class="pi pi-filter text-xs mr-1"></i>
-                {{ t.t('publicShare.limitedTo').replace('{{instruments}}', data.instrumentNames!.join(', ')) }}
+                {{ t.t('publicShare.limitedTo', { instruments: data.instrumentNames!.join(', ') }) }}
               </p>
             }
             <p-button

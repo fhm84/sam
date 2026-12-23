@@ -110,8 +110,8 @@
       "actions": "Aktionen",
       "attachments": "Anhänge",
       "attachmentsTooltip": {
-        "sheetLevel": "{{count}} zum Stück",
-        "instrLevel": "{{count}} Instrumentierung"
+        "sheetLevel": "{count} zum Stück",
+        "instrLevel": "{count} Instrumentierung"
       }
     },
     "ensemble": {
@@ -119,9 +119,9 @@
       "clear": "Ensemble entfernen"
     },
     "coverage": {
-      "notComputed": "Besetzungsanalyse für {{name}} noch nicht berechnet.",
+      "notComputed": "Besetzungsanalyse für {name} noch nicht berechnet.",
       "computeNow": "Jetzt berechnen",
-      "asOf": "Besetzungsanalyse vom {{time}}.",
+      "asOf": "Besetzungsanalyse vom {time}.",
       "recompute": "Neu berechnen",
       "computing": "Wird berechnet…"
     },
@@ -862,7 +862,7 @@
     "noSeats": "Keine Plätze in Ensembles",
     "favorites": "Meine Favoriten",
     "noFavorites": "Keine Favoriten",
-    "hiddenFavorites": "Dazu {{count}} Favorit(en) von Stücken, die gerade nicht für dich freigegeben sind. Sie bleiben gespeichert und erscheinen wieder, sobald die Stücke freigegeben sind.",
+    "hiddenFavorites": "Dazu {count} Favorit(en) von Stücken, die gerade nicht für dich freigegeben sind. Sie bleiben gespeichert und erscheinen wieder, sobald die Stücke freigegeben sind.",
     "correction": "Stimmt etwas nicht? Der Notenwart kann deine Daten korrigieren oder löschen."
   },
   "myActivity": {
@@ -1465,7 +1465,7 @@
       "revokeConfirm": "Dieser Link wird nicht mehr funktionieren. Sicher?",
       "revokeSuccess": "Link widerrufen",
       "empty": "Du hast noch keine Links geteilt.",
-      "limitedTo": "Nur {{instruments}}"
+      "limitedTo": "Nur {instruments}"
     }
   },
   "myParts": {
@@ -1491,7 +1491,7 @@
     "sheetDocuments": "Dokumente zum Stück",
     "parts": "Stimmen",
     "by": "von",
-    "limitedTo": "Dieser Link enthält nur die Stimmen für: {{instruments}}",
+    "limitedTo": "Dieser Link enthält nur die Stimmen für: {instruments}",
     "noPart": "Keine Stimme dafür",
     "partWithoutFile": "Stimme noch ohne Datei"
   }

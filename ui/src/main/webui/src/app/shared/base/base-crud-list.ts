@@ -69,7 +69,7 @@ export abstract class BaseCrudList<T, F extends PaginationRequest> implements On
 
   protected confirmDelete(item: T): void {
     this.confirmationService.confirm({
-      message: this.t.t(`${this.translationPrefix}.delete.confirm`).replace('{name}', this.getItemName(item)),
+      message: this.t.t(`${this.translationPrefix}.delete.confirm`, { name: this.getItemName(item) }),
       header: this.t.t(`${this.translationPrefix}.delete.header`),
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',

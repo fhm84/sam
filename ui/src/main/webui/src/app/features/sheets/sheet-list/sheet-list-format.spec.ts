@@ -1,3 +1,4 @@
+import { TranslationParams } from '../../../core/translation.service';
 import { SheetMusic } from '../../../model/datamodels';
 import {
   attachmentTooltip,
@@ -92,7 +93,7 @@ describe('sheet list format', () => {
   // ── attachmentTooltip ──────────────────────────────────
 
   it('attachmentTooltip names the levels that have attachments', () => {
-    const t = (k: string) => k + ' {{count}}';
+    const t = (k: string, params?: TranslationParams) => `${k} ${params?.['count']}`;
     const both = { attachments: [{}], instrumentations: [{ attachments: [{}, {}] }] } as unknown as SheetMusic;
     const partsOnly = { attachments: [], instrumentations: [{ attachments: [{}] }] } as unknown as SheetMusic;
     expect(attachmentTooltip(both, t)).toBe(

@@ -1,3 +1,4 @@
+import type { TranslationService } from '../../../core/translation.service';
 import { CoverageSnapshotSummary, SearchResultMetrics, SheetMusic } from '../../../model/datamodels';
 
 /** What the sheet list's table and cards show for a search match, coverage and attachments. */
@@ -82,10 +83,10 @@ export function totalAttachments(sheet: SheetMusic): number {
   return sheetLevel + partLevel;
 }
 
-export function attachmentTooltip(sheet: SheetMusic, t: (key: string) => string): string {
+export function attachmentTooltip(sheet: SheetMusic, t: TranslationService['t']): string {
   const { sheetLevel, partLevel } = attachmentCounts(sheet);
   const parts: string[] = [];
-  if (sheetLevel > 0) parts.push(t('sheets.columns.attachmentsTooltip.sheetLevel').replace('{{count}}', String(sheetLevel)));
-  if (partLevel > 0) parts.push(t('sheets.columns.attachmentsTooltip.instrLevel').replace('{{count}}', String(partLevel)));
+  if (sheetLevel > 0) parts.push(t('sheets.columns.attachmentsTooltip.sheetLevel', { count: sheetLevel }));
+  if (partLevel > 0) parts.push(t('sheets.columns.attachmentsTooltip.instrLevel', { count: partLevel }));
   return parts.join(', ');
 }

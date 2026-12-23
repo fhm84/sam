@@ -111,7 +111,7 @@ export class ShareDialogComponent {
     const pieces =
       count === 1
         ? this.t.t('shares.dialog.instruments.pieceOne')
-        : this.t.t('shares.dialog.instruments.pieces').replace('{count}', String(count));
+        : this.t.t('shares.dialog.instruments.pieces', { count });
     return { label: `${instrumentLabel(ci.instrument!)} · ${pieces}`, value: ci.instrument!.id! };
   }
 

@@ -24,7 +24,12 @@ describe('TranslatePipe', () => {
 
   it('calls TranslationService.t with the given key', () => {
     pipe.transform('nav.sheets');
-    expect(translationService.t).toHaveBeenCalledWith('nav.sheets');
+    expect(translationService.t).toHaveBeenCalledWith('nav.sheets', undefined);
+  });
+
+  it('passes the values for placeholders on', () => {
+    pipe.transform('sheets.trial.add', { ensemble: 'Big Band' });
+    expect(translationService.t).toHaveBeenCalledWith('sheets.trial.add', { ensemble: 'Big Band' });
   });
 
   it('returns the translated string from the service', () => {

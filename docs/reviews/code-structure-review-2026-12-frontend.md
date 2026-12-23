@@ -177,10 +177,13 @@ the templates.
 
 ## Smaller items
 
-- ⬜ **F11 Placeholders filled in by hand** (S) — `TranslationService.t(key)` takes no
+- ✅ **F11 Placeholders filled in by hand** (S) — `TranslationService.t(key)` takes no
   parameters, so 30 calls do `.replace('{name}', …)`. Some use `.replace`, which only
   replaces the first match, others `.replaceAll`. Add `t(key, params)` (and
   `| translate: params`).
+  Done: all 31 calls pass their values. Placeholders are `{name}` throughout (seven texts had
+  `{{name}}`), filled in one pass, so a value with `{…}` or `$&` in it shows as it is.
+  `check-i18n.mjs` rejects `{{…}}` and placeholders filled by hand.
 - ✅ **F12 Two input/output styles** (S) — 29 `@Input()` / `@Output()` decorators next to 20
   `input()` / `output()` / `model()` signals. Migrate with the Angular schematic
   (`ng generate @angular/core:signal-input-migration`, `…:output-migration`), which

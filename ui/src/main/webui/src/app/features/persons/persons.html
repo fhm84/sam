@@ -113,7 +113,7 @@
 >
   @if (mergeSource(); as source) {
     <div class="flex flex-col gap-4 pt-2">
-      <p class="m-0 text-sm">{{ t.t('persons.merge.intro').replaceAll('{name}', source.name) }}</p>
+      <p class="m-0 text-sm">{{ t.t('persons.merge.intro', { name: source.name }) }}</p>
       <app-person-picker
         inputId="merge-target"
         [(ngModel)]="mergeTarget"

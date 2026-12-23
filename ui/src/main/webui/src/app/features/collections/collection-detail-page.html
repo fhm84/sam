@@ -46,7 +46,7 @@
         } @else if (col.visibility === 'WHOLE_ENSEMBLE' && canEdit()) {
           <p-tag
             icon="pi pi-check-circle"
-            [value]="t.t('collections.release.badge').replace('{ensemble}', ensembleName() ?? '')"
+            [value]="t.t('collections.release.badge', { ensemble: ensembleName() ?? '' })"
             severity="success"
             data-testid="collection-visibility"
           />

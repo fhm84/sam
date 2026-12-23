@@ -59,7 +59,7 @@ export abstract class SheetListView {
   protected readonly totalAttachments = totalAttachments;
 
   protected attachmentTooltip(sheet: SheetMusicSearchResult): string {
-    return attachmentTooltip(sheet, (k) => this.t.t(k));
+    return attachmentTooltip(sheet, (key, params) => this.t.t(key, params));
   }
 
   /**

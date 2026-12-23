@@ -140,10 +140,7 @@ export class CollectionDetailPage implements OnInit {
     const pieces = (col.items ?? []).filter((item) => item.type === 'SHEET').length;
     this.confirmationService.confirm({
       header: this.t.t('collections.release.confirmHeader'),
-      message: this.t
-        .t('collections.release.confirm')
-        .replace('{ensemble}', this.ensembleName() ?? '')
-        .replace('{count}', String(pieces)),
+      message: this.t.t('collections.release.confirm', { ensemble: this.ensembleName() ?? '', count: pieces }),
       icon: 'pi pi-users',
       acceptLabel: this.t.t('collections.release.action'),
       rejectLabel: this.t.t('common.cancel'),
@@ -155,7 +152,7 @@ export class CollectionDetailPage implements OnInit {
   protected confirmWithdraw(): void {
     this.confirmationService.confirm({
       header: this.t.t('collections.release.withdrawHeader'),
-      message: this.t.t('collections.release.withdrawConfirm').replace('{ensemble}', this.ensembleName() ?? ''),
+      message: this.t.t('collections.release.withdrawConfirm', { ensemble: this.ensembleName() ?? '' }),
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: this.t.t('collections.release.withdraw'),
       rejectLabel: this.t.t('common.cancel'),
@@ -183,9 +180,9 @@ export class CollectionDetailPage implements OnInit {
   protected windowLabel(col: SheetCollection): string {
     const from = col.visibleFrom ? this.formatDate(col.visibleFrom) : null;
     const until = col.visibleUntil ? this.formatDate(col.visibleUntil) : null;
-    if (from && until) return this.t.t('collections.release.window').replace('{from}', from).replace('{until}', until);
-    if (from) return this.t.t('collections.release.windowFrom').replace('{from}', from);
-    if (until) return this.t.t('collections.release.windowUntil').replace('{until}', until);
+    if (from && until) return this.t.t('collections.release.window', { from, until });
+    if (from) return this.t.t('collections.release.windowFrom', { from });
+    if (until) return this.t.t('collections.release.windowUntil', { until });
     return '';
   }
 

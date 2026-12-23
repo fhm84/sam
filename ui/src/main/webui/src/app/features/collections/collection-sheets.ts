@@ -133,9 +133,7 @@ export class CollectionSheets implements OnChanges {
   protected confirmRemove(item: CollectionItem): void {
     const label = item.type === 'SHEET' ? (item.title ?? '') : (item.textContent?.substring(0, 40) ?? '');
     this.confirmationService.confirm({
-      message: this.t
-        .t('collections.items.delete.confirm')
-        .replace('{title}', label),
+      message: this.t.t('collections.items.delete.confirm', { title: label }),
       header: this.t.t('collections.items.delete.header'),
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',
