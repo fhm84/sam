@@ -225,8 +225,9 @@ the templates.
   zones and the menu's group toggle take Enter and Space. Beyond the lint findings: about 60
   icon-only buttons were named only by their tooltip, which a screen reader doesn't read; they
   now carry `ariaLabel` as well, like the row-action kebab, the split-button arrows, the
-  view-mode toggles and the breadcrumb's home link. Left: the close button of Optimus dialogs
-  and drawers has no name unless each sets `closeAriaLabel` / `ariaCloseLabel` (31 places).
+  view-mode toggles and the breadcrumb's home link. The close button of Optimus dialogs
+  and drawers, the fold button of panels and the remove button of chips had no name either;
+  `core/optimus-pass-through.ts` names them everywhere. The person picker names its suggestions button.
 
 ## Not recommended
 

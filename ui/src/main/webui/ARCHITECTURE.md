@@ -276,8 +276,9 @@ it at three different locations (top-level, under sheets, under instrumentations
   navigates), never a `div` or `span` with `(click)`. A button that looks like a link gets
   `.link-button`; a card's title that opens the card, `.plain-button` (the card's own click
   stays for the mouse). An icon-only button gets `[ariaLabel]` as well as its tooltip, since a
-  tooltip is no name. ESLint's template accessibility rules are errors, and `npm run lint`
-  allows no warnings.
+  tooltip is no name. Every dialog's and drawer's close button, every panel's fold button and
+  every chip's remove button has one already (`core/optimus-pass-through.ts`). ESLint's template
+  accessibility rules are errors, and `npm run lint` allows no warnings.
 - **Types:** Always use generated types from `model/datamodels` — no `any` and no `as unknown as`
   (ESLint: UUIDs are already `string`). Where the model differs from the wire format — a
   `LocalDate` typed `Date` but sent as `2027-03-31`, a `Duration` typed `long` but sent as an

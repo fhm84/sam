@@ -39,7 +39,9 @@
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode",
     "switchLanguage": "Switch language",
-    "openUserMenu": "Open user menu"
+    "openUserMenu": "Open user menu",
+    "showSuggestions": "Show suggestions",
+    "removeEntry": "Remove {entry}"
   },
   "legal": {
     "title": "Legal",

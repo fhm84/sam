@@ -21,6 +21,7 @@ const page = (data: Person[]) => of({ data, totalCount: data.length });
       [allowCreate]="allowCreate"
       [excludeIds]="excludeIds"
       [searchFn]="searchFn"
+      [dropdown]="dropdown"
       (selected)="chosen.push($event)"
     />
   `,
@@ -29,6 +30,7 @@ class Host {
   readonly control = new FormControl<PersonPickerValue>(null, { validators: [chosenPerson] });
   allowCreate = false;
   excludeIds: string[] = [];
+  dropdown = false;
   searchFn?: (query: string) => Observable<Person[]>;
   readonly chosen: Person[] = [];
 }
@@ -36,7 +38,7 @@ class Host {
 describe('PersonPicker', () => {
   let personsApi: { find: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn> };
 
-  function render(setup: Partial<Pick<Host, 'allowCreate' | 'excludeIds' | 'searchFn'>> = {}) {
+  function render(setup: Partial<Pick<Host, 'allowCreate' | 'excludeIds' | 'searchFn' | 'dropdown'>> = {}) {
     TestBed.configureTestingModule({ providers: [{ provide: PersonsApiService, useValue: personsApi }] });
     const fixture = TestBed.createComponent(Host);
     Object.assign(fixture.componentInstance, setup);
@@ -64,6 +66,12 @@ describe('PersonPicker', () => {
 
   beforeEach(() => {
     personsApi = { find: vi.fn(() => page([person('m1', 'Brahms')])), create: vi.fn() };
+  });
+
+  it('names the button that shows the suggestions', () => {
+    const { fixture } = render({ dropdown: true });
+    const button = (fixture.nativeElement as HTMLElement).querySelector('.p-autocomplete-dropdown');
+    expect(button?.getAttribute('aria-label')).toBe('aria.showSuggestions');
   });
 
   it('searches the catalogue for the trimmed name', () => {

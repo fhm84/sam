@@ -39,7 +39,9 @@
     "switchToLight": "Zum hellen Modus wechseln",
     "switchToDark": "Zum dunklen Modus wechseln",
     "switchLanguage": "Sprache wechseln",
-    "openUserMenu": "Benutzermenü öffnen"
+    "openUserMenu": "Benutzermenü öffnen",
+    "showSuggestions": "Vorschläge anzeigen",
+    "removeEntry": "{entry} entfernen"
   },
   "legal": {
     "title": "Rechtliches",
