@@ -36,7 +36,7 @@ export class EnsembleDetailPage implements OnInit {
 
   protected readonly ensembleId = signal('');
   protected readonly ensemble = signal<Ensemble | null>(null);
-  protected editDialogVisible = false;
+  protected readonly editDialogVisible = signal(false);
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id')!;
@@ -49,11 +49,11 @@ export class EnsembleDetailPage implements OnInit {
   }
 
   protected openEdit(): void {
-    this.editDialogVisible = true;
+    this.editDialogVisible.set(true);
   }
 
   protected onEditSaved(): void {
-    this.editDialogVisible = false;
+    this.editDialogVisible.set(false);
     this.messageService.add({
       severity: 'success',
       summary: this.t.t('ensembles.messages.updated'),

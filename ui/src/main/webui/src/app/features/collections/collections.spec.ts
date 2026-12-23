@@ -62,8 +62,8 @@ describe('Collections', () => {
   // ── buildFilter ────────────────────────────────────────
 
   it('buildFilter includes page, size and name filter', () => {
-    (component as any).currentPage = 2;
-    (component as any).rows = 20;
+    (component as any).currentPage.set(2);
+    (component as any).rows.set(20);
     (component as any).nameFilter = 'Bach';
     const f = (component as any).buildFilter();
     expect(f.page).toBe(2);
@@ -86,13 +86,13 @@ describe('Collections', () => {
   // ── onTypeFilterChange ─────────────────────────────────
 
   it('onTypeFilterChange sets type and resets page', () => {
-    (component as any).currentPage = 5;
+    (component as any).currentPage.set(5);
     collectionsApi.find.mockClear();
 
     (component as any).onTypeFilterChange('FOLDER');
 
     expect((component as any).typeFilter()).toBe('FOLDER');
-    expect((component as any).currentPage).toBe(0);
+    expect((component as any).currentPage()).toBe(0);
     expect(collectionsApi.find).toHaveBeenCalledOnce();
   });
 
@@ -106,12 +106,12 @@ describe('Collections', () => {
 
   it('clearFilters resets type and page', () => {
     (component as any).typeFilter.set('FOLDER');
-    (component as any).currentPage = 3;
+    (component as any).currentPage.set(3);
 
     (component as any).clearFilters();
 
     expect((component as any).typeFilter()).toBeNull();
-    expect((component as any).currentPage).toBe(0);
+    expect((component as any).currentPage()).toBe(0);
   });
 
   // ── onPageChange ───────────────────────────────────────
@@ -119,13 +119,13 @@ describe('Collections', () => {
   it('onPageChange computes page from first/rows', () => {
     collectionsApi.find.mockClear();
     (component as any).onPageChange({ first: 40, rows: 20 });
-    expect((component as any).currentPage).toBe(2);
+    expect((component as any).currentPage()).toBe(2);
     expect(collectionsApi.find).toHaveBeenCalledOnce();
   });
 
   it('onPageChange updates rows', () => {
     (component as any).onPageChange({ first: 0, rows: 50 });
-    expect((component as any).rows).toBe(50);
+    expect((component as any).rows()).toBe(50);
   });
 
   // ── formatDate ─────────────────────────────────────────

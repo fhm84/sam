@@ -29,7 +29,7 @@ const STATUSES: MembershipStatus[] = ['ACTIVE', 'PAUSED', 'FORMER'];
 @Component({
   selector: 'app-member-form',
   imports: [ReactiveFormsModule, FormsModule, FloatLabel, InputText, Select, AutoComplete, Textarea, Button, Tooltip, Checkbox, TranslatePipe, PersonPicker],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './member-form.html',
 })
 export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
@@ -58,18 +58,18 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
 
   readonly linkedUser = signal<UserInfo | null>(null);
   readonly userSuggestions = signal<UserInfo[]>([]);
-  userSearchModel: UserInfo | null = null;
+  readonly userSearchModel = signal<UserInfo | null>(null);
   readonly linking = signal(false);
   // Without user search (Pocket ID without API key) the admin enters the user's ID instead
   readonly userSearchAvailable = signal(true);
-  manualUserId = '';
+  readonly manualUserId = signal('');
 
   readonly instrumentSuggestions = signal<LabelledInstrument[]>([]);
   // All instruments, loaded on the first search: the server's name filter matches only exactly, so the
   // suggestions are filtered here, as in the other instrument pickers
 
   // On create: an existing person (e.g. a credited arranger) who gets the profile, instead of a new one
-  existingPerson: Person | null = null;
+  readonly existingPerson = signal<Person | null>(null);
 
   /**
    * On create: a person in the catalogue with exactly the typed name and no profile yet, e.g. an
@@ -85,7 +85,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
         debounceTime(400),
         distinctUntilChanged(),
         filter(() => !this.isEdit),
-        switchMap((name) => (name.length < 2 || this.existingPerson ? of(null) : this.findDuplicate(name))),
+        switchMap((name) => (name.length < 2 || this.existingPerson() ? of(null) : this.findDuplicate(name))),
         takeUntilDestroyed(),
       )
       .subscribe((candidate) => this.duplicateCandidate.set(candidate));
@@ -118,8 +118,8 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
       fullArchiveAccess: m.fullArchiveAccess ?? false,
     });
     this.linkedUser.set(null);
-    this.userSearchModel = null;
-    this.manualUserId = '';
+    this.userSearchModel.set(null);
+    this.manualUserId.set('');
     if (this.auth.isAdmin()) {
       this.adminUsersApi.directory()
         .pipe(takeUntilDestroyed(this.destroyRef))
@@ -131,7 +131,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
         .subscribe({
           next: (u) => {
             this.linkedUser.set(u);
-            this.userSearchModel = u;
+            this.userSearchModel.set(u);
           },
           error: () => this.linkedUser.set(null),
         });
@@ -144,7 +144,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
     const contact: MemberContact = { email: raw['email'] as string, mobile: raw['mobile'] as string, notes: raw['notes'] as string };
 
     const payload: Member = {
-      id: this.isEdit ? undefined : this.existingPerson?.id,
+      id: this.isEdit ? undefined : this.existingPerson()?.id,
       name: raw['name'] as string,
       status: raw['status'] as MembershipStatus,
       instruments: raw['instruments'] as MemberInstrument[],
@@ -188,7 +188,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
           this.messageService.add({ severity: 'success', summary: this.t.t('members.form.linkSuccess') });
         },
         error: () => {
-          this.userSearchModel = this.linkedUser();
+          this.userSearchModel.set(this.linkedUser());
           this.linking.set(false);
           this.messageService.add({ severity: 'error', summary: this.t.t('members.form.linkError') });
         },
@@ -196,7 +196,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
   }
 
   onLinkById(): void {
-    const id = this.manualUserId.trim();
+    const id = this.manualUserId().trim();
     if (id) {
       this.onUserSelect({ id, username: id });
     }
@@ -209,7 +209,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
       .subscribe({
         next: () => {
           this.linkedUser.set(null);
-          this.userSearchModel = null;
+          this.userSearchModel.set(null);
           this.linking.set(false);
           this.messageService.add({ severity: 'success', summary: this.t.t('members.form.unlinkSuccess') });
         },
@@ -231,7 +231,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
 
   onPersonSelect(person: Person): void {
     this.duplicateCandidate.set(null);
-    this.existingPerson = person;
+    this.existingPerson.set(person);
     this.form.controls.name.setValue(person.name);
   }
 

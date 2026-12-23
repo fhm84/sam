@@ -175,11 +175,11 @@
   [modal]="true"
   [style]="{ width: '32rem' }"
 >
-  @if (editDialogVisible) {
+  @if (editDialogVisible()) {
     <app-collection-form
       [collection]="collection()"
       (saved)="onEditSaved()"
-      (cancelled)="editDialogVisible = false"
+      (cancelled)="editDialogVisible.set(false)"
     />
   }
 </p-dialog>
@@ -189,7 +189,7 @@
     resourceType="COLLECTION"
     [resourceId]="collectionId()"
     [resourceLabel]="collection()!.name"
-    [visible]="shareDialogVisible"
-    (visibleChange)="shareDialogVisible = $event"
+    [visible]="shareDialogVisible()"
+    (visibleChange)="shareDialogVisible.set($event)"
   />
 }

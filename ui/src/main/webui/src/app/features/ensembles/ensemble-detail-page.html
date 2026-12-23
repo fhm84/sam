@@ -39,11 +39,11 @@
   [modal]="true"
   [style]="{ width: '28rem' }"
 >
-  @if (editDialogVisible) {
+  @if (editDialogVisible()) {
     <app-ensemble-form
       [ensemble]="ensemble()"
       (saved)="onEditSaved()"
-      (cancelled)="editDialogVisible = false"
+      (cancelled)="editDialogVisible.set(false)"
     />
   }
 </p-dialog>

@@ -60,8 +60,8 @@ export class CollectionDetailPage implements OnInit {
   protected readonly canEdit = computed(() =>
     mayEditCollection(this.collection(), this.auth.canWrite(), this.myAccess.conductorOf()),
   );
-  protected editDialogVisible = false;
-  protected shareDialogVisible = false;
+  protected readonly editDialogVisible = signal(false);
+  protected readonly shareDialogVisible = signal(false);
 
   protected readonly exportMenuItems = [
     {
@@ -114,15 +114,15 @@ export class CollectionDetailPage implements OnInit {
   }
 
   protected openEdit(): void {
-    this.editDialogVisible = true;
+    this.editDialogVisible.set(true);
   }
 
   protected openShareDialog(): void {
-    this.shareDialogVisible = true;
+    this.shareDialogVisible.set(true);
   }
 
   protected onEditSaved(): void {
-    this.editDialogVisible = false;
+    this.editDialogVisible.set(false);
     this.messageService.add({
       severity: 'success',
       summary: this.t.t('collections.messages.updated'),

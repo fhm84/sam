@@ -278,9 +278,13 @@ it at three different locations (top-level, under sheets, under instrumentations
   back. Never `new Date(value)`: that is UTC midnight, the day before west of UTC.
 - **Read access** is the server's job ([access control](../../../../docs/architecture/concepts/access-control.md));
   the UI only hides what a user can't use, through `AuthService` and `MyAccessService`.
-- **Change detection:** new components are `OnPush`. State that changes in a callback (a
-  request's `next` or `error`, a timer) is a signal: a plain field set there doesn't redraw an
-  `OnPush` view, so a Save button stays disabled and spinning after a failed request.
+- **Change detection:** every component is `OnPush` (ESLint rejects `Eager`). A field that a
+  template reads and the class changes is a signal: a plain field set in a callback (a request's
+  `next` or `error`, a timer) doesn't redraw the view, so a Save button stays disabled and
+  spinning after a failed request. Don't change a `Set`, `Map` or array in place; set a new one.
+  A form's own state (`form.invalid`, a control's value) isn't a signal: `BaseForm` redraws on
+  `form.events`. A form outside `BaseForm` is redrawn by the user's input only, so after setting
+  a value in a callback also change a signal the template reads.
 - **Dialogs** with their own state are components next to the page that opens them (e.g.
   `features/collections/add-sheet-dialog/`): `visible = model(false)`, inputs for what they
   work on, an output when they changed something (the page reloads). They reset in an

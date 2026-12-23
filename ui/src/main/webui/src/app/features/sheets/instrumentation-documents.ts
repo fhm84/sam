@@ -24,7 +24,7 @@ export interface DocsLoadedEvent {
   selector: 'app-instrumentation-documents',
   imports: [Button, Tooltip, Checkbox, FormsModule, TranslatePipe],
   templateUrl: './instrumentation-documents.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './instrumentation-documents.scss',
 })
 export class InstrumentationDocuments extends DocumentHandler implements OnChanges {

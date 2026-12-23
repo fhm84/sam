@@ -207,7 +207,7 @@
           <p-button
             [label]="t.t('members.form.linkAction')"
             size="small"
-            [disabled]="!manualUserId.trim()"
+            [disabled]="!manualUserId().trim()"
             [loading]="linking()"
             (onClick)="onLinkById()"
           />
@@ -255,8 +255,8 @@
     <p-button
       [label]="t.t('members.save')"
       type="submit"
-      [disabled]="form.invalid || saving"
-      [loading]="saving"
+      [disabled]="form.invalid || saving()"
+      [loading]="saving()"
     />
   </div>
 </form>

@@ -65,7 +65,7 @@ export class Uploads {
   protected readonly totalRecords = signal(0);
   protected readonly loading = signal(true);
   private docsPage = 0;
-  protected docsRows = 20;
+  protected readonly docsRows = signal(20);
   protected readonly activeUploads = signal<ActiveUpload[]>([]);
 
   // ── Upload target (persists while page is open) ───────────────────
@@ -119,8 +119,8 @@ export class Uploads {
   }
 
   protected onDocumentsLazyLoad(event: TableLazyLoadEvent): void {
-    this.docsPage = Math.floor((event.first ?? 0) / (event.rows ?? this.docsRows));
-    this.docsRows = event.rows ?? this.docsRows;
+    this.docsPage = Math.floor((event.first ?? 0) / (event.rows ?? this.docsRows()));
+    this.docsRows.set(event.rows ?? this.docsRows());
     this.loadDocuments();
   }
 
@@ -225,7 +225,7 @@ export class Uploads {
 
   protected loadDocuments(): void {
     this.loading.set(true);
-    this.documentsApi.listUnlinked({ page: this.docsPage, size: this.docsRows })
+    this.documentsApi.listUnlinked({ page: this.docsPage, size: this.docsRows() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {

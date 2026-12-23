@@ -54,8 +54,8 @@
       [value]="items()"
       [lazy]="true"
       [paginator]="true"
-      [first]="currentPage * rows"
-      [rows]="rows"
+      [first]="currentPage() * rows()"
+      [rows]="rows()"
       [totalRecords]="totalRecords()"
       [loading]="loading()"
       [rowsPerPageOptions]="[10, 25, 50]"
@@ -190,8 +190,8 @@
         }
       </div>
       <p-paginator
-        [first]="currentPage * rows"
-        [rows]="rows"
+        [first]="currentPage() * rows()"
+        [rows]="rows()"
         [totalRecords]="totalRecords()"
         [rowsPerPageOptions]="[10, 25, 50]"
         (onPageChange)="onPageChange($event)"
@@ -201,16 +201,16 @@
 </div>
 
 <p-dialog
-  [header]="editingItem ? t.t('collections.edit') : t.t('collections.new')"
+  [header]="editingItem() ? t.t('collections.edit') : t.t('collections.new')"
   [(visible)]="dialogVisible"
   [modal]="true"
   [style]="{ width: '32rem' }"
 >
-  @if (dialogVisible) {
+  @if (dialogVisible()) {
     <app-collection-form
-      [collection]="editingItem"
+      [collection]="editingItem()"
       (saved)="onSaved()"
-      (cancelled)="dialogVisible = false"
+      (cancelled)="dialogVisible.set(false)"
     />
   }
 </p-dialog>

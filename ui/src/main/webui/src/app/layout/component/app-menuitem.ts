@@ -22,7 +22,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: '[app-menuitem]',
   imports: [NgClass, RouterLink, RouterLinkActive, Tooltip],
   templateUrl: './app-menuitem.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.active-menuitem]': 'isActive()',
     '[class.layout-root-menuitem]': 'root()',

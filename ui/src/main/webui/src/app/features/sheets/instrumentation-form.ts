@@ -18,7 +18,7 @@ import { CLEFS, NOTATION_TYPES, PHYSICAL_CONDITIONS } from '../../shared/constan
 @Component({
   selector: 'app-instrumentation-form',
   imports: [ReactiveFormsModule, FloatLabel, Select, InstrumentSelect, InputText, Textarea, Button, Tooltip, TranslatePipe],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './instrumentation-form.html',
 })
 export class InstrumentationForm extends BaseForm<Instrumentation> {

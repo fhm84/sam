@@ -16,7 +16,7 @@ import { BaseForm } from '../../shared/base/base-form';
 @Component({
   selector: 'app-voice-option-form',
   imports: [ReactiveFormsModule, FloatLabel, Select, InstrumentSelect, InputNumber, Button, Tooltip, TranslatePipe],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './voice-option-form.html',
 })
 export class VoiceOptionForm extends BaseForm<VoiceOption> {

@@ -62,7 +62,7 @@ export class ShareDialogComponent {
   protected readonly copied = signal(false);
 
   protected readonly expiryOptions = EXPIRY_OPTIONS;
-  protected selectedExpiry: ExpiryOption = DEFAULT_EXPIRY;
+  protected readonly selectedExpiry = signal<ExpiryOption>(DEFAULT_EXPIRY);
 
   /**
    * A collection link can be limited to some instruments' parts, e.g. for a substitute. Only the
@@ -70,7 +70,7 @@ export class ShareDialogComponent {
    */
   protected readonly instruments = signal<{ label: string; value: string }[]>([]);
   protected readonly instrumentsFailed = signal(false);
-  protected selectedInstrumentIds: string[] = [];
+  protected readonly selectedInstrumentIds = signal<string[]>([]);
 
   constructor() {
     // The parent opens the dialog through the input (p-dialog emits visibleChange only on close):
@@ -86,8 +86,8 @@ export class ShareDialogComponent {
     this.phase.set('setup');
     this.share.set(null);
     this.copied.set(false);
-    this.selectedExpiry = DEFAULT_EXPIRY;
-    this.selectedInstrumentIds = [];
+    this.selectedExpiry.set(DEFAULT_EXPIRY);
+    this.selectedInstrumentIds.set([]);
     this.instruments.set([]);
     this.instrumentsFailed.set(false);
     if (this.resourceType() === 'COLLECTION') {
@@ -125,8 +125,9 @@ export class ShareDialogComponent {
 
   protected createLink(): void {
     this.phase.set('creating');
-    const expiresAt = this.selectedExpiry.days != null ? this.computeExpiresAt(this.selectedExpiry.days) : undefined;
-    const instrumentIds = this.resourceType() === 'COLLECTION' ? this.selectedInstrumentIds : [];
+    const days = this.selectedExpiry().days;
+    const expiresAt = days != null ? this.computeExpiresAt(days) : undefined;
+    const instrumentIds = this.resourceType() === 'COLLECTION' ? this.selectedInstrumentIds() : [];
     this.sharesApi
       .create({ resourceType: this.resourceType(), resourceId: this.resourceId(), expiresAt, instrumentIds })
       .pipe(takeUntilDestroyed(this.destroyRef))

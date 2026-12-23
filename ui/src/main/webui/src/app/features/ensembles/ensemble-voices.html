@@ -89,7 +89,7 @@
   [modal]="true"
   [style]="{ width: '26rem', 'min-height': '28rem' }"
 >
-  @if (addDialogVisible) {
+  @if (addDialogVisible()) {
     <form [formGroup]="addForm" (ngSubmit)="onAdd()" class="flex flex-col gap-5">
       <div class="flex flex-col gap-1.5">
         <p-floatlabel variant="on" class="block">
@@ -138,12 +138,12 @@
       [label]="t.t('ensembles.voices.cancel')"
       severity="secondary"
       [text]="true"
-      (onClick)="addDialogVisible = false"
+      (onClick)="addDialogVisible.set(false)"
     />
     <p-button
       [label]="t.t('ensembles.voices.save')"
-      [disabled]="addForm.invalid || saving"
-      [loading]="saving"
+      [disabled]="addForm.invalid || saving()"
+      [loading]="saving()"
       (onClick)="onAdd()"
     />
   </ng-template>
@@ -151,13 +151,13 @@
 
 <!-- ── Edit dialog (tabbed) ───────────────────────────── -->
 <p-dialog
-  [header]="editingVoice?.label ?? ''"
+  [header]="editingVoice()?.label ?? ''"
   [(visible)]="editDialogVisible"
   [modal]="true"
   [style]="{ width: '44rem' }"
   [breakpoints]="{ '768px': '95vw' }"
 >
-  @if (editDialogVisible && editingVoice) {
+  @if (editDialogVisible() && editingVoice(); as voice) {
     <p-tabs [(value)]="activeTab" class="voice-edit-tabs">
       <p-tablist>
         <p-tab [value]="0">{{ 'ensembles.voices.tabs.details' | translate }}</p-tab>
@@ -170,7 +170,7 @@
           <form [formGroup]="editForm" (ngSubmit)="onUpdate()" class="flex flex-col gap-5 pt-2">
             <div class="editing-voice-info">
               <span class="info-label">{{ 'ensembles.voices.form.label' | translate }}</span>
-              <span class="info-value">{{ editingVoice.label }}</span>
+              <span class="info-value">{{ voice.label }}</span>
             </div>
 
             <div class="flex gap-4">
@@ -212,7 +212,7 @@
         <p-tabpanel [value]="1">
           <app-voice-options
             [ensembleId]="ensembleId()"
-            [voiceId]="editingVoice.id!"
+            [voiceId]="voice.id!"
           />
         </p-tabpanel>
       </p-tabpanels>
@@ -220,17 +220,17 @@
   }
 
   <ng-template #footer>
-    @if (activeTab === 0) {
+    @if (activeTab() === 0) {
       <p-button
         [label]="t.t('ensembles.voices.cancel')"
         severity="secondary"
         [text]="true"
-        (onClick)="editDialogVisible = false"
+        (onClick)="editDialogVisible.set(false)"
       />
       <p-button
         [label]="t.t('ensembles.voices.save')"
-        [disabled]="saving"
-        [loading]="saving"
+        [disabled]="saving()"
+        [loading]="saving()"
         (onClick)="onUpdate()"
       />
     }

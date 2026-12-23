@@ -20,7 +20,7 @@
 </div>
 
 <p-drawer [(visible)]="detailDrawerVisible" position="right" [style]="{ width: '42rem' }">
-  @if (detailDrawerVisible && selectedSheet(); as sheet) {
+  @if (detailDrawerVisible() && selectedSheet(); as sheet) {
     <app-sheet-detail
       [sheetId]="sheet.id!"
       [coverage]="sheet.coverage ?? null"

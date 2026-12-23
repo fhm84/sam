@@ -7,7 +7,7 @@ import { AppMenu } from './app-menu';
 @Component({
   selector: 'app-sidebar',
   imports: [AppMenu],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="layout-sidebar">
       <app-menu />

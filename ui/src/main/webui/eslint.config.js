@@ -25,9 +25,8 @@ module.exports = defineConfig(
         'error',
         { type: 'element', prefix: 'app', style: 'kebab-case' },
       ],
-      // Off for now: switching a component to OnPush can silently stop re-renders where state
-      // is mutated in place (e.g. p-table rows); convert when touching a component.
-      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
+      // `OnPush` everywhere: no component opts out with `ChangeDetectionStrategy.Eager`.
+      '@angular-eslint/prefer-on-push-component-change-detection': 'error',
       // Inputs and outputs are signals (`input()`, `output()`), not `@Input()` / `@Output()`.
       '@angular-eslint/prefer-signals': [
         'error',

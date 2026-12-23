@@ -16,7 +16,7 @@ export abstract class BaseCrudList<T, F extends PaginationRequest> implements On
   protected readonly items = signal<T[]>([]);
   protected readonly totalRecords = signal(0);
   protected readonly loading = signal(true);
-  protected rows = 10;
+  protected readonly rows = signal(10);
 
   /** Menu items for the mobile row-actions kebab (`<app-row-actions>`); override to add more than edit/delete. */
   protected rowMenuItems(item: T): MenuItem[] {
@@ -26,10 +26,10 @@ export abstract class BaseCrudList<T, F extends PaginationRequest> implements On
     ];
   }
 
-  protected dialogVisible = false;
-  protected editingItem: T | null = null;
+  protected readonly dialogVisible = signal(false);
+  protected readonly editingItem = signal<T | null>(null);
 
-  protected currentPage = 0;
+  protected readonly currentPage = signal(0);
   protected nameFilter = '';
 
   abstract api: CrudApi<T, F>;
@@ -45,26 +45,26 @@ export abstract class BaseCrudList<T, F extends PaginationRequest> implements On
   protected init(): void {}
 
   protected onLazyLoad(event: TableLazyLoadEvent): void {
-    this.currentPage = (event.first ?? 0) / (event.rows ?? this.rows);
-    this.rows = event.rows ?? this.rows;
+    this.currentPage.set((event.first ?? 0) / (event.rows ?? this.rows()));
+    this.rows.set(event.rows ?? this.rows());
     this.loadData();
   }
 
   /** From `<app-search-input (queryChange)>`, which already waits for typing to pause. */
   protected onSearch(value: string): void {
     this.nameFilter = value;
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.loadData();
   }
 
   protected openNew(): void {
-    this.editingItem = null;
-    this.dialogVisible = true;
+    this.editingItem.set(null);
+    this.dialogVisible.set(true);
   }
 
   protected openEdit(item: T): void {
-    this.editingItem = { ...item };
-    this.dialogVisible = true;
+    this.editingItem.set({ ...item });
+    this.dialogVisible.set(true);
   }
 
   protected confirmDelete(item: T): void {
@@ -90,8 +90,8 @@ export abstract class BaseCrudList<T, F extends PaginationRequest> implements On
   }
 
   protected onSaved(): void {
-    this.dialogVisible = false;
-    const key = this.editingItem
+    this.dialogVisible.set(false);
+    const key = this.editingItem()
       ? `${this.translationPrefix}.messages.updated`
       : `${this.translationPrefix}.messages.created`;
     this.messageService.add({ severity: 'success', summary: this.t.t(key) });

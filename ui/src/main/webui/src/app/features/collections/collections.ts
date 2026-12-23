@@ -70,8 +70,8 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
   ];
 
   buildFilter = (): SheetCollectionFilterRequest => ({
-    page: this.currentPage,
-    size: this.rows,
+    page: this.currentPage(),
+    size: this.rows(),
     name: this.nameFilter || undefined,
     type: this.typeFilter() ?? undefined,
   });
@@ -84,8 +84,8 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
   ];
 
   protected onPageChange(event: { first?: number; rows?: number }): void {
-    this.currentPage = (event.first ?? 0) / (event.rows ?? this.rows);
-    this.rows = event.rows ?? this.rows;
+    this.currentPage.set((event.first ?? 0) / (event.rows ?? this.rows()));
+    this.rows.set(event.rows ?? this.rows());
     this.loadData();
   }
 
@@ -96,19 +96,19 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
 
   protected onTypeFilterChange(value: CollectionType | null): void {
     this.typeFilter.set(value ?? null);
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.loadData();
   }
 
   protected clearFilters(): void {
     this.typeFilter.set(null);
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.loadData();
   }
 
   protected onViewModeChange(): void {
     this.layoutPref.setViewMode('collections', this.viewMode());
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.loadData();
   }
 

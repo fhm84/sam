@@ -36,7 +36,7 @@ import { AuthService } from '../../core/auth/auth.service';
     TranslatePipe,
   ],
   templateUrl: './sheet-collections.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './sheet-collections.scss',
 })
 export class SheetCollections implements OnInit, OnChanges {
@@ -54,15 +54,15 @@ export class SheetCollections implements OnInit, OnChanges {
   protected readonly loading = signal(true);
 
   // ── Add dialog ─────────────────────────────────────────
-  protected addDialogVisible = false;
-  protected saving = false;
-  protected selectedCollection: SheetCollection | null = null;
+  protected readonly addDialogVisible = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly selectedCollection = signal<SheetCollection | null>(null);
 
   protected readonly searchResults = signal<SheetCollection[]>([]);
   protected readonly searchTotal = signal(0);
   protected readonly searchLoading = signal(false);
-  protected searchRows = 10;
-  protected searchPage = 0;
+  protected readonly searchRows = signal(10);
+  protected readonly searchPage = signal(0);
   private currentQuery = '';
   private readonly searchSubject = new Subject<string>();
 
@@ -71,11 +71,11 @@ export class SheetCollections implements OnInit, OnChanges {
   });
 
   protected get canAdd(): boolean {
-    return !!this.selectedCollection && this.identifierForm.valid;
+    return !!this.selectedCollection() && this.identifierForm.valid;
   }
 
   protected isSelected(col: SheetCollection): boolean {
-    return this.selectedCollection?.id === col.id;
+    return this.selectedCollection()?.id === col.id;
   }
 
   ngOnInit(): void {
@@ -83,8 +83,8 @@ export class SheetCollections implements OnInit, OnChanges {
       .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
       .subscribe((query) => {
         this.currentQuery = query;
-        this.selectedCollection = null;
-        this.searchPage = 0;
+        this.selectedCollection.set(null);
+        this.searchPage.set(0);
         this.doSearch();
       });
   }
@@ -110,12 +110,12 @@ export class SheetCollections implements OnInit, OnChanges {
 
   // ── Add ───────────────────────────────────────────────
   public openAdd(): void {
-    this.selectedCollection = null;
+    this.selectedCollection.set(null);
     this.currentQuery = '';
-    this.searchPage = 0;
+    this.searchPage.set(0);
     this.identifierForm.reset();
     this.searchResults.set([]);
-    this.addDialogVisible = true;
+    this.addDialogVisible.set(true);
     this.doSearch();
   }
 
@@ -124,20 +124,20 @@ export class SheetCollections implements OnInit, OnChanges {
   }
 
   protected onSearchLazyLoad(event: TableLazyLoadEvent): void {
-    this.searchPage = Math.floor((event.first ?? 0) / (event.rows ?? this.searchRows));
-    this.searchRows = event.rows ?? this.searchRows;
+    this.searchPage.set(Math.floor((event.first ?? 0) / (event.rows ?? this.searchRows())));
+    this.searchRows.set(event.rows ?? this.searchRows());
     this.doSearch();
   }
 
   protected selectCollection(col: SheetCollection): void {
-    this.selectedCollection = col;
+    this.selectedCollection.set(col);
   }
 
   private doSearch(): void {
     this.searchLoading.set(true);
     const currentIds = new Set(this.collections().map((c) => c.id?.toString()));
     this.collectionsApi
-      .find({ name: this.currentQuery || undefined, page: this.searchPage, size: this.searchRows })
+      .find({ name: this.currentQuery || undefined, page: this.searchPage(), size: this.searchRows() })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
@@ -158,11 +158,11 @@ export class SheetCollections implements OnInit, OnChanges {
       identifier: this.identifierForm.controls.identifier.value,
       sheetId: this.sheetId(),
     };
-    this.saving = true;
-    this.collectionsApi.addItem(this.selectedCollection!.id!.toString(), payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.saving.set(true);
+    this.collectionsApi.addItem(this.selectedCollection()!.id!.toString(), payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.saving = false;
-        this.addDialogVisible = false;
+        this.saving.set(false);
+        this.addDialogVisible.set(false);
         this.messageService.add({
           severity: 'success',
           summary: this.t.t('collections.items.messages.sheetAdded'),
@@ -170,7 +170,7 @@ export class SheetCollections implements OnInit, OnChanges {
         this.loadCollections();
       },
       error: () => {
-        this.saving = false;
+        this.saving.set(false);
       },
     });
   }

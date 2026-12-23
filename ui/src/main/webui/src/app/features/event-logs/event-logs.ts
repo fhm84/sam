@@ -49,43 +49,43 @@ export class EventLogs implements OnInit {
   protected readonly totalCount = signal(0);
   protected readonly loading = signal(false);
   protected readonly rows = 25;
-  protected currentPage = 0;
+  protected readonly currentPage = signal(0);
 
   protected readonly eventTypeOptions = ALL_EVENT_TYPES;
-  protected filterEventTypes: EventType[] = [];
-  protected filterUserId = '';
-  protected filterEntityType = '';
+  protected readonly filterEventTypes = signal<EventType[]>([]);
+  protected readonly filterUserId = signal('');
+  protected readonly filterEntityType = signal('');
 
   ngOnInit(): void {
     this.loadData();
   }
 
   protected onPage(page: number): void {
-    this.currentPage = page;
+    this.currentPage.set(page);
     this.loadData();
   }
 
   protected applyFilters(): void {
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.loadData();
   }
 
   protected clearFilters(): void {
-    this.filterEventTypes = [];
-    this.filterUserId = '';
-    this.filterEntityType = '';
-    this.currentPage = 0;
+    this.filterEventTypes.set([]);
+    this.filterUserId.set('');
+    this.filterEntityType.set('');
+    this.currentPage.set(0);
     this.loadData();
   }
 
   private loadData(): void {
     this.loading.set(true);
     const filter: EventLogFilterRequest = {
-      page: this.currentPage,
+      page: this.currentPage(),
       size: this.rows,
-      ...(this.filterEventTypes.length ? { eventTypes: this.filterEventTypes } : {}),
-      ...(this.filterUserId.trim() ? { userId: this.filterUserId.trim() } : {}),
-      ...(this.filterEntityType.trim() ? { entityType: this.filterEntityType.trim() } : {}),
+      ...(this.filterEventTypes().length ? { eventTypes: this.filterEventTypes() } : {}),
+      ...(this.filterUserId().trim() ? { userId: this.filterUserId().trim() } : {}),
+      ...(this.filterEntityType().trim() ? { entityType: this.filterEntityType().trim() } : {}),
     };
     this.api.find(filter).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {

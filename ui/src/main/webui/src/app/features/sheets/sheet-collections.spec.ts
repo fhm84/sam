@@ -71,13 +71,13 @@ describe('SheetCollections', () => {
   });
 
   it('canAdd is false when collection selected but identifier empty', () => {
-    (component as any).selectedCollection = makeCollection();
+    (component as any).selectedCollection.set(makeCollection());
     (component as any).identifierForm.controls.identifier.setValue('');
     expect((component as any).canAdd).toBe(false);
   });
 
   it('canAdd is true when collection selected and identifier filled', () => {
-    (component as any).selectedCollection = makeCollection();
+    (component as any).selectedCollection.set(makeCollection());
     (component as any).identifierForm.controls.identifier.setValue('1a');
     expect((component as any).canAdd).toBe(true);
   });
@@ -86,34 +86,34 @@ describe('SheetCollections', () => {
 
   it('isSelected returns true for the currently selected collection', () => {
     const col = makeCollection({ id: '42' as any });
-    (component as any).selectedCollection = col;
+    (component as any).selectedCollection.set(col);
     expect((component as any).isSelected(col)).toBe(true);
   });
 
   it('isSelected returns false for a different collection', () => {
     const col1 = makeCollection({ id: '1' as any });
     const col2 = makeCollection({ id: '2' as any });
-    (component as any).selectedCollection = col1;
+    (component as any).selectedCollection.set(col1);
     expect((component as any).isSelected(col2)).toBe(false);
   });
 
   it('isSelected returns false when nothing is selected', () => {
-    (component as any).selectedCollection = null;
+    (component as any).selectedCollection.set(null);
     expect((component as any).isSelected(makeCollection())).toBe(false);
   });
 
   // ── openAdd ────────────────────────────────────────────
 
   it('openAdd resets selection and form, then calls find()', () => {
-    (component as any).selectedCollection = makeCollection();
+    (component as any).selectedCollection.set(makeCollection());
     (component as any).identifierForm.controls.identifier.setValue('X');
     collectionsApi.find.mockClear();
 
     component.openAdd();
 
-    expect((component as any).selectedCollection).toBeNull();
+    expect((component as any).selectedCollection()).toBeNull();
     expect((component as any).identifierForm.controls.identifier.value).toBe('');
-    expect((component as any).addDialogVisible).toBe(true);
+    expect((component as any).addDialogVisible()).toBe(true);
     expect(collectionsApi.find).toHaveBeenCalledOnce();
   });
 
@@ -135,14 +135,14 @@ describe('SheetCollections', () => {
   // ── onAdd ──────────────────────────────────────────────
 
   it('onAdd does nothing when canAdd is false', () => {
-    (component as any).selectedCollection = null;
+    (component as any).selectedCollection.set(null);
     (component as any).onAdd();
     expect(collectionsApi.addItem).not.toHaveBeenCalled();
   });
 
   it('onAdd calls addItem with correct payload and reloads on success', () => {
     const col = makeCollection({ id: 'col-999' as any });
-    (component as any).selectedCollection = col;
+    (component as any).selectedCollection.set(col);
     (component as any).identifierForm.controls.identifier.setValue('2b');
     collectionsApi.getCollectionsForSheet.mockReturnValue(paginatedOf([]));
 
@@ -153,7 +153,7 @@ describe('SheetCollections', () => {
       identifier: '2b',
       sheetId: 'sheet-123',
     });
-    expect((component as any).addDialogVisible).toBe(false);
+    expect((component as any).addDialogVisible()).toBe(false);
     expect(collectionsApi.getCollectionsForSheet).toHaveBeenCalled();
   });
 

@@ -61,7 +61,7 @@ import { MyAccessService } from '../../core/auth/my-access.service';
       />
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .sheet-detail-page {
       max-width: 100%;

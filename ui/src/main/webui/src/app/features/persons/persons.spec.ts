@@ -1,4 +1,3 @@
-import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Subject, of } from 'rxjs';
@@ -66,9 +65,7 @@ describe('Persons', () => {
     fixture.detectChanges();
 
     component.openMerge(source);
-    // In the app the autocomplete's change event marks the view; here the test does it
-    component.mergeTarget = target;
-    fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+    component.mergeTarget.set(target);
     fixture.detectChanges();
     await fixture.whenStable();
     expect(mergeButton()?.disabled).toBe(false);
@@ -94,7 +91,7 @@ describe('Persons', () => {
     personsApi.find.mockClear();
 
     component.openMerge(source);
-    component.mergeTarget = target;
+    component.mergeTarget.set(target);
     component.merge();
 
     expect(component.mergeSource()).toBeNull();
@@ -115,7 +112,7 @@ describe('Persons', () => {
     fixture.detectChanges();
 
     component.openMerge(source);
-    component.mergeTarget = target;
+    component.mergeTarget.set(target);
     component.merge();
     component.closeMerge();
 

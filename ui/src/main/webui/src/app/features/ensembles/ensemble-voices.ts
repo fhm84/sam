@@ -51,7 +51,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     VoiceOptions,
   ],
   templateUrl: './ensemble-voices.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './ensemble-voices.scss',
 })
 export class EnsembleVoices implements OnChanges {
@@ -69,8 +69,8 @@ export class EnsembleVoices implements OnChanges {
   protected readonly loading = signal(true);
 
   // ── Add dialog ─────────────────────────────────────────
-  protected addDialogVisible = false;
-  protected saving = false;
+  protected readonly addDialogVisible = signal(false);
+  protected readonly saving = signal(false);
 
   protected readonly addForm = new FormGroup({
     label: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -79,9 +79,9 @@ export class EnsembleVoices implements OnChanges {
   });
 
   // ── Edit dialog (tabbed) ───────────────────────────────
-  protected editDialogVisible = false;
-  protected editingVoice: EnsembleVoice | null = null;
-  protected activeTab = 0;
+  protected readonly editDialogVisible = signal(false);
+  protected readonly editingVoice = signal<EnsembleVoice | null>(null);
+  protected readonly activeTab = signal(0);
 
   protected readonly editForm = new FormGroup({
     weight: new FormControl<number | null>(null),
@@ -97,17 +97,17 @@ export class EnsembleVoices implements OnChanges {
   // ── Add ───────────────────────────────────────────────
   protected openNewVoice(): void {
     this.addForm.reset({ label: '', weight: null, required: false });
-    this.addDialogVisible = true;
+    this.addDialogVisible.set(true);
   }
 
   protected onAdd(): void {
     if (this.addForm.invalid) return;
     const raw = convertEmptyStringsToNull(this.addForm.getRawValue()) as CreateEnsembleVoice;
-    this.saving = true;
+    this.saving.set(true);
     this.api.createVoice(this.ensembleId(), raw).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (created) => {
-        this.saving = false;
-        this.addDialogVisible = false;
+        this.saving.set(false);
+        this.addDialogVisible.set(false);
         this.messageService.add({
           severity: 'success',
           summary: this.t.t('ensembles.voices.messages.created'),
@@ -115,50 +115,51 @@ export class EnsembleVoices implements OnChanges {
         this.loadVoices();
         // Transition to the tabbed edit dialog, landing on the Options tab
         // so the user can immediately start adding instrument options.
-        this.editingVoice = created;
+        this.editingVoice.set(created);
         this.editForm.reset({ weight: created.weight ?? null, required: created.required ?? false });
-        this.activeTab = 1;
-        this.editDialogVisible = true;
+        this.activeTab.set(1);
+        this.editDialogVisible.set(true);
       },
       error: () => {
-        this.saving = false;
+        this.saving.set(false);
       },
     });
   }
 
   // ── Edit / Options ────────────────────────────────────
   protected openEditVoice(voice: EnsembleVoice): void {
-    this.editingVoice = { ...voice };
+    this.editingVoice.set({ ...voice });
     this.editForm.reset({ weight: voice.weight ?? null, required: voice.required ?? false });
-    this.activeTab = 0;
-    this.editDialogVisible = true;
+    this.activeTab.set(0);
+    this.editDialogVisible.set(true);
   }
 
   protected openOptions(voice: EnsembleVoice): void {
-    this.editingVoice = { ...voice };
+    this.editingVoice.set({ ...voice });
     this.editForm.reset({ weight: voice.weight ?? null, required: voice.required ?? false });
-    this.activeTab = 1;
-    this.editDialogVisible = true;
+    this.activeTab.set(1);
+    this.editDialogVisible.set(true);
   }
 
   protected onUpdate(): void {
-    if (!this.editingVoice) return;
+    const voice = this.editingVoice();
+    if (!voice) return;
     const raw = convertEmptyStringsToNull(this.editForm.getRawValue()) as {
       weight: number | null;
       required: boolean;
     };
     const payload: EnsembleVoice = {
-      label: this.editingVoice.label,
+      label: voice.label,
       weight: raw.weight ?? undefined,
       required: raw.required,
     };
-    this.saving = true;
-    this.api.updateVoice(this.ensembleId(), this.editingVoice.id!, payload)
+    this.saving.set(true);
+    this.api.updateVoice(this.ensembleId(), voice.id!, payload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.saving = false;
-          this.editDialogVisible = false;
+          this.saving.set(false);
+          this.editDialogVisible.set(false);
           this.messageService.add({
             severity: 'success',
             summary: this.t.t('ensembles.voices.messages.updated'),
@@ -166,7 +167,7 @@ export class EnsembleVoices implements OnChanges {
           this.loadVoices();
         },
         error: () => {
-          this.saving = false;
+          this.saving.set(false);
         },
       });
   }

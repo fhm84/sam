@@ -525,8 +525,8 @@
     <p-button
       [label]="t.t('sheets.save')"
       type="submit"
-      [disabled]="form.invalid || saving"
-      [loading]="saving"
+      [disabled]="form.invalid || saving()"
+      [loading]="saving()"
     />
   </div>
 </form>
@@ -537,12 +537,12 @@
   [modal]="true"
   [style]="{ width: '28rem' }"
 >
-  @if (showPersonDialog) {
+  @if (showPersonDialog()) {
     <app-person-form
       [person]="null"
-      [initialName]="personDialogName"
+      [initialName]="personDialogName()"
       (saved)="onPersonCreated($event)"
-      (cancelled)="showPersonDialog = false"
+      (cancelled)="showPersonDialog.set(false)"
     />
   }
 </p-dialog>

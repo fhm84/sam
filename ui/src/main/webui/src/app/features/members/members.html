@@ -2,7 +2,7 @@
   <app-page-header [title]="'members.title' | translate" [subtitle]="'members.subtitle' | translate">
     <p-select
       [options]="statusOptions()"
-      [ngModel]="statusFilter"
+      [ngModel]="statusFilter()"
       (ngModelChange)="onStatusFilter($event)"
       optionLabel="label"
       optionValue="value"
@@ -25,8 +25,8 @@
     [value]="items()"
     [lazy]="true"
     [paginator]="true"
-    [first]="currentPage * rows"
-    [rows]="rows"
+    [first]="currentPage() * rows()"
+    [rows]="rows()"
     [totalRecords]="totalRecords()"
     [loading]="loading()"
     [rowsPerPageOptions]="[10, 25, 50]"
@@ -115,16 +115,16 @@
 </div>
 
 <p-dialog
-  [header]="editingItem ? t.t('members.edit') : t.t('members.new')"
+  [header]="editingItem() ? t.t('members.edit') : t.t('members.new')"
   [(visible)]="dialogVisible"
   [modal]="true"
   [style]="{ width: '28rem' }"
 >
-  @if (dialogVisible) {
+  @if (dialogVisible()) {
     <app-member-form
-      [member]="editingItem"
+      [member]="editingItem()"
       (saved)="onSaved()"
-      (cancelled)="dialogVisible = false"
+      (cancelled)="dialogVisible.set(false)"
     />
   }
 </p-dialog>
