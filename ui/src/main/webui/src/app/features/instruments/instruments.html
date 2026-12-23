@@ -36,9 +36,9 @@
   <p-table
     [value]="items()"
     [lazy]="true"
-    [paginator]="totalRecords() > rows"
-    [first]="currentPage * rows"
-    [rows]="rows"
+    [paginator]="totalRecords() > rows()"
+    [first]="currentPage() * rows()"
+    [rows]="rows()"
     [totalRecords]="totalRecords()"
     [loading]="loading()"
     [rowsPerPageOptions]="[10, 25, 50]"
@@ -97,16 +97,16 @@
 </div>
 
 <p-dialog
-  [header]="editingItem ? t.t('instruments.edit') : t.t('instruments.new')"
+  [header]="editingItem() ? t.t('instruments.edit') : t.t('instruments.new')"
   [(visible)]="dialogVisible"
   [modal]="true"
   [style]="{ width: '28rem' }"
 >
-  @if (dialogVisible) {
+  @if (dialogVisible()) {
     <app-instrument-form
-      [instrument]="editingItem"
+      [instrument]="editingItem()"
       (saved)="onSaved()"
-      (cancelled)="dialogVisible = false"
+      (cancelled)="dialogVisible.set(false)"
     />
   }
 </p-dialog>

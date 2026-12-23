@@ -69,17 +69,17 @@
   [style]="{ width: '52rem', height: '46rem' }"
   [breakpoints]="{ '768px': '95vw' }"
 >
-  @if (addDialogVisible) {
+  @if (addDialogVisible()) {
     <div class="flex flex-col gap-4">
 
       <!-- Selected collection + identifier -->
-      @if (selectedCollection) {
+      @if (selectedCollection(); as selected) {
         <div class="selected-block">
           <div class="selected-indicator">
             <i class="pi pi-check-circle"></i>
-            <span>{{ selectedCollection.name }}</span>
+            <span>{{ selected.name }}</span>
             <p-tag
-              [value]="'collections.types.' + selectedCollection.type | translate"
+              [value]="'collections.types.' + selected.type | translate"
               severity="secondary"
             />
           </div>
@@ -118,8 +118,8 @@
         [value]="searchResults()"
         [lazy]="true"
         [paginator]="true"
-        [first]="searchPage * searchRows"
-        [rows]="searchRows"
+        [first]="searchPage() * searchRows()"
+        [rows]="searchRows()"
         [totalRecords]="searchTotal()"
         [loading]="searchLoading()"
         [rowsPerPageOptions]="[10, 25]"
@@ -173,14 +173,14 @@
       [label]="t.t('collections.items.cancel')"
       severity="secondary"
       [text]="true"
-      (onClick)="addDialogVisible = false"
+      (onClick)="addDialogVisible.set(false)"
     />
     <p-button
       data-testid="btn-save-add-to-collection"
       [label]="t.t('collections.items.save')"
       icon="pi pi-folder-plus"
-      [disabled]="!canAdd || saving"
-      [loading]="saving"
+      [disabled]="!canAdd || saving()"
+      [loading]="saving()"
       (onClick)="onAdd()"
     />
   </ng-template>

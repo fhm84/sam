@@ -54,8 +54,8 @@
     <p-button
       [label]="t.t('ensembles.save')"
       type="submit"
-      [disabled]="form.invalid || saving"
-      [loading]="saving"
+      [disabled]="form.invalid || saving()"
+      [loading]="saving()"
     />
   </div>
 </form>

@@ -46,8 +46,8 @@ export class Ensembles extends BaseCrudList<Ensemble, EnsembleFilterRequest> {
   getItemId = (e: Ensemble) => e.id!;
   getItemName = (e: Ensemble) => e.name;
   buildFilter = (): EnsembleFilterRequest => ({
-    page: this.currentPage,
-    size: this.rows,
+    page: this.currentPage(),
+    size: this.rows(),
     name: this.nameFilter || undefined,
   });
 
@@ -73,8 +73,8 @@ export class Ensembles extends BaseCrudList<Ensemble, EnsembleFilterRequest> {
   }
 
   protected onPageChange(event: { first?: number; rows?: number }): void {
-    this.currentPage = (event.first ?? 0) / (event.rows ?? this.rows);
-    this.rows = event.rows ?? this.rows;
+    this.currentPage.set((event.first ?? 0) / (event.rows ?? this.rows()));
+    this.rows.set(event.rows ?? this.rows());
     this.loadData();
   }
 }

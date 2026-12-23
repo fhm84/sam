@@ -121,7 +121,7 @@ describe('SheetForm', () => {
 
     component.openPersonDialog('composer');
 
-    expect((component as any).personDialogName).toBe('Johann Brahm');
+    expect((component as any).personDialogName()).toBe('Johann Brahm');
   });
 
   it('openPersonDialog starts empty when the field holds a chosen person', () => {
@@ -129,7 +129,7 @@ describe('SheetForm', () => {
 
     component.openPersonDialog('arranger');
 
-    expect((component as any).personDialogName).toBe('');
+    expect((component as any).personDialogName()).toBe('');
   });
 
   // ── onPersonCreated ──────────────────────────────────
@@ -141,7 +141,7 @@ describe('SheetForm', () => {
     component.onPersonCreated(newPerson);
 
     expect((component.form.controls.composer.value as Person).id).toBe('m5');
-    expect((component as any).showPersonDialog).toBe(false);
+    expect((component as any).showPersonDialog()).toBe(false);
   });
 
   it('onPersonCreated sets the arranger when target is arranger', () => {
@@ -152,13 +152,13 @@ describe('SheetForm', () => {
 
     expect((component.form.controls.arranger.value as Person).id).toBe('m6');
     expect(component.form.controls.composer.value).toBeNull();
-    expect((component as any).showPersonDialog).toBe(false);
+    expect((component as any).showPersonDialog()).toBe(false);
   });
 
   it('onPersonCreated closes the person dialog', () => {
-    (component as any).showPersonDialog = true;
+    (component as any).showPersonDialog.set(true);
     component.onPersonCreated(makePerson('m7', 'Handel'));
-    expect((component as any).showPersonDialog).toBe(false);
+    expect((component as any).showPersonDialog()).toBe(false);
   });
 
   // ── openPersonDialog ─────────────────────────────────
@@ -166,6 +166,6 @@ describe('SheetForm', () => {
   it('openPersonDialog sets target and shows dialog', () => {
     component.openPersonDialog('arranger');
     expect((component as any).personDialogTarget).toBe('arranger');
-    expect((component as any).showPersonDialog).toBe(true);
+    expect((component as any).showPersonDialog()).toBe(true);
   });
 });

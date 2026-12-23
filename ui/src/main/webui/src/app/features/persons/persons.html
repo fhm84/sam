@@ -14,8 +14,8 @@
     [value]="items()"
     [lazy]="true"
     [paginator]="true"
-    [first]="currentPage * rows"
-    [rows]="rows"
+    [first]="currentPage() * rows()"
+    [rows]="rows()"
     [totalRecords]="totalRecords()"
     [loading]="loading()"
     [rowsPerPageOptions]="[10, 25, 50]"
@@ -90,16 +90,16 @@
 </div>
 
 <p-dialog
-  [header]="editingItem ? t.t('persons.edit') : t.t('persons.new')"
+  [header]="editingItem() ? t.t('persons.edit') : t.t('persons.new')"
   [(visible)]="dialogVisible"
   [modal]="true"
   [style]="{ width: '28rem' }"
 >
-  @if (dialogVisible) {
+  @if (dialogVisible()) {
     <app-person-form
-      [person]="editingItem"
+      [person]="editingItem()"
       (saved)="onSaved()"
-      (cancelled)="dialogVisible = false"
+      (cancelled)="dialogVisible.set(false)"
     />
   }
 </p-dialog>
@@ -128,7 +128,7 @@
         <p-button
           [label]="t.t('persons.merge.confirm')"
           icon="pi pi-arrow-right-arrow-left"
-          [disabled]="!mergeTarget || merging()"
+          [disabled]="!mergeTarget() || merging()"
           [loading]="merging()"
           (onClick)="merge()"
         />

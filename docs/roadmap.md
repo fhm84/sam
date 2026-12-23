@@ -69,8 +69,7 @@ unprioritised backlog.
   → [plan](plans/tailwind-v4.md)
 - [Quarkus 4 migration](#quarkus-4-migration--planned) (maintenance, after go-live, on the 4.2 LTS;
   replaces Dependabot PRs #338, #383, #385) → [plan](plans/quarkus-4.md) · [#434](https://github.com/fhm84/sam/issues/434)
-- [UI lint follow-ups](#ui-lint-follow-ups--planned) (maintenance): accessibility findings,
-  Prettier reformat, OnPush
+- [UI lint follow-ups](#ui-lint-follow-ups--planned) (maintenance): Prettier reformat
 
 **Favourites from the 2026-10 idea round** (not yet scheduled; the other ten ideas from that
 round are in their sections too, as new `idea` entries or as extensions of existing ones)
@@ -1058,19 +1057,16 @@ login, the Angular dev server, AI classification, metrics, the image).
 ESLint gates the UI since the CI pass of 2026-12 ([quality checks](architecture/concepts/quality-checks.md));
 three things were left out on purpose:
 
-1. **Accessibility findings** (~50, `label-has-associated-control`, `click-events-have-key-events`,
-   `interactive-supports-focus`, `elements-content`): warnings for now. Fix them with a browser
-   check (keyboard use, screen-reader labels), then make the rules errors in `eslint.config.js`.
+1. ~~**Accessibility findings**~~ — done: the rules are errors
+   ([review F13](reviews/code-structure-review-2026-12-frontend.md#accessibility)).
 2. **Prettier**: the config in `package.json` was never enforced; applying it reformats about
    140 of 220 files. Do it as one commit (listed in `.git-blame-ignore-revs`) once the open UI
    branches are merged, then add `prettier --check` to CI.
-3. **OnPush everywhere** (`prefer-on-push-component-change-detection`, off): 24 components still
-   use eager change detection. Switching can silently stop re-renders where state is mutated in
-   place (p-table rows), so convert a component to signals + OnPush when it is touched anyway;
-   turn the rule on once few are left.
+3. ~~**OnPush everywhere**~~ — done: ESLint rejects eager change detection
+   ([review F9](reviews/code-structure-review-2026-12-frontend.md#change-detection)).
 
 **Stakeholders:** S4 (Administrator)
-**Effort:** Small (1, 2), Medium (3, spread out)
+**Effort:** Small
 
 ---
 

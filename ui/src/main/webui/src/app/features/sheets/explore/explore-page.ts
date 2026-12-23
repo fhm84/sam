@@ -37,7 +37,7 @@ export class ExplorePage implements OnInit {
   /** Shows the "needs attention" shelf and coverage for this ensemble. */
   protected readonly selectedEnsemble = signal<Ensemble | null>(null);
 
-  protected detailDrawerVisible = false;
+  protected readonly detailDrawerVisible = signal(false);
   protected readonly selectedSheet = signal<SheetMusicSearchResult | null>(null);
 
   ngOnInit(): void {
@@ -54,7 +54,7 @@ export class ExplorePage implements OnInit {
   protected openSheet(sheet: SheetMusicSearchResult): void {
     if (window.matchMedia(ExplorePage.DRAWER_BREAKPOINT).matches) {
       this.selectedSheet.set(sheet);
-      this.detailDrawerVisible = true;
+      this.detailDrawerVisible.set(true);
     } else {
       this.router.navigate(['/sheets', sheet.id]);
     }
@@ -65,7 +65,7 @@ export class ExplorePage implements OnInit {
   }
 
   protected onDetailDeleted(): void {
-    this.detailDrawerVisible = false;
+    this.detailDrawerVisible.set(false);
     this.selectedSheet.set(null);
     this.exploreView?.reload();
   }

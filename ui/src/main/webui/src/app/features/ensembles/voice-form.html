@@ -59,8 +59,8 @@
     <p-button
       [label]="t.t('ensembles.voices.save')"
       type="submit"
-      [disabled]="form.invalid || saving"
-      [loading]="saving"
+      [disabled]="form.invalid || saving()"
+      [loading]="saving()"
     />
   </div>
 </form>

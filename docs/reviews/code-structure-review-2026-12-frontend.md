@@ -128,7 +128,7 @@ the templates.
 
 ## Change detection
 
-- ⬜ **F9 OnPush in only part of the app, plain fields everywhere** (M) — no `zone.js`, so
+- ✅ **F9 OnPush in only part of the app, plain fields everywhere** (M) — no `zone.js`, so
   only signals, template events and `markForCheck` trigger a redraw. 24 components
   (mostly forms, the sheet detail and the layout) still use the default strategy and
   get redrawn on every tick. 71 plain fields change at runtime. A plain field set in
@@ -148,6 +148,13 @@ the templates.
     Fix them with the splits in F3 and F4. ✅ Fixed in F3: the three flags are signals in
     the new dialogs and in both ensemble components (now `OnPush`); specs make a request
     fail late and check that the button works again.
+
+  Done: the last 20 components (forms, sheet pages, layout) are `OnPush` and ESLint rejects
+  `ChangeDetectionStrategy.Eager`. Every field a template reads and the class changes is a
+  signal, in the base classes too (`BaseForm.saving`; `BaseCrudList`'s dialog and paging state).
+  A reactive form isn't a signal, so `BaseForm` marks its view on `form.events`: without it, the
+  sheet page's Save button in the toolbar kept its old state when a value was set in a callback.
+  Specs cover both.
 
 ## Layer rules
 

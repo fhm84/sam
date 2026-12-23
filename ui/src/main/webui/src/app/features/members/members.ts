@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Select } from '@openng/optimus-ui/select';
 import { TableModule } from '@openng/optimus-ui/table';
@@ -43,13 +43,13 @@ export class Members extends BaseCrudList<Member, MemberFilterRequest> {
   getItemId = (m: Member) => m.id!;
   getItemName = (m: Member) => m.name;
   buildFilter = (): MemberFilterRequest => ({
-    page: this.currentPage,
-    size: this.rows,
+    page: this.currentPage(),
+    size: this.rows(),
     name: this.nameFilter || undefined,
-    status: this.statusFilter ?? undefined,
+    status: this.statusFilter() ?? undefined,
   });
 
-  protected statusFilter: MembershipStatus | null = null;
+  protected readonly statusFilter = signal<MembershipStatus | null>(null);
 
   protected readonly statusOptions = computed(() =>
     (['ACTIVE', 'PAUSED', 'FORMER'] as MembershipStatus[]).map((s) => ({
@@ -59,8 +59,8 @@ export class Members extends BaseCrudList<Member, MemberFilterRequest> {
   );
 
   protected onStatusFilter(status: MembershipStatus | null): void {
-    this.statusFilter = status;
-    this.currentPage = 0;
+    this.statusFilter.set(status);
+    this.currentPage.set(0);
     this.loadData();
   }
 }

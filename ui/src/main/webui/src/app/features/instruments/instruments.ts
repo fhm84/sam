@@ -44,8 +44,8 @@ export class Instruments extends BaseCrudList<Instrument, InstrumentFilterReques
   protected readonly transpositionOptions: InstrumentTransposing[] = ['C', 'Db', 'D', 'Eb', 'F', 'G', 'A', 'Ab', 'Bb'];
 
   buildFilter = (): InstrumentFilterRequest => ({
-    page: this.currentPage,
-    size: this.rows,
+    page: this.currentPage(),
+    size: this.rows(),
     name: this.nameFilter || undefined,
     transposition: this.transpositionFilter() ?? undefined,
   });
@@ -57,13 +57,13 @@ export class Instruments extends BaseCrudList<Instrument, InstrumentFilterReques
 
   protected onTranspositionFilterChange(value: InstrumentTransposing | null): void {
     this.transpositionFilter.set(value ?? null);
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.loadData();
   }
 
   protected clearFilters(): void {
     this.transpositionFilter.set(null);
-    this.currentPage = 0;
+    this.currentPage.set(0);
     this.loadData();
   }
 }

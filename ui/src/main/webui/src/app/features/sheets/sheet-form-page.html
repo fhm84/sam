@@ -27,9 +27,9 @@
           <p-button
             [label]="t.t('sheets.save')"
             icon="pi pi-check"
-            [disabled]="formRef?.form?.invalid || formRef?.saving"
-            [loading]="formRef?.saving ?? false"
-            (onClick)="formRef?.submit()"
+            [disabled]="formRef()?.form?.invalid || formRef()?.saving()"
+            [loading]="formRef()?.saving() ?? false"
+            (onClick)="formRef()?.submit()"
           />
         </div>
       }
@@ -52,7 +52,7 @@
           />
         </p-panel>
 
-        <app-sheet-documents [sheetId]="sheetId" [dropZone]="true" />
+        <app-sheet-documents [sheetId]="sheetId()" [dropZone]="true" />
       </div>
     </div>
   }

@@ -10,7 +10,7 @@ import { AppMenuitem } from './app-menuitem';
 @Component({
   selector: 'app-menu',
   imports: [AppMenuitem],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="layout-menu">
       @for (item of model(); track item.label) {

@@ -1,3 +1,4 @@
+import { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Observable, of, throwError } from 'rxjs';
@@ -9,7 +10,7 @@ import { CollectionInstrument, ShareType } from '../../model/datamodels';
 
 interface DialogInternals {
   createLink(): void;
-  selectedInstrumentIds: string[];
+  selectedInstrumentIds: WritableSignal<string[]>;
   phase(): string;
   instruments(): { label: string; value: string }[];
   instrumentsFailed(): boolean;
@@ -63,7 +64,7 @@ describe('ShareDialogComponent', () => {
   it('limits a collection link to the picked instruments', async () => {
     const { create, dialog } = await setUp('COLLECTION', true);
 
-    dialog.selectedInstrumentIds = ['TROMPETE'];
+    dialog.selectedInstrumentIds.set(['TROMPETE']);
     dialog.createLink();
 
     expect(create.mock.calls[0][0].instrumentIds).toEqual(['TROMPETE']);
@@ -84,7 +85,7 @@ describe('ShareDialogComponent', () => {
 
   it('starts afresh when opened again', async () => {
     const { fixture, instruments, dialog } = await setUp('COLLECTION', true);
-    dialog.selectedInstrumentIds = ['TROMPETE'];
+    dialog.selectedInstrumentIds.set(['TROMPETE']);
     dialog.createLink();
     expect(dialog.phase()).toBe('ready');
 
@@ -94,7 +95,7 @@ describe('ShareDialogComponent', () => {
     fixture.detectChanges();
 
     expect(dialog.phase()).toBe('setup');
-    expect(dialog.selectedInstrumentIds).toEqual([]);
+    expect(dialog.selectedInstrumentIds()).toEqual([]);
     expect(instruments).toHaveBeenCalledTimes(2);
   });
 

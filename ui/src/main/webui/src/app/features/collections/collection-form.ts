@@ -37,7 +37,7 @@ export const COVER_COLORS = [
 @Component({
   selector: 'app-collection-form',
   imports: [ReactiveFormsModule, FloatLabel, InputText, Textarea, Select, DatePicker, Button, Tooltip, TranslatePipe],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './collection-form.html',
 })
 export class CollectionForm extends BaseForm<SheetCollection> implements OnInit {

@@ -23,7 +23,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 @Component({
   selector: 'app-sheet-form',
   imports: [ReactiveFormsModule, FloatLabel, InputText, InputNumber, Textarea, Select, AutoComplete, Button, Dialog, Tooltip, TranslatePipe, PersonForm, PersonPicker],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './sheet-form.html',
 })
 export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnInit {
@@ -34,10 +34,10 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
 
   protected readonly collections = signal<SheetCollection[]>([]);
 
-  protected showPersonDialog = false;
+  protected readonly showPersonDialog = signal(false);
   protected personDialogTarget: 'composer' | 'arranger' = 'composer';
   /** The name typed into the field the "+" belongs to, to start the new person with. */
-  protected personDialogName = '';
+  protected readonly personDialogName = signal('');
 
   protected readonly genreOptions = computed(() =>
     GENRES.map((g) => ({ label: this.t.t(`sheets.genres.${g}`), value: g })),
@@ -141,13 +141,13 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
   openPersonDialog(target: 'composer' | 'arranger'): void {
     const typed = this.form.controls[target].value;
     this.personDialogTarget = target;
-    this.personDialogName = typeof typed === 'string' ? typed.trim() : '';
-    this.showPersonDialog = true;
+    this.personDialogName.set(typeof typed === 'string' ? typed.trim() : '');
+    this.showPersonDialog.set(true);
   }
 
   onPersonCreated(person: Person): void {
     this.form.controls[this.personDialogTarget].setValue(person);
-    this.showPersonDialog = false;
+    this.showPersonDialog.set(false);
   }
 
   buildSaveRequest(): Observable<SheetMusic> {

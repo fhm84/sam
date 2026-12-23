@@ -17,7 +17,7 @@ import { BaseForm } from '../../base/base-form';
 @Component({
   selector: 'app-person-form',
   imports: [ReactiveFormsModule, RouterLink, FloatLabel, InputText, InputNumber, Button, Tooltip, TranslatePipe],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './person-form.html',
 })
 export class PersonForm extends BaseForm<Person, Person> implements OnChanges {

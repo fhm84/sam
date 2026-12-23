@@ -68,7 +68,7 @@ describe('EnsembleVoices', () => {
     (component as any).openNewVoice();
     expect((component as any).addForm.controls.label.value).toBe('');
     expect((component as any).addForm.controls.required.value).toBe(false);
-    expect((component as any).addDialogVisible).toBe(true);
+    expect((component as any).addDialogVisible()).toBe(true);
   });
 
   // ── openEditVoice ──────────────────────────────────────
@@ -78,15 +78,15 @@ describe('EnsembleVoices', () => {
     (component as any).openEditVoice(voice);
     expect((component as any).editForm.controls.weight.value).toBe(2);
     expect((component as any).editForm.controls.required.value).toBe(true);
-    expect((component as any).activeTab).toBe(0);
-    expect((component as any).editDialogVisible).toBe(true);
+    expect((component as any).activeTab()).toBe(0);
+    expect((component as any).editDialogVisible()).toBe(true);
   });
 
   it('openEditVoice makes a copy so original is not mutated', () => {
     const voice = makeVoice({ label: 'Oboe' });
     (component as any).openEditVoice(voice);
-    expect((component as any).editingVoice).not.toBe(voice);
-    expect((component as any).editingVoice.label).toBe('Oboe');
+    expect((component as any).editingVoice()).not.toBe(voice);
+    expect((component as any).editingVoice().label).toBe('Oboe');
   });
 
   // ── openOptions ────────────────────────────────────────
@@ -95,8 +95,8 @@ describe('EnsembleVoices', () => {
     const voice = makeVoice({ weight: 3, required: false });
     (component as any).openOptions(voice);
     expect((component as any).editForm.controls.weight.value).toBe(3);
-    expect((component as any).activeTab).toBe(1);
-    expect((component as any).editDialogVisible).toBe(true);
+    expect((component as any).activeTab()).toBe(1);
+    expect((component as any).editDialogVisible()).toBe(true);
   });
 
   // ── onAdd ──────────────────────────────────────────────
@@ -111,22 +111,22 @@ describe('EnsembleVoices', () => {
     (component as any).addForm.reset({ label: 'Tuba', weight: null, required: false });
     (component as any).onAdd();
     expect(ensemblesApi.createVoice).toHaveBeenCalledWith('ens-1', expect.objectContaining({ label: 'Tuba' }));
-    expect((component as any).addDialogVisible).toBe(false);
-    expect((component as any).editDialogVisible).toBe(true);
-    expect((component as any).activeTab).toBe(1);
+    expect((component as any).addDialogVisible()).toBe(false);
+    expect((component as any).editDialogVisible()).toBe(true);
+    expect((component as any).activeTab()).toBe(1);
   });
 
   // ── onUpdate ───────────────────────────────────────────
 
   it('onUpdate does nothing when editingVoice is null', () => {
-    (component as any).editingVoice = null;
+    (component as any).editingVoice.set(null);
     (component as any).onUpdate();
     expect(ensemblesApi.updateVoice).not.toHaveBeenCalled();
   });
 
   it('onUpdate calls updateVoice with correct payload and closes dialog', () => {
     const voice = makeVoice({ id: 'v1' as any, label: 'Horn' });
-    (component as any).editingVoice = voice;
+    (component as any).editingVoice.set(voice);
     (component as any).editForm.reset({ weight: 2, required: true });
     ensemblesApi.listVoices.mockClear();
 
@@ -137,7 +137,7 @@ describe('EnsembleVoices', () => {
       'v1',
       expect.objectContaining({ label: 'Horn', weight: 2, required: true }),
     );
-    expect((component as any).editDialogVisible).toBe(false);
+    expect((component as any).editDialogVisible()).toBe(false);
     expect(ensemblesApi.listVoices).toHaveBeenCalled();
   });
 

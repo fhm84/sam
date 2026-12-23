@@ -189,8 +189,8 @@
     <p-button
       [label]="t.t('instruments.form.save')"
       type="submit"
-      [disabled]="form.invalid || saving"
-      [loading]="saving"
+      [disabled]="form.invalid || saving()"
+      [loading]="saving()"
     />
   </div>
 </form>

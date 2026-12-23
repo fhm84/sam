@@ -15,7 +15,7 @@ import { BrandingService } from '../../core/branding.service';
   selector: 'app-topbar',
   imports: [RouterLink, Breadcrumb, Menu, Tooltip, TranslatePipe],
   templateUrl: './app-topbar.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './app-topbar.scss',
 })
 export class AppTopbar {

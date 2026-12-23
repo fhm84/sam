@@ -30,8 +30,8 @@ export class MyPartsPage {
   protected readonly totalRecords = signal(0);
   protected readonly loading = signal(true);
 
-  protected rows = 20;
-  protected currentPage = 0;
+  protected readonly rows = 20;
+  private currentPage = 0;
 
   protected onLazyLoad(event: TableLazyLoadEvent): void {
     this.currentPage = Math.floor((event.first ?? 0) / this.rows);

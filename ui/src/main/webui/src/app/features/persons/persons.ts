@@ -43,8 +43,8 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
   getItemId = (p: Person) => p.id!;
   getItemName = (p: Person) => p.name;
   buildFilter = (): PersonFilterRequest => ({
-    page: this.currentPage,
-    size: this.rows,
+    page: this.currentPage(),
+    size: this.rows(),
     name: this.nameFilter || undefined,
   });
 
@@ -52,7 +52,7 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
 
   // ── Merge a duplicate into another person ─────────────
   protected readonly mergeSource = signal<Person | null>(null);
-  protected mergeTarget: Person | null = null;
+  protected readonly mergeTarget = signal<Person | null>(null);
   protected readonly merging = signal(false);
   /**
    * Counts opened and closed merge dialogs. A merge only finishes the dialog it started in: one
@@ -70,7 +70,7 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
   protected openMerge(person: Person): void {
     this.mergeDialog++;
     this.merging.set(false);
-    this.mergeTarget = null;
+    this.mergeTarget.set(null);
     this.mergeSource.set(person);
   }
 
@@ -82,7 +82,7 @@ export class Persons extends BaseCrudList<Person, PersonFilterRequest> {
 
   protected merge(): void {
     const source = this.mergeSource();
-    const target = this.mergeTarget;
+    const target = this.mergeTarget();
     if (!source || !target) return;
     const dialog = this.mergeDialog;
     const stillOpen = () => dialog === this.mergeDialog;

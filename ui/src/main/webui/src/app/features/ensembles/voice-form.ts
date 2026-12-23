@@ -16,7 +16,7 @@ import { BaseForm } from '../../shared/base/base-form';
 @Component({
   selector: 'app-voice-form',
   imports: [ReactiveFormsModule, FloatLabel, InputText, InputNumber, Checkbox, Button, Tooltip, TranslatePipe],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './voice-form.html',
 })
 export class VoiceForm extends BaseForm<EnsembleVoice> {

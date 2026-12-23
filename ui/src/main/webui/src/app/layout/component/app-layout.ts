@@ -16,7 +16,7 @@ import { LegalLinks } from '../../shared/components/legal-links/legal-links';
   selector: 'app-layout',
   imports: [NgClass, RouterOutlet, Toast, ConfirmDialog, AppTopbar, AppSidebar, LegalLinks, LoginExpiredDialog],
   templateUrl: './app-layout.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './app-layout.scss',
 })
 export class AppLayout {

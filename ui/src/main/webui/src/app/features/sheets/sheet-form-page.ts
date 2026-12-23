@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Panel } from '@openng/optimus-ui/panel';
 import { Toolbar } from '@openng/optimus-ui/toolbar';
@@ -16,13 +16,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'app-sheet-form-page',
   imports: [SheetForm, Button, Panel, Toolbar, TranslatePipe, SheetDocuments],
   templateUrl: './sheet-form-page.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SheetFormPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly t = inject(TranslationService);
   private readonly messageService = inject(MessageService);
-  @ViewChild(SheetForm) protected formRef?: SheetForm;
+  protected readonly formRef = viewChild(SheetForm);
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -30,16 +30,16 @@ export class SheetFormPage implements OnInit {
 
   protected readonly sheet = signal<SheetMusic | null>(null);
   protected readonly loading = signal(false);
-  protected sheetId: string | null = null;
+  protected readonly sheetId = signal<string | null>(null);
 
   protected get isEdit(): boolean {
-    return this.sheetId !== null;
+    return this.sheetId() !== null;
   }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
-      this.sheetId = id;
+      this.sheetId.set(id);
       this.loading.set(true);
       this.api.load(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (sheet) => {

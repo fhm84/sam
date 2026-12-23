@@ -47,11 +47,11 @@ export class EnrichmentDialog {
   protected readonly applying = signal(false);
 
   // Per-field acceptance state
-  protected acceptedTags = new Set<string>();
-  protected acceptStyle = false;
-  protected acceptDifficulty = false;
-  protected acceptYear = false;
-  protected acceptNotes = false;
+  protected readonly acceptedTags = signal(new Set<string>());
+  protected readonly acceptStyle = signal(false);
+  protected readonly acceptDifficulty = signal(false);
+  protected readonly acceptYear = signal(false);
+  protected readonly acceptNotes = signal(false);
 
   protected readonly hasSuggestions = computed(() => {
     const e = this.enrichment();
@@ -104,32 +104,36 @@ export class EnrichmentDialog {
   }
 
   private resetAcceptState(): void {
-    this.acceptedTags = new Set();
-    this.acceptStyle = false;
-    this.acceptDifficulty = false;
-    this.acceptYear = false;
-    this.acceptNotes = false;
+    this.acceptedTags.set(new Set());
+    this.acceptStyle.set(false);
+    this.acceptDifficulty.set(false);
+    this.acceptYear.set(false);
+    this.acceptNotes.set(false);
   }
 
   private prefill(e: SheetEnrichment): void {
     // Pre-accept all suggested tags
-    this.acceptedTags = new Set(e.suggestedTags ?? []);
-    this.acceptStyle = e.suggestedStyle != null;
-    this.acceptDifficulty = e.suggestedDifficultyLevel != null;
-    this.acceptYear = e.suggestedYearOfComposition != null;
-    this.acceptNotes = e.suggestedAdditionalNotes != null;
+    this.acceptedTags.set(new Set(e.suggestedTags ?? []));
+    this.acceptStyle.set(e.suggestedStyle != null);
+    this.acceptDifficulty.set(e.suggestedDifficultyLevel != null);
+    this.acceptYear.set(e.suggestedYearOfComposition != null);
+    this.acceptNotes.set(e.suggestedAdditionalNotes != null);
   }
 
   protected isTagAccepted(tag: string): boolean {
-    return this.acceptedTags.has(tag);
+    return this.acceptedTags().has(tag);
   }
 
   protected toggleTag(tag: string, checked: boolean): void {
-    if (checked) {
-      this.acceptedTags.add(tag);
-    } else {
-      this.acceptedTags.delete(tag);
-    }
+    this.acceptedTags.update((tags) => {
+      const next = new Set(tags);
+      if (checked) {
+        next.add(tag);
+      } else {
+        next.delete(tag);
+      }
+      return next;
+    });
   }
 
   protected canApply(): boolean {
@@ -137,11 +141,11 @@ export class EnrichmentDialog {
     const e = this.enrichment();
     if (!e) return false;
     return (
-      this.acceptedTags.size > 0 ||
-      (this.acceptStyle && e.suggestedStyle != null) ||
-      (this.acceptDifficulty && e.suggestedDifficultyLevel != null) ||
-      (this.acceptYear && e.suggestedYearOfComposition != null) ||
-      (this.acceptNotes && e.suggestedAdditionalNotes != null)
+      this.acceptedTags().size > 0 ||
+      (this.acceptStyle() && e.suggestedStyle != null) ||
+      (this.acceptDifficulty() && e.suggestedDifficultyLevel != null) ||
+      (this.acceptYear() && e.suggestedYearOfComposition != null) ||
+      (this.acceptNotes() && e.suggestedAdditionalNotes != null)
     );
   }
 
@@ -151,21 +155,21 @@ export class EnrichmentDialog {
     const current = this.sheet();
     const updated: SheetMusic = { ...current };
 
-    if (this.acceptedTags.size > 0) {
+    if (this.acceptedTags().size > 0) {
       const existing = new Set(current.tags ?? []);
-      for (const tag of this.acceptedTags) existing.add(tag);
+      for (const tag of this.acceptedTags()) existing.add(tag);
       updated.tags = [...existing];
     }
-    if (this.acceptStyle && e.suggestedStyle != null) {
+    if (this.acceptStyle() && e.suggestedStyle != null) {
       updated.style = e.suggestedStyle as Style;
     }
-    if (this.acceptDifficulty && e.suggestedDifficultyLevel != null) {
+    if (this.acceptDifficulty() && e.suggestedDifficultyLevel != null) {
       updated.difficultyLevel = e.suggestedDifficultyLevel as SheetMusic['difficultyLevel'];
     }
-    if (this.acceptYear && e.suggestedYearOfComposition != null) {
+    if (this.acceptYear() && e.suggestedYearOfComposition != null) {
       updated.yearOfComposition = e.suggestedYearOfComposition;
     }
-    if (this.acceptNotes && e.suggestedAdditionalNotes != null) {
+    if (this.acceptNotes() && e.suggestedAdditionalNotes != null) {
       updated.additionalNotes = e.suggestedAdditionalNotes;
     }
 

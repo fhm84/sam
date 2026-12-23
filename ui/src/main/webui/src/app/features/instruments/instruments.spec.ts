@@ -51,8 +51,8 @@ describe('Instruments', () => {
   // ── buildFilter ────────────────────────────────────────
 
   it('buildFilter includes page, size and name filter', () => {
-    (component as any).currentPage = 1;
-    (component as any).rows = 15;
+    (component as any).currentPage.set(1);
+    (component as any).rows.set(15);
     (component as any).nameFilter = 'Flute';
     const f = (component as any).buildFilter();
     expect(f.page).toBe(1);
@@ -75,13 +75,13 @@ describe('Instruments', () => {
   // ── onTranspositionFilterChange ────────────────────────
 
   it('onTranspositionFilterChange sets transposition and resets page', () => {
-    (component as any).currentPage = 3;
+    (component as any).currentPage.set(3);
     instrumentsApi.find.mockClear();
 
     (component as any).onTranspositionFilterChange('Eb');
 
     expect((component as any).transpositionFilter()).toBe('Eb');
-    expect((component as any).currentPage).toBe(0);
+    expect((component as any).currentPage()).toBe(0);
     expect(instrumentsApi.find).toHaveBeenCalledOnce();
   });
 
@@ -95,13 +95,13 @@ describe('Instruments', () => {
 
   it('clearFilters resets transposition and page', () => {
     (component as any).transpositionFilter.set('G');
-    (component as any).currentPage = 2;
+    (component as any).currentPage.set(2);
     instrumentsApi.find.mockClear();
 
     (component as any).clearFilters();
 
     expect((component as any).transpositionFilter()).toBeNull();
-    expect((component as any).currentPage).toBe(0);
+    expect((component as any).currentPage()).toBe(0);
     expect(instrumentsApi.find).toHaveBeenCalledOnce();
   });
 });

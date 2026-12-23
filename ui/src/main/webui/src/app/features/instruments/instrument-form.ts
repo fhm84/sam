@@ -27,7 +27,7 @@ const CLEFS: Clef[] = ['TREBLE', 'ALTO', 'TENOR', 'BASS'];
 @Component({
   selector: 'app-instrument-form',
   imports: [ReactiveFormsModule, FloatLabel, InputText, InputNumber, Select, AutoComplete, Button, Tooltip, TranslatePipe],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './instrument-form.html',
 })
 export class InstrumentForm extends BaseForm<Instrument> {

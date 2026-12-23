@@ -24,9 +24,9 @@
     <p-table
       [value]="items()"
       [lazy]="true"
-      [paginator]="totalRecords() > rows"
-      [first]="currentPage * rows"
-      [rows]="rows"
+      [paginator]="totalRecords() > rows()"
+      [first]="currentPage() * rows()"
+      [rows]="rows()"
       [totalRecords]="totalRecords()"
       [loading]="loading()"
       [rowsPerPageOptions]="[10, 25, 50]"
@@ -134,10 +134,10 @@
           </div>
         }
       </div>
-      @if (totalRecords() > rows) {
+      @if (totalRecords() > rows()) {
         <p-paginator
-          [first]="currentPage * rows"
-          [rows]="rows"
+          [first]="currentPage() * rows()"
+          [rows]="rows()"
           [totalRecords]="totalRecords()"
           [rowsPerPageOptions]="[10, 25, 50]"
           (onPageChange)="onPageChange($event)"
@@ -148,16 +148,16 @@
 </div>
 
 <p-dialog
-  [header]="editingItem ? t.t('ensembles.edit') : t.t('ensembles.new')"
+  [header]="editingItem() ? t.t('ensembles.edit') : t.t('ensembles.new')"
   [(visible)]="dialogVisible"
   [modal]="true"
   [style]="{ width: '28rem' }"
 >
-  @if (dialogVisible) {
+  @if (dialogVisible()) {
     <app-ensemble-form
-      [ensemble]="editingItem"
+      [ensemble]="editingItem()"
       (saved)="onSaved()"
-      (cancelled)="dialogVisible = false"
+      (cancelled)="dialogVisible.set(false)"
     />
   }
 </p-dialog>

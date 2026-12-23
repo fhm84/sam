@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, inject, OnChanges, output } from '@angular/core';
+import { ChangeDetectorRef, DestroyRef, Directive, effect, inject, OnChanges, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -12,7 +12,18 @@ export abstract class BaseForm<TEntity, TSaved = void> implements OnChanges {
   readonly saved = output<TSaved>();
   readonly cancelled = output<void>();
 
-  saving = false;
+  readonly saving = signal(false);
+
+  constructor() {
+    // The templates read the form itself (`form.invalid`, a control's value), which isn't a signal: a
+    // value set in a callback wouldn't redraw an `OnPush` view, nor the page around it that shows its
+    // own Save button. In an effect, since the subclass creates its form after this constructor.
+    const view = inject(ChangeDetectorRef);
+    effect((onCleanup) => {
+      const events = this.form.events.subscribe(() => view.markForCheck());
+      onCleanup(() => events.unsubscribe());
+    });
+  }
 
   abstract form: FormGroup;
   abstract getEntity(): TEntity | null;
@@ -43,14 +54,14 @@ export abstract class BaseForm<TEntity, TSaved = void> implements OnChanges {
   protected onSave(): void {
     if (this.form.invalid) return;
 
-    this.saving = true;
+    this.saving.set(true);
     this.buildSaveRequest().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (result) => {
-        this.saving = false;
+        this.saving.set(false);
         this.saved.emit(result);
       },
       error: () => {
-        this.saving = false;
+        this.saving.set(false);
       },
     });
   }

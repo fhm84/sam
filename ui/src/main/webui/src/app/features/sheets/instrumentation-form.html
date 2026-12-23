@@ -139,8 +139,8 @@
     <p-button
       [label]="t.t('sheets.instrumentations.save')"
       type="submit"
-      [disabled]="form.invalid || saving"
-      [loading]="saving"
+      [disabled]="form.invalid || saving()"
+      [loading]="saving()"
     />
   </div>
 </form>

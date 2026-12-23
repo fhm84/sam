@@ -19,7 +19,7 @@ import { BaseForm } from '../../shared/base/base-form';
 @Component({
   selector: 'app-ensemble-form',
   imports: [ReactiveFormsModule, FloatLabel, InputText, Textarea, Select, Button, Tooltip, TranslatePipe],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ensemble-form.html',
 })
 export class EnsembleForm extends BaseForm<Ensemble> {
