@@ -50,6 +50,12 @@ match every sheet). Each value becomes a correlated count subquery, which the
 
 The sheets list supports **table view** and **card view** (user preference). Each row/card shows coverage badges for all ensembles that have a computed snapshot.
 
+The address keeps the search, the filters, the ensemble, the page and the piece open in the side
+panel (`/sheets?q=marsch&genre=MARCH&sheet=…`). So a reload, the browser's "back" and returning
+from an edit show the same list, and the link can be shared. "Noten" in the menu starts over.
+Saving or cancelling an edit leads back to where it was opened: the list with its side panel, the
+piece's page or Entdecken; opened by a link, to the piece's page.
+
 ## Explore view
 
 A query-less discovery page of its own, **Entdecken** (`/explore`) in the sidebar right

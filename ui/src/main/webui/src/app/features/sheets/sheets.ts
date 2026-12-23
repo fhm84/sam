@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, catchError, debounceTime, distinctUntilChanged, map, of, skip, switchMap } from 'rxjs';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { Subject, catchError, debounceTime, of, skip, switchMap } from 'rxjs';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
@@ -34,6 +34,8 @@ import { timeAgo } from '../../shared/utils/format.utils';
 import { SheetTable } from './sheet-list/sheet-table/sheet-table';
 import { SheetCards } from './sheet-list/sheet-cards/sheet-cards';
 import { SheetPage } from './sheet-list/sheet-list-view';
+import { fromQueryParams, ROWS_PER_PAGE, SheetListState, toQueryParams } from './sheet-list/sheet-list-params';
+import { OPENED_IN_APP } from './opener';
 import { LetterFilter } from './sheet-list/letter-filter/letter-filter';
 import { SheetFilterPanel } from './sheet-list/sheet-filter-panel/sheet-filter-panel';
 
@@ -87,13 +89,12 @@ export class Sheets implements OnInit {
   protected readonly selectedGenre = signal<Genre | null>(null);
   protected readonly selectedLetter = signal<string | null>(null);
   protected readonly availableLetters = signal<string[]>([]);
-  protected readonly hasTextSearch = signal(false);
   /** A tag from the URL (`?tag=`), set by the Explore page's tag cloud. */
   protected readonly tagFilter = signal<string | null>(null);
   /** Only the caller's own favourites (personal, ADR-0021). */
   protected readonly favoritesOnly = signal(false);
-  /** Search text, as a signal for {@link noFavoritesYet}. */
-  private readonly searchText = signal('');
+  protected readonly searchText = signal('');
+  protected readonly hasTextSearch = computed(() => !!this.searchText());
   protected readonly debugMode = signal(false);
 
   // ── Part count filter ─────────────────────────────────
@@ -112,7 +113,9 @@ export class Sheets implements OnInit {
 
   // ── Ensemble context ──────────────────────────────────
   protected readonly ensembles = signal<Ensemble[]>([]);
-  protected readonly selectedEnsemble = signal<Ensemble | null>(null);
+  /** Known from the address before {@link ensembles} is loaded. */
+  private readonly ensembleId = signal<string | null>(null);
+  protected readonly selectedEnsemble = computed(() => this.ensembles().find((e) => e.id === this.ensembleId()) ?? null);
   protected readonly coverageStatus = signal<EnsembleCoverageStatus | null>(null);
   protected readonly coverageComputing = signal(false);
 
@@ -128,9 +131,8 @@ export class Sheets implements OnInit {
   ];
 
   private readonly currentPage = signal(0);
-  protected readonly rows = signal(20);
+  protected readonly rows = signal(ROWS_PER_PAGE[0]);
   protected readonly first = computed(() => this.currentPage() * this.rows());
-  private searchFilter = '';
   private readonly partCountsEdited = new Subject<void>();
   private readonly loadRequests = new Subject<void>();
   /**
@@ -138,6 +140,8 @@ export class Sheets implements OnInit {
    * null after a failed request, so the next edit always reloads.
    */
   private requestedPartCounts: string | null = '';
+  /** The state last read from or written to the address, to tell a change from outside from an own one. */
+  private addressState = '';
 
   ngOnInit(): void {
     this.partCountsEdited
@@ -166,29 +170,64 @@ export class Sheets implements OnInit {
         if (res) {
           this.sheets.set(res.data ?? []);
           this.totalRecords.set(res.totalCount ?? 0);
+          // A side panel restored from the address opened before its sheet's coverage was known
+          const open = this.sheets().find((s) => s.id === this.selectedSheetId());
+          if (open) this.selectedSheetCoverage.set(open.coverage ?? null);
         }
         this.loading.set(false);
       });
 
     // A stored "explore" (once a view mode here, now a page of its own) falls back to the cards
     this.viewMode.set(this.layoutPref.getViewMode('sheets', ['list', 'cards'] as const, 'cards'));
-    this.tagFilter.set(this.route.snapshot.queryParamMap.get('tag'));
-    // Later changes of the tag in the URL (back/forward, clearing it); the first one is loaded below
-    this.route.queryParamMap
-      .pipe(
-        map((params) => params.get('tag')),
-        distinctUntilChanged(),
-        skip(1),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe((tag) => {
-        this.tagFilter.set(tag);
-        this.currentPage.set(0);
-        this.loadData();
-      });
+    this.restoreFrom(this.route.snapshot.queryParamMap);
+    // Later changes of the address that don't come from here: "Sheets" in the menu, back and forward
+    this.route.queryParamMap.pipe(skip(1), takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      if (JSON.stringify(toQueryParams(fromQueryParams(params))) !== this.addressState) {
+        this.restoreFrom(params);
+      }
+    });
+    this.loadEnsembles();
+  }
+
+  /** Shows the list an address stands for. */
+  private restoreFrom(params: ParamMap): void {
+    const state = fromQueryParams(params);
+    this.addressState = JSON.stringify(toQueryParams(state));
+    this.searchText.set(state.query);
+    this.tagFilter.set(state.tag);
+    this.selectedGenre.set(state.genre);
+    this.selectedLetter.set(state.letter);
+    this.favoritesOnly.set(state.favoritesOnly);
+    this.partCountRows.set(state.partCountRows);
+    this.currentPage.set(state.page);
+    this.rows.set(state.rows);
+    this.setEnsemble(state.ensembleId);
+    const open = state.openSheetId && this.usesDrawer() ? state.openSheetId : null;
+    this.selectedSheetId.set(open);
+    this.detailDrawerVisible.set(open !== null);
     this.loadAvailableLetters();
     this.loadData();
-    this.loadEnsembles();
+  }
+
+  /** Keeps the address in step with the list; replaces the history entry, so "back" leaves the list. */
+  private updateAddress(): void {
+    const state: SheetListState = {
+      query: this.searchText(),
+      tag: this.tagFilter(),
+      genre: this.selectedGenre(),
+      letter: this.selectedLetter(),
+      ensembleId: this.ensembleId(),
+      favoritesOnly: this.favoritesOnly(),
+      partCountRows: this.partCountRows(),
+      page: this.currentPage(),
+      rows: this.rows(),
+      openSheetId: this.detailDrawerVisible() ? this.selectedSheetId() : null,
+    };
+    const queryParams = toQueryParams(state);
+    const addressState = JSON.stringify(queryParams);
+    if (addressState === this.addressState) return;
+    this.addressState = addressState;
+    this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl: true });
   }
 
   /** Another page or page size, chosen in the table or below the cards. */
@@ -200,9 +239,7 @@ export class Sheets implements OnInit {
 
   /** From `<app-search-input (queryChange)>`, which already waits for typing to pause. */
   protected onSearch(value: string): void {
-    this.searchFilter = value;
     this.searchText.set(value);
-    this.hasTextSearch.set(!!value);
     if (value) {
       this.selectedLetter.set(null);
     }
@@ -220,9 +257,10 @@ export class Sheets implements OnInit {
     this.loadData();
   }
 
-  /** Drops the tag from the URL; the query param subscription reloads the list. */
   protected clearTagFilter(): void {
-    this.router.navigate([], { relativeTo: this.route, queryParams: { tag: null }, queryParamsHandling: 'merge' });
+    this.tagFilter.set(null);
+    this.currentPage.set(0);
+    this.loadData();
   }
 
   protected toggleFavoritesOnly(): void {
@@ -276,11 +314,11 @@ export class Sheets implements OnInit {
   }
 
   protected openNew(): void {
-    this.router.navigate(['/sheets/new']);
+    this.router.navigate(['/sheets/new'], { state: OPENED_IN_APP });
   }
 
   protected openEdit(sheet: SheetMusic): void {
-    this.router.navigate(['/sheets', sheet.id, 'edit']);
+    this.router.navigate(['/sheets', sheet.id, 'edit'], { state: OPENED_IN_APP });
   }
 
   protected openCollectionsDialog(sheet: SheetMusicSearchResult): void {
@@ -310,13 +348,22 @@ export class Sheets implements OnInit {
   }
 
   protected openDetail(sheet: SheetMusicSearchResult): void {
-    if (window.matchMedia(Sheets.DRAWER_BREAKPOINT).matches) {
+    if (this.usesDrawer()) {
       this.selectedSheetId.set(sheet.id!);
       this.selectedSheetCoverage.set(sheet.coverage ?? null);
-      this.detailDrawerVisible.set(true);
+      this.onDrawerVisible(true);
     } else {
-      this.router.navigate(['/sheets', sheet.id]);
+      this.router.navigate(['/sheets', sheet.id], { state: OPENED_IN_APP });
     }
+  }
+
+  private usesDrawer(): boolean {
+    return window.matchMedia(Sheets.DRAWER_BREAKPOINT).matches;
+  }
+
+  protected onDrawerVisible(visible: boolean): void {
+    this.detailDrawerVisible.set(visible);
+    this.updateAddress();
   }
 
   protected onDetailDeleted(): void {
@@ -352,17 +399,25 @@ export class Sheets implements OnInit {
   // ── Ensemble context ──────────────────────────────────
 
   private loadEnsembles(): void {
-    this.ensemblesApi.find({ size: 200 }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((res) => this.ensembles.set(res.data ?? []));
+    this.ensemblesApi.find({ size: 200 }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((res) => {
+      this.ensembles.set(res.data ?? []);
+      // An ensemble from an old address that no longer exists
+      if (this.ensembleId() && !this.selectedEnsemble()) this.onEnsembleChange(null);
+    });
   }
 
   protected onEnsembleChange(ensemble: Ensemble | null): void {
-    this.selectedEnsemble.set(ensemble ?? null);
-    this.coverageStatus.set(null);
+    this.setEnsemble(ensemble?.id ?? null);
     this.currentPage.set(0);
-    if (ensemble?.id) {
-      this.loadCoverageStatus(ensemble.id);
-    }
     this.loadData();
+  }
+
+  private setEnsemble(id: string | null): void {
+    this.ensembleId.set(id);
+    this.coverageStatus.set(null);
+    if (id) {
+      this.loadCoverageStatus(id);
+    }
   }
 
   private loadCoverageStatus(ensembleId: string): void {
@@ -392,6 +447,7 @@ export class Sheets implements OnInit {
   }
 
   private loadData(): void {
+    this.updateAddress();
     this.loading.set(true);
     this.loadRequests.next();
   }
@@ -402,10 +458,10 @@ export class Sheets implements OnInit {
     return this.api.find({
       page: this.currentPage(),
       size: this.rows(),
-      query: this.searchFilter || undefined,
+      query: this.searchText() || undefined,
       genre: this.selectedGenre() || undefined,
       titleStartsWith: this.selectedLetter() || undefined,
-      ensemble: this.selectedEnsemble()?.id || undefined,
+      ensemble: this.ensembleId() || undefined,
       tag: this.tagFilter() || undefined,
       favorite: this.favoritesOnly() || undefined,
       partCounts: partCounts.length ? partCounts : undefined,

@@ -1,6 +1,6 @@
 <div class="flex flex-col gap-4" data-testid="sheets-page">
   <app-page-header [title]="'sheets.title' | translate" [subtitle]="'sheets.subtitle' | translate">
-    <app-search-input testId="input-search" [placeholder]="t.t('sheets.search')" (queryChange)="onSearch($event)" />
+    <app-search-input testId="input-search" [placeholder]="t.t('sheets.search')" [value]="searchText()" (queryChange)="onSearch($event)" />
     <p-select
       [options]="ensembles()"
       optionLabel="name"
@@ -161,7 +161,8 @@
 </div>
 
 <p-drawer
-  [(visible)]="detailDrawerVisible"
+  [visible]="detailDrawerVisible()"
+  (visibleChange)="onDrawerVisible($event)"
   position="right"
   [style]="{ width: '42rem' }"
 >

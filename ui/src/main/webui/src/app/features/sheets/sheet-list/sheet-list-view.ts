@@ -3,6 +3,7 @@ import { Directive, inject, input, output } from '@angular/core';
 import { AuthService } from '../../../core/auth/auth.service';
 import { TranslationService } from '../../../core/translation.service';
 import { SheetMusicSearchResult } from '../../../model/datamodels';
+import { ROWS_PER_PAGE } from './sheet-list-params';
 import {
   attachmentTooltip,
   coverageIcon,
@@ -49,7 +50,7 @@ export abstract class SheetListView {
   readonly edit = output<SheetMusicSearchResult>();
   readonly remove = output<SheetMusicSearchResult>();
 
-  protected readonly rowsPerPageOptions = [20, 50, 100];
+  protected readonly rowsPerPageOptions = ROWS_PER_PAGE;
   protected readonly pct = pct;
   protected readonly formatScore = formatScore;
   protected readonly scoreSeverity = scoreSeverity;

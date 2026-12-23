@@ -2,6 +2,7 @@ import { saveDownload } from '../../shared/utils/download.utils';
 import { splitMenuItems } from '../../shared/utils/menu.utils';
 import { Component, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
@@ -11,6 +12,7 @@ import { TranslationService } from '../../core/translation.service';
 import { SheetsApiService } from '../../core/api';
 import { SheetMusic } from '../../model/datamodels';
 import { SheetDetail } from './sheet-detail';
+import { injectLeavePage, OPENED_IN_APP, openerState } from './opener';
 import { MyAccessService } from '../../core/auth/my-access.service';
 
 @Component({
@@ -73,6 +75,8 @@ export class SheetDetailPage implements OnInit {
   protected readonly t = inject(TranslationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  private readonly leavePage = injectLeavePage();
   private readonly api = inject(SheetsApiService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
@@ -100,21 +104,32 @@ export class SheetDetailPage implements OnInit {
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id')!;
     this.sheetId.set(id);
-    this.autoEnrich.set(this.route.snapshot.queryParamMap.get('enrich') === 'true');
+    if (this.route.snapshot.queryParamMap.get('enrich') === 'true') {
+      this.autoEnrich.set(true);
+      // Asked once: not again after a reload, or on the way back from the form
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { enrich: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+        state: openerState(this.location),
+      });
+    }
     this.api.load(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (s) => this.sheet.set(s) });
   }
 
+  /** To the list as it was, if it opened this page. */
   protected goBack(): void {
-    this.router.navigate(['/sheets']);
+    this.leavePage(['/sheets']);
   }
 
   protected onEdit(s: SheetMusic): void {
     this.sheet.set(s);
-    this.router.navigate(['/sheets', s.id, 'edit']);
+    this.router.navigate(['/sheets', s.id, 'edit'], { state: OPENED_IN_APP });
   }
 
   protected onDeleted(): void {
-    this.router.navigate(['/sheets']);
+    this.goBack();
   }
 
   protected exportSheet(format: 'ZIP' | 'JSON' | 'CSV'): void {
