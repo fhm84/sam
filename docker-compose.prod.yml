@@ -279,7 +279,7 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx1g -XX:+ExitOnOutOfMemoryError"
     volumes:
       - sam-data:/data/sam
-      # Temporary files: PDF merges and the upload buffer, which can reach the size of an upload.
+      # Temporary files: uploads, PDF downloads and merges, each the size of its files (up to 100 MB).
       # A volume on disk, not a tmpfs, which would count towards mem_limit.
       - sam-tmp:/tmp
       # The band's logo files (SAM_BRANDING_LOGO=/branding/…); may stay empty
