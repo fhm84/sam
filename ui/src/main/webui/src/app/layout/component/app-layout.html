@@ -1,5 +1,14 @@
 <p-toast />
-<p-confirmdialog />
+<p-confirmdialog>
+  <!-- Optimus renders the message as HTML, and it holds names that users typed in: show it as text.
+       With a message template it leaves out the icon, so that is here too. -->
+  <ng-template #message let-confirmation>
+    @if (confirmation?.icon; as icon) {
+      <i class="p-confirmdialog-icon" [ngClass]="icon"></i>
+    }
+    <span class="p-confirmdialog-message">{{ confirmation?.message }}</span>
+  </ng-template>
+</p-confirmdialog>
 <app-login-expired-dialog />
 <div class="layout-wrapper" [ngClass]="containerClass()">
   <app-topbar />

@@ -105,6 +105,8 @@ doesn't redirect by itself, so unsaved input can still be copied. Components use
 **Confirmations** work the same way: inject the app-wide `ConfirmationService` and call
 `confirm()`; the one `<p-confirmdialog>` in the layout shows it. Don't provide a local service
 or add another `<p-confirmdialog>`: every dialog listening to the same service would open.
+The message is plain text: the layout's template shows it as it is, since names in it are typed by
+users (Optimus alone would render it as HTML).
 The layout closes a pending confirmation on navigation, since the page that asked is gone.
 Specs provide `ConfirmationService` in their TestBed providers.
 
