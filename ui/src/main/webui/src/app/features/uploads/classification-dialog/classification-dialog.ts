@@ -17,6 +17,7 @@ import { Button } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { MessageService } from '@openng/optimus-ui/api';
 
+import { EscapeWhenClosable } from '../../../shared/directives/escape-when-closable';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../../core/translation.service';
 import { DocumentsApiService } from '../../../core/api/documents-api.service';
@@ -53,7 +54,7 @@ export interface ClassificationAppliedEvent {
  */
 @Component({
   selector: 'app-classification-dialog',
-  imports: [Dialog, Button, TranslatePipe, DocumentSplitView, SheetStep, PersonField, PartStep, ExistingPartsPicker],
+  imports: [Dialog, EscapeWhenClosable, Button, TranslatePipe, DocumentSplitView, SheetStep, PersonField, PartStep, ExistingPartsPicker],
   templateUrl: './classification-dialog.html',
   styleUrl: './classification-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

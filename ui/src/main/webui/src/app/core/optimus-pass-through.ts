@@ -4,6 +4,7 @@ import type { GlobalPassThrough } from '@openng/optimus-ui/config';
 import type { Panel } from '@openng/optimus-ui/panel';
 import type { ButtonPassThrough } from '@openng/optimus-ui/types/button';
 import type { ChipPassThrough } from '@openng/optimus-ui/types/chip';
+import type { TabPassThrough } from '@openng/optimus-ui/types/tabs';
 
 import { TranslationService } from './translation.service';
 
@@ -37,7 +38,24 @@ const chip: ChipPassThrough = ({ instance }) => ({
 });
 
 /**
- * Attributes for elements inside Optimus components, app-wide. By themselves dialogs and drawers
+ * A tab stops every key it gets, so Escape wouldn't close the dialog or drawer around it: send
+ * Escape on from the tab's parent.
+ */
+const tab: TabPassThrough = {
+  root: {
+    onKeydown: (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      const { key, code, keyCode, which } = event; // p-drawer looks at `which`
+      const parent = (event.currentTarget as HTMLElement).parentElement;
+      parent?.dispatchEvent(
+        new KeyboardEvent('keydown', { key, code, keyCode, which, bubbles: true, cancelable: true }),
+      );
+    },
+  },
+};
+
+/**
+ * Attributes and listeners for elements inside Optimus components, app-wide. By themselves dialogs and drawers
  * name their close button only if each one sets an input, and `p-confirmdialog` not even then.
  */
 export const passThrough: GlobalPassThrough = {
@@ -45,4 +63,5 @@ export const passThrough: GlobalPassThrough = {
   drawer: { pcCloseButton: closeButton },
   panel: { pcToggleButton: panelToggle },
   chip,
+  tab,
 };

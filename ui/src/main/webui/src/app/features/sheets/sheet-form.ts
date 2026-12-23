@@ -9,6 +9,7 @@ import { AutoComplete } from '@openng/optimus-ui/autocomplete';
 import { Button } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { EnterAddsEntry } from '../../shared/directives/enter-adds-entry';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { SheetsApiService, CollectionsApiService } from '../../core/api';
 import { convertEmptyStringsToNull } from '../../shared/utils/object.utils';
@@ -22,7 +23,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-sheet-form',
-  imports: [ReactiveFormsModule, FloatLabel, InputText, InputNumber, Textarea, Select, AutoComplete, Button, Dialog, Tooltip, TranslatePipe, PersonForm, PersonPicker],
+  imports: [ReactiveFormsModule, FloatLabel, InputText, InputNumber, Textarea, Select, AutoComplete, EnterAddsEntry, Button, Dialog, Tooltip, TranslatePipe, PersonForm, PersonPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './sheet-form.html',
 })

@@ -110,6 +110,9 @@ users (Optimus alone would render it as HTML).
 The layout closes a pending confirmation on navigation, since the page that asked is gone.
 Specs provide `ConfirmationService` in their TestBed providers.
 
+**Dialogs** close on Escape. One with `[closable]` also gets
+`appEscapeWhenClosable` (`shared/directives/`), since Optimus looks at `closable` only when the dialog opens.
+
 **Menu labels** are plain text too. `p-menu` and `p-breadcrumb` show them as text unless an item says
 `escape: false`, which ESLint rejects. `p-splitButton` does the opposite: pass its items through
 `splitMenuItems()` (`shared/utils/menu.utils.ts`).
@@ -175,6 +178,8 @@ Components, directives, pipes, and utility functions used across multiple featur
   to create a person of a name nobody has, `forceSelection` clears text that matches nobody,
   `excludeIds` hides persons, `searchFn` replaces the search (e.g. persons without a member
   profile), and `(selected)` reports a chosen or created person.
+- `<p-autocomplete appEnterAddsEntry>` (`shared/directives/`): for a field that collects typed
+  entries (tags, aliases). Without it, Enter adds the entry and submits the form too.
 - `<app-person-form>`: the person dialog's form, used by the persons page and by the sheet
   form's "+" next to composer and arranger.
 
