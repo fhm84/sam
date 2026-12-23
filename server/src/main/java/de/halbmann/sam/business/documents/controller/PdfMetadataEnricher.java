@@ -1,17 +1,22 @@
 package de.halbmann.sam.business.documents.controller;
 
 import de.halbmann.sam.api.entity.documents.DocumentDownload;
+import de.halbmann.sam.business.shared.exception.StorageException;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import jakarta.enterprise.context.ApplicationScoped;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.io.IOUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 
@@ -24,8 +29,12 @@ public class PdfMetadataEnricher {
     /**
      * Injects PDF metadata derived from the linked sheet/instrumentation into the document stream.
      *
-     * <p>Non-PDF documents are returned unchanged. If PDF processing fails the original bytes are
-     * re-wrapped and returned so the download is never broken.
+     * <p>Non-PDF documents are returned unchanged. If PDF processing fails the original content is
+     * returned so the download is never broken.
+     *
+     * <p>Works on temporary files, not in the heap: a scan may be as large as an upload, and running
+     * out of memory stops the whole server (-XX:+ExitOnOutOfMemoryError). The returned stream deletes
+     * its file when closed.
      */
     public DocumentDownload enrich(
             DocumentDownload download, SheetMusicEntity sheet, InstrumentationEntity instrumentation) {
@@ -33,16 +42,41 @@ public class PdfMetadataEnricher {
             return download;
         }
 
-        byte[] originalBytes;
+        Path original = null;
+        Path enriched = null;
         try {
-            originalBytes = download.stream().readAllBytes();
-            download.stream().close();
+            original = Files.createTempFile("sam-download-", ".pdf");
+            enriched = Files.createTempFile("sam-download-", ".pdf");
         } catch (IOException e) {
-            log.warn("Could not read PDF stream for document {}, skipping metadata injection", download.id());
+            log.warn("No temporary file for document {}, skipping metadata injection", download.id(), e);
+            deleteQuietly(original);
             return download;
         }
 
-        try (PDDocument doc = Loader.loadPDF(originalBytes)) {
+        try {
+            try (InputStream in = download.stream()) {
+                Files.copy(in, original, StandardCopyOption.REPLACE_EXISTING);
+            }
+            try {
+                writeEnriched(original, enriched, sheet, instrumentation);
+                return withContent(download, enriched);
+            } catch (IOException e) {
+                log.warn("Failed to inject PDF metadata for document {}, serving original", download.id(), e);
+                return withContent(download, original);
+            }
+        } catch (IOException e) {
+            throw new StorageException("Failed to read document " + download.id(), e);
+        } finally {
+            // The one being served stays readable through its open stream
+            deleteQuietly(original);
+            deleteQuietly(enriched);
+        }
+    }
+
+    private void writeEnriched(
+            Path original, Path enriched, SheetMusicEntity sheet, InstrumentationEntity instrumentation)
+            throws IOException {
+        try (PDDocument doc = Loader.loadPDF(original.toFile(), IOUtils.createTempFileOnlyStreamCache())) {
             PDDocumentInformation info = doc.getDocumentInformation();
 
             if (sheet != null) {
@@ -65,28 +99,29 @@ public class PdfMetadataEnricher {
             }
 
             info.setCreator("SAM");
+            doc.save(enriched.toFile());
+        }
+    }
 
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            doc.save(baos);
-            byte[] enriched = baos.toByteArray();
+    private static DocumentDownload withContent(DocumentDownload download, Path content) throws IOException {
+        long size = Files.size(content);
+        return new DocumentDownload(
+                Files.newInputStream(content, StandardOpenOption.DELETE_ON_CLOSE),
+                download.id(),
+                download.filename(),
+                size,
+                download.mimeType(),
+                download.checksumSha256());
+    }
 
-            return new DocumentDownload(
-                    new ByteArrayInputStream(enriched),
-                    download.id(),
-                    download.filename(),
-                    enriched.length,
-                    download.mimeType(),
-                    download.checksumSha256());
-
+    private static void deleteQuietly(Path file) {
+        if (file == null) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(file);
         } catch (IOException e) {
-            log.warn("Failed to inject PDF metadata for document {}, serving original", download.id(), e);
-            return new DocumentDownload(
-                    new ByteArrayInputStream(originalBytes),
-                    download.id(),
-                    download.filename(),
-                    download.size(),
-                    download.mimeType(),
-                    download.checksumSha256());
+            log.warn("Could not delete the temporary file {}", file, e);
         }
     }
 

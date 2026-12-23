@@ -5,9 +5,11 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.Path;
 import javax.imageio.ImageIO;
 import lombok.experimental.UtilityClass;
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.io.IOUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
@@ -33,12 +35,17 @@ public class DocumentUtils {
     // Upper bound for uploaded images (photos/scans) — roughly what the PDF path produces for A4 at 90 dpi
     static final int MAX_IMAGE_WIDTH = 1024;
 
+    /** From the file, not the heap: a scan may be as large as an upload. */
+    private static PDDocument load(Path pdf) throws IOException {
+        return Loader.loadPDF(pdf.toFile(), IOUtils.createTempFileOnlyStreamCache());
+    }
+
     /**
      * Extracts plain text from the first page of a PDF using PDFTextStripper.
      * Returns an empty string for scanned/image-only PDFs (no embedded text).
      */
-    public static String extractText(InputStream pdfStream) throws IOException {
-        try (PDDocument document = Loader.loadPDF(pdfStream.readAllBytes())) {
+    public static String extractText(Path pdf) throws IOException {
+        try (PDDocument document = load(pdf)) {
             PDFTextStripper stripper = new PDFTextStripper();
             stripper.setStartPage(1);
             stripper.setEndPage(1);
@@ -46,9 +53,9 @@ public class DocumentUtils {
         }
     }
 
-    public static void pdfToImage(InputStream pdfFile, OutputStream outputStream) throws IOException {
+    public static void pdfToImage(Path pdf, OutputStream outputStream) throws IOException {
         // Load the PDF document (incl. auto-close)
-        try (PDDocument document = Loader.loadPDF(pdfFile.readAllBytes())) {
+        try (PDDocument document = load(pdf)) {
             PDFRenderer pdfRenderer = new PDFRenderer(document);
             // in general, we only need the first page to get the sheets metadata like title, publisher,
             // arranger, composer, ...

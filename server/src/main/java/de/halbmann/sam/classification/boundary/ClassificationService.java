@@ -14,6 +14,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Base64;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -39,11 +41,13 @@ public class ClassificationService {
     }
 
     public SheetAnalyzerResult analyzePdf(InputStream fileInputStream) {
+        Path pdf = null;
         try {
-            byte[] pdfBytes = fileInputStream.readAllBytes();
+            pdf = Files.createTempFile("sam-classify-", ".pdf");
+            Files.copy(fileInputStream, pdf, StandardCopyOption.REPLACE_EXISTING);
 
             // Try text extraction first — no vision tokens needed for digital PDFs
-            String extractedText = DocumentUtils.extractText(new ByteArrayInputStream(pdfBytes));
+            String extractedText = DocumentUtils.extractText(pdf);
             if (isMeaningfulText(extractedText)) {
                 log.debug("PDF text extraction succeeded ({} chars), using text path", extractedText.length());
                 return time("text", () -> analyzer.analyzeText(extractedText));
@@ -52,7 +56,7 @@ public class ClassificationService {
             // Scanned / image-only PDF: fall back to vision
             log.debug("PDF text extraction insufficient, falling back to vision path");
             try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-                DocumentUtils.pdfToImage(new ByteArrayInputStream(pdfBytes), baos);
+                DocumentUtils.pdfToImage(pdf, baos);
                 if (debug) {
                     Files.write(Files.createTempFile("sam-sheet-upload", ".png"), baos.toByteArray());
                 }
@@ -60,6 +64,19 @@ public class ClassificationService {
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
+        } finally {
+            deleteQuietly(pdf);
+        }
+    }
+
+    private static void deleteQuietly(Path file) {
+        if (file == null) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException e) {
+            log.warn("Could not delete the temporary file {}", file, e);
         }
     }
 

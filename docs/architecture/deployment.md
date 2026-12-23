@@ -93,7 +93,7 @@ The one-shot helpers (`volume-init`, the backup's `backup-files` and `restore-fi
 | Service | User | Writes to |
 |---|---|---|
 | `sam-ui` (Caddy) | 1001, set in the `Dockerfile` | volumes `caddy-data`, `caddy-config`, `caddy-logs` |
-| `sam-server` | 185, the base image's | volumes `sam-data` and `sam-tmp` (`/tmp`: PDF merges, uploads; on disk, as a tmpfs would count towards the memory limit) |
+| `sam-server` | 185, the base image's | volumes `sam-data` and `sam-tmp` (`/tmp`: uploads, PDF downloads and merges, classification; on disk, as a tmpfs would count towards the memory limit) |
 | `pocket-id` | 1000 (`user:`; the v3 image's own is 65532, the data is from v2) | volumes `pocket-id-data` and `pocket-id-cache` (downloads, and the one-time upgrade tool of a major update, which a noexec tmpfs couldn't run), tmpfs `/tmp` (the restore's import buffers its ZIP there) |
 | `database`, `keycloak-db` | 999 (`user:`) | their data volume, tmpfs for the socket and `/tmp` |
 | `prometheus`, `grafana`, `node-exporter` | the images' (nobody, 472, nobody) | their data volume; Grafana a tmpfs `/tmp` |
