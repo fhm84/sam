@@ -45,6 +45,7 @@ function sameName(name: string | undefined, typed: string): boolean {
       [suggestions]="suggestions()"
       optionLabel="name"
       [dropdown]="dropdown()"
+      [dropdownAriaLabel]="'aria.showSuggestions' | translate"
       [showClear]="showClear()"
       [forceSelection]="forceSelection()"
       [minLength]="minLength()"

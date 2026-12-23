@@ -12,6 +12,7 @@ import { AbstractSecurityStorage, DefaultSessionStorageService, authInterceptor,
 import { routes } from './app.routes';
 import { TranslationService } from './core/translation.service';
 import { errorInterceptor } from './core/error.interceptor';
+import { passThrough } from './core/optimus-pass-through';
 import { OidcClaimsConfig, authConfigLoader } from './core/auth/auth.config';
 import { withoutTokenForPublicApi } from './core/auth/public-api-auth.interceptor';
 import { removeLegacyLocalStorageTokens } from './core/auth/legacy-token-cleanup';
@@ -34,6 +35,7 @@ export const appConfig: ApplicationConfig = {
           darkModeSelector: '.dark',
         },
       },
+      pt: passThrough,
     }),
     provideAuth(
       {
