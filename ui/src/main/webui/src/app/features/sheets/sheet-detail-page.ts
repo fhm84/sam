@@ -1,4 +1,5 @@
 import { saveDownload } from '../../shared/utils/download.utils';
+import { splitMenuItems } from '../../shared/utils/menu.utils';
 import { Component, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -83,7 +84,7 @@ export class SheetDetailPage implements OnInit {
   protected readonly autoEnrich = signal(false);
   protected readonly sheet = signal<SheetMusic | null>(null);
 
-  protected readonly exportMenuItems = [
+  protected readonly exportMenuItems = splitMenuItems([
     {
       label: 'JSON',
       icon: 'pi pi-file',
@@ -94,7 +95,7 @@ export class SheetDetailPage implements OnInit {
       icon: 'pi pi-table',
       command: () => this.exportSheet('CSV'),
     },
-  ];
+  ]);
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id')!;

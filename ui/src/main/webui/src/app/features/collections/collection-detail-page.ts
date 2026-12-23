@@ -25,6 +25,7 @@ import { CollectionVisibility, SheetCollection } from '../../model/datamodels';
 import { CollectionForm } from './collection-form';
 import { CollectionSheets } from './collection-sheets';
 import { ShareDialogComponent } from '../../shared/share-dialog/share-dialog';
+import { splitMenuItems } from '../../shared/utils/menu.utils';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/auth/auth.service';
 import { MyAccessService } from '../../core/auth/my-access.service';
@@ -63,7 +64,7 @@ export class CollectionDetailPage implements OnInit {
   protected readonly editDialogVisible = signal(false);
   protected readonly shareDialogVisible = signal(false);
 
-  protected readonly exportMenuItems = [
+  protected readonly exportMenuItems = splitMenuItems([
     {
       label: this.t.t('collections.export.zipWithNotes'),
       icon: 'pi pi-paperclip',
@@ -80,7 +81,7 @@ export class CollectionDetailPage implements OnInit {
       icon: 'pi pi-table',
       command: () => this.exportCollection('CSV'),
     },
-  ];
+  ]);
 
   /** "Download my parts" only for users who play an instrument somewhere. */
   protected readonly hasOwnParts = this.myAccess.hasOwnParts;
@@ -88,7 +89,7 @@ export class CollectionDetailPage implements OnInit {
   protected readonly showsFullExport = this.myAccess.showsFullExport;
 
   // A computed, so the labels follow the language toggle; stand-ins only for those who have some
-  protected readonly myPartsMenuItems = computed(() => [
+  protected readonly myPartsMenuItems = computed(() => splitMenuItems([
     ...(this.myAccess.standInInstruments().size > 0
       ? [{
           label: this.t.t('collections.myParts.withStandIns'),
@@ -101,7 +102,7 @@ export class CollectionDetailPage implements OnInit {
       icon: 'pi pi-file-pdf',
       command: () => this.downloadMyParts(false, 'MERGED_PDF'),
     },
-  ]);
+  ]));
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id')!;
