@@ -15,6 +15,7 @@ import { Dialog } from '@openng/optimus-ui/dialog';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { MultiSelect } from '@openng/optimus-ui/multiselect';
 import { Select } from '@openng/optimus-ui/select';
+import { EscapeWhenClosable } from '../directives/escape-when-closable';
 import { TranslatePipe } from '../pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { SharesApiService } from '../../core/api/shares-api.service';
@@ -40,7 +41,7 @@ const DEFAULT_EXPIRY = EXPIRY_OPTIONS[1];
 
 @Component({
   selector: 'app-share-dialog',
-  imports: [Dialog, Button, InputText, MultiSelect, Select, FormsModule, TranslatePipe],
+  imports: [Dialog, EscapeWhenClosable, Button, InputText, MultiSelect, Select, FormsModule, TranslatePipe],
   templateUrl: './share-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

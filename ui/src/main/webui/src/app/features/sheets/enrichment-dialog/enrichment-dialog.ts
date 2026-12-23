@@ -16,6 +16,7 @@ import { Dialog } from '@openng/optimus-ui/dialog';
 import { Divider } from '@openng/optimus-ui/divider';
 import { MessageService } from '@openng/optimus-ui/api';
 import { Tag } from '@openng/optimus-ui/tag';
+import { EscapeWhenClosable } from '../../../shared/directives/escape-when-closable';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../../core/translation.service';
 import { SheetsApiService } from '../../../core/api';
@@ -25,7 +26,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-enrichment-dialog',
-  imports: [Dialog, Button, Checkbox, Divider, Tag, FormsModule, TranslatePipe],
+  imports: [Dialog, EscapeWhenClosable, Button, Checkbox, Divider, Tag, FormsModule, TranslatePipe],
   templateUrl: './enrichment-dialog.html',
   styleUrl: './enrichment-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -7,6 +7,7 @@ import { Select } from '@openng/optimus-ui/select';
 import { AutoComplete } from '@openng/optimus-ui/autocomplete';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { EnterAddsEntry } from '../../shared/directives/enter-adds-entry';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { InstrumentsApiService } from '../../core/api';
 import { convertEmptyStringsToNull } from '../../shared/utils/object.utils';
@@ -26,7 +27,7 @@ const CLEFS: Clef[] = ['TREBLE', 'ALTO', 'TENOR', 'BASS'];
 
 @Component({
   selector: 'app-instrument-form',
-  imports: [ReactiveFormsModule, FloatLabel, InputText, InputNumber, Select, AutoComplete, Button, Tooltip, TranslatePipe],
+  imports: [ReactiveFormsModule, FloatLabel, InputText, InputNumber, Select, AutoComplete, EnterAddsEntry, Button, Tooltip, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './instrument-form.html',
 })

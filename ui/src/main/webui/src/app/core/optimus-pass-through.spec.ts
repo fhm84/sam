@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
@@ -10,6 +11,7 @@ import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { Drawer } from '@openng/optimus-ui/drawer';
 import { Panel } from '@openng/optimus-ui/panel';
+import { Tab, TabList, Tabs } from '@openng/optimus-ui/tabs';
 
 import { passThrough } from './optimus-pass-through';
 import { TranslationParams, TranslationService } from './translation.service';
@@ -34,6 +36,24 @@ class PanelHost {
 })
 class TagsHost {
   readonly tags = signal(['Marsch', 'Polka']);
+}
+
+@Component({
+  imports: [Dialog, Drawer, Tabs, TabList, Tab, NgTemplateOutlet],
+  template: `
+    <ng-template #tabs>
+      <p-tabs value="0"><p-tablist><p-tab value="0">One</p-tab><p-tab value="1">Two</p-tab></p-tablist></p-tabs>
+    </ng-template>
+    <p-dialog header="Dialog" [visible]="open() === 'dialog'" (visibleChange)="$event || open.set('')">
+      <ng-container *ngTemplateOutlet="tabs" />
+    </p-dialog>
+    <p-drawer header="Drawer" [visible]="open() === 'drawer'" (visibleChange)="$event || open.set('')">
+      <ng-container *ngTemplateOutlet="tabs" />
+    </p-drawer>
+  `,
+})
+class TabsHost {
+  readonly open = signal('');
 }
 
 @Component({
@@ -111,5 +131,29 @@ describe('passThrough', () => {
     language.set('en');
     await fixture.whenStable();
     expect(names()).toEqual(['en aria.removeEntry Marsch', 'en aria.removeEntry Polka']);
+  });
+
+  it.each(['dialog', 'drawer'])('closes a %s on Escape while one of its tabs has the focus', async (name) => {
+    // jsdom has none, and the tab list watches its size
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    await TestBed.configureTestingModule({
+      imports: [TabsHost],
+      providers: [translated, provideNoopAnimations(), provideOptimus({ pt: passThrough })],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(TabsHost);
+    fixture.componentInstance.open.set(name);
+    await fixture.whenStable();
+    const press = async (key: string) => {
+      const which = key === 'Escape' ? 27 : 35;
+      const event = new KeyboardEvent('keydown', { key, code: key, keyCode: which, which, bubbles: true });
+      document.querySelector(`.p-${name} p-tab`)!.dispatchEvent(event);
+      await fixture.whenStable();
+    };
+
+    await press('End');
+    expect(fixture.componentInstance.open()).toBe(name);
+    await press('Escape');
+    expect(fixture.componentInstance.open()).toBe('');
+    vi.unstubAllGlobals();
   });
 });
