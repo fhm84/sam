@@ -30,6 +30,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { PartCountRow, partCountParams } from './part-count-filter';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { SearchInput } from '../../shared/components/search-input/search-input';
+import { timeAgo } from '../../shared/utils/format.utils';
 import { SheetTable } from './sheet-list/sheet-table/sheet-table';
 import { SheetCards } from './sheet-list/sheet-cards/sheet-cards';
 import { SheetPage } from './sheet-list/sheet-list-view';
@@ -387,12 +388,7 @@ export class Sheets implements OnInit {
 
   protected formatComputedAt(date: Date | string | null | undefined): string {
     if (!date) return '';
-    const d = new Date(date as string);
-    const diff = Math.floor((Date.now() - d.getTime()) / 1000);
-    if (diff < 60) return 'just now';
-    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-    return `${Math.floor(diff / 86400)}d ago`;
+    return timeAgo(new Date(date), this.t.locale()) ?? this.t.t('sheets.coverage.justNow');
   }
 
   private loadData(): void {

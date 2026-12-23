@@ -123,7 +123,8 @@
     "coverage": {
       "notComputed": "Coverage not yet computed for {name}.",
       "computeNow": "Compute now",
-      "asOf": "Coverage as of {time}.",
+      "asOf": "Coverage computed {time}.",
+      "justNow": "just now",
       "recompute": "Recompute",
       "computing": "Computing…"
     },

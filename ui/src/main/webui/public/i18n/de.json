@@ -123,7 +123,8 @@
     "coverage": {
       "notComputed": "Besetzungsanalyse für {name} noch nicht berechnet.",
       "computeNow": "Jetzt berechnen",
-      "asOf": "Besetzungsanalyse vom {time}.",
+      "asOf": "Besetzungsanalyse {time} berechnet.",
+      "justNow": "gerade eben",
       "recompute": "Neu berechnen",
       "computing": "Wird berechnet…"
     },

@@ -16,6 +16,16 @@ export function partLabel(part: {
   return part.partLabel ? `${name} ${part.partLabel}` : name;
 }
 
+/** The time since `date` in words, e.g. "vor 2 Tagen" / "2 days ago"; `null` within the first minute. */
+export function timeAgo(date: Date, locale: string): string | null {
+  const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+  if (seconds < 60) return null;
+  const words = new Intl.RelativeTimeFormat(locale);
+  if (seconds < 3600) return words.format(-Math.floor(seconds / 60), 'minute');
+  if (seconds < 86400) return words.format(-Math.floor(seconds / 3600), 'hour');
+  return words.format(-Math.floor(seconds / 86400), 'day');
+}
+
 export function formatSize(bytes?: number): string {
   if (bytes == null || bytes === 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB'];
