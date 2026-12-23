@@ -1,6 +1,6 @@
 <p-panel [header]="'sheets.detail.documents' | translate">
   <!-- Outside @if: Panel collects its pTemplates once, so one inside @if never reaches the header -->
-  <input #fileInput type="file" hidden (change)="uploadFile($event)" />
+  <input #fileInput type="file" multiple hidden (change)="uploadFiles($event)" />
   <ng-template pTemplate="icons">
     @if (canUpload()) {
       <span class="inline-flex">
@@ -107,5 +107,6 @@
         <span>{{ 'sheets.detail.dropFiles' | translate }}</span>
       </div>
     }
+    <app-upload-progress class="block mt-3 empty:hidden" [uploads]="activeUploads()" />
   }
 </p-panel>

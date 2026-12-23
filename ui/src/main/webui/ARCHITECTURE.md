@@ -166,6 +166,7 @@ Components, directives, pipes, and utility functions used across multiple featur
   from it (`BaseCrudList.onSearch`). The same text emits again, so retyping a query retries a
   failed search.
 - `<app-row-actions>`: a table row's action buttons, folded into a menu on phones.
+- `<app-upload-progress [uploads]>`: the files being uploaded, each with its progress.
 
 **Form fields** (`shared/components/`), controls for `formControlName` or `ngModel`; inside
 `p-floatlabel variant="on"` give the label `for` = their `inputId`:

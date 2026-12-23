@@ -1,9 +1,10 @@
 import { saveDownload } from '../../shared/utils/download.utils';
-import { Component, OnChanges, SimpleChanges, ChangeDetectionStrategy, output, input } from '@angular/core';
+import { Component, ChangeDetectionStrategy, effect, output, input } from '@angular/core';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { FormsModule } from '@angular/forms';
+import { UploadProgressList } from '../../shared/components/upload-progress/upload-progress';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { DocumentHandler } from './document-handler';
 import { Attachment, Instrumentation } from '../../model/datamodels';
@@ -22,14 +23,16 @@ export interface DocsLoadedEvent {
 
 @Component({
   selector: 'app-instrumentation-documents',
-  imports: [Button, Tooltip, Checkbox, FormsModule, TranslatePipe],
+  imports: [Button, Tooltip, Checkbox, FormsModule, TranslatePipe, UploadProgressList],
   templateUrl: './instrumentation-documents.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './instrumentation-documents.scss',
 })
-export class InstrumentationDocuments extends DocumentHandler implements OnChanges {
+export class InstrumentationDocuments extends DocumentHandler {
   readonly sheetId = input.required<string>();
   readonly instrumentation = input.required<Instrumentation>();
+  /** The part's documents as the parts list knows them: it keeps them while the row is closed. */
+  readonly attachments = input<Attachment[]>([]);
   readonly selectedIds = input(new Set<string>());
 
   readonly docsLoaded = output<DocsLoadedEvent>();
@@ -37,18 +40,13 @@ export class InstrumentationDocuments extends DocumentHandler implements OnChang
   readonly relinkRequested = output<Attachment>();
   readonly alsoLinkRequested = output<Attachment>();
 
-  protected override getDocumentBasePath(): string {
-    return this.documentsApi.forInstrumentations(this.sheetId(), this.instrumentation().id!);
+  constructor() {
+    super();
+    effect(() => this.documents.set(this.attachments()));
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    const instrumentation = this.instrumentation();
-    if ((changes['sheetId'] || changes['instrumentation']) && this.sheetId() && instrumentation?.id) {
-      // Attachments are already included in the instrumentation list response — no extra HTTP call needed.
-      const docs = instrumentation.attachments ?? [];
-      this.documents.set(docs);
-      this.docsLoaded.emit({ instrId: instrumentation.id!, docs });
-    }
+  protected override getDocumentBasePath(): string {
+    return this.documentsApi.forInstrumentations(this.sheetId(), this.instrumentation().id!);
   }
 
   protected override loadDocuments(): void {

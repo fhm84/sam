@@ -251,6 +251,10 @@
         "success": "Dokument mit weiteren Zielen verknüpft"
       },
       "uploadComplete": "Upload abgeschlossen",
+      "uploadsComplete": "{count} Dateien hochgeladen",
+      "uploadFailed": "Upload fehlgeschlagen",
+      "uploadsIncomplete": "{failed} von {count} Dateien nicht hochgeladen",
+      "fileTooLarge": "Datei ist zu groß",
       "dropFiles": "Dateien hierher ziehen oder klicken zum Durchsuchen",
       "documentsAfterSave": "Speichere das Stück, um Dokumente anzuhängen.",
       "backToList": "Zurück zur Liste"

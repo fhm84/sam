@@ -251,6 +251,10 @@
         "success": "Document linked to additional targets"
       },
       "uploadComplete": "Upload complete",
+      "uploadsComplete": "{count} files uploaded",
+      "uploadFailed": "Upload failed",
+      "uploadsIncomplete": "{failed} of {count} files not uploaded",
+      "fileTooLarge": "File is too large",
       "dropFiles": "Drop files here or click to browse",
       "documentsAfterSave": "Save the piece first to attach documents.",
       "backToList": "Back to list"

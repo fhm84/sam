@@ -77,7 +77,7 @@
     </div>
   }
   <div class="mt-1">
-    <input #fileInput type="file" hidden (change)="uploadFile($event)" />
+    <input #fileInput type="file" multiple hidden (change)="uploadFiles($event)" />
     @if (auth.canWrite()) {
       <div
         class="instr-drop-zone"
@@ -96,5 +96,6 @@
         <span>{{ 'sheets.detail.dropFiles' | translate }}</span>
       </div>
     }
+    <app-upload-progress class="block mt-3 empty:hidden" [uploads]="activeUploads()" />
   </div>
 }
