@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpEventType, HttpParams, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpEventType, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import {
   Attachment,
@@ -52,7 +52,7 @@ export class DocumentsApiService {
     });
   }
 
-  upload(basePath: string, file: File, type?: AttachmentType): Observable<UploadProgress> {
+  upload(basePath: string, file: File, type?: AttachmentType, context?: HttpContext): Observable<UploadProgress> {
     const formData = new FormData();
     formData.append('file', file);
     if (type) formData.append('type', type);
@@ -61,6 +61,7 @@ export class DocumentsApiService {
       .post<Attachment>(basePath, formData, {
         observe: 'events',
         reportProgress: true,
+        context,
       })
       .pipe(
         map((event) => {

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { MessageService } from '@openng/optimus-ui/api';
 import { EMPTY } from 'rxjs';
 
 import { attachmentTypeIcon, batchFileName, SheetParts } from './sheet-parts';
@@ -28,6 +29,7 @@ describe('SheetParts', () => {
     TestBed.overrideComponent(SheetParts, { set: { imports: [], template: '<div></div>' } }).configureTestingModule({
       providers: [
         provideAuthStub(),
+        MessageService,
         { provide: DocumentsApiService, useValue: documentsApi },
         { provide: TranslationService, useValue: { t: (k: string) => k } },
       ],

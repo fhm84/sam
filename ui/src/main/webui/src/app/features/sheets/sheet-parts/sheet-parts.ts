@@ -15,7 +15,10 @@ import { Attachment, AttachmentType, DownloadFormat, Instrumentation, SheetMusic
 import { RowActions } from '../../../shared/components/row-actions/row-actions';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { saveDownload } from '../../../shared/utils/download.utils';
+import { DocumentUploadQueue } from '../document-upload-queue';
 import { DocsLoadedEvent, DocToggleEvent, InstrumentationDocuments } from '../instrumentation-documents';
+
+const NO_DOCS: Attachment[] = [];
 
 /** A document of a part, for the page's "move" and "also link to" dialogs. */
 export interface PartDocument {
@@ -174,6 +177,22 @@ export class SheetParts {
     ];
   }
 
+  constructor() {
+    // Here and not in the part's row, which may be closed by now
+    inject(DocumentUploadQueue)
+      .finished.pipe(takeUntilDestroyed())
+      .subscribe((basePath) => this.reloadUploadedPart(basePath));
+  }
+
+  private reloadUploadedPart(basePath: string): void {
+    const part = this.parts().find((p) => this.documentsApi.forInstrumentations(this.sheet().id!, p.id!) === basePath);
+    if (!part) return;
+    this.documentsApi
+      .list(basePath)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (res) => this.onDocsLoaded({ instrId: part.id!, docs: res.data ?? [] }) });
+  }
+
   protected onDocsLoaded(event: DocsLoadedEvent): void {
     this.docsByPart.update((m) => new Map(m).set(event.instrId, event.docs));
   }
@@ -191,6 +210,10 @@ export class SheetParts {
 
   protected getSelectedIdsForInstr(instrId: string): Set<string> {
     return this.selectedDocs().get(instrId) ?? new Set();
+  }
+
+  protected instrDocs(instrId: string): Attachment[] {
+    return this.docsByPart().get(instrId) ?? NO_DOCS;
   }
 
   protected instrDocCount(instrId: string): number {

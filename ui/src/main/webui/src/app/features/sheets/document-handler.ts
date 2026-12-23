@@ -1,4 +1,4 @@
-import { Directive, inject, signal, DestroyRef } from '@angular/core';
+import { computed, Directive, inject, signal, DestroyRef } from '@angular/core';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { AuthService } from '../../core/auth/auth.service';
 import { TranslationService } from '../../core/translation.service';
@@ -7,6 +7,7 @@ import { Attachment } from '../../model/datamodels';
 import { formatSize } from '../../shared/utils/format.utils';
 import { saveDownload } from '../../shared/utils/download.utils';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DocumentUploadQueue } from './document-upload-queue';
 
 @Directive()
 export abstract class DocumentHandler {
@@ -17,10 +18,12 @@ export abstract class DocumentHandler {
   protected readonly documentsApi = inject(DocumentsApiService);
   protected readonly confirmationService = inject(ConfirmationService);
   protected readonly messageService = inject(MessageService);
+  protected readonly uploadQueue = inject(DocumentUploadQueue);
 
   protected readonly documents = signal<Attachment[]>([]);
   protected readonly documentsLoading = signal(false);
   protected readonly dragging = signal(false);
+  protected readonly activeUploads = computed(() => this.uploadQueue.uploadsTo(this.getDocumentBasePath()));
 
   protected formatSize = formatSize;
 
@@ -58,11 +61,9 @@ export abstract class DocumentHandler {
     });
   }
 
-  protected uploadFile(event: Event): void {
+  protected uploadFiles(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-    this.doUpload(file);
+    this.uploadQueue.add(this.getDocumentBasePath(), [...(input.files ?? [])]);
     input.value = '';
   }
 
@@ -82,10 +83,7 @@ export abstract class DocumentHandler {
     event.preventDefault();
     event.stopPropagation();
     this.dragging.set(false);
-    const file = event.dataTransfer?.files?.[0];
-    if (file) {
-      this.doUpload(file);
-    }
+    this.uploadQueue.add(this.getDocumentBasePath(), [...(event.dataTransfer?.files ?? [])]);
   }
 
   protected loadDocuments(): void {
@@ -101,21 +99,5 @@ export abstract class DocumentHandler {
         this.documentsLoading.set(false);
       },
     });
-  }
-
-  private doUpload(file: File): void {
-    this.documentsApi.upload(this.getDocumentBasePath(), file)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (ev) => {
-          if (ev.type === 'complete') {
-            this.messageService.add({
-              severity: 'success',
-              summary: this.t.t('sheets.detail.uploadComplete'),
-            });
-            this.loadDocuments();
-          }
-        },
-      });
   }
 }

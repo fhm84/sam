@@ -4,7 +4,7 @@ SAM manages physical files (PDFs, audio, images, etc.) separately from metadata.
 
 ## Upload
 
-Files are uploaded to a **staging area** (unlinked pool) or directly to a sheet or instrumentation. Supported via drag-and-drop or file picker.
+Files are uploaded to a **staging area** (unlinked pool) or directly to a sheet or instrumentation. Supported via drag-and-drop or file picker, several files at once. On a sheet, its edit page and its parts they are uploaded one after the other, also when the page is left meanwhile (but not after closing the tab); one message at the end counts them and names the files that were refused.
 
 Only content types on an allow-list are accepted (`sam.files.allowed-types`, see the [README](../../README.md)): PDF, common images, audio and MIDI, MusicXML, text documents. The type is detected from the file's content (its signature), so a web page or a program renamed to `.pdf` is refused with 400. Only content without a known signature takes its type from the name; it is then stored and served under that type. Every API response carries `X-Content-Type-Options: nosniff`, so browsers keep to the declared type and never run such a file as a page.
 

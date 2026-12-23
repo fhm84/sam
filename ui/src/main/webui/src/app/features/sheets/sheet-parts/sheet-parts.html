@@ -214,6 +214,7 @@
           <app-instrumentation-documents
             [sheetId]="sheet().id!"
             [instrumentation]="instr"
+            [attachments]="instrDocs(instr.id!)"
             [selectedIds]="getSelectedIdsForInstr(instr.id!)"
             (docsLoaded)="onDocsLoaded($event)"
             (docToggle)="onToggleDoc($event)"

@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PrimeTemplate } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { Panel } from '@openng/optimus-ui/panel';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { Attachment } from '../../../model/datamodels';
+import { UploadProgressList } from '../../../shared/components/upload-progress/upload-progress';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { DocumentHandler } from '../document-handler';
 
@@ -15,7 +17,7 @@ import { DocumentHandler } from '../document-handler';
  */
 @Component({
   selector: 'app-sheet-documents',
-  imports: [Panel, PrimeTemplate, Button, Tooltip, TranslatePipe],
+  imports: [Panel, PrimeTemplate, Button, Tooltip, TranslatePipe, UploadProgressList],
   templateUrl: './sheet-documents.html',
   styleUrl: './sheet-documents.scss',
   host: { class: 'block' },
@@ -36,6 +38,9 @@ export class SheetDocuments extends DocumentHandler {
     super();
     effect(() => {
       if (this.sheetId()) untracked(() => this.loadDocuments());
+    });
+    this.uploadQueue.finished.pipe(takeUntilDestroyed()).subscribe((basePath) => {
+      if (basePath === this.getDocumentBasePath()) this.loadDocuments();
     });
   }
 

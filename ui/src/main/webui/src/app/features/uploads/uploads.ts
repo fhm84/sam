@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
 import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
-import { ProgressBar } from '@openng/optimus-ui/progressbar';
 import { FileUpload, FileSelectEvent } from '@openng/optimus-ui/fileupload';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
@@ -17,12 +16,8 @@ import { SheetTargetDialog, UploadTarget } from './sheet-target-dialog/sheet-tar
 import { formatSize } from '../../shared/utils/format.utils';
 import { saveDownload } from '../../shared/utils/download.utils';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
+import { ActiveUpload, UploadProgressList } from '../../shared/components/upload-progress/upload-progress';
 import { PageHeader } from '../../shared/components/page-header/page-header';
-
-interface ActiveUpload {
-  filename: string;
-  progress: number;
-}
 
 @Component({
   selector: 'app-uploads',
@@ -30,7 +25,7 @@ interface ActiveUpload {
     PageHeader,
     TableModule,
     Button,
-    ProgressBar,
+    UploadProgressList,
     FileUpload,
     Tag,
     Tooltip,
@@ -147,7 +142,8 @@ export class Uploads {
       ? (this.uploadTargetType() ?? 'UNSPECIFIED')
       : undefined;
 
-    const upload: ActiveUpload = { filename: file.name, progress: 0 };
+    const progress = signal(0);
+    const upload: ActiveUpload = { filename: file.name, progress };
     this.activeUploads.update((list) => [...list, upload]);
 
     this.documentsApi.upload(basePath, file, type)
@@ -155,8 +151,7 @@ export class Uploads {
       .subscribe({
         next: (event: UploadProgress) => {
           if (event.type === 'progress') {
-            upload.progress = event.progress ?? 0;
-            this.activeUploads.update((list) => [...list]);
+            progress.set(event.progress ?? 0);
           }
           if (event.type === 'complete') {
             this.activeUploads.update((list) => list.filter((u) => u !== upload));

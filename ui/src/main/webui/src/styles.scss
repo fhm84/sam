@@ -559,6 +559,15 @@ body.blocked-scroll {
   font-size: 0.875rem;
 }
 
+// ─── Toast details ──────────────────────────────────────────────────
+// May have a line per file: keep the line breaks, wrap long file names, scroll a long list
+.p-toast-detail {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
 // ─── Document row: a sheet's and a part's documents ─────────────────
 // Name, then type, size and buttons. The name shortens with an ellipsis; on a phone the
 // rest moves to a second line, so the buttons stay on the screen.
