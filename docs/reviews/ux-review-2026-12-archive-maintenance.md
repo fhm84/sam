@@ -36,44 +36,50 @@ Uploading the scans on the part itself instead saves the search, but takes one f
 
 ## A. Lost data and misleading messages
 
-### 1. "Also link to" takes the document away from its part ⬜ High
+### 1. "Also link to" takes the document away from its part ✅ High
 
 [#447](https://github.com/fhm84/sam/issues/447). Horn 1 had a document; "also link to" Horn 2
 and Horn 3 ended with the document on Horn 3 only. The two requests also ran into each other:
 one failed with a 500 (`OptimisticLockException`), the page showed "Anfrage fehlgeschlagen" and
 kept showing the document on Horn 1 until a reload.
+Fixed: it adds links in one request and keeps the one the document has.
 
-### 2. Dropping several files on a piece uploads one and reports success ⬜ High
+### 2. Dropping several files on a piece uploads one and reports success ✅ High
 
 [#448](https://github.com/fhm84/sam/issues/448). Three files dropped, one uploaded, message
 "Upload abgeschlossen". Nothing says that two are missing.
+Fixed: every file is uploaded, on a piece, its edit page and its parts. One message at the end
+counts them and names the files that were refused.
 
-### 3. Classification ignores the transposition and the part number ⬜ High
+### 3. Classification ignores the transposition and the part number ✅ High
 
 [#457](https://github.com/fhm84/sam/issues/457). A scan with the text "Horn in F 2" was suggested as "Horn (Bb) (100%)" without a part label.
 Code: `InstrumentRepository.findCandidates` compares only the name, so all horns score 100% and
 the first one wins; `buildSuggestion` in `DocumentClassificationService` doesn't use the
 analyzer's `transposition` and `partNumber`. Related:
 [#177](https://github.com/fhm84/sam/issues/177), [#180](https://github.com/fhm84/sam/issues/180).
+Fixed: the instrument is picked by its transposition too, and the part number is suggested.
 
 ### 4. Classification creates a part the piece already has ⬜ High
 
 [#453](https://github.com/fhm84/sam/issues/453). Together with finding 3, applying the
 suggestion unchanged added a "Horn (Bb)" part next to the existing "Horn (F) · 2.".
 
-### 5. Classification for an existing piece adds a person nobody uses ⬜ Medium
+### 5. Classification for an existing piece adds a person nobody uses ✅ Medium
 
 [#458](https://github.com/fhm84/sam/issues/458). The dialog offered the scan's composer as "new" although the chosen piece already had one.
 Applying created the person; the piece kept its composer. Code: `apply` resolves or creates
 composer and arranger before `resolveSheet`, which ignores both for an existing piece. Either
 hide these fields for an existing piece, or ask whether to change the piece.
+Fixed: no person is created for an existing piece.
 
-### 6. A typed composer disappears ⬜ High
+### 6. A typed composer disappears ✅ High
 
 [#455](https://github.com/fhm84/sam/issues/455). In the piece form, a composer who isn't in the catalogue yet vanishes when leaving the field,
 without a message, and the piece can then be saved without one. The "+" next to the field opens an empty
 form, so the name is typed again. Better: offer "create 'Karl Probe'" in the list of results,
 and open the form with the typed name.
+Fixed: the field keeps the typed name and offers to create the person.
 
 ### 7. Unsaved changes are lost without a question ⬜ Medium
 
