@@ -21,7 +21,7 @@ and the API support today. Related: the [part count filter](../features/search-d
 | 7 | **Bulk add to setlist**: `POST /collections/{id}/items/bulk` with a list of sheet IDs. | [#189](https://github.com/fhm84/sam/issues/189) |
 | 8 | **Bulk archive**: `POST /sheets/bulk-archive` (needs an archive flag or status, which doesn't exist yet; decide first). | [#190](https://github.com/fhm84/sam/issues/190) |
 | 9 | **Bulk export**: `POST /sheets/bulk-export`, a ZIP via the existing `SheetExportService` / `ExportResult` pattern. | [#191](https://github.com/fhm84/sam/issues/191) |
-| 10 | **Angular toolbar**: wire the new filters (URL-synced) and a selection-based bulk action bar in `sheets.ts`. | [#192](https://github.com/fhm84/sam/issues/192) |
+| 10 | **Angular toolbar**: wire the new filters (URL-synced: add them to `sheet-list-params.ts`) and a selection-based bulk action bar in `sheets.ts`. | [#192](https://github.com/fhm84/sam/issues/192) |
 
 ## Key files
 

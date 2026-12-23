@@ -291,4 +291,82 @@ describe('Sheets', () => {
       expect(lastTag()).toBeUndefined();
     });
   });
+
+  // ── The list in the address ─────────────────────────────
+
+  describe('address', () => {
+    const settled = () => new Promise((resolve) => setTimeout(resolve));
+    const lastRequest = () => sheetsApi.find.mock.lastCall![0];
+    let router: Router;
+
+    beforeEach(() => {
+      router = TestBed.inject(Router);
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    });
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('keeps search, filters, page and the open sheet, in one history entry', async () => {
+      const navigate = vi.spyOn(router, 'navigate');
+      const c = component as any;
+      c.onSearch('marsch');
+      c.onGenreChange('MARCH');
+      c.toggleFavoritesOnly();
+      c.onPageChange({ first: 50, rows: 50 });
+      c.openDetail({ id: 's1' });
+      await settled();
+
+      expect(router.parseUrl(router.url).queryParams).toEqual({
+        q: 'marsch', genre: 'MARCH', favorites: 'true', page: '2', size: '50', sheet: 's1',
+      });
+      expect(navigate.mock.calls.every(([, extras]) => extras?.replaceUrl)).toBe(true);
+
+      c.onDrawerVisible(false);
+      await settled();
+      expect(router.url).not.toContain('sheet=');
+    });
+
+    it('restores the list from the address with one request', async () => {
+      ensemblesApi.find.mockReturnValue(paginatedOf([{ id: 'e1', name: 'Band' }]));
+      sheetsApi.find.mockReturnValue(paginatedOf([{ id: 's1', coverage: { score: 1 } }]));
+      await router.navigateByUrl('/?q=marsch&genre=MARCH&ensemble=e1&partCount=HORN:EQ:4&page=3&sheet=s1');
+      sheetsApi.find.mockClear();
+      const fixture = TestBed.createComponent(Sheets);
+      fixture.detectChanges();
+      const c = fixture.componentInstance as any;
+
+      expect(sheetsApi.find).toHaveBeenCalledTimes(1);
+      expect(lastRequest()).toMatchObject({ query: 'marsch', genre: 'MARCH', ensemble: 'e1', partCounts: ['HORN:EQ:4'], page: 2 });
+      expect(c.selectedEnsemble()).toEqual({ id: 'e1', name: 'Band' });
+      expect(ensemblesApi.getCoverageStatus).toHaveBeenCalledWith('e1');
+      expect([c.detailDrawerVisible(), c.selectedSheetId(), c.selectedSheetCoverage()]).toEqual([true, 's1', { score: 1 }]);
+    });
+
+    it('does not reload for its own changes of the address', async () => {
+      sheetsApi.find.mockClear();
+      (component as any).onSearch('marsch');
+      await settled();
+      expect(router.url).toBe('/?q=marsch');
+      expect(sheetsApi.find).toHaveBeenCalledTimes(1);
+    });
+
+    it('starts over when the menu opens the plain list', async () => {
+      (component as any).onSearch('marsch');
+      (component as any).openDetail({ id: 's1' });
+      await settled();
+      await router.navigateByUrl('/');
+
+      expect((component as any).searchText()).toBe('');
+      expect((component as any).detailDrawerVisible()).toBe(false);
+      expect(lastRequest().query).toBeUndefined();
+    });
+
+    it('drops an ensemble that no longer exists', async () => {
+      await router.navigateByUrl('/?ensemble=gone');
+      TestBed.createComponent(Sheets).detectChanges();
+      await settled();
+      expect(lastRequest().ensemble).toBeUndefined();
+      expect(router.url).toBe('/');
+    });
+  });
 });

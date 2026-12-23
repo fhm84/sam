@@ -99,11 +99,12 @@ several parts in one table ("Horn (F)", "1., 2., 3.").
 [#463](https://github.com/fhm84/sam/issues/463). Pieces for the same ensemble have much the same parts, but there is no way to take them over.
 Two sources: the ensemble's voices, or an existing piece ("same parts as …").
 
-### 10. After saving or cancelling an edit, the piece is gone ⬜ High
+### 10. After saving or cancelling an edit, the piece is gone ✅ High
 
 [#456](https://github.com/fhm84/sam/issues/456). Both lead to the list of all pieces. The search that found the piece is reset and the side panel
 closed, so the piece has to be searched again to go on with its parts. Better: back to where the
 edit was opened, and the search kept in the address.
+Fixed that way: search, filters, page and the open side panel are in the address.
 
 ### 11. A document on the wrong piece can't be moved ⬜ Medium
 

@@ -11,6 +11,7 @@ import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { SheetDetail } from '../sheet-detail';
 import { ExploreView } from './explore-view';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
+import { OPENED_IN_APP } from '../opener';
 
 /**
  * Discovering pieces without a query, a page of its own next to the sheets list: the shelves
@@ -56,12 +57,12 @@ export class ExplorePage implements OnInit {
       this.selectedSheet.set(sheet);
       this.detailDrawerVisible.set(true);
     } else {
-      this.router.navigate(['/sheets', sheet.id]);
+      this.router.navigate(['/sheets', sheet.id], { state: OPENED_IN_APP });
     }
   }
 
   protected onDetailEdit(sheet: SheetMusic): void {
-    this.router.navigate(['/sheets', sheet.id, 'edit']);
+    this.router.navigate(['/sheets', sheet.id, 'edit'], { state: OPENED_IN_APP });
   }
 
   protected onDetailDeleted(): void {

@@ -1110,6 +1110,7 @@
     }
   },
   "common": {
+    "back": "Zurück",
     "save": "Speichern",
     "cancel": "Abbrechen",
     "edit": "Bearbeiten",

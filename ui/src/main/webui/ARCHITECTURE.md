@@ -164,7 +164,7 @@ Components, directives, pipes, and utility functions used across multiple featur
 - `<app-search-input [placeholder] (queryChange)>`: the search field with its icon.
   `queryChange` emits the trimmed text once typing pauses (300 ms), so the page loads straight
   from it (`BaseCrudList.onSearch`). The same text emits again, so retyping a query retries a
-  failed search.
+  failed search. `[value]` shows a search the page restores or resets.
 - `<app-row-actions>`: a table row's action buttons, folded into a menu on phones.
 - `<app-upload-progress [uploads]>`: the files being uploaded, each with its progress.
 
@@ -271,6 +271,14 @@ it at three different locations (top-level, under sheets, under instrumentations
 - `npm run lint` also runs `scripts/check-i18n.mjs`: both files have the same keys, value types and placeholders, no empty text, and every key named literally in `src/app` exists. Keys built at runtime (`'sheets.genres.' + genre`) are not checked
 - Terms: [docs/glossary.md](../../../../docs/glossary.md) (Stück / piece, freigeben / release, teilen / share, …); a new term gets a row there first
 - Wording: German uses *du*; English uses British spelling (colour, programme, catalogue, organise) and sentence case for labels ("My parts", "Add to collection"), with abbreviations and proper names kept as they are (GEMA, PDF, "C major")
+
+## Going back
+
+- **A list in the address:** the sheet list writes its state to the query parameters and reads it from
+  there (`features/sheets/sheet-list/sheet-list-params.ts`). It replaces the history entry, so
+  "back" leaves the list instead of undoing one filter.
+- **Return to the opener:** open the sheet form or a sheet's page with `state: OPENED_IN_APP`
+  (`features/sheets/opener.ts`); `injectLeavePage()` then goes back in history, else to a fallback.
 
 ## Conventions
 

@@ -26,6 +26,14 @@ export function partCountParams(rows: readonly PartCountRow[]): string[] {
   );
 }
 
+/** The rows for `partCount` query values; values in another form are left out. */
+export function partCountRowsOf(values: readonly string[]): PartCountRow[] {
+  return values.flatMap((value) => {
+    const [, instrument, comparison, parts] = /^(.+):(EQ|NEQ|LTE?|GTE?):(\d+)$/.exec(value) ?? [];
+    return instrument ? [{ instrument, comparison: comparison as PartCountComparison, parts: Number(parts) }] : [];
+  });
+}
+
 /**
  * Editable list of part count rows for the sheets filter panel ("exactly 4 horns", "no oboes").
  * Holds no state of its own: the rows live in the parent, so they survive closing the panel.

@@ -1,14 +1,18 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SEARCH_DEBOUNCE_MS, SearchInput } from './search-input';
 
 @Component({
   imports: [SearchInput],
-  template: `<app-search-input testId="search" placeholder="Search persons" (queryChange)="searches.push($event)" />`,
+  template: `<app-search-input testId="search" placeholder="Search persons" [value]="query()" (queryChange)="onSearch($event)" />`,
 })
 class Host {
   searches: string[] = [];
+  readonly query = signal('');
+  onSearch = (text: string) => {
+    this.searches.push(text);
+  };
 }
 
 describe('SearchInput', () => {
@@ -55,5 +59,26 @@ describe('SearchInput', () => {
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 
     expect(fixture.componentInstance.searches).toEqual(['Strauss', 'Strauss', '']);
+  });
+
+  it('shows a restored search and an emptied one', () => {
+    fixture.componentInstance.query.set('Strauss');
+    fixture.detectChanges();
+    expect(input.value).toBe('Strauss');
+    fixture.componentInstance.query.set('');
+    fixture.detectChanges();
+    expect(input.value).toBe('');
+  });
+
+  it('leaves the text alone while typing goes on, also a space at its end', () => {
+    // The page takes over the search at once, as in the browser
+    fixture.componentInstance.onSearch = (text) => {
+      fixture.componentInstance.query.set(text);
+      fixture.detectChanges();
+    };
+    type('Johann ');
+    vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+    expect(fixture.componentInstance.query()).toBe('Johann');
+    expect(input.value).toBe('Johann ');
   });
 });
