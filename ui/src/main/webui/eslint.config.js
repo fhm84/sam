@@ -49,6 +49,11 @@ module.exports = defineConfig(
           selector: "TSAsExpression[expression.type='TSAsExpression'][expression.typeAnnotation.type='TSUnknownKeyword']",
           message: 'No `as unknown as`: fix the type, or disable this line with the reason (model vs. wire format).',
         },
+        // Optimus then writes a menu label to innerHTML, and `p-menu` turns off Angular's sanitizer.
+        {
+          selector: "Property:matches([key.name='escape'], [key.value='escape'])[value.raw='false']",
+          message: 'No `escape: false`: the label would show as HTML, and it may hold a name typed by a user.',
+        },
       ],
     },
   },

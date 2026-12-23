@@ -110,6 +110,10 @@ users (Optimus alone would render it as HTML).
 The layout closes a pending confirmation on navigation, since the page that asked is gone.
 Specs provide `ConfirmationService` in their TestBed providers.
 
+**Menu labels** are plain text too. `p-menu` and `p-breadcrumb` show them as text unless an item says
+`escape: false`, which ESLint rejects. `p-splitButton` does the opposite: pass its items through
+`splitMenuItems()` (`shared/utils/menu.utils.ts`).
+
 **Band branding** (`core/branding.service.ts`): signals `name()`, `logoUrl()` and `active()`,
 read once from `/api/public/branding` (no token, so the share page can use it). Show the band
 next to SAM's own logo, never in its place; when nothing is configured, `active()` is false
