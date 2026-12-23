@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
@@ -8,7 +9,7 @@ import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { Sheets } from './sheets';
 import { PartCountRow } from './part-count-filter';
 import { EnsemblesApiService, InstrumentsApiService, SheetsApiService } from '../../core/api';
-import { TranslationService } from '../../core/translation.service';
+import { Locale, TranslationService } from '../../core/translation.service';
 import { LayoutPreferenceService } from '../../core/layout-preference.service';
 import { provideAuthStub } from '../../core/auth/auth.testing';
 
@@ -22,8 +23,10 @@ describe('Sheets', () => {
   let ensemblesApi: { find: ReturnType<typeof vi.fn>; getCoverageStatus: ReturnType<typeof vi.fn>; computeCoverage: ReturnType<typeof vi.fn> };
   /** InstrumentsApiService.find, which only the part count filter needs. */
   let findInstruments: ReturnType<typeof vi.fn>;
+  const locale = signal<Locale>('de');
 
   beforeEach(async () => {
+    locale.set('de');
     sheetsApi = {
       find: vi.fn().mockReturnValue(paginatedOf([])),
       getAvailableLetters: vi.fn().mockReturnValue(of([])),
@@ -54,7 +57,7 @@ describe('Sheets', () => {
           { provide: InstrumentsApiService, useValue: { find: findInstruments } },
           {
             provide: TranslationService,
-            useValue: { t: (k: string) => k, version: { subscribe: () => {} } },
+            useValue: { t: (k: string) => k, locale, version: { subscribe: () => {} } },
           },
           {
             provide: LayoutPreferenceService,
@@ -76,24 +79,19 @@ describe('Sheets', () => {
     expect((component as any).formatComputedAt(undefined)).toBe('');
   });
 
-  it('formatComputedAt returns "just now" for less than 60 seconds ago', () => {
-    const recent = new Date(Date.now() - 30_000).toISOString();
-    expect((component as any).formatComputedAt(recent)).toBe('just now');
-  });
+  it('formatComputedAt gives the time since then in the current language', () => {
+    const ago = (seconds: number) =>
+      (component as any).formatComputedAt(new Date(Date.now() - seconds * 1000).toISOString());
 
-  it('formatComputedAt returns minutes ago for < 1 hour', () => {
-    const twoMinAgo = new Date(Date.now() - 2 * 60_000).toISOString();
-    expect((component as any).formatComputedAt(twoMinAgo)).toBe('2m ago');
-  });
-
-  it('formatComputedAt returns hours ago for < 1 day', () => {
-    const threeHoursAgo = new Date(Date.now() - 3 * 3_600_000).toISOString();
-    expect((component as any).formatComputedAt(threeHoursAgo)).toBe('3h ago');
-  });
-
-  it('formatComputedAt returns days ago for >= 1 day', () => {
-    const twoDaysAgo = new Date(Date.now() - 2 * 86_400_000).toISOString();
-    expect((component as any).formatComputedAt(twoDaysAgo)).toBe('2d ago');
+    expect([30, 120, 3 * 3600, 86_400, 2 * 86_400].map(ago)).toEqual([
+      'sheets.coverage.justNow',
+      'vor 2 Minuten',
+      'vor 3 Stunden',
+      'vor 1 Tag',
+      'vor 2 Tagen',
+    ]);
+    locale.set('en');
+    expect(ago(2 * 86_400)).toBe('2 days ago');
   });
 
   // ── activeFilterCount ──────────────────────────────────
