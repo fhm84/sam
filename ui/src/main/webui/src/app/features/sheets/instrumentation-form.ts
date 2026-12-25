@@ -1,4 +1,4 @@
-import { Component, computed, inject, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy, input, output, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { Select } from '@openng/optimus-ui/select';
@@ -21,11 +21,17 @@ import { CLEFS, NOTATION_TYPES, PHYSICAL_CONDITIONS } from '../../shared/constan
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './instrumentation-form.html',
 })
-export class InstrumentationForm extends BaseForm<Instrumentation> {
+export class InstrumentationForm extends BaseForm<Instrumentation, Instrumentation | null> {
   private readonly api = inject(InstrumentationsApiService);
+  private readonly instrumentSelect = viewChild.required(InstrumentSelect);
 
   readonly sheetId = input.required<string>();
   readonly instrumentation = input<Instrumentation | null>(null);
+
+  /** A new part was saved, and the form stays open for the next one. */
+  readonly added = output<Instrumentation>();
+  /** Closing the form doesn't undo parts that were added, so it isn't called "Cancel" then. */
+  protected readonly hasAdded = signal(false);
 
   protected readonly clefOptions = computed(() =>
     CLEFS.map((c) => ({ label: this.t.t(`instruments.clef.${c}`), value: c })),
@@ -63,7 +69,18 @@ export class InstrumentationForm extends BaseForm<Instrumentation> {
     });
   }
 
-  buildSaveRequest(): Observable<void> {
+  protected saveAndAddAnother(): void {
+    this.onSave((part) => {
+      this.added.emit(part!);
+      this.hasAdded.set(true);
+      // The parts of a sheet are usually filed together; everything else differs from part to part
+      this.form.reset({ physicalLocation: this.form.controls.physicalLocation.value });
+      this.instrumentSelect().focus();
+    });
+  }
+
+  /** The part created, or `null` after an update. */
+  buildSaveRequest(): Observable<Instrumentation | null> {
     const raw = this.form.getRawValue();
     const payload: CreateInstrumentation = convertEmptyStringsToNull({
       instrumentId: raw.instrumentId,
@@ -87,7 +104,7 @@ export class InstrumentationForm extends BaseForm<Instrumentation> {
           notes: payload.notes,
           physicalLocation: payload.physicalLocation,
           physicalCondition: payload.physicalCondition,
-        })
-      : this.api.create(this.sheetId(), payload).pipe(map(() => {}));
+        }).pipe(map(() => null))
+      : this.api.create(this.sheetId(), payload);
   }
 }

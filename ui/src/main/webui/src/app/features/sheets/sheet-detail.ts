@@ -24,7 +24,7 @@ import { InstrumentationForm } from './instrumentation-form';
 import { EnrichmentDialog } from './enrichment-dialog/enrichment-dialog';
 import { SheetCollections } from './sheet-collections';
 import { ShareDialogComponent } from '../../shared/share-dialog/share-dialog';
-import { instrumentLabel } from '../../shared/utils/format.utils';
+import { instrumentLabel, partLabel } from '../../shared/utils/format.utils';
 import { SheetBaseData } from './sheet-base-data/sheet-base-data';
 import { SheetDocuments } from './sheet-documents/sheet-documents';
 import { SheetNotes } from './sheet-notes/sheet-notes';
@@ -277,6 +277,16 @@ export class SheetDetail implements OnChanges {
       ? 'sheets.instrumentations.messages.updated'
       : 'sheets.instrumentations.messages.created';
     this.messageService.add({ severity: 'success', summary: this.t.t(key) });
+    this.loadInstrumentations();
+  }
+
+  /** The dialog stays open for the next part, so the message names the one that was saved. */
+  protected onInstrumentationAdded(part: Instrumentation): void {
+    this.messageService.add({
+      severity: 'success',
+      summary: this.t.t('sheets.instrumentations.messages.created'),
+      detail: partLabel(part),
+    });
     this.loadInstrumentations();
   }
 

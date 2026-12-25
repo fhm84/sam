@@ -305,6 +305,7 @@
       },
       "empty": "No instrumentations defined yet",
       "save": "Save",
+      "saveAndAddAnother": "Save and add another",
       "cancel": "Cancel",
       "documents": {
         "empty": "No attachments yet"

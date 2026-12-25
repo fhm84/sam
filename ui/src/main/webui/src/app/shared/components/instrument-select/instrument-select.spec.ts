@@ -30,6 +30,7 @@ describe('InstrumentSelect', () => {
   }
 
   beforeEach(() => find.mockClear());
+  afterEach(() => vi.unstubAllGlobals());
 
   it('offers the catalogue and shows the form value', () => {
     const { fixture, selectEl, select } = render();
@@ -53,6 +54,26 @@ describe('InstrumentSelect', () => {
     fixture.componentInstance.control.disable();
     fixture.detectChanges();
     expect(selectEl.nativeElement.classList).toContain('p-disabled');
+  });
+
+  it('searches for all that was typed on the closed field, also before the list was open', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+    const { fixture, select } = render();
+    fixture.componentInstance.control.setValue(null);
+    fixture.detectChanges();
+    document.body.appendChild(fixture.nativeElement);
+    const field = fixture.nativeElement.querySelector('#instrument') as HTMLElement;
+    field.focus();
+    for (const key of ['Shift', 'H', 'o']) {
+      field.dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true }));
+    }
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(select.filterViewChild?.nativeElement.value).toBe('Ho');
+    });
+    expect(select.visibleOptions()).toEqual([{ label: 'Horn (F)', value: 'horn' }]);
+    await new Promise((resolve) => setTimeout(resolve)); // the select aligns its list once more
+    fixture.destroy(); // while matchMedia is still stubbed
   });
 
   it('shares one request between selects', () => {
