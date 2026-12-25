@@ -9,6 +9,7 @@ import {
   DocumentDownload,
   DocumentFilterRequest,
   DocumentLinksRequest,
+  DocumentsAssignRequest,
   DownloadFormat,
   PaginatedResponse,
   SheetClassification,
@@ -119,6 +120,11 @@ export class DocumentsApiService {
     };
     if (type) body.attachmentType = type;
     return this.http.post<Attachment[]>(`${this.forTopLevel()}/${documentId}/links`, body);
+  }
+
+  /** Links several documents to one sheet and its parts, also new ones: all of them, or none. */
+  assign(request: DocumentsAssignRequest): Observable<Attachment[]> {
+    return this.http.post<Attachment[]>(`${this.forTopLevel()}/assign`, request);
   }
 
   downloadBatch(

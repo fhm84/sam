@@ -15,6 +15,7 @@ import { DocumentsApiService } from '../../core/api/documents-api.service';
 import { DocumentUploadQueue } from '../../core/document-upload-queue';
 import { AttachmentType, DocumentDownload, Instrumentation, SheetMusicSearchResult } from '../../model/datamodels';
 import { ClassificationAppliedEvent, ClassificationDialog } from './classification-dialog/classification-dialog';
+import { BulkAssignDialog } from './bulk-assign-dialog/bulk-assign-dialog';
 import { SheetTargetDialog, UploadTarget } from './sheet-target-dialog/sheet-target-dialog';
 import { formatSize } from '../../shared/utils/format.utils';
 import { saveDownload } from '../../shared/utils/download.utils';
@@ -37,6 +38,7 @@ import { PageHeader } from '../../shared/components/page-header/page-header';
     Tooltip,
     RowActions,
     TranslatePipe,
+    BulkAssignDialog,
     ClassificationDialog,
     SheetTargetDialog,
   ],
@@ -94,6 +96,13 @@ export class Uploads {
   protected readonly targetDialogMode = signal<'upload' | 'assign'>('upload');
   protected readonly assignDoc = signal<DocumentDownload | null>(null);
 
+  /** The sheet confirmed last in one of the dialogs. */
+  protected readonly lastSheet = signal<SheetMusicSearchResult | null>(null);
+
+  // ── Several documents at once: ticked rows, also on other pages ───
+  protected readonly selection = signal<DocumentDownload[]>([]);
+  protected readonly bulkOpen = signal(false);
+
   // ── Classification dialog ─────────────────────────────────────────
   protected readonly classifyDoc = signal<DocumentDownload | null>(null);
   protected readonly classifyVisible = signal(false);
@@ -134,6 +143,19 @@ export class Uploads {
     this.assignDoc.set(doc);
     this.targetDialogMode.set('assign');
     this.targetDialogOpen.set(true);
+  }
+
+  /** One document alone has more room in its own dialog. */
+  protected assignSelection(): void {
+    const docs = this.selection();
+    if (docs.length === 1) this.openAssignPicker(docs[0]);
+    else if (docs.length > 1) this.bulkOpen.set(true);
+  }
+
+  /** The documents have left the list, on this page or another. */
+  protected onRemoved(...ids: (string | undefined)[]): void {
+    this.selection.update((docs) => docs.filter((doc) => !ids.includes(doc.id)));
+    this.loadDocuments();
   }
 
   protected onDocumentsLazyLoad(event: TableLazyLoadEvent): void {
@@ -199,7 +221,7 @@ export class Uploads {
                 severity: 'success',
                 summary: this.t.t('uploads.messages.deleted'),
               });
-              this.loadDocuments();
+              this.onRemoved(doc.id);
             },
           });
       },
@@ -212,12 +234,13 @@ export class Uploads {
   }
 
   protected onClassificationApplied(event: ClassificationAppliedEvent): void {
+    const id = this.classifyDoc()?.id;
     this.classifyVisible.set(false);
     this.classifyDoc.set(null);
     if (event.isNewSheet && event.result.sheetId) {
       this.router.navigate(['/sheets', event.result.sheetId], { queryParams: { enrich: 'true' } });
     } else {
-      this.loadDocuments();
+      this.onRemoved(id);
     }
   }
 

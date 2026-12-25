@@ -1,0 +1,78 @@
+@if (!selected() && lastSheet(); as sheet) {
+  <p-button
+    [label]="t.t('uploads.picker.lastSheet', { title: sheet.title })"
+    icon="pi pi-history"
+    severity="secondary"
+    [outlined]="true"
+    size="small"
+    data-testid="btn-last-sheet"
+    (onClick)="chosen.emit(sheet)"
+  />
+}
+
+<p-iconfield class="w-full">
+  <p-inputicon styleClass="pi pi-search" />
+  <input
+    pInputText
+    type="text"
+    class="w-full"
+    [placeholder]="t.t('uploads.picker.searchPlaceholder')"
+    data-testid="input-search-target-sheet"
+    (input)="onInput($event)"
+  />
+</p-iconfield>
+
+<!-- Results table -->
+<p-table
+  [value]="results()"
+  [lazy]="true"
+  [paginator]="true"
+  [first]="page() * rows()"
+  [rows]="rows()"
+  [totalRecords]="total()"
+  [loading]="searching()"
+  [rowsPerPageOptions]="[10, 25]"
+  [rowHover]="true"
+  styleClass="picker-results-table"
+  (onLazyLoad)="onLazyLoad($event)"
+>
+  <ng-template #header>
+    <tr>
+      <th>{{ 'sheets.columns.title' | translate }}</th>
+      <th class="w-56">{{ 'sheets.columns.composer' | translate }}</th>
+      <th class="w-40">{{ 'sheets.columns.genre' | translate }}</th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-sheet>
+    <tr
+      class="picker-row"
+      [attr.data-testid]="'target-sheet-row-' + sheet.id"
+      [class.picker-row--selected]="selected()?.id === sheet.id"
+      (click)="chosen.emit(sheet)"
+    >
+      <td>
+        <span class="block">{{ sheet.title }}</span>
+        @if (sheet.subtitle) {
+          <span class="block text-[0.8125rem] text-[var(--sam-text-muted)]">{{ sheet.subtitle }}</span>
+        }
+      </td>
+      <td>{{ sheet.composer?.name ?? '—' }}</td>
+      <td>
+        @if (sheet.genre) {
+          {{ 'sheets.genres.' + sheet.genre | translate }}
+        } @else {
+          —
+        }
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="3" class="!p-8 text-center text-[var(--sam-text-muted)]">
+        {{ 'uploads.picker.noResults' | translate }}
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

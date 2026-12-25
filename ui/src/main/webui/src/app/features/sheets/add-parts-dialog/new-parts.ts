@@ -1,4 +1,5 @@
 import { Clef, Instrumentation } from '../../../model/datamodels';
+import { repeatsPart } from '../../../shared/utils/part.utils';
 
 /** One row of the table: an instrument and the labels of its parts as typed ("1., 2., 3."). */
 export interface PartsRow {
@@ -26,19 +27,10 @@ export function splitLabels(labels: string): string[] {
   return found.length > 0 ? found : [''];
 }
 
-/** "1" and "1." or "Solo" and "solo" name the same part. */
-const labelKey = (label: string | undefined) => (label ?? '').trim().toLowerCase().replace(/\.$/, '');
-
 /**
- * The parts each row stands for, by row ID; a row without an instrument has none. The same part in
- * another clef is a part of its own, but one without a clef repeats any part of its name.
+ * The parts each row stands for, by row ID; a row without an instrument has none.
  */
 export function newParts(rows: readonly PartsRow[], existing: readonly Instrumentation[]): Map<number, NewPart[]> {
-  const matches = (part: NewPart, instrumentId?: string, label?: string, clef?: Clef | null) =>
-    part.instrumentId === instrumentId &&
-    labelKey(part.label) === labelKey(label) &&
-    (!part.clef || part.clef === clef);
-
   const result = new Map<number, NewPart[]>();
   const planned: NewPart[] = [];
   for (const row of rows) {
@@ -46,8 +38,8 @@ export function newParts(rows: readonly PartsRow[], existing: readonly Instrumen
     const parts: NewPart[] = [];
     for (const label of splitLabels(row.labels)) {
       const part: NewPart = { instrumentId: row.instrumentId, label, clef: row.clef };
-      if (existing.some((e) => matches(part, e.instrument?.id, e.partLabel, e.clef))) part.problem = 'exists';
-      else if (planned.some((p) => matches(part, p.instrumentId, p.label, p.clef))) part.problem = 'repeated';
+      if (existing.some((e) => repeatsPart(part, { instrumentId: e.instrument?.id, label: e.partLabel, clef: e.clef }))) part.problem = 'exists';
+      else if (planned.some((p) => repeatsPart(part, p))) part.problem = 'repeated';
       else planned.push(part);
       parts.push(part);
     }

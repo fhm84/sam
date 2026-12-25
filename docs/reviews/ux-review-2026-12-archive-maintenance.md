@@ -127,7 +127,8 @@ Bulk assigning is [#449](https://github.com/fhm84/sam/issues/449), suggested par
 [#460](https://github.com/fhm84/sam/issues/460).
 Done so far (#460): one message per batch that names the refused files, newest files first with
 the upload date, sorting by name and date, a search by file name, and the assign dialog offers
-the piece chosen last.
+the piece chosen last. Done (#449): ticked documents are assigned to one piece in one step, each
+with its own target and document type. Open: suggested parts (#451).
 
 ### 13. A part's document has no type ⬜ Low
 

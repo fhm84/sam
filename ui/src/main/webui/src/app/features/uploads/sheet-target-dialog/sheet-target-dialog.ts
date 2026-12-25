@@ -14,22 +14,18 @@ import {
 import { FormsModule } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, Subject, debounceTime, of, switchMap, tap } from 'rxjs';
-import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
+import { Observable, of, switchMap, tap } from 'rxjs';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { Select } from '@openng/optimus-ui/select';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
-import { IconField } from '@openng/optimus-ui/iconfield';
-import { InputIcon } from '@openng/optimus-ui/inputicon';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Checkbox } from '@openng/optimus-ui/checkbox';
 
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../../core/translation.service';
 import { DocumentsApiService } from '../../../core/api/documents-api.service';
-import { SheetsApiService } from '../../../core/api/sheets-api.service';
 import { InstrumentationsApiService } from '../../../core/api/instrumentations-api.service';
 import { InstrumentSelect } from '../../../shared/components/instrument-select/instrument-select';
 import { ATTACHMENT_TYPES, CLEFS, NOTATION_TYPES } from '../../../shared/constants';
@@ -41,6 +37,7 @@ import {
   SheetMusicSearchResult,
 } from '../../../model/datamodels';
 import { DocumentSplitView } from '../document-split-view/document-split-view';
+import { SheetSearch } from '../sheet-search/sheet-search';
 
 /** Where new uploads go: a sheet, optionally one of its parts, and the attachment type. */
 export interface UploadTarget {
@@ -59,18 +56,16 @@ export interface UploadTarget {
   imports: [
     FormsModule,
     NgTemplateOutlet,
-    TableModule,
     Dialog,
     Button,
     Select,
     FloatLabel,
-    IconField,
-    InputIcon,
     InputText,
     Checkbox,
     InstrumentSelect,
     TranslatePipe,
     DocumentSplitView,
+    SheetSearch,
   ],
   templateUrl: './sheet-target-dialog.html',
   styleUrl: './sheet-target-dialog.scss',
@@ -79,7 +74,6 @@ export interface UploadTarget {
 export class SheetTargetDialog {
   protected readonly t = inject(TranslationService);
   private readonly documentsApi = inject(DocumentsApiService);
-  private readonly sheetsApi = inject(SheetsApiService);
   private readonly instrumentationsApi = inject(InstrumentationsApiService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
@@ -88,25 +82,15 @@ export class SheetTargetDialog {
   /** The document to link (`assign`). */
   readonly doc = input<DocumentDownload | null>(null);
   readonly visible = model(false);
+  /** The sheet confirmed last in one of the page's dialogs, offered on the next opening. */
+  readonly lastSheet = model<SheetMusicSearchResult | null>(null);
   /** `upload`: the target was chosen. */
   readonly targetChosen = output<UploadTarget>();
   /** `assign`: the document was linked; the page loads its list again. */
   readonly assigned = output<void>();
 
-  // ── Sheet search ───────────────────────────────────────
-  protected readonly query = signal('');
-  protected readonly page = signal(0);
-  protected readonly rows = signal(10);
-  protected readonly results = signal<SheetMusicSearchResult[]>([]);
-  protected readonly total = signal(0);
-  protected readonly searching = signal(false);
-  private readonly searchInput = new Subject<string>();
-  private searchRequest = 0;
-
   // ── Sheet and parts ────────────────────────────────────
   protected readonly selectedSheet = signal<SheetMusicSearchResult | null>(null);
-  /** The sheet confirmed last, offered on the next opening: scans of one sheet come one after the other. */
-  protected readonly lastSheet = signal<SheetMusicSearchResult | null>(null);
   protected readonly instrs = signal<Instrumentation[]>([]);
   protected readonly instrsLoading = signal(false);
   /** `upload`: the one part the uploads go to; none for the sheet itself. */
@@ -140,26 +124,10 @@ export class SheetTargetDialog {
   private opening = 0;
 
   constructor() {
-    // Opening starts afresh; the results table, created with the dialog's content, loads the first page
+    // Opening starts afresh
     effect(() => {
       if (this.visible()) untracked(() => this.reset());
     });
-    this.searchInput.pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef)).subscribe((query) => {
-      this.query.set(query);
-      this.page.set(0);
-      this.search();
-    });
-  }
-
-  protected onSearchInput(event: Event): void {
-    this.searchInput.next((event.target as HTMLInputElement).value);
-  }
-
-  protected onLazyLoad(event: TableLazyLoadEvent): void {
-    const rows = event.rows ?? this.rows();
-    this.rows.set(rows);
-    this.page.set(Math.floor((event.first ?? 0) / rows));
-    this.search();
   }
 
   protected selectSheet(sheet: SheetMusicSearchResult): void {
@@ -180,10 +148,6 @@ export class SheetTargetDialog {
         if (this.selectedSheet() === sheet) this.instrsLoading.set(false);
       },
     });
-  }
-
-  protected isSelected(sheet: SheetMusicSearchResult): boolean {
-    return this.selectedSheet()?.id === sheet.id;
   }
 
   protected instrIsSelected(id: string): boolean {
@@ -321,29 +285,8 @@ export class SheetTargetDialog {
     return parts.join(' ');
   }
 
-  private search(): void {
-    const request = ++this.searchRequest;
-    this.searching.set(true);
-    this.sheetsApi
-      .find({ query: this.query() || undefined, page: this.page(), size: this.rows() })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (res) => {
-          if (request !== this.searchRequest) return;
-          this.results.set(res.data ?? []);
-          this.total.set(res.totalCount ?? 0);
-          this.searching.set(false);
-        },
-        error: () => {
-          if (request === this.searchRequest) this.searching.set(false);
-        },
-      });
-  }
-
   private reset(): void {
     this.opening++;
-    this.query.set('');
-    this.page.set(0);
     this.selectedSheet.set(null);
     this.instrs.set([]);
     this.instrsLoading.set(false);

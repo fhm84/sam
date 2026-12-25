@@ -43,6 +43,7 @@ class RoleEnforcementTest {
                 "GET /api/documents/unlinked",
                 "POST /api/documents/" + ID + "/link",
                 "POST /api/documents/" + ID + "/links",
+                "POST /api/documents/assign",
                 "POST /api/documents/" + ID + "/classify",
                 "POST /api/documents/" + ID + "/apply",
                 "DELETE /api/documents/" + ID,

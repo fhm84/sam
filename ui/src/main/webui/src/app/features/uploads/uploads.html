@@ -75,6 +75,10 @@
   <!-- ── Unlinked documents table ───────────────────────────────── -->
   <p-table
     [value]="documents()"
+    dataKey="id"
+    [selection]="selection()"
+    (selectionChange)="selection.set($event)"
+    [selectionPageOnly]="true"
     [loading]="loading()"
     [rows]="docsRows()"
     [lazy]="true"
@@ -90,12 +94,32 @@
       <div class="flex flex-wrap items-center gap-2">
         <span class="font-semibold text-base">{{ 'uploads.table.title' | translate }}</span>
         <span class="inline-flex items-center justify-center min-w-6 h-6 px-[0.4rem] rounded-full bg-[var(--p-surface-200)] text-[var(--sam-text-muted)] text-xs font-semibold">{{ totalRecords() }}</span>
+        @if (selection().length > 0) {
+          <div class="flex flex-wrap items-center gap-2 sm:ml-4" data-testid="uploads-selection">
+            <span class="text-sm">{{ t.t('uploads.bulk.selected', { count: selection().length }) }}</span>
+            <p-button
+              icon="pi pi-link"
+              size="small"
+              data-testid="btn-assign-selection"
+              [label]="t.t('uploads.assign.confirm')"
+              (onClick)="assignSelection()"
+            />
+            <p-button
+              size="small"
+              severity="secondary"
+              [text]="true"
+              [label]="t.t('uploads.bulk.clearSelection')"
+              (onClick)="selection.set([])"
+            />
+          </div>
+        }
         <app-search-input class="ml-auto" [placeholder]="t.t('uploads.search')" testId="input-search-uploads" (queryChange)="onSearch($event)" />
       </div>
     </ng-template>
 
     <ng-template #header>
       <tr>
+        <th class="w-12"><p-tableHeaderCheckbox [ariaLabel]="t.t('uploads.bulk.selectPage')" /></th>
         <th pSortableColumn="filename">{{ 'uploads.columns.filename' | translate }} <p-sortIcon field="filename" /></th>
         <th pSortableColumn="created">{{ 'uploads.columns.uploadedAt' | translate }} <p-sortIcon field="created" /></th>
         <th>{{ 'uploads.columns.size' | translate }}</th>
@@ -106,6 +130,7 @@
 
     <ng-template #body let-doc>
       <tr>
+        <td><p-tableCheckbox [value]="doc" [ariaLabel]="t.t('uploads.bulk.select', { name: doc.filename })" /></td>
         <td>{{ doc.filename }}</td>
         <td class="whitespace-nowrap">{{ doc.uploadedAt | date: 'dd.MM.yyyy HH:mm' }}</td>
         <td>{{ formatSize(doc.size) }}</td>
@@ -159,7 +184,7 @@
 
     <ng-template #emptymessage>
       <tr>
-        <td colspan="5" class="!p-8 text-center text-[var(--sam-text-muted)]">{{ 'uploads.empty' | translate }}</td>
+        <td colspan="6" class="!p-8 text-center text-[var(--sam-text-muted)]">{{ 'uploads.empty' | translate }}</td>
       </tr>
     </ng-template>
   </p-table>
@@ -170,8 +195,16 @@
   [mode]="targetDialogMode()"
   [doc]="assignDoc()"
   [(visible)]="targetDialogOpen"
+  [(lastSheet)]="lastSheet"
   (targetChosen)="onTargetChosen($event)"
-  (assigned)="loadDocuments()"
+  (assigned)="onRemoved(assignDoc()?.id)"
+/>
+
+<app-bulk-assign-dialog
+  [docs]="selection()"
+  [(visible)]="bulkOpen"
+  [(lastSheet)]="lastSheet"
+  (assigned)="onRemoved(...$event)"
 />
 
 <!-- ── Classification dialog ────────────────────────────────────── -->

@@ -103,4 +103,22 @@ describe('Uploads', () => {
     expect(documentsApi['listUnlinked']).toHaveBeenCalledTimes(before + 1);
     expect(lastRequest().page).toBe(0);
   });
+
+  it('assigns one ticked document in its own dialog, several together', () => {
+    component.selection.set([{ id: 'a' }]);
+    component.assignSelection();
+    expect(component.bulkOpen()).toBe(false);
+    expect(component.assignDoc()).toEqual({ id: 'a' });
+
+    component.selection.set([{ id: 'a' }, { id: 'b' }]);
+    component.assignSelection();
+    expect(component.bulkOpen()).toBe(true);
+  });
+
+  it('forgets ticked documents that have left the list', () => {
+    component.selection.set([{ id: 'a' }, { id: 'b' }, { id: 'c' }]);
+    component.onRemoved('a', 'c');
+    expect(component.selection()).toEqual([{ id: 'b' }]);
+    expect(documentsApi['listUnlinked']).toHaveBeenCalledOnce();
+  });
 });
