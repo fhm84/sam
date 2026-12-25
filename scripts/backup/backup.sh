@@ -48,7 +48,15 @@ else
   echo "NOTE: BACKUP_AGE_RECIPIENT is not set, the backup stays unencrypted" >&2
 fi
 
-mkdir -p "$tmp"
+mkdir -p "$BACKUP_DIR"
+# One run at a time, so that a temporary directory found here belongs to no running backup. The
+# kernel drops the lock with the process, also after a crash.
+exec 9<"$BACKUP_DIR"
+flock -n 9 || { echo "ERROR: another backup is running" >&2; exit 1; }
+# Left by a run that a power cut or a kill ended before its trap: may hold unencrypted dumps
+find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name '.tmp-*' -exec rm -rf {} +
+
+mkdir "$tmp"
 trap 'rm -rf "$tmp"' EXIT # no-op after the final rename; cleans up a failed run
 umask 077
 
@@ -110,9 +118,13 @@ if [ -n "${BACKUP_GROUP:-}" ]; then
   chmod 640 "$tmp"/*
 fi
 
+# Onto the disk before the rename: otherwise a power cut soon after can leave a backup that looks
+# complete but has empty files
+sync "$tmp"/* "$tmp"
 # Atomic: a puller never sees a half-written backup. -T: fail rather than move into an
 # existing directory of the same name
 mv -T "$tmp" "$final"
+sync "$BACKUP_DIR"
 echo "Backup written to $final"
 
 # Prune: keep the newest $KEEP (timestamped names sort chronologically)

@@ -103,7 +103,20 @@ chmod +x "$work/bin/date"
 expect "a run whose backup name is taken fails" fail env PATH="$work/bin:$PATH" BACKUP_AGE_RECIPIENT="$classic" "${BACKUP[@]}"
 is "and leaves the other backup as it was" "$(names "$classic_backup")" "$before"
 is "and no temporary directory" "$(find "$BACKUP_DIR" -maxdepth 1 -name '.tmp-*' | wc -l)" 0
+# A stand-in `sync` that fails, as on a disk error
+mkdir "$work/bin-sync"
+printf '#!/bin/sh\nexit 1\n' >"$work/bin-sync/sync"
+chmod +x "$work/bin-sync/sync"
 sleep 1 # backup directories are named by the second: the next run needs its own
+expect "a run that can't flush its files to the disk fails" fail env PATH="$work/bin-sync:$PATH" "${BACKUP[@]}"
+is "and leaves no new backup" "$(newest)" "$classic_backup"
+# What a power cut leaves behind; the lock stands for a backup that is still running
+mkdir "$BACKUP_DIR/.tmp-2020-01-01_030000"
+echo plain >"$BACKUP_DIR/.tmp-2020-01-01_030000/sam_music.dump"
+expect "a second run at the same time fails" fail flock "$BACKUP_DIR" "${BACKUP[@]}"
+if grep -q "another backup is running" "$log"; then pass "and says why"; else fail "and says why"; fi
+is "and leaves the temporary directory alone" "$(find "$BACKUP_DIR" -maxdepth 1 -name '.tmp-*' | wc -l)" 1
+sleep 1
 expect "backup with a post-quantum key" ok env BACKUP_GROUP="$(id -gn)" "${BACKUP[@]}"
 encrypted="$(newest)"
 is "holds only encrypted files and the checksums" "$(names "$encrypted")" \
@@ -114,7 +127,7 @@ expect "the checksums match the encrypted files" ok sh -c "cd '$encrypted' && sh
 expect "env.age decrypts to the env file" ok sh -c "age -d -i '$work/key.txt' '$encrypted/env.age' | cmp - '$ENV_FILE'"
 is "BACKUP_GROUP: directory and files are group-readable only" \
   "$(stat -c %a "$encrypted") $(stat -c %a "$encrypted"/* | sort -u)" "750 640"
-is "no temporary directory is left" "$(find "$BACKUP_DIR" -maxdepth 1 -name '.tmp-*' | wc -l)" 0
+is "no temporary directory is left, not even the interrupted run's" "$(find "$BACKUP_DIR" -maxdepth 1 -name '.tmp-*' | wc -l)" 0
 
 echo "Restore of the encrypted backup"
 set_markers B
