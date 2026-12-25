@@ -96,6 +96,20 @@ describe('AddPartsDialog', () => {
     expect(document.body.textContent).toContain('addSeveral.instrumentMissing');
   });
 
+  it('closes on Escape only while nothing is typed, which it would lose', () => {
+    const escape = () => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+      fixture.detectChanges();
+    };
+    fill(0, { labels: '2.' });
+    escape();
+    expect(dialog().visible()).toBe(true);
+
+    fill(0, { labels: '' });
+    escape();
+    expect(dialog().visible()).toBe(false);
+  });
+
   it('keeps the rows when saving fails, and starts afresh when opened again', () => {
     createBulk.mockReturnValue(throwError(() => new Error('500')));
     fill(0, { instrumentId: 'horn', labels: '2.' });

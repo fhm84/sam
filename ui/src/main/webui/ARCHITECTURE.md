@@ -110,8 +110,9 @@ users (Optimus alone would render it as HTML).
 The layout closes a pending confirmation on navigation, since the page that asked is gone.
 Specs provide `ConfirmationService` in their TestBed providers.
 
-**Dialogs** close on Escape. One with `[closable]` also gets
-`appEscapeWhenClosable` (`shared/directives/`), since Optimus looks at `closable` only when the dialog opens.
+**Dialogs** close on Escape. One with `[closable]` or `[closeOnEscape]` also gets
+`appEscapeWhenClosable` (`shared/directives/`), since Optimus looks at both only when the dialog opens.
+Where Escape would lose what was typed, bind `[closeOnEscape]` to "nothing typed yet".
 
 **Menu labels** are plain text too. `p-menu` and `p-breadcrumb` show them as text unless an item says
 `escape: false`, which ESLint rejects. `p-splitButton` does the opposite: pass its items through
