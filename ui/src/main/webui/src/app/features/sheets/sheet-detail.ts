@@ -20,6 +20,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { TranslationService } from '../../core/translation.service';
 import { Attachment, AttachmentType, CoverageSnapshotSummary, Instrumentation, SheetMusic } from '../../model/datamodels';
 import { ATTACHMENT_TYPES } from '../../shared/constants';
+import { AddPartsDialog } from './add-parts-dialog/add-parts-dialog';
 import { InstrumentationForm } from './instrumentation-form';
 import { EnrichmentDialog } from './enrichment-dialog/enrichment-dialog';
 import { SheetCollections } from './sheet-collections';
@@ -51,6 +52,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     Tooltip,
     TranslatePipe,
     FormsModule,
+    AddPartsDialog,
     InstrumentationForm,
     Skeleton,
     SheetBaseData,
@@ -127,6 +129,7 @@ export class SheetDetail implements OnChanges {
   protected readonly instrumentationsLoading = signal(true);
 
   protected readonly instrumentationDialogVisible = signal(false);
+  protected readonly addPartsVisible = signal(false);
   protected readonly editingInstrumentation = signal<Instrumentation | null>(null);
 
   // Enrichment dialog state
@@ -410,7 +413,7 @@ export class SheetDetail implements OnChanges {
     });
   }
 
-  private loadInstrumentations(): void {
+  protected loadInstrumentations(): void {
     this.instrumentationsLoading.set(true);
     this.instrumentationsApi.list(this.sheetId())
       .pipe(takeUntilDestroyed(this.destroyRef))

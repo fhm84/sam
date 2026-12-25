@@ -88,12 +88,12 @@ route has a `canDeactivate` guard.
 
 ## B. Too many steps
 
-### 8. Parts are added one at a time ⬜ High
+### 8. Parts are added one at a time ✅ High
 
 [#459](https://github.com/fhm84/sam/issues/459). The dialog closes after every part. The API has `POST …/instrumentations/bulk` and the UI has
 `createBulk` for it, but no screen uses it. Small step: "save and add another". Better: enter
 several parts in one table ("Horn (F)", "1., 2., 3.").
-The small step is done; the table is still open.
+Fixed: both exist, and the table leaves out parts the piece has already.
 
 ### 9. Every piece starts without parts ⬜ Medium
 

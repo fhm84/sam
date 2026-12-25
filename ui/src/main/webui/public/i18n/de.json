@@ -306,6 +306,18 @@
       "empty": "Noch keine Instrumentierungen definiert",
       "save": "Speichern",
       "saveAndAddAnother": "Speichern und weitere",
+      "addSeveral": {
+        "open": "Mehrere",
+        "title": "Mehrere Instrumentierungen anlegen",
+        "hint": "Eine Zeile je Instrument. Mehrere Stimmen mit Komma trennen, z.B. 1., 2., 3. – ohne Angabe entsteht eine Stimme ohne Bezeichnung.",
+        "labels": "Stimmen (1., 2., 3.)",
+        "noLabel": "ohne Bezeichnung",
+        "exists": "schon vorhanden",
+        "repeated": "doppelt",
+        "instrumentMissing": "Hier fehlt noch das Instrument.",
+        "save": "Anlegen ({count})",
+        "saved": "Instrumentierungen angelegt: {count}"
+      },
       "cancel": "Abbrechen",
       "documents": {
         "empty": "Noch keine Anhänge vorhanden"

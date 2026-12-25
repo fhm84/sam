@@ -1,6 +1,6 @@
 @if (compact()) {
   <div class="flex flex-col gap-3">
-    <div class="flex justify-end gap-2">
+    <div class="flex flex-wrap justify-end gap-2">
       @if (hasOwnParts()) {
         <p-button
           data-testid="btn-only-my-parts"
@@ -22,6 +22,15 @@
           [outlined]="true"
           (onClick)="add.emit()"
         />
+        <p-button
+          data-testid="btn-add-parts"
+          icon="pi pi-list"
+          [label]="t.t('sheets.instrumentations.addSeveral.open')"
+          [ariaLabel]="t.t('sheets.instrumentations.addSeveral.title')"
+          size="small"
+          [outlined]="true"
+          (onClick)="addSeveral.emit()"
+        />
       }
     </div>
     <ng-container *ngTemplateOutlet="partsTable" />
@@ -29,29 +38,39 @@
 } @else {
   <p-panel [header]="'sheets.instrumentations.title' | translate" [toggleable]="true">
     <ng-template pTemplate="icons">
-      @if (hasOwnParts()) {
-        <p-button
-          data-testid="btn-only-my-parts-full"
-          icon="pi pi-user"
-          [label]="t.t('sheets.instrumentations.onlyMine')"
-          size="small"
-          styleClass="mr-2"
-          [severity]="onlyMine() ? 'primary' : 'secondary'"
-          [outlined]="!onlyMine()"
-          [pTooltip]="t.t('sheets.instrumentations.onlyMineTooltip')"
-          tooltipPosition="top"
-          (onClick)="toggleOnlyMine()"
-        />
-      }
-      @if (auth.canWrite()) {
-        <p-button
-          icon="pi pi-plus"
-          [label]="t.t('sheets.instrumentations.new')"
-          size="small"
-          [outlined]="true"
-          (onClick)="add.emit()"
-        />
-      }
+      <div class="flex flex-wrap gap-2">
+        @if (hasOwnParts()) {
+          <p-button
+            data-testid="btn-only-my-parts-full"
+            icon="pi pi-user"
+            [label]="t.t('sheets.instrumentations.onlyMine')"
+            size="small"
+            [severity]="onlyMine() ? 'primary' : 'secondary'"
+            [outlined]="!onlyMine()"
+            [pTooltip]="t.t('sheets.instrumentations.onlyMineTooltip')"
+            tooltipPosition="top"
+            (onClick)="toggleOnlyMine()"
+          />
+        }
+        @if (auth.canWrite()) {
+          <p-button
+            icon="pi pi-plus"
+            [label]="t.t('sheets.instrumentations.new')"
+            size="small"
+            [outlined]="true"
+            (onClick)="add.emit()"
+          />
+          <p-button
+            data-testid="btn-add-parts"
+            icon="pi pi-list"
+            [label]="t.t('sheets.instrumentations.addSeveral.open')"
+            [ariaLabel]="t.t('sheets.instrumentations.addSeveral.title')"
+            size="small"
+            [outlined]="true"
+            (onClick)="addSeveral.emit()"
+          />
+        }
+      </div>
     </ng-template>
     <ng-container *ngTemplateOutlet="partsTable" />
   </p-panel>

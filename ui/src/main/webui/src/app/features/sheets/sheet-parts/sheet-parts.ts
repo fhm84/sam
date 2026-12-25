@@ -98,6 +98,7 @@ export class SheetParts {
   readonly onlyMine = model(false);
 
   readonly add = output<void>();
+  readonly addSeveral = output<void>();
   readonly edit = output<Instrumentation>();
   readonly share = output<Instrumentation>();
   readonly remove = output<Instrumentation>();

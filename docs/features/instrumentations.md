@@ -20,7 +20,10 @@ Each [sheet](sheets.md) can have multiple instrumentations — one per instrumen
 - **Create / edit / delete** via a dialog within the sheet detail view. "Save and add another"
   keeps the dialog open for the next part: the archive location stays, everything else is emptied,
   and the cursor is back on the instrument, where typing searches right away.
-- **Bulk creation** — multiple instrumentations can be added in a single request (API only so far).
+- **Several at once** — "Mehrere" / "Several" next to the button for a new one: a row per instrument
+  with the labels of its parts ("1., 2., 3.") and, if needed, the clef. The dialog shows the parts a
+  row stands for and leaves out those the sheet has already: same instrument, label and clef ("1" is
+  "1."), or no clef chosen. All are saved in one request, so either all parts are added or none.
 - Each instrumentation has its own **document attachments** (individual part files) — see [Documents & Attachments](documents.md).
 
 ## Who reads which parts
