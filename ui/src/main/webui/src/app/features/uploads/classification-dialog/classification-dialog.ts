@@ -21,7 +21,7 @@ import { EscapeWhenClosable } from '../../../shared/directives/escape-when-closa
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../../core/translation.service';
 import { DocumentsApiService } from '../../../core/api/documents-api.service';
-import { InstrumentOptionsService } from '../../../core/instrument-options.service';
+import { InstrumentOption, instrumentOption, InstrumentOptionsService } from '../../../core/instrument-options.service';
 import { instrumentLabel } from '../../../shared/utils/format.utils';
 import { ClassificationApplyResult, DocumentDownload, SheetClassification } from '../../../model/datamodels';
 import { DocumentSplitView } from '../document-split-view/document-split-view';
@@ -39,7 +39,7 @@ import {
 } from './classification-form';
 import { SheetStep } from './sheet-step/sheet-step';
 import { PersonField } from './person-field/person-field';
-import { InstrumentOption, PartStep } from './part-step/part-step';
+import { PartStep } from './part-step/part-step';
 import { ExistingPartsPicker } from './existing-parts-picker/existing-parts-picker';
 
 export interface ClassificationAppliedEvent {
@@ -106,10 +106,11 @@ export class ClassificationDialog {
     const matches = candidates.map((ic) => ({
       label: `${instrumentLabel({ name: ic.name ?? '', displayName: ic.displayName ?? undefined, transposition: ic.transposition ?? undefined })} (${Math.round((ic.score ?? 0) * 100)}%)`,
       value: ic.id ?? '',
+      aliases: this.instruments().find((i) => i.id === ic.id)?.aliases,
     }));
     const others = this.instruments()
       .filter((i) => !candidateIds.has(i.id))
-      .map((i) => ({ label: instrumentLabel(i), value: i.id! }));
+      .map(instrumentOption);
     return [...matches, ...others];
   });
 

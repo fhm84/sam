@@ -4,10 +4,11 @@ import { Button } from '@openng/optimus-ui/button';
 import { InputNumber } from '@openng/optimus-ui/inputnumber';
 import { Select } from '@openng/optimus-ui/select';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { instrumentOption } from '../../core/instrument-options.service';
 import { TranslationService } from '../../core/translation.service';
 import { Instrument } from '../../model/datamodels';
+import { BestMatchFirst } from '../../shared/directives/best-match-first';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
-import { instrumentLabel } from '../../shared/utils/format.utils';
 
 /** Comparisons the server's `partCount` filter understands. */
 export type PartCountComparison = 'EQ' | 'NEQ' | 'LT' | 'LTE' | 'GT' | 'GTE';
@@ -40,7 +41,7 @@ export function partCountRowsOf(values: readonly string[]): PartCountRow[] {
  */
 @Component({
   selector: 'app-part-count-filter',
-  imports: [FormsModule, Button, InputNumber, Select, Tooltip, TranslatePipe],
+  imports: [BestMatchFirst, FormsModule, Button, InputNumber, Select, Tooltip, TranslatePipe],
   templateUrl: './part-count-filter.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -50,9 +51,7 @@ export class PartCountFilter {
   readonly instruments = input<Instrument[]>([]);
   readonly rows = model<PartCountRow[]>([]);
 
-  protected readonly instrumentOptions = computed(() =>
-    this.instruments().map((instrument) => ({ label: instrumentLabel(instrument), value: instrument.id })),
-  );
+  protected readonly instrumentOptions = computed(() => this.instruments().map(instrumentOption));
 
   protected readonly comparisonOptions: { label: string; value: PartCountComparison }[] = (
     [

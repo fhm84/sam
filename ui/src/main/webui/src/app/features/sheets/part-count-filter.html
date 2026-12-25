@@ -6,11 +6,13 @@
   @for (row of rows(); track $index; let i = $index) {
     <div class="flex flex-wrap items-center gap-2" [attr.data-testid]="'part-count-row-' + i">
       <p-select
+        appBestMatchFirst
         [attr.data-testid]="'part-count-instrument-' + i"
         [options]="instrumentOptions()"
         optionLabel="label"
         optionValue="value"
         [filter]="true"
+        filterBy="label,aliases"
         [ngModel]="row.instrument"
         (ngModelChange)="changeRow(i, { instrument: $event })"
         [placeholder]="t.t('sheets.partCountFilter.instrumentPlaceholder')"

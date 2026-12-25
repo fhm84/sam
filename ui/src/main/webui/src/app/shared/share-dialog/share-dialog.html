@@ -35,12 +35,14 @@
             {{ 'shares.dialog.instruments.label' | translate }}
           </label>
           <p-multiselect
+            appBestMatchFirst
             inputId="share-instruments"
             [(ngModel)]="selectedInstrumentIds"
             [options]="instruments()"
             optionLabel="label"
             optionValue="value"
             [filter]="true"
+            filterBy="label,aliases"
             [showClear]="true"
             [placeholder]="'shares.dialog.instruments.placeholder' | translate"
             display="chip"

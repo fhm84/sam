@@ -27,6 +27,8 @@ import { TranslationService } from '../../core/translation.service';
 import { EnsemblesApiService } from '../../core/api';
 import { InstrumentOptionsService } from '../../core/instrument-options.service';
 import { CreateVoiceOption, Instrument, VoiceOption, VoiceOptionType } from '../../model/datamodels';
+import { bestMatches } from '../../shared/utils/best-match.utils';
+import { instrumentLabel } from '../../shared/utils/format.utils';
 import { convertEmptyStringsToNull } from '../../shared/utils/object.utils';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -72,10 +74,9 @@ export class VoiceOptions implements OnChanges, OnInit {
   // ── Instruments ────────────────────────────────────────
   private readonly allInstruments = this.instrumentCatalogue.instruments;
   private readonly instrumentQuery = signal('');
-  protected readonly filteredInstruments = computed(() => {
-    const query = this.instrumentQuery();
-    return this.allInstruments().filter((i) => i.name.toLowerCase().includes(query));
-  });
+  protected readonly filteredInstruments = computed(() =>
+    bestMatches(this.allInstruments(), this.instrumentQuery(), (i) => [instrumentLabel(i), ...(i.aliases ?? [])]),
+  );
 
   // ── Add dialog ─────────────────────────────────────────
   protected readonly addDialogVisible = signal(false);
@@ -124,8 +125,7 @@ export class VoiceOptions implements OnChanges, OnInit {
   }
 
   protected onFilterInput(event: Event): void {
-    const query = (event.target as HTMLInputElement).value.toLowerCase();
-    this.instrumentQuery.set(query);
+    this.instrumentQuery.set((event.target as HTMLInputElement).value);
   }
 
   protected selectInstrument(instrument: Instrument): void {

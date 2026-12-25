@@ -15,13 +15,14 @@ import { Dialog } from '@openng/optimus-ui/dialog';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { MultiSelect } from '@openng/optimus-ui/multiselect';
 import { Select } from '@openng/optimus-ui/select';
+import { BestMatchFirst } from '../directives/best-match-first';
 import { EscapeWhenClosable } from '../directives/escape-when-closable';
 import { TranslatePipe } from '../pipes/translate.pipe';
+import { InstrumentOption, instrumentOption } from '../../core/instrument-options.service';
 import { TranslationService } from '../../core/translation.service';
 import { SharesApiService } from '../../core/api/shares-api.service';
 import { CollectionsApiService } from '../../core/api/collections-api.service';
 import { CollectionInstrument, ShareResponse, ShareType } from '../../model/datamodels';
-import { instrumentLabel } from '../utils/format.utils';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 interface ExpiryOption {
@@ -41,7 +42,7 @@ const DEFAULT_EXPIRY = EXPIRY_OPTIONS[1];
 
 @Component({
   selector: 'app-share-dialog',
-  imports: [Dialog, EscapeWhenClosable, Button, InputText, MultiSelect, Select, FormsModule, TranslatePipe],
+  imports: [BestMatchFirst, Dialog, EscapeWhenClosable, Button, InputText, MultiSelect, Select, FormsModule, TranslatePipe],
   templateUrl: './share-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -69,7 +70,7 @@ export class ShareDialogComponent {
    * A collection link can be limited to some instruments' parts, e.g. for a substitute. Only the
    * instruments with parts in the collection are offered, with the number of pieces they play in.
    */
-  protected readonly instruments = signal<{ label: string; value: string }[]>([]);
+  protected readonly instruments = signal<InstrumentOption[]>([]);
   protected readonly instrumentsFailed = signal(false);
   protected readonly selectedInstrumentIds = signal<string[]>([]);
 
@@ -107,13 +108,14 @@ export class ShareDialogComponent {
       });
   }
 
-  private instrumentOption(ci: CollectionInstrument): { label: string; value: string } {
+  private instrumentOption(ci: CollectionInstrument): InstrumentOption {
     const count = ci.pieceCount ?? 0;
     const pieces =
       count === 1
         ? this.t.t('shares.dialog.instruments.pieceOne')
         : this.t.t('shares.dialog.instruments.pieces', { count });
-    return { label: `${instrumentLabel(ci.instrument!)} · ${pieces}`, value: ci.instrument!.id! };
+    const option = instrumentOption(ci.instrument!);
+    return { ...option, label: `${option.label} · ${pieces}` };
   }
 
   protected get expiryOptionLabels(): { label: string; value: ExpiryOption }[] {

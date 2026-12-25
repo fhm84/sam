@@ -8,6 +8,13 @@ import { instrumentLabel } from '../shared/utils/format.utils';
 export interface InstrumentOption {
   label: string;
   value: string;
+  /** Other names to find it by; a select searches them with `filterBy="label,aliases"`. */
+  aliases?: string[];
+}
+
+/** An instrument as an option: `{ label: "Tenorhorn (Bb)", value: id, aliases }`. */
+export function instrumentOption(instrument: Instrument): InstrumentOption {
+  return { label: instrumentLabel(instrument), value: instrument.id!, aliases: instrument.aliases };
 }
 
 /**
@@ -28,10 +35,8 @@ export class InstrumentOptionsService {
 
   /** All instruments in the server's order; empty until loaded. */
   readonly instruments = computed(() => this.list() ?? []);
-  /** `{ label: "Tenorhorn (Bb)", value: id }` for `p-select`. */
-  readonly options = computed<InstrumentOption[]>(() =>
-    this.instruments().map((i) => ({ label: instrumentLabel(i), value: i.id! })),
-  );
+  /** All instruments for `p-select`. */
+  readonly options = computed(() => this.instruments().map(instrumentOption));
   readonly loading = this.pending.asReadonly();
 
   /**

@@ -18,6 +18,7 @@ import { Instrument, Member, MemberContact, MemberInstrument, MembershipStatus, 
 import { debounceTime, distinctUntilChanged, filter, forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { BaseForm } from '../../shared/base/base-form';
 import { AuthService } from '../../core/auth/auth.service';
+import { bestMatches } from '../../shared/utils/best-match.utils';
 import { instrumentLabel } from '../../shared/utils/format.utils';
 import { PersonPicker } from '../../shared/components/person-picker/person-picker';
 
@@ -236,12 +237,11 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
   }
 
   onInstrumentSearch(event: AutoCompleteCompleteEvent): void {
-    const query = event.query.trim().toLowerCase();
+    const query = event.query.trim();
     if (!query) {
       this.instrumentSuggestions.set([]);
       return;
     }
-    const matches = (text?: string) => !!text && text.toLowerCase().includes(query);
     this.instrumentCatalogue
       .load()
       .pipe(
@@ -249,7 +249,7 @@ export class MemberForm extends BaseForm<Member, Member> implements OnChanges {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((all) =>
-        this.instrumentSuggestions.set(all.filter((i) => matches(i.label) || i.aliases?.some(matches))),
+        this.instrumentSuggestions.set(bestMatches(all, query, (i) => [i.label, ...(i.aliases ?? [])])),
       );
   }
 
