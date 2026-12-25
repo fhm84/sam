@@ -15,6 +15,12 @@ export interface PreviewBlob {
   rawUrl: string;
 }
 
+/**
+ * For the browser's PDF viewer: no sidebar and the page as wide as the frame, so that the title and
+ * the part's name are legible. Chrome and Edge follow this; a viewer that doesn't, ignores it.
+ */
+const PDF_VIEW = '#navpanes=0&view=FitH';
+
 @Injectable({ providedIn: 'root' })
 export class DocumentPreviewService {
   private readonly documentsApi = inject(DocumentsApiService);
@@ -25,10 +31,12 @@ export class DocumentPreviewService {
       .download(this.documentsApi.forTopLevel(), documentId)
       .pipe(
         map((response) => {
-          const rawUrl = URL.createObjectURL(response.body!);
+          const blob = response.body!;
+          const rawUrl = URL.createObjectURL(blob);
+          const url = blob.type.startsWith('application/pdf') ? rawUrl + PDF_VIEW : rawUrl;
           return {
             rawUrl,
-            safeUrl: this.sanitizer.bypassSecurityTrustResourceUrl(rawUrl),
+            safeUrl: this.sanitizer.bypassSecurityTrustResourceUrl(url),
           };
         }),
       );
