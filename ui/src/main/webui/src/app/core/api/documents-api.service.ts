@@ -38,10 +38,14 @@ export class DocumentsApiService {
     return this.http.get<PaginatedResponse<Attachment>>(basePath, { params });
   }
 
+  /** Documents not linked yet, the newest first unless sorted by `created`, `filename` or `size`. */
   listUnlinked(filter: DocumentFilterRequest = {}): Observable<PaginatedResponse<DocumentDownload>> {
     let params = new HttpParams();
     if (filter.page !== undefined) params = params.set('page', filter.page);
     if (filter.size !== undefined) params = params.set('size', filter.size);
+    if (filter.query) params = params.set('q', filter.query);
+    for (const field of filter.sortBy ?? []) params = params.append('sortBy', field);
+    if (filter.sortOrder) params = params.set('sortOrder', filter.sortOrder);
     return this.http.get<PaginatedResponse<DocumentDownload>>(`${this.forTopLevel()}/unlinked`, { params });
   }
 

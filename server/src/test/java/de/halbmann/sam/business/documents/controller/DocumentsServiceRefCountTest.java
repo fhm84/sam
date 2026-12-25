@@ -125,7 +125,8 @@ class DocumentsServiceRefCountTest {
                         "existing.txt",
                         CONTENT.length,
                         "text/plain",
-                        "abc123"));
+                        "abc123",
+                        null));
         when(attachmentMapper.toDto(any(AttachmentEntity.class))).thenReturn(new Attachment());
 
         documentStore.save("test.txt", new ByteArrayInputStream(CONTENT), AttachmentType.PART);

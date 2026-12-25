@@ -1,20 +1,28 @@
 import { HttpContext, HttpErrorResponse } from '@angular/common/http';
-import { inject, Injectable, signal, WritableSignal } from '@angular/core';
+import { inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MessageService } from '@openng/optimus-ui/api';
 import { catchError, concatMap, EMPTY, Observable, Subject, tap } from 'rxjs';
-import { DocumentsApiService } from '../../core/api/documents-api.service';
-import { serverMessage, SKIP_ERROR_TOAST } from '../../core/error.interceptor';
-import { TranslationService } from '../../core/translation.service';
-import { ActiveUpload } from '../../shared/components/upload-progress/upload-progress';
+import { AttachmentType } from '../model/datamodels';
+import { DocumentsApiService } from './api/documents-api.service';
+import { serverMessage, SKIP_ERROR_TOAST } from './error.interceptor';
+import { TranslationService } from './translation.service';
+
+/** A file on its way to the server, or waiting for its turn. */
+export interface ActiveUpload {
+  filename: string;
+  /** Percent sent. */
+  progress: Signal<number>;
+}
 
 interface QueuedUpload extends ActiveUpload {
   basePath: string;
   file: File;
+  type?: AttachmentType;
   progress: WritableSignal<number>;
 }
 
-/** What became of the files for one sheet or part since its last message. */
+/** What became of the files for one place since its last message. */
 interface Batch {
   count: number;
   /** A line for each refused file: its name and, if known, the reason. */
@@ -22,10 +30,10 @@ interface Batch {
 }
 
 /**
- * Uploads files to sheets and parts, one after the other: the server changes the same sheet for
- * each. Lives as long as the app, so files still waiting are uploaded even when their part's row,
- * the drawer or the page is closed. Once all files for a sheet or part are through, one message
- * says how it went and names the files that were refused.
+ * Uploads files to a sheet, a part or the Uploads page, one after the other: the server changes the
+ * same sheet for each. Lives as long as the app, so files still waiting are uploaded even when
+ * their part's row, the drawer or the page is closed. Once all files for one place are through, one
+ * message says how it went and names the files that were refused.
  */
 @Injectable({ providedIn: 'root' })
 export class DocumentUploadQueue {
@@ -37,10 +45,11 @@ export class DocumentUploadQueue {
   private readonly batches = new Map<string, Batch>();
   private readonly finishedPaths = new Subject<string>();
 
-  /** The file being uploaded and those waiting, for every sheet and part. */
   private readonly uploads = signal<QueuedUpload[]>([]);
+  /** The file being uploaded and those waiting, for every place. */
+  readonly active: Signal<readonly ActiveUpload[]> = this.uploads.asReadonly();
 
-  /** The documents path of a sheet or part whose files are all through: its list is out of date. */
+  /** The documents path of a place whose files are all through: its list is out of date. */
   readonly finished: Observable<string> = this.finishedPaths.asObservable();
 
   constructor() {
@@ -52,9 +61,10 @@ export class DocumentUploadQueue {
       .subscribe();
   }
 
-  add(basePath: string, files: File[]): void {
+  /** @param type the document type, which the server needs to link files to a sheet itself */
+  add(basePath: string, files: File[], type?: AttachmentType): void {
     if (files.length === 0) return;
-    const added = files.map((file) => ({ basePath, file, filename: file.name, progress: signal(0) }));
+    const added = files.map((file) => ({ basePath, file, type, filename: file.name, progress: signal(0) }));
     const batch = this.batches.get(basePath) ?? { count: 0, failed: [] };
     batch.count += files.length;
     this.batches.set(basePath, batch);
@@ -69,7 +79,7 @@ export class DocumentUploadQueue {
 
   private send(upload: QueuedUpload): Observable<unknown> {
     const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
-    return this.documentsApi.upload(upload.basePath, upload.file, undefined, context).pipe(
+    return this.documentsApi.upload(upload.basePath, upload.file, upload.type, context).pipe(
       tap((event) => {
         if (event.type === 'progress') upload.progress.set(event.progress ?? 0);
       }),

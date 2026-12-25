@@ -701,6 +701,7 @@
       "confirm": "Zuordnen"
     },
     "picker": {
+      "lastSheet": "Zuletzt gewählt: {title}",
       "searchPlaceholder": "Stücke suchen…",
       "noResults": "Keine Stücke gefunden",
       "instrumentation": "Instrumentierung (optional)",
@@ -730,12 +731,14 @@
     "table": {
       "title": "Nicht verknüpfte Dokumente"
     },
+    "search": "Dateinamen suchen…",
     "download": "Herunterladen",
     "upload": "Hochladen",
     "dragDrop": "Dateien hierher ziehen oder auf Durchsuchen klicken",
     "browse": "Durchsuchen",
     "columns": {
       "filename": "Dateiname",
+      "uploadedAt": "Hochgeladen",
       "size": "Größe",
       "mimeType": "Typ",
       "checksum": "Prüfsumme",
@@ -746,7 +749,6 @@
       "header": "Löschen bestätigen"
     },
     "messages": {
-      "uploaded": "Datei erfolgreich hochgeladen",
       "assigned": "Dokument erfolgreich zugeordnet",
       "deleted": "Dokument erfolgreich gelöscht",
       "error": "Ein Fehler ist aufgetreten",

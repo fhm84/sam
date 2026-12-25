@@ -289,4 +289,31 @@ describe('SheetTargetDialog', () => {
       expect(host.open()).toBe(true);
     });
   });
+
+  it('offers the sheet confirmed last on the next opening', () => {
+    const { fixture, host, dialog } = open();
+    const button = () => document.querySelector<HTMLElement>('[data-testid="btn-last-sheet"] button');
+    dialog.toggleInstr('part-1');
+    dialog.confirm();
+    fixture.detectChanges();
+    expect(host.open()).toBe(false);
+
+    host.doc.set({ id: 'doc-2', mimeType: 'application/pdf' } as DocumentDownload);
+    host.open.set(true);
+    fixture.detectChanges();
+    expect(dialog.selectedSheet()).toBeNull();
+    button()!.click();
+    fixture.detectChanges();
+    expect(dialog.selectedSheet()).toEqual(MARCH);
+    expect(button()).toBeNull();
+  });
+
+  it('offers no sheet that was only looked at', () => {
+    const { fixture, host } = open();
+    host.open.set(false);
+    fixture.detectChanges();
+    host.open.set(true);
+    fixture.detectChanges();
+    expect(document.querySelector('[data-testid="btn-last-sheet"]')).toBeNull();
+  });
 });

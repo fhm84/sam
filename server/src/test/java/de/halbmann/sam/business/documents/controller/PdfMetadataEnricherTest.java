@@ -51,7 +51,13 @@ class PdfMetadataEnricherTest {
 
     private static DocumentDownload downloadFor(byte[] bytes, String mimeType) {
         return new DocumentDownload(
-                new ByteArrayInputStream(bytes), UUID.randomUUID(), "test.pdf", bytes.length, mimeType, "deadbeef");
+                new ByteArrayInputStream(bytes),
+                UUID.randomUUID(),
+                "test.pdf",
+                bytes.length,
+                mimeType,
+                "deadbeef",
+                null);
     }
 
     private static PDDocumentInformation readInfo(byte[] bytes) throws IOException {

@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
+import { filter, Subscription } from 'rxjs';
 import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
 import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
@@ -9,20 +11,24 @@ import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
-import { DocumentsApiService, UploadProgress } from '../../core/api/documents-api.service';
+import { DocumentsApiService } from '../../core/api/documents-api.service';
+import { DocumentUploadQueue } from '../../core/document-upload-queue';
 import { AttachmentType, DocumentDownload, Instrumentation, SheetMusicSearchResult } from '../../model/datamodels';
 import { ClassificationAppliedEvent, ClassificationDialog } from './classification-dialog/classification-dialog';
 import { SheetTargetDialog, UploadTarget } from './sheet-target-dialog/sheet-target-dialog';
 import { formatSize } from '../../shared/utils/format.utils';
 import { saveDownload } from '../../shared/utils/download.utils';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
-import { ActiveUpload, UploadProgressList } from '../../shared/components/upload-progress/upload-progress';
+import { UploadProgressList } from '../../shared/components/upload-progress/upload-progress';
+import { SearchInput } from '../../shared/components/search-input/search-input';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 
 @Component({
   selector: 'app-uploads',
   imports: [
+    DatePipe,
     PageHeader,
+    SearchInput,
     TableModule,
     Button,
     UploadProgressList,
@@ -40,6 +46,7 @@ import { PageHeader } from '../../shared/components/page-header/page-header';
 export class Uploads {
   protected readonly t = inject(TranslationService);
   private readonly documentsApi = inject(DocumentsApiService);
+  private readonly uploadQueue = inject(DocumentUploadQueue);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
@@ -59,9 +66,14 @@ export class Uploads {
   protected readonly documents = signal<DocumentDownload[]>([]);
   protected readonly totalRecords = signal(0);
   protected readonly loading = signal(true);
-  private docsPage = 0;
+  protected readonly docsPage = signal(0);
   protected readonly docsRows = signal(20);
-  protected readonly activeUploads = signal<ActiveUpload[]>([]);
+  /** The table's sort: the newest first, until the user picks another. Not bound back: the table would load again. */
+  private sortField = 'created';
+  private sortOrder = -1;
+  private query = '';
+  private listRequest: Subscription | null = null;
+  protected readonly activeUploads = this.uploadQueue.active;
 
   // ── Upload target (persists while page is open) ───────────────────
   protected readonly uploadTargetSheet = signal<SheetMusicSearchResult | null>(null);
@@ -87,6 +99,17 @@ export class Uploads {
   protected readonly classifyVisible = signal(false);
 
   private readonly topLevelPath = this.documentsApi.forTopLevel();
+
+  constructor() {
+    // Once for all files dropped together, and to the first page, where the new ones are
+    this.uploadQueue.finished
+      .pipe(
+        filter((path) => path === this.topLevelPath),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.loadFirstPage());
+    this.destroyRef.onDestroy(() => this.listRequest?.unsubscribe());
+  }
 
   // ── Upload target ─────────────────────────────────────────────────
 
@@ -114,59 +137,41 @@ export class Uploads {
   }
 
   protected onDocumentsLazyLoad(event: TableLazyLoadEvent): void {
-    this.docsPage = Math.floor((event.first ?? 0) / (event.rows ?? this.docsRows()));
+    this.docsPage.set(Math.floor((event.first ?? 0) / (event.rows ?? this.docsRows())));
     this.docsRows.set(event.rows ?? this.docsRows());
+    if (typeof event.sortField === 'string') {
+      this.sortField = event.sortField;
+      this.sortOrder = event.sortOrder ?? 1;
+    }
+    this.loadDocuments();
+  }
+
+  protected onSearch(query: string): void {
+    this.query = query;
+    this.loadFirstPage();
+  }
+
+  private loadFirstPage(): void {
+    this.docsPage.set(0);
     this.loadDocuments();
   }
 
   // ── File upload ───────────────────────────────────────────────────
 
   protected onSelect(event: FileSelectEvent): void {
-    for (const file of event.files) {
-      this.uploadFile(file);
-    }
-  }
-
-  private uploadFile(file: File): void {
+    // Really the input's FileList, which is emptied after this event
+    const files = [...event.files];
     const sheet = this.uploadTargetSheet();
+    if (!sheet) {
+      this.uploadQueue.add(this.topLevelPath, files);
+      return;
+    }
     const instr = this.uploadTargetInstr();
-    const basePath = sheet
-      ? instr
-        ? this.documentsApi.forInstrumentations(sheet.id!, instr.id!)
-        : this.documentsApi.forSheets(sheet.id!)
-      : this.topLevelPath;
-
-    // When linking to a sheet the backend requires a type to create the attachment.
-    // Fall back to UNSPECIFIED if the user did not make a selection.
-    const type: AttachmentType | undefined = sheet
-      ? (this.uploadTargetType() ?? 'UNSPECIFIED')
-      : undefined;
-
-    const progress = signal(0);
-    const upload: ActiveUpload = { filename: file.name, progress };
-    this.activeUploads.update((list) => [...list, upload]);
-
-    this.documentsApi.upload(basePath, file, type)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (event: UploadProgress) => {
-          if (event.type === 'progress') {
-            progress.set(event.progress ?? 0);
-          }
-          if (event.type === 'complete') {
-            this.activeUploads.update((list) => list.filter((u) => u !== upload));
-            this.messageService.add({
-              severity: 'success',
-              summary: this.t.t('uploads.messages.uploaded'),
-            });
-            this.loadDocuments();
-          }
-        },
-        error: () => {
-          this.activeUploads.update((list) => list.filter((u) => u !== upload));
-          this.messageService.add({ severity: 'error', summary: this.t.t('uploads.messages.error') });
-        },
-      });
+    const basePath = instr
+      ? this.documentsApi.forInstrumentations(sheet.id!, instr.id!)
+      : this.documentsApi.forSheets(sheet.id!);
+    // The server links the file only if it gets a type
+    this.uploadQueue.add(basePath, files, this.uploadTargetType() ?? 'UNSPECIFIED');
   }
 
   // ── Table actions ─────────────────────────────────────────────────
@@ -220,8 +225,16 @@ export class Uploads {
 
   protected loadDocuments(): void {
     this.loading.set(true);
-    this.documentsApi.listUnlinked({ page: this.docsPage, size: this.docsRows() })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    // A slower answer to an earlier search or page must not replace this one
+    this.listRequest?.unsubscribe();
+    this.listRequest = this.documentsApi
+      .listUnlinked({
+        page: this.docsPage(),
+        size: this.docsRows(),
+        query: this.query,
+        sortBy: [this.sortField],
+        sortOrder: this.sortOrder < 0 ? 'DESC' : 'ASC',
+      })
       .subscribe({
         next: (res) => {
           this.documents.set(res.data ?? []);

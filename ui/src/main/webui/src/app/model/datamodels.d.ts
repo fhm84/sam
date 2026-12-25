@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 4.2.1 on 2026-12-25 23:08:07.
+// Generated using typescript-generator version 4.2.1 on 2026-12-25 23:41:21.
 
 export interface StorageIntegrityReport {
     checkedDocuments?: number;
@@ -196,9 +196,11 @@ export interface DocumentDownload {
     id?: string;
     mimeType?: string;
     size?: number;
+    uploadedAt?: Date;
 }
 
 export interface DocumentFilterRequest extends PaginationRequest {
+    query?: string;
 }
 
 export interface DocumentLinkRequest {

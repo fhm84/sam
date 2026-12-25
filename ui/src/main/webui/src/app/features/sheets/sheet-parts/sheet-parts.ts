@@ -15,7 +15,7 @@ import { Attachment, AttachmentType, DownloadFormat, Instrumentation, SheetMusic
 import { RowActions } from '../../../shared/components/row-actions/row-actions';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { saveDownload } from '../../../shared/utils/download.utils';
-import { DocumentUploadQueue } from '../document-upload-queue';
+import { DocumentUploadQueue } from '../../../core/document-upload-queue';
 import { DocsLoadedEvent, DocToggleEvent, InstrumentationDocuments } from '../instrumentation-documents';
 
 const NO_DOCS: Attachment[] = [];

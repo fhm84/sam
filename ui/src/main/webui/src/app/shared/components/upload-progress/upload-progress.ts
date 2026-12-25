@@ -1,13 +1,7 @@
-import { ChangeDetectionStrategy, Component, input, Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ProgressBar } from '@openng/optimus-ui/progressbar';
+import { ActiveUpload } from '../../../core/document-upload-queue';
 import { TranslatePipe } from '../../pipes/translate.pipe';
-
-/** A file on its way to the server, or waiting for its turn. */
-export interface ActiveUpload {
-  filename: string;
-  /** Percent sent. */
-  progress: Signal<number>;
-}
 
 /** The files being uploaded, each with its progress; nothing while there are none. */
 @Component({
