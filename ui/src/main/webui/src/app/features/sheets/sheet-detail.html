@@ -190,6 +190,7 @@
               [loading]="instrumentationsLoading()"
               [(onlyMine)]="onlyMine"
               (add)="openNewInstrumentation()"
+              (addSeveral)="addPartsVisible.set(true)"
               (edit)="openEditInstrumentation($event)"
               (share)="openShareDialog($event)"
               (remove)="confirmDeleteInstrumentation($event)"
@@ -247,6 +248,7 @@
         [loading]="instrumentationsLoading()"
         [(onlyMine)]="onlyMine"
         (add)="openNewInstrumentation()"
+        (addSeveral)="addPartsVisible.set(true)"
         (edit)="openEditInstrumentation($event)"
         (share)="openShareDialog($event)"
         (remove)="confirmDeleteInstrumentation($event)"
@@ -308,6 +310,13 @@
     />
   }
 </p-dialog>
+
+<app-add-parts-dialog
+  [sheetId]="sheetId()"
+  [existing]="instrumentations()"
+  [(visible)]="addPartsVisible"
+  (added)="loadInstrumentations()"
+/>
 
 <p-dialog
   [header]="t.t('sheets.detail.relinkDocument.header')"

@@ -306,6 +306,18 @@
       "empty": "No instrumentations defined yet",
       "save": "Save",
       "saveAndAddAnother": "Save and add another",
+      "addSeveral": {
+        "open": "Several",
+        "title": "Add several instrumentations",
+        "hint": "One row per instrument. Separate several parts with commas, e.g. 1., 2., 3. – left empty, it adds one part without a label.",
+        "labels": "Parts (1., 2., 3.)",
+        "noLabel": "no label",
+        "exists": "already there",
+        "repeated": "twice",
+        "instrumentMissing": "The instrument is still missing here.",
+        "save": "Add ({count})",
+        "saved": "Instrumentations added: {count}"
+      },
       "cancel": "Cancel",
       "documents": {
         "empty": "No attachments yet"

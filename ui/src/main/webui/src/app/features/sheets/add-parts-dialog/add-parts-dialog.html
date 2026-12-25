@@ -1,0 +1,97 @@
+<p-dialog
+  data-testid="dialog-add-parts"
+  [header]="t.t('sheets.instrumentations.addSeveral.title')"
+  [(visible)]="visible"
+  [modal]="true"
+  [closeOnEscape]="untouched()"
+  [style]="{ width: '52rem' }"
+  [breakpoints]="{ '900px': '95vw' }"
+>
+  @if (visible()) {
+    <p class="m-0 mb-4 text-sm text-[var(--sam-text-muted)]">
+      {{ 'sheets.instrumentations.addSeveral.hint' | translate }}
+    </p>
+    <div class="flex flex-col gap-7 md:gap-5">
+      @for (row of rows(); track row.id; let i = $index; let last = $last) {
+        <div class="flex flex-col gap-2" data-testid="parts-row">
+          <div class="grid items-center gap-2 grid-cols-[minmax(0,1fr)_2.5rem] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_10rem_2.5rem]">
+            <p-floatlabel variant="on" class="block">
+              <app-instrument-select
+                [inputId]="'parts-instrument-' + row.id"
+                [ngModel]="row.instrumentId"
+                (ngModelChange)="change(row, { instrumentId: $event })"
+              />
+              <label [for]="'parts-instrument-' + row.id">{{ 'sheets.instrumentations.form.instrument' | translate }}</label>
+            </p-floatlabel>
+            <p-floatlabel variant="on" class="block col-start-1 md:col-start-auto">
+              <input
+                pInputText
+                class="w-full"
+                autocomplete="off"
+                [id]="'parts-labels-' + row.id"
+                [ngModel]="row.labels"
+                (ngModelChange)="change(row, { labels: $event })"
+                (keydown.enter)="nextRow(i)"
+              />
+              <label [for]="'parts-labels-' + row.id">{{ 'sheets.instrumentations.addSeveral.labels' | translate }}</label>
+            </p-floatlabel>
+            <p-floatlabel variant="on" class="block col-start-1 md:col-start-auto">
+              <p-select
+                [inputId]="'parts-clef-' + row.id"
+                [options]="clefOptions()"
+                optionLabel="label"
+                optionValue="value"
+                [showClear]="true"
+                appendTo="body"
+                styleClass="w-full"
+                [ngModel]="row.clef"
+                (ngModelChange)="change(row, { clef: $event })"
+              />
+              <label [for]="'parts-clef-' + row.id">{{ 'sheets.instrumentations.form.clef' | translate }}</label>
+            </p-floatlabel>
+            @if (!last) {
+              <p-button
+                class="row-start-1 col-start-2 md:row-start-auto md:col-start-auto"
+                icon="pi pi-trash"
+                severity="secondary"
+                [text]="true"
+                [rounded]="true"
+                [ariaLabel]="t.t('common.remove')"
+                (onClick)="removeRow(row)"
+              />
+            }
+          </div>
+          @if (parts().get(row.id); as newParts) {
+            <div class="flex flex-wrap gap-1" data-testid="parts-preview">
+              @for (part of newParts; track $index) {
+                <p-tag
+                  [severity]="part.problem ? 'warn' : 'success'"
+                  [icon]="part.problem ? 'pi pi-ban' : 'pi pi-plus'"
+                  [value]="(part.label || t.t('sheets.instrumentations.addSeveral.noLabel')) + (part.problem ? ' · ' + problemText(part) : '')"
+                />
+              }
+            </div>
+          } @else if (lacksInstrument(row)) {
+            <small class="text-[var(--p-red-500)]">{{ 'sheets.instrumentations.addSeveral.instrumentMissing' | translate }}</small>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <ng-template #footer>
+    <p-button
+      [label]="t.t('sheets.instrumentations.cancel')"
+      severity="secondary"
+      [text]="true"
+      (onClick)="visible.set(false)"
+    />
+    <p-button
+      data-testid="btn-save-parts"
+      [label]="t.t('sheets.instrumentations.addSeveral.save', { count: toSave().length })"
+      [disabled]="toSave().length === 0 || instrumentMissing() || saving()"
+      [loading]="saving()"
+      (onClick)="save()"
+    />
+  </ng-template>
+</p-dialog>
