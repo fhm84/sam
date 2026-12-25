@@ -35,6 +35,7 @@ import {
 import { InstrumentSelect } from '../../../shared/components/instrument-select/instrument-select';
 import { ATTACHMENT_TYPES, CLEFS } from '../../../shared/constants';
 import { BestMatchFirst } from '../../../shared/directives/best-match-first';
+import { EscapeWhenClosable } from '../../../shared/directives/escape-when-closable';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { partLabel } from '../../../shared/utils/format.utils';
 import { DocumentSplitView } from '../document-split-view/document-split-view';
@@ -54,6 +55,7 @@ import { assignRequest, AssignRow, repeatedPart, rowProblem, rowsFor, SHEET_ITSE
     Button,
     Dialog,
     DocumentSplitView,
+    EscapeWhenClosable,
     FloatLabel,
     InputText,
     InstrumentSelect,

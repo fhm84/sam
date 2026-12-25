@@ -1,10 +1,11 @@
 <p-dialog
+  appEscapeWhenClosable
   data-testid="dialog-bulk-assign"
   [(visible)]="visible"
   [header]="t.t('uploads.bulk.title')"
   [modal]="true"
   [closable]="!saving()"
-  [closeOnEscape]="false"
+  [closeOnEscape]="!sheet()"
   [draggable]="false"
   [style]="{ width: 'min(1400px, 96vw)', height: '90vh' }"
   [contentStyle]="{ padding: '0', display: 'flex', overflow: 'hidden', flex: '1' }"

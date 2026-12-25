@@ -131,12 +131,20 @@ describe('BulkAssignDialog', () => {
     expect(button().disabled).toBe(false);
   });
 
-  it('stays open on Escape, which would lose the rows', () => {
-    const { fixture, host, chooseMarch } = open();
+  it('closes on Escape only until a sheet is chosen, as it would lose the rows', () => {
+    const { fixture, host, dialog, chooseMarch } = open();
+    const escape = () => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+      fixture.detectChanges();
+    };
     chooseMarch();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
-    fixture.detectChanges();
+    escape();
     expect(host.open()).toBe(true);
+
+    dialog.chooseSheet(null);
+    fixture.detectChanges();
+    escape();
+    expect(host.open()).toBe(false);
   });
 
   it('points out a new part the sheet has and takes that one instead', () => {

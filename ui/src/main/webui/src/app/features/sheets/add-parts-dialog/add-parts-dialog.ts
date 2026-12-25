@@ -28,6 +28,7 @@ import { TranslationService } from '../../../core/translation.service';
 import { Instrumentation } from '../../../model/datamodels';
 import { InstrumentSelect } from '../../../shared/components/instrument-select/instrument-select';
 import { CLEFS } from '../../../shared/constants';
+import { EscapeWhenClosable } from '../../../shared/directives/escape-when-closable';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { isEmptyRow, NewPart, newParts, PartsRow } from './new-parts';
 
@@ -38,7 +39,18 @@ import { isEmptyRow, NewPart, newParts, PartsRow } from './new-parts';
  */
 @Component({
   selector: 'app-add-parts-dialog',
-  imports: [FormsModule, Button, Dialog, FloatLabel, InputText, InstrumentSelect, Select, Tag, TranslatePipe],
+  imports: [
+    FormsModule,
+    Button,
+    Dialog,
+    EscapeWhenClosable,
+    FloatLabel,
+    InputText,
+    InstrumentSelect,
+    Select,
+    Tag,
+    TranslatePipe,
+  ],
   templateUrl: './add-parts-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
