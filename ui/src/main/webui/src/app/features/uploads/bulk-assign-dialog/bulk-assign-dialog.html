@@ -1,0 +1,224 @@
+<p-dialog
+  data-testid="dialog-bulk-assign"
+  [(visible)]="visible"
+  [header]="t.t('uploads.bulk.title')"
+  [modal]="true"
+  [closable]="!saving()"
+  [closeOnEscape]="false"
+  [draggable]="false"
+  [style]="{ width: 'min(1400px, 96vw)', height: '90vh' }"
+  [contentStyle]="{ padding: '0', display: 'flex', overflow: 'hidden', flex: '1' }"
+  [breakpoints]="{ '768px': '98vw' }"
+>
+  @if (visible() && active(); as doc) {
+    <app-document-split-view [doc]="doc">
+      @if (sheet(); as chosen) {
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-3 p-3 bg-[var(--sam-active-bg)] rounded-[var(--p-border-radius)] border-0 border-l-[3px] border-solid border-[var(--p-primary-color)]">
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-48">
+              <span class="font-semibold">{{ chosen.title }}</span>
+              @if (chosen.composer?.name) {
+                <span class="text-[var(--sam-text-muted)] text-[0.875rem]">— {{ chosen.composer!.name }}</span>
+              }
+              <p-button
+                icon="pi pi-pencil"
+                size="small"
+                severity="secondary"
+                [text]="true"
+                [disabled]="saving()"
+                [label]="t.t('uploads.target.change')"
+                data-testid="btn-change-sheet"
+                (onClick)="chooseSheet(null)"
+              />
+            </div>
+            <p-floatlabel variant="on" class="w-full sm:w-56">
+              <p-select
+                inputId="bulk-type-all"
+                [ngModel]="commonType()"
+                (ngModelChange)="typeForAll($event)"
+                [options]="typeOptions()"
+                optionLabel="label"
+                optionValue="value"
+                [showClear]="true"
+                styleClass="w-full"
+                appendTo="body"
+              />
+              <label for="bulk-type-all">{{ 'uploads.bulk.typeForAll' | translate }}</label>
+            </p-floatlabel>
+          </div>
+
+          @for (row of rows(); track row.doc.id) {
+            <div
+              class="flex flex-col gap-3 p-3 border border-solid rounded-[var(--p-border-radius)]"
+              [class]="row.doc.id === doc.id ? 'border-[var(--p-primary-color)]' : 'border-[var(--sam-border)]'"
+              data-testid="bulk-row"
+              (focusin)="show(row)"
+            >
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  class="flex-1 min-w-0 p-0 border-0 bg-transparent cursor-pointer font-[inherit] text-base font-medium text-left text-[var(--p-text-color)] break-words"
+                  [attr.aria-label]="t.t('uploads.bulk.preview', { name: row.doc.filename ?? '' })"
+                  [attr.aria-pressed]="row.doc.id === doc.id"
+                  (click)="show(row)"
+                >
+                  <i class="pi pi-file text-[var(--sam-text-muted)] mr-1"></i>
+                  {{ row.doc.filename }}
+                </button>
+                @if (rows().length > 1) {
+                  <p-button
+                    icon="pi pi-times"
+                    size="small"
+                    severity="secondary"
+                    [rounded]="true"
+                    [text]="true"
+                    [disabled]="saving()"
+                    [ariaLabel]="t.t('uploads.bulk.leaveOut', { name: row.doc.filename ?? '' })"
+                    (onClick)="leaveOut(row)"
+                  />
+                }
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem] gap-3">
+                <p-floatlabel variant="on">
+                  <p-multiselect
+                    appBestMatchFirst
+                    [inputId]="'bulk-targets-' + row.doc.id"
+                    [ngModel]="row.targets"
+                    (ngModelChange)="change(row, { targets: $event ?? [] })"
+                    [options]="targetOptions()"
+                    optionLabel="label"
+                    optionValue="value"
+                    [filter]="true"
+                    filterBy="label,aliases"
+                    [showToggleAll]="false"
+                    [maxSelectedLabels]="3"
+                    [selectedItemsLabel]="t.t('uploads.bulk.targetCount', { count: row.targets.length })"
+                    [loading]="partsLoading()"
+                    styleClass="w-full"
+                    appendTo="body"
+                  />
+                  <label [for]="'bulk-targets-' + row.doc.id">{{ 'uploads.bulk.targets' | translate }}</label>
+                </p-floatlabel>
+                <p-floatlabel variant="on">
+                  <p-select
+                    [inputId]="'bulk-type-' + row.doc.id"
+                    [ngModel]="row.type"
+                    (ngModelChange)="change(row, { type: $event })"
+                    [options]="typeOptions()"
+                    optionLabel="label"
+                    optionValue="value"
+                    [showClear]="true"
+                    styleClass="w-full"
+                    appendTo="body"
+                  />
+                  <label [for]="'bulk-type-' + row.doc.id">{{ 'classification.attachmentType' | translate }}</label>
+                </p-floatlabel>
+              </div>
+
+              @if (row.newPart; as part) {
+                <div class="grid items-center gap-3 grid-cols-[minmax(0,1fr)_2.5rem] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_2.5rem]">
+                  <p-floatlabel variant="on">
+                    <app-instrument-select
+                      [inputId]="'bulk-instrument-' + row.doc.id"
+                      [ngModel]="part.instrumentId"
+                      (ngModelChange)="changeNewPart(row, { instrumentId: $event ?? '' })"
+                    />
+                    <label [for]="'bulk-instrument-' + row.doc.id">{{ 'sheets.instrumentations.form.instrument' | translate }} *</label>
+                  </p-floatlabel>
+                  <p-floatlabel variant="on" class="col-start-1 sm:col-start-auto">
+                    <input
+                      pInputText
+                      class="w-full"
+                      autocomplete="off"
+                      [id]="'bulk-label-' + row.doc.id"
+                      [ngModel]="part.partLabel"
+                      (ngModelChange)="changeNewPart(row, { partLabel: $event })"
+                    />
+                    <label [for]="'bulk-label-' + row.doc.id">{{ 'sheets.instrumentations.form.partLabel' | translate }}</label>
+                  </p-floatlabel>
+                  <p-floatlabel variant="on" class="col-start-1 sm:col-start-auto">
+                    <p-select
+                      [inputId]="'bulk-clef-' + row.doc.id"
+                      [ngModel]="part.clef"
+                      (ngModelChange)="changeNewPart(row, { clef: $event ?? undefined })"
+                      [options]="clefOptions()"
+                      optionLabel="label"
+                      optionValue="value"
+                      [showClear]="true"
+                      styleClass="w-full"
+                      appendTo="body"
+                    />
+                    <label [for]="'bulk-clef-' + row.doc.id">{{ 'sheets.instrumentations.form.clef' | translate }}</label>
+                  </p-floatlabel>
+                  <p-button
+                    class="row-start-1 col-start-2 sm:row-start-auto sm:col-start-auto"
+                    icon="pi pi-trash"
+                    severity="secondary"
+                    [rounded]="true"
+                    [text]="true"
+                    [ariaLabel]="t.t('uploads.bulk.noNewPart')"
+                    (onClick)="change(row, { newPart: null })"
+                  />
+                </div>
+                @if (repeated().get(row.doc.id!); as existing) {
+                  <div class="flex flex-wrap items-center gap-2 text-sm text-[var(--p-orange-600)] dark:text-[var(--p-orange-400)]" data-testid="bulk-repeated">
+                    <span class="flex items-baseline gap-2">
+                      <i class="pi pi-exclamation-triangle"></i>
+                      {{ t.t('classification.instr.repeated', { part: existing.label }) }}
+                    </span>
+                    <p-button
+                      size="small"
+                      [outlined]="true"
+                      [label]="t.t('classification.instr.usePart')"
+                      (onClick)="useExisting(row, existing.id)"
+                    />
+                  </div>
+                }
+              } @else {
+                <p-button
+                  class="self-start"
+                  icon="pi pi-plus"
+                  size="small"
+                  [text]="true"
+                  [label]="t.t('sheets.instrumentations.new')"
+                  (onClick)="change(row, { newPart: { instrumentId: '' } })"
+                />
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="flex flex-col gap-4">
+          <p class="m-0 text-sm text-[var(--sam-text-muted)]">{{ t.t('uploads.bulk.hint', { count: rows().length }) }}</p>
+          <app-sheet-search [lastSheet]="lastSheet()" (chosen)="chooseSheet($event)" />
+        </div>
+      }
+    </app-document-split-view>
+  }
+
+  <ng-template #footer>
+    <div class="flex flex-wrap items-center justify-end gap-2 w-full">
+      @if (sheet() && incomplete() > 0) {
+        <span class="mr-auto text-sm text-[var(--sam-text-muted)]" data-testid="bulk-incomplete">
+          {{ t.t('uploads.bulk.incomplete', { count: incomplete() }) }}
+        </span>
+      }
+      <p-button
+        [label]="t.t('uploads.picker.cancel')"
+        severity="secondary"
+        [text]="true"
+        [disabled]="saving()"
+        (onClick)="visible.set(false)"
+      />
+      <p-button
+        icon="pi pi-link"
+        data-testid="btn-bulk-assign"
+        [label]="t.t('uploads.bulk.confirm', { count: rows().length })"
+        [disabled]="!canAssign()"
+        [loading]="saving()"
+        (onClick)="assign()"
+      />
+    </div>
+  </ng-template>
+</p-dialog>

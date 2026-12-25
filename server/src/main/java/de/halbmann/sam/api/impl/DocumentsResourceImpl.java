@@ -11,6 +11,7 @@ import de.halbmann.sam.api.entity.sheets.BatchDownloadRequest;
 import de.halbmann.sam.api.entity.sheets.DownloadFormat;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
+import de.halbmann.sam.business.documents.controller.DocumentAssignmentService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
 import de.halbmann.sam.business.downloads.controller.DocumentBundleService;
 import de.halbmann.sam.business.downloads.controller.DownloadNames;
@@ -50,6 +51,9 @@ public class DocumentsResourceImpl implements DocumentsResource {
 
     @Inject
     AttachmentLinkService attachmentLinkService;
+
+    @Inject
+    DocumentAssignmentService documentAssignmentService;
 
     @Inject
     DocumentBundleService documentBundleService;
@@ -298,6 +302,12 @@ public class DocumentsResourceImpl implements DocumentsResource {
     @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
     public List<Attachment> addLinks(String docIdentifier, DocumentLinksRequest links) {
         return attachmentLinkService.addLinks(UUID.fromString(docIdentifier), links);
+    }
+
+    @Override
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    public List<Attachment> assignDocuments(DocumentsAssignRequest request) {
+        return documentAssignmentService.assign(request);
     }
 
     @Override

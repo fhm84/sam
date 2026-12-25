@@ -74,7 +74,7 @@ someone with a strong sense of order rather than technical expertise.
 - Sheet and instrumentation management (create, edit)
 - Physical archive location + condition fields on instrumentations
 - Document upload and AI classification
-- Staging area (unlinked document pool)
+- Staging area (unlinked document pool), assigning several documents to a sheet at once
 
 ---
 

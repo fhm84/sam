@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 4.2.1 on 2026-12-25 23:41:21.
+// Generated using typescript-generator version 4.2.1 on 2026-12-26 00:11:04.
 
 export interface StorageIntegrityReport {
     checkedDocuments?: number;
@@ -190,6 +190,14 @@ export interface Attachment {
     uploadedAt?: Date;
 }
 
+export interface DocumentAssignment {
+    attachmentType?: AttachmentType;
+    documentId?: string;
+    instrumentationIds?: string[];
+    newInstrumentation?: CreateInstrumentation;
+    sheetLevel?: boolean;
+}
+
 export interface DocumentDownload {
     checksumSha256?: string;
     filename?: string;
@@ -219,6 +227,11 @@ export interface DocumentLinksRequest {
 export interface DocumentUpload {
     attachment?: Attachment;
     document?: DocumentDownload;
+}
+
+export interface DocumentsAssignRequest {
+    documents?: DocumentAssignment[];
+    sheetId?: string;
 }
 
 export interface FileUploadRequest {

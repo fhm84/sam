@@ -1,17 +1,3 @@
-// ── Results table — ::ng-deep required for dynamically added Optimus UI row class ─
-
-:host ::ng-deep .picker-results-table {
-  .picker-row {
-    cursor: pointer;
-
-    &--selected td {
-      background: var(--p-highlight-bg);
-      color: var(--p-highlight-color);
-      font-weight: 500;
-    }
-  }
-}
-
 // ── Instrumentation checklist — :hover cannot use Tailwind group (dynamic content) ─
 
 .picker-instr-check-item {

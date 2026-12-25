@@ -8,6 +8,7 @@ import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.shared.entity.AbstractEntity;
 import jakarta.persistence.*;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import lombok.Getter;
@@ -58,7 +59,7 @@ public class InstrumentationEntity extends AbstractEntity {
      * ...)
      */
     @OneToMany(fetch = FetchType.LAZY)
-    Set<AttachmentEntity> attachments;
+    Set<AttachmentEntity> attachments = new HashSet<>();
 
     /**
      * Number of pages of the printed part (free text, e.g. "1–2" or "6").

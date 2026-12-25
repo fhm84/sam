@@ -700,6 +700,23 @@
       "action": "Stück zuordnen",
       "confirm": "Zuordnen"
     },
+    "bulk": {
+      "title": "Dokumente zuordnen",
+      "hint": "{count} Dokumente zu einem Stück: Wähle zuerst das Stück, danach für jedes Dokument das Ziel.",
+      "selected": "{count} ausgewählt",
+      "clearSelection": "Auswahl aufheben",
+      "selectPage": "Alle auf dieser Seite auswählen",
+      "select": "{name} auswählen",
+      "typeForAll": "Dokumenttyp für alle",
+      "targets": "Ziel",
+      "targetCount": "{count} Ziele",
+      "noNewPart": "Neue Instrumentierung verwerfen",
+      "preview": "Vorschau von {name}",
+      "leaveOut": "{name} nicht zuordnen",
+      "incomplete": "{count} noch ohne vollständiges Ziel",
+      "confirm": "{count} zuordnen",
+      "assigned": "{count} Dokumente zugeordnet"
+    },
     "picker": {
       "lastSheet": "Zuletzt gewählt: {title}",
       "searchPlaceholder": "Stücke suchen…",

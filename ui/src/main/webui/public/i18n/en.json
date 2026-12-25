@@ -700,6 +700,23 @@
       "action": "Assign to piece",
       "confirm": "Assign"
     },
+    "bulk": {
+      "title": "Assign documents",
+      "hint": "{count} documents for one piece: choose the piece first, then the target of each document.",
+      "selected": "{count} selected",
+      "clearSelection": "Clear selection",
+      "selectPage": "Select all on this page",
+      "select": "Select {name}",
+      "typeForAll": "Document type for all",
+      "targets": "Target",
+      "targetCount": "{count} targets",
+      "noNewPart": "Discard the new instrumentation",
+      "preview": "Preview of {name}",
+      "leaveOut": "Don't assign {name}",
+      "incomplete": "{count} without a complete target yet",
+      "confirm": "Assign {count}",
+      "assigned": "{count} documents assigned"
+    },
     "picker": {
       "lastSheet": "Last chosen: {title}",
       "searchPlaceholder": "Search pieces…",
