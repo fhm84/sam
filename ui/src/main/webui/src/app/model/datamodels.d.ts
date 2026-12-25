@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 4.2.1 on 2026-12-05 00:04:23.
+// Generated using typescript-generator version 4.2.1 on 2026-12-25 23:08:07.
 
 export interface StorageIntegrityReport {
     checkedDocuments?: number;
@@ -62,6 +62,7 @@ export interface ClassificationApplyRequest {
     genre?: Genre;
     instrumentId?: string;
     instrumentName?: string;
+    instrumentationId?: string;
     iswc?: string;
     notationType?: NotationType;
     partLabel?: string;

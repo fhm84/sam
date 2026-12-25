@@ -26,6 +26,8 @@ describe('ClassificationDialog instrument options', () => {
   let findInstruments: ReturnType<typeof vi.fn>;
   let classify: ReturnType<typeof vi.fn>;
   let apply: ReturnType<typeof vi.fn>;
+  let addLinks: ReturnType<typeof vi.fn>;
+  let listParts: ReturnType<typeof vi.fn>;
 
   let fixture: ComponentFixture<ClassificationDialog>;
 
@@ -37,10 +39,10 @@ describe('ClassificationDialog instrument options', () => {
         imports: [ClassificationDialog],
         providers: [
           MessageService,
-          { provide: DocumentsApiService, useValue: { classify, apply } },
+          { provide: DocumentsApiService, useValue: { classify, apply, addLinks } },
           { provide: SheetsApiService, useValue: {} },
           { provide: PersonsApiService, useValue: {} },
-          { provide: InstrumentationsApiService, useValue: { list: () => of([]) } },
+          { provide: InstrumentationsApiService, useValue: { list: listParts } },
           { provide: InstrumentsApiService, useValue: { find: findInstruments } },
           { provide: DocumentPreviewService, useValue: { load: () => throwError(() => new Error('none')) } },
           { provide: TranslationService, useValue: { t: (k: string) => k } },
@@ -59,6 +61,8 @@ describe('ClassificationDialog instrument options', () => {
     findInstruments = vi.fn().mockReturnValue(of({ data: CATALOGUE, totalCount: 3 }));
     classify = vi.fn().mockReturnValue(of({ instrumentCandidates: [], suggested: {} }));
     apply = vi.fn().mockReturnValue(of({ sheetId: 'sheet-1' }));
+    addLinks = vi.fn().mockReturnValue(of({}));
+    listParts = vi.fn().mockReturnValue(of([]));
   });
 
   it('offers the whole catalogue when the AI matched no instrument', async () => {
@@ -190,6 +194,95 @@ describe('ClassificationDialog instrument options', () => {
     expect(component.sheet().title).toBe('');
     expect(component.composer().mode).toBe('none');
     expect(component.canApply()).toBe(false);
+  });
+
+  describe('for a piece that has parts', () => {
+    const part = (id: string, instrument: string, partLabel?: string) => ({
+      id,
+      partLabel,
+      instrument: { id: instrument, name: instrument },
+    });
+    const PARTS = [part('h1', 'horn', '1.'), part('h2', 'horn', '2.'), part('t', 'tuba')];
+    const suggest = (suggested: object, instrumentCandidates: object[] = []) =>
+      classify.mockReturnValue(of({ instrumentCandidates, matchedSheetTitle: 'March', suggested }));
+
+    it('suggests the part it has and sends that one instead of a new one', async () => {
+      suggest({ sheetId: 'sheet-1', instrumentId: 'horn', partLabel: '2. Horn' });
+      listParts.mockReturnValue(of(PARTS));
+      const component = await open();
+
+      expect(component.part()).toMatchObject({ mode: 'part', partId: 'h2' });
+      expect(component.otherParts().map((p: any) => p.id)).toEqual(['h1', 't']);
+      component.apply();
+      expect(apply.mock.calls[0][1]).toEqual({
+        sheetId: 'sheet-1',
+        instrumentationId: 'h2',
+        attachmentType: 'UNSPECIFIED',
+      });
+    });
+
+    it('asks which part when several fit', async () => {
+      suggest({ sheetId: 'sheet-1', instrumentId: 'horn' });
+      listParts.mockReturnValue(of(PARTS));
+      const component = await open();
+      expect(component.part()).toMatchObject({ mode: 'part', partId: null });
+      expect(component.canApply()).toBe(false);
+    });
+
+    it('keeps a new part for one the piece lacks', async () => {
+      suggest({ sheetId: 'sheet-1', instrumentId: 'horn', partLabel: '3.' });
+      listParts.mockReturnValue(of(PARTS));
+      const component = await open();
+      expect(component.part()).toMatchObject({ mode: 'existing', instrumentId: 'horn', partLabel: '3.' });
+      expect(component.canApply()).toBe(true);
+    });
+
+    it('finds the part among instruments that match equally', async () => {
+      suggest({ sheetId: 'sheet-1', partLabel: '1.' }, [
+        { id: 'horn-bb', name: 'Horn', score: 0.5 },
+        { id: 'horn', name: 'Horn', score: 0.5 },
+      ]);
+      listParts.mockReturnValue(of(PARTS));
+      const component = await open();
+      expect(component.part()).toMatchObject({ mode: 'part', partId: 'h1' });
+    });
+
+    it('waits for the parts before applying, but not after an error', async () => {
+      const parts = new Subject<any>();
+      suggest({ sheetId: 'sheet-1', instrumentId: 'horn', partLabel: '2.' });
+      listParts.mockReturnValue(parts);
+      const component = await open();
+      expect(component.canApply()).toBe(false);
+      parts.error(new Error('offline'));
+      expect(component.canApply()).toBe(true);
+    });
+
+    it('looks at the parts of another piece the user picks, dropping a late list of the first', async () => {
+      const first = new Subject<any>();
+      suggest({ sheetId: 'sheet-1', instrumentId: 'horn', partLabel: '2.' });
+      listParts.mockImplementation((id: string) => (id === 'sheet-1' ? first : of([part('x2', 'horn', '2')])));
+      const component = await open();
+      component.extraPartIds.set(new Set(['h1']));
+
+      component.sheet.update((s: any) => ({ ...s, existing: { id: 'sheet-2', title: 'Waltz' } }));
+      fixture.detectChanges();
+      first.next(PARTS);
+      expect(component.part()).toMatchObject({ mode: 'part', partId: 'x2' });
+      expect(component.extraPartIds()).toEqual(new Set());
+
+      component.sheet.update((s: any) => ({ ...s, mode: 'new', title: 'Polka' }));
+      fixture.detectChanges();
+      expect(component.part()).toMatchObject({ mode: 'existing', instrumentId: 'horn', partId: null });
+    });
+
+    it('does not link the chosen part a second time', async () => {
+      suggest({ sheetId: 'sheet-1', instrumentId: 'horn', partLabel: '2.' });
+      listParts.mockReturnValue(of(PARTS));
+      const component = await open();
+      component.extraPartIds.set(new Set(['h2', 't']));
+      component.apply();
+      expect(addLinks.mock.calls[0][2]).toEqual(['t']);
+    });
   });
 });
 

@@ -1,4 +1,5 @@
 import { applyDetail, applyRequest, choicesComplete, choicesFrom, emptyChoices } from './classification-form';
+import { Instrumentation } from '../../../model/datamodels';
 
 describe('classification form', () => {
   it('a new sheet needs a title, and a chosen person when one is meant to be picked', () => {
@@ -54,5 +55,21 @@ describe('classification form', () => {
     const c = choicesFrom({ matchedSheetTitle: 'March', suggested: { sheetId: 's1', composerName: 'Brahms' } } as never);
     expect(applyRequest(c)).toEqual({ sheetId: 's1', attachmentType: 'UNSPECIFIED' });
     expect(applyDetail(c, () => '')).toBe('March');
+  });
+
+  it("sends only the part's id for a part the sheet has, and needs one to be chosen", () => {
+    const c = choicesFrom({
+      matchedSheetTitle: 'March',
+      instrumentCandidates: [{ id: 'horn', name: 'Horn', score: 1 }],
+      suggested: { sheetId: 's1', instrumentId: 'horn', partLabel: '2. Horn', clef: 'TREBLE' },
+    } as never);
+    c.part = { ...c.part, mode: 'part', partId: null };
+    expect(choicesComplete(c)).toBe(false);
+
+    c.part.partId = 'p2';
+    expect(choicesComplete(c)).toBe(true);
+    expect(applyRequest(c)).toEqual({ sheetId: 's1', instrumentationId: 'p2', attachmentType: 'UNSPECIFIED' });
+    const parts = [{ id: 'p2', partLabel: '2.', instrument: { id: 'horn', name: 'Horn' } }] as Instrumentation[];
+    expect(applyDetail(c, () => '', parts)).toContain('Horn');
   });
 });

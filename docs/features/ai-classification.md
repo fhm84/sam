@@ -26,13 +26,14 @@ opt-in agentic mode — are documented once in the
 The user reviews and adjusts the pre-filled form, then submits a `ClassificationApplyRequest`. The server:
 
 - Resolves or **creates** the sheet, composer, arranger, and instrument as needed; composer and arranger only for a new sheet (an existing one keeps its own, and the dialog hides them).
-- Creates a new `Instrumentation` if instrument details are provided.
+- Uses the part of the existing sheet given as `instrumentationId`, unchanged (404 if it belongs to another sheet), or creates a new `Instrumentation` if instrument details are provided.
 - Attaches the document to the instrumentation (or directly to the sheet).
 
 ## Classification dialog (UI)
 
 - Split-panel view: document preview on the left, review form on the right.
 - Mode toggles for each entity: *use existing* · *create new* · *none*.
+- For an existing sheet the dialog looks for the part among those the sheet has (instrument, number in the part label, clef) and suggests it instead of a new one, also after choosing another sheet. If several fit, the user chooses. A new part stays possible; if it would repeat one, a notice offers the existing part.
 - Existing instruments in a searchable dropdown: the AI's matches first with their score, then the rest of the catalogue.
 - Error state with retry option.
 

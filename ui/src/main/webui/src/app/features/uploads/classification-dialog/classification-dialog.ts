@@ -21,9 +21,10 @@ import { EscapeWhenClosable } from '../../../shared/directives/escape-when-closa
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../../core/translation.service';
 import { DocumentsApiService } from '../../../core/api/documents-api.service';
+import { InstrumentationsApiService } from '../../../core/api/instrumentations-api.service';
 import { InstrumentOption, instrumentOption, InstrumentOptionsService } from '../../../core/instrument-options.service';
 import { instrumentLabel } from '../../../shared/utils/format.utils';
-import { ClassificationApplyResult, DocumentDownload, SheetClassification } from '../../../model/datamodels';
+import { ClassificationApplyResult, DocumentDownload, Instrumentation, SheetClassification } from '../../../model/datamodels';
 import { DocumentSplitView } from '../document-split-view/document-split-view';
 import {
   applyDetail,
@@ -33,8 +34,10 @@ import {
   choicesFrom,
   chosenSheet,
   emptyChoices,
+  leaveSheetPart,
   PartChoice,
   PersonChoice,
+  preferSheetPart,
   SheetChoice,
 } from './classification-form';
 import { SheetStep } from './sheet-step/sheet-step';
@@ -49,7 +52,8 @@ export interface ClassificationAppliedEvent {
 
 /**
  * Lets the AI analyse a document, then shows what it found as a form to check: the sheet
- * (existing or new), for a new one its composer and arranger, the part and the document type.
+ * (existing or new), for a new one its composer and arranger, the part and the document type. If the
+ * existing sheet has the part already, that one is suggested instead of a new one.
  * Apply creates what's missing and links the document.
  */
 @Component({
@@ -62,6 +66,7 @@ export interface ClassificationAppliedEvent {
 export class ClassificationDialog {
   protected readonly t = inject(TranslationService);
   private readonly documentsApi = inject(DocumentsApiService);
+  private readonly instrumentationsApi = inject(InstrumentationsApiService);
   private readonly instrumentCatalogue = inject(InstrumentOptionsService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
@@ -87,6 +92,14 @@ export class ClassificationDialog {
   protected readonly composer = signal<PersonChoice>(emptyChoices().composer);
   protected readonly arranger = signal<PersonChoice>(emptyChoices().arranger);
   protected readonly part = signal<PartChoice>(emptyChoices().part);
+  /** The parts of the existing sheet, to link the document to. */
+  protected readonly sheetParts = signal<Instrumentation[]>([]);
+  protected readonly sheetPartsLoading = signal(false);
+  private partsRequest: Subscription | null = null;
+  protected readonly otherParts = computed(() => {
+    const { mode, partId } = this.part();
+    return mode === 'part' ? this.sheetParts().filter((p) => p.id !== partId) : this.sheetParts();
+  });
   /** Other parts of the existing sheet the document is linked to as well. */
   protected readonly extraPartIds = signal<Set<string>>(new Set());
 
@@ -97,11 +110,15 @@ export class ClassificationDialog {
     part: this.part(),
   }));
   protected readonly existingSheetId = computed(() => chosenSheet(this.sheet())?.id ?? null);
-  protected readonly canApply = computed(() => this.phase() === 'review' && choicesComplete(this.choices()));
+  /** Waits for the sheet's parts: applying before could add a part it has. */
+  protected readonly canApply = computed(
+    () => this.phase() === 'review' && !this.sheetPartsLoading() && choicesComplete(this.choices()),
+  );
+  protected readonly instrumentCandidates = computed(() => this.classification()?.instrumentCandidates ?? []);
 
   /** The AI's matches first (with their score), then the rest of the instrument catalogue. */
   protected readonly instrumentOptions = computed<InstrumentOption[]>(() => {
-    const candidates = this.classification()?.instrumentCandidates ?? [];
+    const candidates = this.instrumentCandidates();
     const candidateIds = new Set(candidates.map((ic) => ic.id));
     const matches = candidates.map((ic) => ({
       label: `${instrumentLabel({ name: ic.name ?? '', displayName: ic.displayName ?? undefined, transposition: ic.transposition ?? undefined })} (${Math.round((ic.score ?? 0) * 100)}%)`,
@@ -118,7 +135,15 @@ export class ClassificationDialog {
     effect(() => {
       if (this.visible()) untracked(() => this.startAll());
     });
-    this.destroyRef.onDestroy(() => this.analysis?.unsubscribe());
+    effect(() => {
+      const classification = this.classification();
+      const sheetId = this.existingSheetId();
+      untracked(() => this.loadSheetParts(classification ? sheetId : null));
+    });
+    this.destroyRef.onDestroy(() => {
+      this.analysis?.unsubscribe();
+      this.partsRequest?.unsubscribe();
+    });
   }
 
   /** Starts the analysis; the split view loads the preview beside it. */
@@ -142,6 +167,25 @@ export class ClassificationDialog {
     });
   }
 
+  /** The parts of the sheet the form names now, and the one the scan shows, if it is among them. */
+  private loadSheetParts(sheetId: string | null): void {
+    // A list for a sheet chosen earlier doesn't count any more
+    this.partsRequest?.unsubscribe();
+    this.sheetParts.set([]);
+    this.extraPartIds.set(new Set());
+    this.part.update((part) => leaveSheetPart(part, this.instrumentCandidates()));
+    this.sheetPartsLoading.set(!!sheetId);
+    if (!sheetId) return;
+    this.partsRequest = this.instrumentationsApi.list(sheetId).subscribe({
+      next: (parts) => {
+        this.sheetParts.set(parts);
+        this.part.update((part) => preferSheetPart(part, parts, this.instrumentCandidates()));
+        this.sheetPartsLoading.set(false);
+      },
+      error: () => this.sheetPartsLoading.set(false),
+    });
+  }
+
   private fill(choices: ClassificationChoices): void {
     this.sheet.set(choices.sheet);
     this.composer.set(choices.composer);
@@ -155,10 +199,11 @@ export class ClassificationDialog {
     const choices = this.choices();
     const docId = this.doc().id!;
     const req = applyRequest(choices);
-    const detail = applyDetail(choices, (id) => this.instrumentName(id));
+    const detail = applyDetail(choices, (id) => this.instrumentName(id), this.sheetParts());
     const isNewSheet = choices.sheet.mode === 'new';
     const newInstrument = choices.part.mode === 'new';
-    const extraIds = this.existingSheetId() ? [...this.extraPartIds()] : [];
+    const offered = new Set(this.otherParts().map((p) => p.id));
+    const extraIds = [...this.extraPartIds()].filter((id) => offered.has(id));
     const attachmentType = choices.part.attachmentType;
 
     this.applying.set(true);

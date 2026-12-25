@@ -99,6 +99,7 @@ class DocumentClassificationAgentFallbackTest {
         fromAgent.setSheetId(UUID.randomUUID());
         fromAgent.setComposerId(UUID.randomUUID());
         fromAgent.setInstrumentId("invented-instrument");
+        fromAgent.setInstrumentationId(UUID.randomUUID());
         when(agent.resolve(anyString())).thenReturn(fromAgent);
         when(sheetRepository.findByIdOptional(any())).thenReturn(Optional.empty());
         when(personRepository.findByIdOptional(any())).thenReturn(Optional.empty());
@@ -110,6 +111,7 @@ class DocumentClassificationAgentFallbackTest {
         assertNull(suggested.getComposerId());
         assertEquals("Known Composer", suggested.getComposerName(), "composer name from the pre-fill kept");
         assertNull(suggested.getInstrumentId());
+        assertNull(suggested.getInstrumentationId(), "the agent can't know a sheet's parts");
         assertEquals("Flugelhorn", suggested.getInstrumentName(), "instrument name from the pre-fill kept");
     }
 

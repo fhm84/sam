@@ -60,10 +60,12 @@ analyzer's `transposition` and `partNumber`. Related:
 [#177](https://github.com/fhm84/sam/issues/177), [#180](https://github.com/fhm84/sam/issues/180).
 Fixed: the instrument is picked by its transposition too, and the part number is suggested.
 
-### 4. Classification creates a part the piece already has ⬜ High
+### 4. Classification creates a part the piece already has ✅ High
 
 [#453](https://github.com/fhm84/sam/issues/453). Together with finding 3, applying the
 suggestion unchanged added a "Horn (Bb)" part next to the existing "Horn (F) · 2.".
+Fixed: the dialog suggests the piece's own part and links the document to it; a new part that
+would repeat one is pointed out.
 
 ### 5. Classification for an existing piece adds a person nobody uses ✅ Medium
 

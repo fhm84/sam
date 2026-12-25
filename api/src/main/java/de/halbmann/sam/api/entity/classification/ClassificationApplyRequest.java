@@ -34,7 +34,13 @@ public class ClassificationApplyRequest {
     UUID arrangerId;
     String arrangerName;
 
-    // Instrumentation (optional; when absent, document attaches directly to the sheet)
+    /**
+     * A part the existing sheet {@code sheetId} already has: the document is attached to it, and the
+     * fields of a new part below are ignored.
+     */
+    UUID instrumentationId;
+
+    // New instrumentation (optional; without one the document attaches directly to the sheet)
     String instrumentId;
     String instrumentName;
     String partLabel;
