@@ -17,6 +17,7 @@ import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.persons.boundary.PersonRepository;
 import de.halbmann.sam.business.persons.controller.PersonService;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
+import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
@@ -182,26 +183,15 @@ public class DocumentClassificationService {
 
     /**
      * Resolves or creates entities based on the reviewed classification request and links the
-     * document as an attachment to the resulting sheet or instrumentation.
+     * document as an attachment to the resulting sheet or instrumentation. A part of another sheet
+     * than the one given is not found (404), and nothing is created.
      */
     @Transactional
     public ClassificationApplyResult apply(UUID documentId, ClassificationApplyRequest request) {
         DocumentEntity document = documentRepository.require(documentId);
 
         SheetMusicEntity sheet = resolveSheet(request);
-        InstrumentEntity instrument = resolveInstrument(request.getInstrumentId(), request.getInstrumentName());
-
-        InstrumentationEntity instrumentation = null;
-        if (instrument != null) {
-            instrumentation = new InstrumentationEntity();
-            instrumentation.setInstrument(instrument);
-            instrumentation.setPartLabel(request.getPartLabel());
-            instrumentation.setClef(request.getClef());
-            instrumentation.setNotationType(request.getNotationType());
-            instrumentation.setSheet(sheet);
-            sheet.getInstrumentations().add(instrumentation);
-            instrumentationRepository.persistAndFlush(instrumentation);
-        }
+        InstrumentationEntity instrumentation = resolveInstrumentation(request, sheet);
 
         AttachmentEntity attachment = new AttachmentEntity();
         attachment.setType(
@@ -350,6 +340,8 @@ public class DocumentClassificationService {
      */
     ClassificationApplyRequest dropUnknownIds(
             ClassificationApplyRequest resolved, ClassificationApplyRequest fallback) {
+        // The agent has no tool that lists a sheet's parts, so this one can only be made up
+        resolved.setInstrumentationId(null);
         if (resolved.getSheetId() != null
                 && sheetRepository.findByIdOptional(resolved.getSheetId()).isEmpty()) {
             warnUnknownId("sheet", resolved.getSheetId());
@@ -460,6 +452,35 @@ public class DocumentClassificationService {
         sheet.setGenre(request.getGenre());
         sheetRepository.persistAndFlush(sheet);
         return sheet;
+    }
+
+    /**
+     * The chosen part of the sheet as it is, a new part if an instrument is given, or {@code null}
+     * for a document of the sheet itself.
+     */
+    private InstrumentationEntity resolveInstrumentation(ClassificationApplyRequest request, SheetMusicEntity sheet) {
+        UUID partId = request.getInstrumentationId();
+        if (partId != null) {
+            return instrumentationRepository
+                    .findByIdOptional(partId)
+                    .filter(part ->
+                            part.getSheet() != null && part.getSheet().getId().equals(sheet.getId()))
+                    .orElseThrow(() -> new EntityNotFoundException("Instrumentation", partId.toString()));
+        }
+
+        InstrumentEntity instrument = resolveInstrument(request.getInstrumentId(), request.getInstrumentName());
+        if (instrument == null) {
+            return null;
+        }
+        InstrumentationEntity instrumentation = new InstrumentationEntity();
+        instrumentation.setInstrument(instrument);
+        instrumentation.setPartLabel(request.getPartLabel());
+        instrumentation.setClef(request.getClef());
+        instrumentation.setNotationType(request.getNotationType());
+        instrumentation.setSheet(sheet);
+        sheet.getInstrumentations().add(instrumentation);
+        instrumentationRepository.persistAndFlush(instrumentation);
+        return instrumentation;
     }
 
     private InstrumentEntity resolveInstrument(String id, String name) {

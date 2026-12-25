@@ -45,10 +45,12 @@
             [(value)]="part"
             [instrumentOptions]="instrumentOptions()"
             [instrumentsLoading]="instrumentsLoading()"
+            [instrumentCandidates]="instrumentCandidates()"
+            [sheetParts]="sheetParts()"
           />
 
-          @if (existingSheetId(); as sheetId) {
-            <app-existing-parts-picker [sheetId]="sheetId" [(selected)]="extraPartIds" />
+          @if (existingSheetId()) {
+            <app-existing-parts-picker [parts]="otherParts()" [loading]="sheetPartsLoading()" [(selected)]="extraPartIds" />
           }
         </div>
       }

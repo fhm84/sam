@@ -17,7 +17,7 @@ LangChain4j with `@RegisterAiService` provides AI-based classification of upload
 
 The reviewed `ClassificationApplyRequest` is submitted. The service:
 - Resolves or creates the sheet, composer, arranger, and instrument entities
-- Creates an `InstrumentationEntity` if instrument information was provided
+- Takes the sheet's part named by `instrumentationId` as it is, or creates an `InstrumentationEntity` if instrument information was provided. The dialog finds the matching part itself (`matching-parts.ts`), because the user may choose another sheet than the suggested one
 - Attaches the document as an `AttachmentEntity` to the instrumentation (or directly to the sheet)
 
 This is used to pre-populate and confirm the archiving workflow with minimal manual input.

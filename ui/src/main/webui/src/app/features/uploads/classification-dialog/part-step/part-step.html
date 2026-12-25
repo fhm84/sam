@@ -4,6 +4,7 @@
 
 <div class="flex items-center gap-3">
   <p-selectbutton
+    class="flex-wrap"
     [ngModel]="value().mode"
     (ngModelChange)="patch({ mode: $event })"
     [options]="modeOptions()"
@@ -12,6 +13,24 @@
   />
 </div>
 
+@if (value().mode === 'part') {
+  <p-floatlabel variant="on">
+    <p-select
+      appBestMatchFirst
+      inputId="instr-part-id"
+      [ngModel]="value().partId"
+      (ngModelChange)="patch({ partId: $event })"
+      [options]="partOptions()"
+      optionLabel="label"
+      optionValue="value"
+      [filter]="true"
+      filterBy="label,aliases"
+      styleClass="w-full"
+      appendTo="body"
+    />
+    <label for="instr-part-id">{{ 'classification.instr.selectPart' | translate }} *</label>
+  </p-floatlabel>
+}
 @if (value().mode === 'existing') {
   <p-floatlabel variant="on">
     <p-select
@@ -38,7 +57,7 @@
   </p-floatlabel>
 }
 
-@if (value().mode !== 'none') {
+@if (value().mode === 'existing' || value().mode === 'new') {
   <div class="grid grid-cols-1 min-[560px]:grid-cols-3 gap-x-4 gap-y-6 mt-2">
     <p-floatlabel variant="on">
       <input pInputText [fluid]="true" id="instr-part" [ngModel]="value().partLabel" (ngModelChange)="patch({ partLabel: $event })" />
@@ -74,6 +93,21 @@
       />
       <label for="instr-notation">{{ 'classification.instr.notation' | translate }}</label>
     </p-floatlabel>
+  </div>
+}
+
+@if (repeated(); as part) {
+  <div class="flex flex-wrap items-center gap-2 text-sm text-[var(--p-orange-600)] dark:text-[var(--p-orange-400)]" data-testid="part-repeated">
+    <span class="flex items-baseline gap-2">
+      <i class="pi pi-exclamation-triangle"></i>
+      {{ t.t('classification.instr.repeated', { part: part.label }) }}
+    </span>
+    <p-button
+      [label]="'classification.instr.usePart' | translate"
+      size="small"
+      [outlined]="true"
+      (onClick)="patch({ mode: 'part', partId: part.id })"
+    />
   </div>
 }
 

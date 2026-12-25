@@ -4,11 +4,15 @@ import {
   ClassificationApplyRequest,
   Clef,
   Genre,
+  InstrumentMatch,
+  Instrumentation,
   NotationType,
   Person,
   SheetClassification,
   SheetMusicSearchResult,
 } from '../../../model/datamodels';
+import { partLabel } from '../../../shared/utils/format.utils';
+import { matchingParts } from './matching-parts';
 
 /**
  * The classification form's state, one value per step, and what follows from it: whether it is
@@ -18,7 +22,11 @@ import {
 
 export type SheetMode = 'existing' | 'new';
 export type PersonMode = 'none' | 'existing' | 'new';
-export type PartMode = 'none' | 'existing' | 'new';
+/**
+ * A part the existing sheet has (`part`), or a new one for an instrument of the catalogue
+ * (`existing`) or a new instrument (`new`).
+ */
+export type PartMode = 'none' | 'part' | 'existing' | 'new';
 
 export interface SheetChoice {
   mode: SheetMode;
@@ -43,6 +51,8 @@ export interface PersonChoice {
 
 export interface PartChoice {
   mode: PartMode;
+  /** The sheet's part, for mode `part`; the fields below then only say what the scan showed. */
+  partId: string | null;
   instrumentId: string | null;
   instrumentName: string;
   partLabel: string;
@@ -65,6 +75,7 @@ export function emptyChoices(): ClassificationChoices {
     arranger: { mode: 'none', picked: null, name: '' },
     part: {
       mode: 'none',
+      partId: null,
       instrumentId: null,
       instrumentName: '',
       partLabel: '',
@@ -119,6 +130,38 @@ export function choicesFrom(c: SheetClassification): ClassificationChoices {
   return choices;
 }
 
+/** The sheet's parts that a new part for an instrument of the catalogue would repeat. */
+export function repeatedParts(
+  part: PartChoice,
+  sheetParts: readonly Instrumentation[],
+  candidates: readonly InstrumentMatch[],
+): Instrumentation[] {
+  if (part.mode !== 'existing') return [];
+  // Without a chosen instrument, those the analysis found equally good
+  const instrumentIds = part.instrumentId
+    ? [part.instrumentId]
+    : candidates.filter((c) => c.score === candidates[0].score).map((c) => c.id!);
+  return matchingParts(sheetParts, { instrumentIds, label: part.partLabel, clef: part.clef });
+}
+
+/** Suggests the sheet's own part instead of a new one, if it has it; the user chooses among several. */
+export function preferSheetPart(
+  part: PartChoice,
+  sheetParts: readonly Instrumentation[],
+  candidates: readonly InstrumentMatch[],
+): PartChoice {
+  const found = repeatedParts(part, sheetParts, candidates);
+  if (found.length === 0) return part;
+  return { ...part, mode: 'part', partId: found.length === 1 ? found[0].id! : null };
+}
+
+/** Another sheet doesn't have the chosen part: back to a new one for what the scan showed. */
+export function leaveSheetPart(part: PartChoice, candidates: readonly InstrumentMatch[]): PartChoice {
+  if (part.mode !== 'part') return part;
+  const mode = part.instrumentId || candidates.length > 0 ? 'existing' : 'none';
+  return { ...part, mode, partId: null };
+}
+
 /** The existing sheet chosen in the search, if that's the mode. */
 export function chosenSheet(sheet: SheetChoice): SheetMusicSearchResult | null {
   if (sheet.mode !== 'existing' || !sheet.existing || typeof sheet.existing === 'string') return null;
@@ -131,6 +174,7 @@ function personComplete(p: PersonChoice): boolean {
 }
 
 function partComplete(p: PartChoice): boolean {
+  if (p.mode === 'part') return !!p.partId;
   if (p.mode === 'existing') return !!p.instrumentId;
   return p.mode !== 'new' || !!p.instrumentName.trim();
 }
@@ -164,9 +208,10 @@ export function applyRequest(c: ClassificationChoices): ClassificationApplyReque
     personInto(req, c.arranger, 'arranger');
   }
 
-  if (part.mode === 'existing') req.instrumentId = part.instrumentId ?? undefined;
+  if (part.mode === 'part') req.instrumentationId = part.partId ?? undefined;
+  else if (part.mode === 'existing') req.instrumentId = part.instrumentId ?? undefined;
   else if (part.mode === 'new') req.instrumentName = part.instrumentName.trim();
-  if (part.mode !== 'none') {
+  if (part.mode === 'existing' || part.mode === 'new') {
     if (part.partLabel.trim()) req.partLabel = part.partLabel.trim();
     if (part.clef) req.clef = part.clef;
     if (part.notation) req.notationType = part.notation;
@@ -175,14 +220,21 @@ export function applyRequest(c: ClassificationChoices): ClassificationApplyReque
   return req;
 }
 
-/** The toast's line: "Title — Composer · Instrument (part)". */
-export function applyDetail(c: ClassificationChoices, instrumentName: (id: string | null) => string): string {
+/** The toast's line: "Title — Composer · Instrument (part)"; `sheetParts` are the existing sheet's. */
+export function applyDetail(
+  c: ClassificationChoices,
+  instrumentName: (id: string | null) => string,
+  sheetParts: readonly Instrumentation[] = [],
+): string {
   const { sheet, composer, part } = c;
   const parts = [sheet.mode === 'existing' ? (chosenSheet(sheet)?.title ?? '') : sheet.title.trim()];
   const composerName =
     sheet.mode !== 'new' ? null : composer.mode === 'existing' ? (personOf(composer.picked)?.name ?? null) : composer.mode === 'new' ? composer.name : null;
   if (composerName) parts.push(`— ${composerName}`);
-  if (part.mode !== 'none') {
+  if (part.mode === 'part') {
+    const chosen = sheetParts.find((p) => p.id === part.partId);
+    if (chosen) parts.push(`· ${partLabel(chosen)}`);
+  } else if (part.mode !== 'none') {
     const name = part.mode === 'existing' ? instrumentName(part.instrumentId) : part.instrumentName;
     if (name) parts.push(`· ${name}${part.partLabel ? ` (${part.partLabel})` : ''}`);
   }
