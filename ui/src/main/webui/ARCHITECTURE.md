@@ -179,6 +179,10 @@ Components, directives, pipes, and utility functions used across multiple featur
   to create a person of a name nobody has, `forceSelection` clears text that matches nobody,
   `excludeIds` hides persons, `searchFn` replaces the search (e.g. persons without a member
   profile), and `(selected)` reports a chosen or created person.
+- `<p-select appBestMatchFirst>` (`shared/directives/`, also for `p-multiselect`): a search lists the
+  best match first ("horn" → "Horn (F)" before "Alt-Horn (F)"). Every instrument picker uses it, with
+  `filterBy="label,aliases"` and options from `instrumentOption()`. A list that filters by itself
+  calls `bestMatches()` from `shared/utils/best-match.utils`.
 - `<p-autocomplete appEnterAddsEntry>` (`shared/directives/`): for a field that collects typed
   entries (tags, aliases). Without it, Enter adds the entry and submits the form too.
 - `<app-person-form>`: the person dialog's form, used by the persons page and by the sheet

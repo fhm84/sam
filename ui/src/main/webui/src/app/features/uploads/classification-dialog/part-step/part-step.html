@@ -15,6 +15,7 @@
 @if (value().mode === 'existing') {
   <p-floatlabel variant="on">
     <p-select
+      appBestMatchFirst
       inputId="instr-id"
       [ngModel]="value().instrumentId"
       (ngModelChange)="patch({ instrumentId: $event })"
@@ -22,6 +23,7 @@
       optionLabel="label"
       optionValue="value"
       [filter]="true"
+      filterBy="label,aliases"
       [loading]="instrumentsLoading()"
       styleClass="w-full"
       appendTo="body"

@@ -141,10 +141,11 @@ fields folded away.
 [#466](https://github.com/fhm84/sam/issues/466). Instruments can have a default clef, but the part form doesn't fill it in (code: `defaultClef`
 is only used in the instrument form).
 
-### 16. Instrument search shows the best match last ⬜ Medium
+### 16. Instrument search shows the best match last ✅ Medium
 
 [#452](https://github.com/fhm84/sam/issues/452). Searching for "horn", Horn (F) is 9th of 12;
 five fit into the list without scrolling.
+Fixed: every instrument picker lists the best match first and knows the aliases.
 
 ## C. Wording and consistency
 

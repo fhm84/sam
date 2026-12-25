@@ -2,23 +2,25 @@ import { ChangeDetectionStrategy, Component, forwardRef, inject, input, OnInit, 
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Select } from '@openng/optimus-ui/select';
 import { InstrumentOptionsService } from '../../../core/instrument-options.service';
+import { BestMatchFirst } from '../../directives/best-match-first';
 
 /**
  * A searchable select of all instruments; its value is the instrument's ID. Works with
  * `formControlName` and `ngModel`, and inside `p-floatlabel` (give the label `for` = `inputId`).
- * The catalogue comes from {@link InstrumentOptionsService}, so forms don't each fetch it.
+ * The search lists the best match first and knows the aliases. The catalogue comes from {@link InstrumentOptionsService}, so forms don't each fetch it.
  */
 @Component({
   selector: 'app-instrument-select',
-  imports: [FormsModule, Select],
+  imports: [BestMatchFirst, FormsModule, Select],
   template: `
     <p-select
+      appBestMatchFirst
       [inputId]="inputId()"
       [options]="instruments.options()"
       optionLabel="label"
       optionValue="value"
       [filter]="true"
-      filterBy="label"
+      filterBy="label,aliases"
       [showClear]="showClear()"
       [loading]="instruments.loading()"
       [placeholder]="placeholder()"
