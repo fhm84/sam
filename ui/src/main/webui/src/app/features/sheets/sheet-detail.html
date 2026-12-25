@@ -303,6 +303,7 @@
       [sheetId]="sheetId()"
       [instrumentation]="editingInstrumentation()"
       (saved)="onInstrumentationSaved()"
+      (added)="onInstrumentationAdded($event)"
       (cancelled)="instrumentationDialogVisible.set(false)"
     />
   }

@@ -51,14 +51,15 @@ export abstract class BaseForm<TEntity, TSaved = void> implements OnChanges {
     this.onSave();
   }
 
-  protected onSave(): void {
+  /** Saves a valid form; `then` gets the result, by default for whoever listens to `saved`. */
+  protected onSave(then: (result: TSaved) => void = (result) => this.saved.emit(result)): void {
     if (this.form.invalid) return;
 
     this.saving.set(true);
     this.buildSaveRequest().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (result) => {
         this.saving.set(false);
-        this.saved.emit(result);
+        then(result);
       },
       error: () => {
         this.saving.set(false);

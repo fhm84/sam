@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, forwardRef, inject, input, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Select } from '@openng/optimus-ui/select';
 import { InstrumentOptionsService } from '../../../core/instrument-options.service';
@@ -29,6 +29,8 @@ import { InstrumentOptionsService } from '../../../core/instrument-options.servi
       [ngModelOptions]="{ standalone: true }"
       (ngModelChange)="choose($event)"
       (onBlur)="onTouched()"
+      (keydown)="collectTyped($event)"
+      (onShow)="searchTyped()"
     />
   `,
   host: { class: 'block' },
@@ -38,6 +40,8 @@ import { InstrumentOptionsService } from '../../../core/instrument-options.servi
 export class InstrumentSelect implements ControlValueAccessor, OnInit {
   protected readonly instruments = inject(InstrumentOptionsService);
 
+  private readonly select = viewChild.required(Select);
+
   readonly inputId = input<string>();
   readonly placeholder = input<string>();
   readonly showClear = input(false);
@@ -45,11 +49,38 @@ export class InstrumentSelect implements ControlValueAccessor, OnInit {
 
   protected readonly value = signal<string | null>(null);
   protected readonly disabled = signal(false);
+  /** What was typed on the closed field, until the list's search field is there to take it. */
+  private typed = '';
   private onChange: (id: string | null) => void = () => {};
   protected onTouched: () => void = () => {};
 
   ngOnInit(): void {
     this.instruments.load();
+  }
+
+  /** Puts the cursor on the field, for a form that is filled in several times in a row. */
+  focus(): void {
+    this.select().focus();
+  }
+
+  /**
+   * Typing on the closed field opens the list, but its search field only gets the cursor a moment
+   * later: without this, "horn" would search for "rn".
+   */
+  protected collectTyped(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target === this.select().filterViewChild?.nativeElement) return;
+    if (event.key.length === 1 && event.key !== ' ') this.typed += event.key;
+    else this.typed = '';
+  }
+
+  protected searchTyped(): void {
+    const search = this.select().filterViewChild?.nativeElement as HTMLInputElement | undefined;
+    if (search && this.typed) {
+      search.value = this.typed;
+      search.dispatchEvent(new Event('input'));
+    }
+    this.typed = '';
   }
 
   protected choose(id: string | null): void {

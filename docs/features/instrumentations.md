@@ -17,8 +17,10 @@ Each [sheet](sheets.md) can have multiple instrumentations — one per instrumen
 
 ## Actions
 
-- **Create / edit / delete** via a dialog within the sheet detail view.
-- **Bulk creation** — multiple instrumentations can be added in a single request.
+- **Create / edit / delete** via a dialog within the sheet detail view. "Save and add another"
+  keeps the dialog open for the next part: the archive location stays, everything else is emptied,
+  and the cursor is back on the instrument, where typing searches right away.
+- **Bulk creation** — multiple instrumentations can be added in a single request (API only so far).
 - Each instrumentation has its own **document attachments** (individual part files) — see [Documents & Attachments](documents.md).
 
 ## Who reads which parts

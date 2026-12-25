@@ -305,6 +305,7 @@
       },
       "empty": "Noch keine Instrumentierungen definiert",
       "save": "Speichern",
+      "saveAndAddAnother": "Speichern und weitere",
       "cancel": "Abbrechen",
       "documents": {
         "empty": "Noch keine Anhänge vorhanden"
