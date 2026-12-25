@@ -111,7 +111,8 @@ public class PdfMetadataEnricher {
                 download.filename(),
                 size,
                 download.mimeType(),
-                download.checksumSha256());
+                download.checksumSha256(),
+                download.uploadedAt());
     }
 
     private static void deleteQuietly(Path file) {

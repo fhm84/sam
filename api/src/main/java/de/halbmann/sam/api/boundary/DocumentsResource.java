@@ -30,9 +30,10 @@ public interface DocumentsResource {
     PaginatedResponse<Attachment> list(@BeanParam DocumentFilterRequest filterRequest);
 
     /**
-     * Lists documents that have been uploaded but are not yet linked to any sheet or instrumentation.
+     * Lists documents that have been uploaded but are not yet linked to any sheet or instrumentation,
+     * the newest first unless a sort is given ({@code created}, {@code filename} or {@code size}).
      *
-     * @param filterRequest pagination parameters
+     * @param filterRequest pagination and sort parameters, {@code q} to search the file names
      * @return paginated list of unlinked documents
      */
     @GET

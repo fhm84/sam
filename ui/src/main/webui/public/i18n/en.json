@@ -701,6 +701,7 @@
       "confirm": "Assign"
     },
     "picker": {
+      "lastSheet": "Last chosen: {title}",
       "searchPlaceholder": "Search pieces…",
       "noResults": "No pieces found",
       "instrumentation": "Instrumentation (optional)",
@@ -730,12 +731,14 @@
     "table": {
       "title": "Unlinked documents"
     },
+    "search": "Search file names…",
     "download": "Download",
     "upload": "Upload",
     "dragDrop": "Drag & drop files here or click Browse to upload",
     "browse": "Browse",
     "columns": {
       "filename": "Filename",
+      "uploadedAt": "Uploaded",
       "size": "Size",
       "mimeType": "Type",
       "checksum": "Checksum",
@@ -746,7 +749,6 @@
       "header": "Confirm deletion"
     },
     "messages": {
-      "uploaded": "File uploaded successfully",
       "assigned": "Document assigned successfully",
       "deleted": "Document deleted successfully",
       "error": "An error occurred",

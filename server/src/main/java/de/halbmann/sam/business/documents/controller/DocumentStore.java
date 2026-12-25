@@ -110,7 +110,13 @@ public class DocumentStore {
         }
 
         return new DocumentDownload(
-                stream, doc.getId(), doc.getFilename(), doc.getSize(), doc.getMimeType(), doc.getSha256());
+                stream,
+                doc.getId(),
+                doc.getFilename(),
+                doc.getSize(),
+                doc.getMimeType(),
+                doc.getSha256(),
+                DocumentMapper.toInstant(doc.getCreated()));
     }
 
     public DocumentDownload loadAttachment(String docIdentifier) {
@@ -123,8 +129,10 @@ public class DocumentStore {
         return null;
     }
 
-    public PaginatedEntities<DocumentEntity> listUnlinkedDocuments(int page, int size) {
-        return documentRepository.findUnlinked(page, size);
+    public PaginatedEntities<DocumentDownload> listUnlinkedDocuments(DocumentFilterRequest filter) {
+        PaginatedEntities<DocumentEntity> result = documentRepository.findUnlinked(filter.getQuery(), filter);
+        return new PaginatedEntities<>(
+                result.data().stream().map(documentMapper::toDto).toList(), result.totalCount());
     }
 
     public void deleteIfUnlinked(UUID documentId) {

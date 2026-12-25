@@ -105,6 +105,8 @@ export class SheetTargetDialog {
 
   // ── Sheet and parts ────────────────────────────────────
   protected readonly selectedSheet = signal<SheetMusicSearchResult | null>(null);
+  /** The sheet confirmed last, offered on the next opening: scans of one sheet come one after the other. */
+  protected readonly lastSheet = signal<SheetMusicSearchResult | null>(null);
   protected readonly instrs = signal<Instrumentation[]>([]);
   protected readonly instrsLoading = signal(false);
   /** `upload`: the one part the uploads go to; none for the sheet itself. */
@@ -234,6 +236,7 @@ export class SheetTargetDialog {
       this.createNewPart(sheet, opening).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (created) => {
           this.confirming.set(false);
+          this.lastSheet.set(sheet);
           if (created) {
             this.messageService.add({
               severity: 'success',
@@ -272,6 +275,7 @@ export class SheetTargetDialog {
         next: () => {
           const selectedIds = [...targetIds];
           this.confirming.set(false);
+          this.lastSheet.set(sheet);
           const only = selectedIds.length === 1 ? selectedIds[0] : null;
           const detail = only
             ? this.assignDetail(sheet, instrs.find((i) => i.id === only) ?? null)

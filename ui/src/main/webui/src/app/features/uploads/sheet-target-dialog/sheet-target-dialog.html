@@ -214,6 +214,18 @@
         </div>
       }
 
+      @if (!selectedSheet() && lastSheet(); as sheet) {
+        <p-button
+          [label]="t.t('uploads.picker.lastSheet', { title: sheet.title })"
+          icon="pi pi-history"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          data-testid="btn-last-sheet"
+          (onClick)="selectSheet(sheet)"
+        />
+      }
+
       <!-- Search -->
       <p-iconfield class="w-full">
         <p-inputicon styleClass="pi pi-search" />

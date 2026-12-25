@@ -71,7 +71,7 @@ class DocumentsResourceImplStreamTest {
                 .thenReturn("scan.pdf");
         when(currentUserService.isLibrarianOrAdmin()).thenReturn(true);
         when(documentStore.load(documentId))
-                .thenReturn(new DocumentDownload(stream, documentId, "scan.pdf", 8, "application/pdf", "abc"));
+                .thenReturn(new DocumentDownload(stream, documentId, "scan.pdf", 8, "application/pdf", "abc", null));
     }
 
     @Test

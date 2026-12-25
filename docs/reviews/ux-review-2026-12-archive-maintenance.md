@@ -125,6 +125,9 @@ this link. Better: choose another piece, or "back to Uploads".
 Bulk assigning is [#449](https://github.com/fhm84/sam/issues/449), suggested parts are
 [#451](https://github.com/fhm84/sam/issues/451); the messages, sorting and search are
 [#460](https://github.com/fhm84/sam/issues/460).
+Done so far (#460): one message per batch that names the refused files, newest files first with
+the upload date, sorting by name and date, a search by file name, and the assign dialog offers
+the piece chosen last.
 
 ### 13. A part's document has no type ⬜ Low
 

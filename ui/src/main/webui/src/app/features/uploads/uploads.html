@@ -79,31 +79,38 @@
     [rows]="docsRows()"
     [lazy]="true"
     [paginator]="true"
+    [first]="docsPage() * docsRows()"
+    sortField="created"
+    [sortOrder]="-1"
+    [scrollable]="true"
     [totalRecords]="totalRecords()"
     (onLazyLoad)="onDocumentsLazyLoad($event)"
   >
     <ng-template #caption>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <span class="font-semibold text-base">{{ 'uploads.table.title' | translate }}</span>
         <span class="inline-flex items-center justify-center min-w-6 h-6 px-[0.4rem] rounded-full bg-[var(--p-surface-200)] text-[var(--sam-text-muted)] text-xs font-semibold">{{ totalRecords() }}</span>
+        <app-search-input class="ml-auto" [placeholder]="t.t('uploads.search')" testId="input-search-uploads" (queryChange)="onSearch($event)" />
       </div>
     </ng-template>
 
     <ng-template #header>
       <tr>
-        <th>{{ 'uploads.columns.filename' | translate }}</th>
+        <th pSortableColumn="filename">{{ 'uploads.columns.filename' | translate }} <p-sortIcon field="filename" /></th>
+        <th pSortableColumn="created">{{ 'uploads.columns.uploadedAt' | translate }} <p-sortIcon field="created" /></th>
         <th>{{ 'uploads.columns.size' | translate }}</th>
         <th>{{ 'uploads.columns.mimeType' | translate }}</th>
-        <th>{{ 'uploads.columns.actions' | translate }}</th>
+        <th pFrozenColumn alignFrozen="right">{{ 'uploads.columns.actions' | translate }}</th>
       </tr>
     </ng-template>
 
     <ng-template #body let-doc>
       <tr>
         <td>{{ doc.filename }}</td>
+        <td class="whitespace-nowrap">{{ doc.uploadedAt | date: 'dd.MM.yyyy HH:mm' }}</td>
         <td>{{ formatSize(doc.size) }}</td>
         <td>{{ doc.mimeType }}</td>
-        <td>
+        <td pFrozenColumn alignFrozen="right">
           <app-row-actions [items]="rowMenuItems(doc)">
             <p-button
               icon="pi pi-sparkles"
@@ -152,7 +159,7 @@
 
     <ng-template #emptymessage>
       <tr>
-        <td colspan="4" class="!p-8 text-center text-[var(--sam-text-muted)]">{{ 'uploads.empty' | translate }}</td>
+        <td colspan="5" class="!p-8 text-center text-[var(--sam-text-muted)]">{{ 'uploads.empty' | translate }}</td>
       </tr>
     </ng-template>
   </p-table>

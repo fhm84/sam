@@ -117,14 +117,8 @@ public class DocumentsResourceImpl implements DocumentsResource {
     @Override
     @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
     public PaginatedResponse<DocumentDownload> listUnlinkedDocuments(DocumentFilterRequest filterRequest) {
-        var result = documentStore.listUnlinkedDocuments(filterRequest.getPage(), filterRequest.getSize());
-        return PaginatedResponse.of(
-                result.data().stream()
-                        .map(d -> new DocumentDownload(
-                                null, d.getId(), d.getFilename(), d.getSize(), d.getMimeType(), d.getSha256()))
-                        .toList(),
-                filterRequest.getPage(),
-                result.totalCount());
+        var result = documentStore.listUnlinkedDocuments(filterRequest);
+        return PaginatedResponse.of(result.data(), filterRequest.getPage(), result.totalCount());
     }
 
     @Override

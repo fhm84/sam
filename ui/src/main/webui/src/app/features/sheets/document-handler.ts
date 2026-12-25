@@ -7,7 +7,7 @@ import { Attachment } from '../../model/datamodels';
 import { formatSize } from '../../shared/utils/format.utils';
 import { saveDownload } from '../../shared/utils/download.utils';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DocumentUploadQueue } from './document-upload-queue';
+import { DocumentUploadQueue } from '../../core/document-upload-queue';
 
 @Directive()
 export abstract class DocumentHandler {

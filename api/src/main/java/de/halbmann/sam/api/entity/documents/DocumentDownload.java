@@ -2,6 +2,7 @@ package de.halbmann.sam.api.entity.documents;
 
 import jakarta.json.bind.annotation.JsonbTransient;
 import java.io.InputStream;
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -14,4 +15,5 @@ public record DocumentDownload(
         String filename,
         long size,
         String mimeType,
-        String checksumSha256) {}
+        String checksumSha256,
+        Instant uploadedAt) {}

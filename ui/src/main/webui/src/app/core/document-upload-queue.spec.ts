@@ -3,15 +3,15 @@ import { TestBed } from '@angular/core/testing';
 import { MessageService } from '@openng/optimus-ui/api';
 import { Subject } from 'rxjs';
 
-import { DocumentsApiService, UploadProgress } from '../../core/api/documents-api.service';
-import { SKIP_ERROR_TOAST } from '../../core/error.interceptor';
-import { TranslationService } from '../../core/translation.service';
+import { DocumentsApiService, UploadProgress } from './api/documents-api.service';
+import { SKIP_ERROR_TOAST } from './error.interceptor';
+import { TranslationService } from './translation.service';
 import { DocumentUploadQueue } from './document-upload-queue';
 
 const file = (name: string) => new File(['x'], name);
 
 describe('DocumentUploadQueue', () => {
-  let requests: { path: string; name: string; context: any; reply: Subject<UploadProgress> }[];
+  let requests: { path: string; name: string; type: unknown; context: any; reply: Subject<UploadProgress> }[];
   let messages: any[];
   let finished: string[];
   let queue: DocumentUploadQueue;
@@ -20,9 +20,9 @@ describe('DocumentUploadQueue', () => {
     requests = [];
     messages = [];
     finished = [];
-    const upload = (path: string, f: File, _type: unknown, context: unknown) => {
+    const upload = (path: string, f: File, type: unknown, context: unknown) => {
       const reply = new Subject<UploadProgress>();
-      requests.push({ path, name: f.name, context, reply });
+      requests.push({ path, name: f.name, type, context, reply });
       return reply;
     };
     TestBed.configureTestingModule({
@@ -111,6 +111,15 @@ describe('DocumentUploadQueue', () => {
       'sheets.detail.uploadComplete',
       'sheets.detail.uploadsComplete {"count":2}',
     ]);
+  });
+
+  it('sends the document type along and lists the files for every place', () => {
+    queue.add('/sheet', [file('a.pdf')], 'SCORE' as never);
+    queue.add('/documents', [file('b.pdf')]);
+    expect(queue.active().map((u) => u.filename)).toEqual(['a.pdf', 'b.pdf']);
+    succeed(0);
+    expect(requests.map((r) => r.type)).toEqual(['SCORE', undefined]);
+    expect(queue.active().map((u) => u.filename)).toEqual(['b.pdf']);
   });
 
   it('does nothing without files', () => {
