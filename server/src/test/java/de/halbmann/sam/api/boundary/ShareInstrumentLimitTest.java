@@ -142,8 +142,22 @@ class ShareInstrumentLimitTest {
         return token;
     }
 
+    /** Uploads a PDF without a document type to the part, or to the sheet itself. */
+    private void uploadUntyped(String instrumentationId) {
+        String target = instrumentationId == null ? "" : "/instrumentations/" + instrumentationId;
+        byte[] pdf = ("%PDF-1.4\n% " + UUID.randomUUID() + "\n%%EOF\n").getBytes(StandardCharsets.US_ASCII);
+        given().multiPart("file", "scan.pdf", pdf, "application/pdf")
+                .post("/api/sheets/" + sheetId + target + "/documents")
+                .then()
+                .statusCode(200);
+    }
+
     private static List<String> zipEntries(String token) throws Exception {
-        byte[] zip = given().get("/api/public/shares/{t}/download", token)
+        return zipEntries(token, "");
+    }
+
+    private static List<String> zipEntries(String token, String query) throws Exception {
+        byte[] zip = given().get("/api/public/shares/{t}/download" + query, token)
                 .then()
                 .statusCode(200)
                 .extract()
@@ -263,6 +277,33 @@ class ShareInstrumentLimitTest {
                 .then()
                 .statusCode(200);
         assertEquals(2, zipEntries(token).size());
+    }
+
+    /** The guest page lists such files, so its "download all" must not leave them out silently. */
+    @Test
+    void downloadAll_includesPartFilesWithoutAType() throws Exception {
+        uploadUntyped(tubaPartId);
+        String everyPart = share("COLLECTION", collectionId, null);
+        assertEquals(3, zipEntries(everyPart).size());
+        assertEquals(2, zipEntries(everyPart, "?type=PART").size());
+
+        String limited = share("COLLECTION", collectionId, List.of(trumpetId));
+        assertEquals(1, zipEntries(limited).size());
+    }
+
+    /** Without a type, a file of the sheet itself may be the score: the page lists it on its own. */
+    @Test
+    void sheetLink_downloadAll_includesUntypedFilesOfThePartsOnly() throws Exception {
+        uploadUntyped(tubaPartId);
+        uploadUntyped(null);
+        String token = share("SHEET", sheetId, null);
+
+        List<String> entries = zipEntries(token);
+        assertEquals(3, entries.size(), entries.toString());
+        assertEquals(2, entries.stream().filter(e -> e.contains(tubaName)).count(), entries.toString());
+        assertEquals(1, entries.stream().filter(e -> e.contains(trumpetName)).count(), entries.toString());
+
+        given().get("/api/public/shares/{t}/download?type=LYRICS", token).then().statusCode(204);
     }
 
     @Test

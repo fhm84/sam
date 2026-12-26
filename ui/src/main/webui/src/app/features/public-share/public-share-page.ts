@@ -56,7 +56,7 @@ export class PublicSharePage implements OnInit {
   }
 
   protected downloadInstrumentation(): void {
-    window.open(this.sharesApi.instrDownloadUrl(this.token));
+    window.open(this.sharesApi.downloadUrl(this.token));
   }
 
   /** Whether the piece has a part with files to download (only parts with files are listed). */
@@ -74,7 +74,7 @@ export class PublicSharePage implements OnInit {
   }
 
   protected downloadCollectionAll(): void {
-    window.open(this.sharesApi.collectionDownloadAllUrl(this.token));
+    window.open(this.sharesApi.downloadUrl(this.token));
   }
 
   protected downloadPart(instrumentationId: string): void {
@@ -82,7 +82,7 @@ export class PublicSharePage implements OnInit {
   }
 
   protected downloadSheetAll(): void {
-    window.open(this.sharesApi.sheetDownloadAllUrl(this.token));
+    window.open(this.sharesApi.downloadUrl(this.token));
   }
 
   protected downloadSheetPart(instrumentationId: string): void {

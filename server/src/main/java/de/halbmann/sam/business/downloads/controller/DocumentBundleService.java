@@ -168,13 +168,21 @@ public class DocumentBundleService {
         };
     }
 
-    public StreamWriter buildZipForSheetInstrumentations(String sheetId, AttachmentType type, Locale locale) {
+    /**
+     * A ZIP of the sheet's own files and those of its parts, as far as the predicates accept them;
+     * {@code null} when there are none.
+     */
+    public StreamWriter buildZipForSheet(
+            String sheetId,
+            Predicate<AttachmentEntity> sheetDocument,
+            Predicate<AttachmentEntity> partDocument,
+            Locale locale) {
         SheetMusicEntity sheet = sheetRepository.findById(UUID.fromString(sheetId));
         if (sheet == null) {
-            return outputStream -> {};
+            return null;
         }
         List<NamedFile> sheetFiles = sheet.getAttachments().stream()
-                .filter(a -> type == null || type == a.getType())
+                .filter(sheetDocument)
                 .filter(a -> a.getDocument() != null)
                 .map(a -> new NamedFile(
                         downloadNames.forSheet(sheet, a, locale),
@@ -183,14 +191,15 @@ public class DocumentBundleService {
         List<NamedFile> instrumentationFiles = sheet.getInstrumentations().stream()
                 .sorted(InstrumentationEntity.ORDER)
                 .flatMap(instr -> instr.getAttachments().stream()
-                        .filter(a -> type == null || type == a.getType())
+                        .filter(partDocument)
                         .filter(a -> a.getDocument() != null)
                         .map(a -> new NamedFile(
                                 downloadNames.forInstrumentation(sheet, instr, a, locale),
                                 a.getDocument().getPath())))
                 .toList();
-        return zipOf(Stream.concat(sheetFiles.stream(), instrumentationFiles.stream())
-                .toList());
+        List<NamedFile> files = Stream.concat(sheetFiles.stream(), instrumentationFiles.stream())
+                .toList();
+        return files.isEmpty() ? null : zipOf(files);
     }
 
     /** The collection's parts that {@code included} accepts (e.g. a share link's instruments). */

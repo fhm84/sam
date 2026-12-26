@@ -28,9 +28,9 @@ public interface PublicShareResource {
 
     /**
      * Download endpoint for INSTRUMENTATION shares — streams the part file(s). For SHEET shares,
-     * streams a flat ZIP of all instrumentation parts, optionally filtered by attachment type
-     * (defaults to {@link AttachmentType#PART}). For COLLECTION shares, streams a ZIP of all
-     * instrumentation parts across all sheets.
+     * streams a flat ZIP of all instrumentation parts; for COLLECTION shares, one across all sheets.
+     * With a type, the ZIP holds the files of that type; without one, {@link AttachmentType#PART}
+     * and the parts' files that have no type.
      */
     @GET
     @Path("{token}/download")

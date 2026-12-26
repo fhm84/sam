@@ -36,7 +36,11 @@ export class SharesApiService {
     return this.http.get<PublicShareInfo>(`${this.publicBase}/${token}`);
   }
 
-  instrDownloadUrl(token: string): string {
+  /**
+   * All the link offers: a part's files, or the ZIP of all parts. Without `?type=`, that includes
+   * the parts' files that have no document type.
+   */
+  downloadUrl(token: string): string {
     return `${this.publicBase}/${token}/download`;
   }
 
@@ -46,14 +50,6 @@ export class SharesApiService {
 
   collectionPartUrl(token: string, instrumentationId: string): string {
     return `${this.publicBase}/${token}/download/${instrumentationId}`;
-  }
-
-  sheetDownloadAllUrl(token: string, type = 'PART'): string {
-    return `${this.publicBase}/${token}/download?type=${type}`;
-  }
-
-  collectionDownloadAllUrl(token: string, type = 'PART'): string {
-    return `${this.publicBase}/${token}/download?type=${type}`;
   }
 
   sheetPartUrl(token: string, instrumentationId: string): string {

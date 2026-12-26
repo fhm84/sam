@@ -146,7 +146,7 @@ public class SheetExportService {
         // The sheet's own documents come first in this list, then each part's: loading them
         // separately as well would pack every sheet-level file twice.
         Predicate<UUID> readable = sheetService.readableAttachmentsOf(sheetId);
-        return attachmentLinkService.loadAttachmentEntitiesBySheetInstrumentations(sheetId, null).stream()
+        return attachmentLinkService.loadAttachmentEntitiesBySheetInstrumentations(sheetId).stream()
                 .filter(attachment -> readable.test(attachment.getId()))
                 .toList();
     }

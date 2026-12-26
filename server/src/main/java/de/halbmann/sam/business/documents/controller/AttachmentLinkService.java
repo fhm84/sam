@@ -133,19 +133,15 @@ public class AttachmentLinkService {
                 .toList();
     }
 
-    public List<AttachmentEntity> loadAttachmentEntitiesBySheetInstrumentations(String sheetId, AttachmentType type) {
+    public List<AttachmentEntity> loadAttachmentEntitiesBySheetInstrumentations(String sheetId) {
         SheetMusicEntity sheet = sheetRepository.findById(UUID.fromString(sheetId));
         if (sheet == null) {
             return List.of();
         }
-        List<AttachmentEntity> result = new ArrayList<>();
-        sheet.getAttachments().stream()
-                .filter(a -> type == null || type == a.getType())
-                .forEach(result::add);
+        List<AttachmentEntity> result = new ArrayList<>(sheet.getAttachments());
         sheet.getInstrumentations().stream()
                 .sorted(InstrumentationEntity.ORDER)
                 .flatMap(i -> i.getAttachments().stream())
-                .filter(a -> type == null || type == a.getType())
                 .forEach(result::add);
         return result;
     }
@@ -187,7 +183,7 @@ public class AttachmentLinkService {
     public void deleteAttachmentOf(String sheetId, String instrumentationId, String attachmentId) {
         List<AttachmentEntity> owned = instrumentationId != null
                 ? loadAttachmentEntitiesByInstrumentation(instrumentationId, null)
-                : loadAttachmentEntitiesBySheetInstrumentations(sheetId, null);
+                : loadAttachmentEntitiesBySheetInstrumentations(sheetId);
         UUID id = UUID.fromString(attachmentId);
         if (owned.stream().noneMatch(attachment -> id.equals(attachment.getId()))) {
             throw new EntityNotFoundException("Attachment", id);
