@@ -1153,6 +1153,12 @@
     }
   },
   "common": {
+    "unsaved": {
+      "title": "Änderungen verwerfen?",
+      "message": "Du hast Änderungen, die noch nicht gespeichert sind. Wenn du die Seite verlässt, gehen sie verloren.",
+      "discard": "Verwerfen",
+      "stay": "Weiter bearbeiten"
+    },
     "back": "Zurück",
     "save": "Speichern",
     "cancel": "Abbrechen",

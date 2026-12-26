@@ -6,6 +6,7 @@ import { Toolbar } from '@openng/optimus-ui/toolbar';
 import { MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { TranslationService } from '../../core/translation.service';
+import { UnsavedChanges, warnBeforeUnload } from '../../core/unsaved-changes';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { SheetsApiService } from '../../core/api';
 import { SheetMusic } from '../../model/datamodels';
@@ -20,7 +21,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   templateUrl: './sheet-form-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SheetFormPage implements OnInit {
+export class SheetFormPage implements OnInit, UnsavedChanges {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly t = inject(TranslationService);
   private readonly messageService = inject(MessageService);
@@ -38,6 +39,14 @@ export class SheetFormPage implements OnInit {
 
   protected get isEdit(): boolean {
     return this.sheetId() !== null;
+  }
+
+  constructor() {
+    warnBeforeUnload(this);
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.formRef()?.hasUnsavedChanges() ?? false;
   }
 
   ngOnInit(): void {

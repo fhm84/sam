@@ -1153,6 +1153,12 @@
     }
   },
   "common": {
+    "unsaved": {
+      "title": "Discard changes?",
+      "message": "You have changes that are not saved yet. They will be lost if you leave this page.",
+      "discard": "Discard",
+      "stay": "Keep editing"
+    },
     "back": "Back",
     "save": "Save",
     "cancel": "Cancel",

@@ -35,7 +35,7 @@ The central entity. Each sheet represents one piece of music in the archive.
 
 ## Actions
 
-- **Create / edit / delete** via a dedicated full-page form. At create time the sheet can optionally be added to an existing [collection](collections.md) directly (`collectionId` on the create request). Deleting a sheet also removes its collection memberships.
+- **Create / edit / delete** via a dedicated full-page form. Leaving it with unsaved changes asks first, also when the browser tab is closed. At create time the sheet can optionally be added to an existing [collection](collections.md) directly (`collectionId` on the create request). Deleting a sheet also removes its collection memberships.
 - **Tags** can be added and removed individually without editing the full sheet.
 - **Favourites** are personal bookmarks: every login stars the sheets it may read, in the list and detail views (`POST`/`DELETE /api/sheets/{id}/favorite`), and nobody else sees them. The star button in the list toolbar shows only the caller's own favourites (`favorite=true`, also with a search term). The shared favourite flag of earlier versions became the "Repertoire" collection, not released (ADR-0021). Favourites go when the login's member leaves or is erased.
 - **Fingerprint-based deduplication** — creating a sheet with identical core metadata is rejected at the database level (see [Storage & Deduplication](../architecture/concepts/storage-and-deduplication.md)).

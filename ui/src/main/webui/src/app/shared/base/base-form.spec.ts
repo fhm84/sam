@@ -41,6 +41,21 @@ describe('BaseForm in an OnPush component', () => {
     return { fixture, form: fixture.componentInstance, button };
   }
 
+  it('knows whether there is something to save', async () => {
+    const { form } = await render({ name: 'Oboe' });
+    expect(form.hasUnsavedChanges()).toBe(false);
+    form.form.controls.name.setValue('Tuba');
+    expect(form.hasUnsavedChanges()).toBe(true);
+    form.form.controls.name.setValue('Oboe');
+    expect(form.hasUnsavedChanges()).toBe(false);
+
+    form.form.controls.name.setValue('Tuba');
+    form.submit();
+    expect(form.hasUnsavedChanges()).toBe(true);
+    form.reply.next();
+    expect(form.hasUnsavedChanges()).toBe(false);
+  });
+
   it('makes Save usable again when saving fails', async () => {
     const { fixture, form, button } = await render({ name: 'Oboe' });
     expect(button.disabled).toBe(false);
