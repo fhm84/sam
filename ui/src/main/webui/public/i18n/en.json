@@ -701,6 +701,17 @@
       "confirm": "Assign"
     },
     "bulk": {
+      "suggested": "Suggested from the file name",
+      "suggestedCheck": "Suggested from the file name, please check",
+      "suggestedByAi": "Suggested by the AI, please check",
+      "choices": "Fits several:",
+      "unread": "{count} without a suggestion from the file name",
+      "read": "Analyse with AI",
+      "reading": "AI analysis: document {position} of {total}",
+      "stopReading": "Stop",
+      "nothingFound": "The AI didn't recognise a matching instrumentation",
+      "notRead": "The AI analysis failed",
+      "readFailed": "AI analysis failed: {count} of {total}",
       "title": "Assign documents",
       "hint": "{count} documents for one piece: choose the piece first, then the target of each document.",
       "selected": "{count} selected",

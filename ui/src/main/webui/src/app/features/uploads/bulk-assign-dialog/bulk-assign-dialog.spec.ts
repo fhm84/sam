@@ -17,8 +17,8 @@ import { DocumentDownload, SheetMusicSearchResult } from '../../../model/datamod
 
 const MARCH = { id: 'sheet-1', title: 'March' };
 const DOCS = [
-  { id: 'd2', filename: 'Horn 2.pdf' },
-  { id: 'd1', filename: 'Horn 1.pdf' },
+  { id: 'd2', filename: 'scan 2.pdf' },
+  { id: 'd1', filename: 'scan 1.pdf' },
 ] as DocumentDownload[];
 const PARTS = [
   { id: 'p1', instrument: { id: 'horn', name: 'Horn' }, partLabel: '1.' },
@@ -41,16 +41,18 @@ describe('BulkAssignDialog', () => {
   let assign: ReturnType<typeof vi.fn>;
   let list: ReturnType<typeof vi.fn>;
   let preview: ReturnType<typeof vi.fn>;
+  let classify: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     assign = vi.fn(() => of([]));
     list = vi.fn(() => of(PARTS));
+    classify = vi.fn();
     preview = vi.fn(() => throwError(() => new Error('none')));
     TestBed.configureTestingModule({
       providers: [
         provideNoopAnimations(),
         MessageService,
-        { provide: DocumentsApiService, useValue: { assign } },
+        { provide: DocumentsApiService, useValue: { assign, classify } },
         { provide: SheetsApiService, useValue: { find: () => of({ data: [MARCH], totalCount: 1 }) } },
         { provide: InstrumentationsApiService, useValue: { list } },
         { provide: InstrumentsApiService, useValue: { find: () => of({ data: [], totalCount: 0 }) } },
@@ -62,8 +64,9 @@ describe('BulkAssignDialog', () => {
 
   afterEach(() => document.body.querySelectorAll('.p-dialog-mask, .p-dialog').forEach((e) => e.remove()));
 
-  function open() {
+  function open(docs = DOCS) {
     const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.docs.set(docs);
     fixture.detectChanges();
     const dialog = fixture.debugElement.query(By.directive(BulkAssignDialog)).componentInstance as any;
     const el = (testId: string) => document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
@@ -82,8 +85,8 @@ describe('BulkAssignDialog', () => {
     chooseMarch();
     fixture.detectChanges();
     const rows = [...document.querySelectorAll('[data-testid="bulk-row"]')].map((r) => r.textContent);
-    expect(rows[0]).toContain('Horn 1.pdf');
-    expect(rows[1]).toContain('Horn 2.pdf');
+    expect(rows[0]).toContain('scan 1.pdf');
+    expect(rows[1]).toContain('scan 2.pdf');
     expect(list).toHaveBeenCalledExactlyOnceWith('sheet-1');
   });
 
@@ -145,6 +148,93 @@ describe('BulkAssignDialog', () => {
     fixture.detectChanges();
     escape();
     expect(host.open()).toBe(false);
+  });
+
+  describe('suggestions', () => {
+    const doc = (id: string, filename: string) => ({ id, filename }) as DocumentDownload;
+    const notes = () => [...document.querySelectorAll('[data-testid="bulk-note"]')].map((n) => n.textContent!.trim());
+    const reads = (partLabel: string) => ({ suggested: { instrumentId: 'horn', partLabel }, instrumentCandidates: [{ id: 'horn', score: 1 }] });
+
+    it('fills in the part from the file name, ready to be confirmed', () => {
+      const { fixture, chooseMarch, button } = open([doc('a', 'March - Horn 1.pdf'), doc('b', 'March - Horn 2.pdf')]);
+      chooseMarch();
+      fixture.detectChanges();
+      expect(notes()).toEqual(['uploads.bulk.suggested', 'uploads.bulk.suggested']);
+      button().click();
+      expect(assign.mock.calls[0][0].documents.map((d: any) => d.instrumentationIds)).toEqual([['p1'], ['p2']]);
+      expect(classify).not.toHaveBeenCalled();
+    });
+
+    it('offers the parts that fit equally well, and forgets the suggestion once the user chooses', () => {
+      const { fixture, dialog, el, chooseMarch } = open([doc('a', 'Horn.pdf'), doc('b', 'Horn 3.pdf')]);
+      chooseMarch();
+      fixture.detectChanges();
+      expect(dialog.rows()[0].newPart).toMatchObject({ instrumentId: 'horn', partLabel: '3.' });
+      expect(notes()).toEqual(['uploads.bulk.suggestedCheck']);
+      const buttons = el('bulk-choices')!.querySelectorAll('button');
+      expect([...buttons].map((b) => b.textContent!.trim())).toEqual(['Horn 1.', 'Horn 2.']);
+      buttons[1].click();
+      dialog.change(dialog.rows()[0], { newPart: null });
+      fixture.detectChanges();
+      expect(dialog.rows()[1]).toMatchObject({ targets: ['p2'], suggestion: null });
+      expect(el('bulk-choices')).toBeNull();
+      expect(notes()).toEqual([]);
+    });
+
+    it('lets the AI read only the documents whose names say nothing, one after the other', () => {
+      const answers = [new Subject<any>(), new Subject<any>()];
+      classify.mockReturnValueOnce(answers[0]).mockReturnValueOnce(answers[1]);
+      const { fixture, dialog, el, chooseMarch } = open([...DOCS, doc('a', 'Horn 1.pdf')]);
+      chooseMarch();
+      fixture.detectChanges();
+      expect(classify).not.toHaveBeenCalled();
+      expect(el('bulk-unread')!.textContent).toContain('{"count":2}');
+      el('bulk-unread')!.querySelector('button')!.click();
+      fixture.detectChanges();
+      expect(classify).toHaveBeenCalledExactlyOnceWith('d1', true);
+      expect(el('bulk-reading')!.textContent).toContain('{"position":1,"total":2}');
+
+      answers[0].next(reads('2. Horn'));
+      answers[0].complete();
+      expect(classify).toHaveBeenLastCalledWith('d2', true);
+      answers[1].error(new Error('timeout'));
+      fixture.detectChanges();
+      const [, first, second] = dialog.rows();
+      expect(first).toMatchObject({ doc: { id: 'd1' }, targets: ['p2'], suggestion: { source: 'ai' } });
+      expect(second.targets).toEqual([]);
+      expect(notes()).toEqual(['uploads.bulk.suggested', 'uploads.bulk.suggestedByAi', 'uploads.bulk.notRead']);
+      // The one that failed can be tried again
+      expect(el('bulk-unread')!.textContent).toContain('{"count":1}');
+    });
+
+    it('skips a row filled in meanwhile, and stops when the dialog closes', () => {
+      const answer = new Subject<any>();
+      classify.mockReturnValue(answer);
+      const { fixture, host, dialog, chooseMarch } = open([...DOCS, doc('d3', 'scan 3.pdf')]);
+      chooseMarch();
+      dialog.readDocuments();
+      dialog.change(dialog.rows()[0], { targets: ['p1'] });
+      dialog.change(dialog.rows()[1], { targets: ['p1'] });
+      answer.next(reads('2.'));
+      expect(dialog.rows()[0].targets).toEqual(['p1']);
+
+      host.open.set(false);
+      fixture.detectChanges();
+      expect(answer.observed).toBe(false);
+      expect(dialog.reading()).toBeNull();
+    });
+
+    it('uses what the AI has read for another sheet, too', () => {
+      classify.mockReturnValue(of(reads('1.')));
+      const { dialog, chooseMarch } = open([DOCS[0]]);
+      chooseMarch();
+      dialog.readDocuments();
+      expect(dialog.rows()[0].targets).toEqual(['p1']);
+      list.mockReturnValue(of([{ ...PARTS[0], id: 'other' }]));
+      dialog.chooseSheet({ id: 'sheet-2', title: 'Waltz' });
+      expect(dialog.rows()[0].targets).toEqual(['other']);
+      expect(classify).toHaveBeenCalledOnce();
+    });
   });
 
   it('points out a new part the sheet has and takes that one instead', () => {

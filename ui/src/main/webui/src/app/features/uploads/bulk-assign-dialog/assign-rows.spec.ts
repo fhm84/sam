@@ -1,8 +1,18 @@
-import { DocumentDownload, Instrumentation } from '../../../model/datamodels';
-import { assignRequest, AssignRow, rowProblem, rowsFor, SHEET_ITSELF } from './assign-rows';
+import { DocumentDownload, Instrumentation, SheetClassification } from '../../../model/datamodels';
+import {
+  assignRequest,
+  AssignRow,
+  rowProblem,
+  rowsFor,
+  SHEET_ITSELF,
+  suggestFromAnalysis,
+  Suggestion,
+  withoutTargets,
+  withSuggestion,
+} from './assign-rows';
 
 const doc = (id: string, filename = id) => ({ id, filename }) as DocumentDownload;
-const row = (values: Partial<AssignRow>): AssignRow => ({ doc: doc('d'), targets: [], newPart: null, type: null, ...values });
+const row = (values: Partial<AssignRow>): AssignRow => ({ doc: doc('d'), targets: [], newPart: null, type: null, suggestion: null, ...values });
 const PARTS = [{ id: 'p1', instrument: { id: 'horn', name: 'Horn' }, partLabel: '1.', clef: 'TREBLE' }] as Instrumentation[];
 
 describe('assign rows', () => {
@@ -17,6 +27,41 @@ describe('assign rows', () => {
     expect(rowProblem(row({ targets: ['p1'], newPart: { instrumentId: '' } }), PARTS)).toBe('noInstrument');
     expect(rowProblem(row({ newPart: { instrumentId: 'horn', partLabel: '1' } }), PARTS)).toBe('exists');
     expect(rowProblem(row({ newPart: { instrumentId: 'horn', partLabel: '2' } }), PARTS)).toBeNull();
+  });
+
+  it('fills in a suggestion only where the user has chosen nothing', () => {
+    const suggestion: Suggestion = { source: 'name', targets: ['p1'], newPart: null, choices: [], sure: true };
+    expect(withSuggestion(row({}), suggestion)).toMatchObject({ targets: ['p1'], suggestion });
+    const own = [row({ targets: ['p2'] }), row({ newPart: { instrumentId: '' } })];
+    expect(own.map((r) => withSuggestion(r, suggestion))).toEqual(own);
+    expect(withSuggestion(row({}), null)).toEqual(row({}));
+  });
+
+  it('for another sheet, drops the targets and suggested parts but not the user\'s own', () => {
+    const newPart = { instrumentId: 'horn' };
+    const suggestion: Suggestion = { source: 'name', targets: [], newPart, choices: [], sure: false };
+    expect(withoutTargets(row({ newPart, suggestion, type: 'PART' }))).toEqual(row({ type: 'PART' }));
+    expect(withoutTargets(row({ newPart, targets: ['p1'] }))).toEqual(row({ newPart }));
+  });
+
+  it('turns the analysis of a document into a suggestion to check', () => {
+    const analysis = (suggested: object, candidates: object[] = [{ id: 'horn', score: 1 }]) =>
+      ({ suggested, instrumentCandidates: candidates }) as SheetClassification;
+    expect(suggestFromAnalysis(analysis({ instrumentId: 'horn', partLabel: '1. Horn in F' }), PARTS)).toMatchObject({
+      source: 'ai',
+      targets: ['p1'],
+      newPart: null,
+      sure: false,
+    });
+    expect(suggestFromAnalysis(analysis({ instrumentId: 'horn', partLabel: '2.' }), PARTS)).toMatchObject({
+      targets: [],
+      newPart: { instrumentId: 'horn', partLabel: '2.' },
+    });
+    const two = [...PARTS, { ...PARTS[0], id: 'p2', partLabel: '2.' }];
+    expect(suggestFromAnalysis(analysis({ instrumentId: 'horn' }), two)?.choices.map((p) => p.id)).toEqual(['p1', 'p2']);
+    // An instrument the catalogue doesn't have, and none at all
+    expect(suggestFromAnalysis(analysis({ instrumentName: 'Ophicleide' }, []), PARTS)).toBeNull();
+    expect(suggestFromAnalysis(analysis({}, []), PARTS)).toBeNull();
   });
 
   it('sends each document with its places, and one spelling for the same new part', () => {
