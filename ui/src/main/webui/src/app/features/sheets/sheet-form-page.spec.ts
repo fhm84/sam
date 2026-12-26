@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { MessageService } from '@openng/optimus-ui/api';
 import { AutoComplete } from '@openng/optimus-ui/autocomplete';
 import { of, Subject } from 'rxjs';
@@ -58,6 +58,23 @@ describe('SheetFormPage', () => {
     form.form.controls.title.setValue('March');
     await fixture.whenStable();
     expect(saveButtons()).toEqual(['enabled', 'enabled']);
+  });
+
+  it('has unsaved changes once a field differs from the sheet, until it is saved', async () => {
+    const sheet = { id: 's1', title: 'March', composer: { id: 'p1', name: 'Brahm' }, duration: 'PT3M30S' as never };
+    const { fixture, form, saved } = await render('s1', sheet);
+    const page = fixture.componentInstance;
+    expect(page.hasUnsavedChanges()).toBe(false);
+    // The picker hands over the whole person, and an emptied field may be null
+    form.form.patchValue({ composer: { id: 'p1', name: 'Brahm', nationality: 'DE' } as Person, subtitle: null as never });
+    expect(page.hasUnsavedChanges()).toBe(false);
+    form.form.controls.composer.setValue({ id: 'p2', name: 'Bach' } as Person);
+    expect(page.hasUnsavedChanges()).toBe(true);
+
+    form.submit();
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    saved.next({ id: 's1' } as SheetMusic);
+    expect(page.hasUnsavedChanges()).toBe(false);
   });
 
   it('makes both Save buttons usable again when saving fails', async () => {

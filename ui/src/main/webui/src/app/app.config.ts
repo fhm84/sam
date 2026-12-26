@@ -1,6 +1,6 @@
 import { localeInterceptor } from './core/locale.interceptor';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, APP_INITIALIZER, inject } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withRouterConfig } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { provideOptimus } from '@openng/optimus-ui/config';
@@ -20,7 +20,8 @@ import { removeLegacyLocalStorageTokens } from './core/auth/legacy-token-cleanup
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    // A refused "back" (unsaved changes) returns to the form's own history entry, not over the one before
+    provideRouter(routes, withRouterConfig({ canceledNavigationResolution: 'computed' })),
     provideAnimationsAsync(),
     provideHttpClient(
       withXhr(),

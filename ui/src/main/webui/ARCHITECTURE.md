@@ -284,6 +284,9 @@ it at three different locations (top-level, under sheets, under instrumentations
   "back" leaves the list instead of undoing one filter.
 - **Return to the opener:** open the sheet form or a sheet's page with `state: OPENED_IN_APP`
   (`features/sheets/opener.ts`); `injectLeavePage()` then goes back in history, else to a fallback.
+- **Unsaved changes** (`core/unsaved-changes.ts`): a full-page form gets `unsavedChangesGuard` as its
+  route's `canDeactivate` and calls `warnBeforeUnload(this)`; `BaseForm.hasUnsavedChanges()` compares the
+  form's values with those it was filled with.
 
 ## Conventions
 

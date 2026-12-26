@@ -83,10 +83,12 @@ form, so the name is typed again. Better: offer "create 'Karl Probe'" in the lis
 and open the form with the typed name.
 Fixed: the field keeps the typed name and offers to create the person.
 
-### 7. Unsaved changes are lost without a question ⬜ Medium
+### 7. Unsaved changes are lost without a question ✅ Medium
 
 [#461](https://github.com/fhm84/sam/issues/461). Leaving the piece form through the menu or "Abbrechen" drops all changes silently. Code: no
 route has a `canDeactivate` guard.
+
+Fixed: the form asks before it is left with changes, also when the tab is closed.
 
 ## B. Too many steps
 

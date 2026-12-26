@@ -13,6 +13,8 @@ export abstract class BaseForm<TEntity, TSaved = void> implements OnChanges {
   readonly cancelled = output<void>();
 
   readonly saving = signal(false);
+  /** The form's value as it was filled or saved last, to tell what the user has changed since. */
+  private unchanged: string | null = null;
 
   constructor() {
     // The templates read the form itself (`form.invalid`, a control's value), which isn't a signal: a
@@ -20,6 +22,7 @@ export abstract class BaseForm<TEntity, TSaved = void> implements OnChanges {
     // own Save button. In an effect, since the subclass creates its form after this constructor.
     const view = inject(ChangeDetectorRef);
     effect((onCleanup) => {
+      this.unchanged ??= this.currentValue();
       const events = this.form.events.subscribe(() => view.markForCheck());
       onCleanup(() => events.unsubscribe());
     });
@@ -41,6 +44,23 @@ export abstract class BaseForm<TEntity, TSaved = void> implements OnChanges {
     } else {
       this.resetForm();
     }
+    this.unchanged = this.currentValue();
+  }
+
+  /**
+   * Whether saving would change anything. Compares the values: `form.dirty` misses what a callback
+   * sets (a new person) and stays set when the user takes a change back.
+   */
+  hasUnsavedChanges(): boolean {
+    return this.unchanged !== null && this.currentValue() !== this.unchanged;
+  }
+
+  /** An empty field may be '', null or []; a person or another record is its ID. */
+  private currentValue(): string {
+    return JSON.stringify(this.form.getRawValue(), (_, value) => {
+      if (value === null || value === '' || (Array.isArray(value) && value.length === 0)) return undefined;
+      return typeof value === 'object' && 'id' in value ? value.id : value;
+    });
   }
 
   protected resetForm(): void {
@@ -59,6 +79,7 @@ export abstract class BaseForm<TEntity, TSaved = void> implements OnChanges {
     this.buildSaveRequest().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (result) => {
         this.saving.set(false);
+        this.unchanged = this.currentValue();
         then(result);
       },
       error: () => {
