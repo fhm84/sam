@@ -73,7 +73,7 @@ services:
   # Pocket ID (default): passkey login, ~20 MB idle. Data (SQLite, uploaded logos) lives in
   # the pocket-id-data volume; pocket-id-cache holds what it downloads (no backup needed).
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v3.2.0
+    image: ghcr.io/pocket-id/pocket-id:v3.4.0
     profiles: ["pocket-id"]
     environment:
       APP_URL: https://${LOGIN_DOMAIN}
@@ -132,7 +132,7 @@ services:
   # only (no dev users or dev secrets; ${...} placeholders are filled from the env below).
   # Its admin console is not reachable from outside: Caddy answers /admin with 404.
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.3-0
+    image: quay.io/keycloak/keycloak:26.8.4-2
     profiles: ["keycloak"]
     command: start --import-realm
     environment:
