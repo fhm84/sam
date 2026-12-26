@@ -48,6 +48,28 @@
             </p-floatlabel>
           </div>
 
+          @if (reading(); as run) {
+            <div class="flex flex-wrap items-center gap-3 text-sm" role="status" data-testid="bulk-reading">
+              <span class="flex items-center gap-2">
+                <i class="pi pi-spin pi-spinner"></i>
+                {{ t.t('uploads.bulk.reading', { position: run.position, total: run.total }) }}
+              </span>
+              <p-button size="small" severity="secondary" [text]="true" [label]="t.t('uploads.bulk.stopReading')" (onClick)="stopReading()" />
+            </div>
+          } @else if (!partsLoading() && unread().length > 0) {
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[var(--sam-text-muted)]" data-testid="bulk-unread">
+              <span>{{ t.t('uploads.bulk.unread', { count: unread().length }) }}</span>
+              <p-button
+                icon="pi pi-sparkles"
+                size="small"
+                [outlined]="true"
+                [disabled]="saving()"
+                [label]="t.t('uploads.bulk.read')"
+                (onClick)="readDocuments()"
+              />
+            </div>
+          }
+
           @for (row of rows(); track row.doc.id) {
             <div
               class="flex flex-col gap-3 p-3 border border-solid rounded-[var(--p-border-radius)]"
@@ -116,6 +138,36 @@
                   <label [for]="'bulk-type-' + row.doc.id">{{ 'classification.attachmentType' | translate }}</label>
                 </p-floatlabel>
               </div>
+
+              @if (reading()?.id === row.doc.id) {
+                <span class="flex items-baseline gap-2 text-sm text-[var(--sam-text-muted)]">
+                  <i class="pi pi-spin pi-spinner"></i>
+                  {{ 'classification.analyzing' | translate }}
+                </span>
+              } @else if (note(row); as said) {
+                <span
+                  class="flex items-baseline gap-2 text-sm"
+                  [class]="said.check ? 'text-[var(--p-orange-600)] dark:text-[var(--p-orange-400)]' : 'text-[var(--sam-text-muted)]'"
+                  data-testid="bulk-note"
+                >
+                  <i [class]="said.check ? 'pi pi-exclamation-triangle' : 'pi pi-info-circle'"></i>
+                  {{ said.text }}
+                </span>
+              }
+              @if (row.suggestion?.choices?.length) {
+                <div class="flex flex-wrap items-center gap-2 text-sm" data-testid="bulk-choices">
+                  <span>{{ 'uploads.bulk.choices' | translate }}</span>
+                  @for (choice of row.suggestion!.choices; track choice.id) {
+                    <p-button
+                      size="small"
+                      severity="secondary"
+                      [outlined]="true"
+                      [label]="nameOf(choice)"
+                      (onClick)="change(row, { targets: [choice.id!] })"
+                    />
+                  }
+                </div>
+              }
 
               @if (row.newPart; as part) {
                 <div class="grid items-center gap-3 grid-cols-[minmax(0,1fr)_2.5rem] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_2.5rem]">

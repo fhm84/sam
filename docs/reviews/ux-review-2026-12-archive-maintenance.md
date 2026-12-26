@@ -115,7 +115,7 @@ Fixed that way: search, filters, page and the open side panel are in the address
 upload it again. The question before deleting doesn't say whether the file itself goes, or only
 this link. Better: choose another piece, or "back to Uploads".
 
-### 12. The uploads page doesn't cope with many files ⬜ High
+### 12. The uploads page doesn't cope with many files ✅ High
 
 - 24 files gave 24 identical messages, covering the right side of the page for some seconds.
 - New files are at the end of the list, behind older ones, partly on another page. There is no
@@ -128,7 +128,8 @@ Bulk assigning is [#449](https://github.com/fhm84/sam/issues/449), suggested par
 Done so far (#460): one message per batch that names the refused files, newest files first with
 the upload date, sorting by name and date, a search by file name, and the assign dialog offers
 the piece chosen last. Done (#449): ticked documents are assigned to one piece in one step, each
-with its own target and document type. Open: suggested parts (#451).
+with its own target and document type. Done (#451): the target is suggested from the file name, or by
+the AI for names that say nothing.
 
 ### 13. A part's document has no type ⬜ Low
 

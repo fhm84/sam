@@ -14,6 +14,7 @@ import {
   PaginatedResponse,
   SheetClassification,
 } from '../../model/datamodels';
+import { SKIP_ERROR_TOAST } from '../error.interceptor';
 
 /** Target ID that stands for the sheet itself in {@link DocumentsApiService.addLinks}. */
 export const SHEET_LEVEL_TARGET = 'sheet';
@@ -155,10 +156,12 @@ export class DocumentsApiService {
     });
   }
 
-  classify(documentId: string): Observable<SheetClassification> {
+  /** `quiet`: the caller tells the user about a failure, so no toast appears. */
+  classify(documentId: string, quiet = false): Observable<SheetClassification> {
     return this.http.post<SheetClassification>(
       `${this.forTopLevel()}/${documentId}/classify`,
       null,
+      { context: new HttpContext().set(SKIP_ERROR_TOAST, quiet) },
     );
   }
 

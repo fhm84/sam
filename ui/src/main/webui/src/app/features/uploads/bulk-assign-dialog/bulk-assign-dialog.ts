@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { catchError, concatMap, defer, EMPTY, finalize, forkJoin, from, map, of, Subscription, tap } from 'rxjs';
 import { MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { Dialog } from '@openng/optimus-ui/dialog';
@@ -24,12 +24,15 @@ import { Select } from '@openng/optimus-ui/select';
 
 import { DocumentsApiService } from '../../../core/api/documents-api.service';
 import { InstrumentationsApiService } from '../../../core/api/instrumentations-api.service';
+import { InstrumentOptionsService } from '../../../core/instrument-options.service';
 import { TranslationService } from '../../../core/translation.service';
 import {
   AttachmentType,
   CreateInstrumentation,
   DocumentDownload,
+  Instrument,
   Instrumentation,
+  SheetClassification,
   SheetMusicSearchResult,
 } from '../../../model/datamodels';
 import { InstrumentSelect } from '../../../shared/components/instrument-select/instrument-select';
@@ -40,12 +43,25 @@ import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { partLabel } from '../../../shared/utils/format.utils';
 import { DocumentSplitView } from '../document-split-view/document-split-view';
 import { SheetSearch } from '../sheet-search/sheet-search';
-import { assignRequest, AssignRow, repeatedPart, rowProblem, rowsFor, SHEET_ITSELF } from './assign-rows';
+import {
+  assignRequest,
+  AssignRow,
+  isOpen,
+  repeatedPart,
+  rowProblem,
+  rowsFor,
+  SHEET_ITSELF,
+  suggestFromAnalysis,
+  withoutTargets,
+  withSuggestion,
+} from './assign-rows';
+import { suggestFromName } from './name-suggestion';
 
 /**
  * Assigns several uploaded documents to one sheet: the sheet is chosen once, then each document
  * gets its row with the sheet's parts (or a new one) and the document type, beside the preview of
- * the row in use. Sent as one request, so all of them are assigned or none.
+ * the row in use. The part is suggested from the file name; for names that say nothing, the user
+ * can let the AI read the documents. Sent as one request, so all of them are assigned or none.
  */
 @Component({
   selector: 'app-bulk-assign-dialog',
@@ -71,6 +87,7 @@ export class BulkAssignDialog {
   protected readonly t = inject(TranslationService);
   private readonly documentsApi = inject(DocumentsApiService);
   private readonly instrumentationsApi = inject(InstrumentationsApiService);
+  private readonly instrumentCatalogue = inject(InstrumentOptionsService);
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -92,6 +109,17 @@ export class BulkAssignDialog {
     () => (this.rows().find((row) => row.doc.id === this.activeId()) ?? this.rows()[0])?.doc ?? null,
   );
   protected readonly saving = signal(false);
+
+  // ── Documents read by the AI, one after the other ──
+  /** Results by document ID, also for the next sheet; `null` for a document that couldn't be read. */
+  private readonly readings = signal<ReadonlyMap<string, SheetClassification | null>>(new Map());
+  /** The run under way: the document being read, and how many of how many that is. */
+  protected readonly reading = signal<{ id: string; position: number; total: number } | null>(null);
+  private readingRun: Subscription | null = null;
+  /** Neither the name nor the user has said anything about them, and the AI hasn't read them yet. */
+  protected readonly unread = computed(() =>
+    this.rows().filter((row) => isOpen(row) && !row.suggestion && !this.readings().get(row.doc.id!)),
+  );
 
   protected readonly targetOptions = computed(() => [
     { label: this.t.t('uploads.picker.sheetLevel'), value: SHEET_ITSELF },
@@ -128,32 +156,118 @@ export class BulkAssignDialog {
     effect(() => {
       if (this.visible()) untracked(() => this.reset());
     });
-    this.destroyRef.onDestroy(() => this.partsRequest?.unsubscribe());
+    // Also when the dialog is closed: the documents still waiting aren't read any more
+    effect(() => {
+      if (!this.visible()) untracked(() => this.stopReading());
+    });
+    this.destroyRef.onDestroy(() => {
+      this.partsRequest?.unsubscribe();
+      this.stopReading();
+    });
   }
 
   protected chooseSheet(sheet: SheetMusicSearchResult | null): void {
     this.partsRequest?.unsubscribe();
+    this.stopReading();
     this.sheet.set(sheet);
     this.parts.set([]);
-    // Another sheet has other parts; the document types and new parts still hold
-    this.rows.update((rows) => rows.map((row) => ({ ...row, targets: [] })));
+    this.rows.update((rows) => rows.map(withoutTargets));
     this.partsLoading.set(!!sheet);
     if (!sheet) return;
-    this.partsRequest = this.instrumentationsApi.list(sheet.id!).subscribe({
-      next: (parts) => {
+    this.partsRequest = forkJoin({
+      parts: this.instrumentationsApi.list(sheet.id!),
+      // Without the catalogue, the instruments of the sheet's parts have to do
+      catalogue: this.instrumentCatalogue.load().pipe(catchError(() => of([]))),
+    }).subscribe({
+      next: ({ parts, catalogue }) => {
         this.parts.set(parts);
         this.partsLoading.set(false);
+        this.suggest(sheet, parts, catalogue);
       },
       error: () => this.partsLoading.set(false),
     });
   }
 
+  private suggest(sheet: SheetMusicSearchResult, parts: Instrumentation[], catalogue: Instrument[]): void {
+    this.rows.update((rows) =>
+      rows.map((row) => {
+        const reading = this.readings().get(row.doc.id!);
+        return withSuggestion(
+          row,
+          suggestFromName(row.doc.filename ?? '', sheet.title ?? '', parts, catalogue) ??
+            (reading ? suggestFromAnalysis(reading, parts) : null),
+        );
+      }),
+    );
+  }
+
+  /** Lets the AI read the documents without a suggestion. A row the user fills in meanwhile is skipped. */
+  protected readDocuments(): void {
+    const ids = this.unread().map((row) => row.doc.id!);
+    if (ids.length === 0 || this.reading()) return;
+    let failed = 0;
+    this.readingRun = from(ids)
+      .pipe(
+        concatMap((id, i) =>
+          defer(() => {
+            if (!this.unread().some((row) => row.doc.id === id)) return EMPTY;
+            this.reading.set({ id, position: i + 1, total: ids.length });
+            return this.documentsApi.classify(id, true).pipe(
+              catchError(() => {
+                failed++;
+                return of(null);
+              }),
+              map((result) => ({ id, result })),
+            );
+          }),
+        ),
+        tap(({ id, result }) => {
+          this.readings.update((readings) => new Map(readings).set(id, result));
+          if (!result) return;
+          const suggestion = suggestFromAnalysis(result, this.parts());
+          this.rows.update((rows) => rows.map((row) => (row.doc.id === id ? withSuggestion(row, suggestion) : row)));
+        }),
+        finalize(() => this.reading.set(null)),
+      )
+      .subscribe({
+        complete: () => {
+          if (failed === 0) return;
+          this.messageService.add({
+            severity: 'error',
+            summary: this.t.t('uploads.bulk.readFailed', { count: failed, total: ids.length }),
+            life: 6000,
+          });
+        },
+      });
+  }
+
+  protected stopReading(): void {
+    this.readingRun?.unsubscribe();
+    this.readingRun = null;
+  }
+
+  /** What the row says about its suggestion, or about the AI's attempt at one. */
+  protected note(row: AssignRow): { text: string; check: boolean } | null {
+    const { suggestion } = row;
+    if (suggestion && suggestion.choices.length === 0) {
+      const key = suggestion.source === 'ai' ? 'suggestedByAi' : suggestion.sure ? 'suggested' : 'suggestedCheck';
+      return { text: this.t.t(`uploads.bulk.${key}`), check: !suggestion.sure };
+    }
+    if (suggestion || !isOpen(row) || !this.readings().has(row.doc.id!)) return null;
+    const read = this.readings().get(row.doc.id!);
+    return { text: this.t.t(read ? 'uploads.bulk.nothingFound' : 'uploads.bulk.notRead'), check: false };
+  }
+
+  protected readonly nameOf = partLabel;
+
   protected show(row: AssignRow): void {
     this.activeId.set(row.doc.id!);
   }
 
-  protected change(row: AssignRow, values: Partial<Omit<AssignRow, 'doc'>>): void {
-    this.rows.update((rows) => rows.map((r) => (r.doc.id === row.doc.id ? { ...r, ...values } : r)));
+  protected change(row: AssignRow, values: Partial<Omit<AssignRow, 'doc' | 'suggestion'>>): void {
+    // The user's own choice of the target is no suggestion any more
+    const own = 'targets' in values || 'newPart' in values ? { suggestion: null } : {};
+    this.rows.update((rows) => rows.map((r) => (r.doc.id === row.doc.id ? { ...r, ...values, ...own } : r)));
   }
 
   protected changeNewPart(row: AssignRow, values: Partial<CreateInstrumentation>): void {
@@ -178,6 +292,7 @@ export class BulkAssignDialog {
     const sheet = this.sheet();
     if (!sheet || !this.canAssign()) return;
     const rows = this.rows();
+    this.stopReading();
     this.saving.set(true);
     this.documentsApi
       .assign(assignRequest(sheet.id!, rows))
@@ -206,6 +321,7 @@ export class BulkAssignDialog {
   private reset(): void {
     this.rows.set(rowsFor(this.docs()));
     this.activeId.set(null);
+    this.readings.set(new Map());
     this.chooseSheet(null);
   }
 }

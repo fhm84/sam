@@ -701,6 +701,17 @@
       "confirm": "Zuordnen"
     },
     "bulk": {
+      "suggested": "Vorschlag aus dem Dateinamen",
+      "suggestedCheck": "Vorschlag aus dem Dateinamen, bitte prüfen",
+      "suggestedByAi": "Vorschlag der KI, bitte prüfen",
+      "choices": "Passt zu mehreren:",
+      "unread": "{count} ohne Vorschlag aus dem Dateinamen",
+      "read": "Mit KI analysieren",
+      "reading": "KI-Analyse: Dokument {position} von {total}",
+      "stopReading": "Anhalten",
+      "nothingFound": "Die KI hat keine passende Instrumentierung erkannt",
+      "notRead": "Die KI-Analyse ist fehlgeschlagen",
+      "readFailed": "KI-Analyse fehlgeschlagen: {count} von {total}",
       "title": "Dokumente zuordnen",
       "hint": "{count} Dokumente zu einem Stück: Wähle zuerst das Stück, danach für jedes Dokument das Ziel.",
       "selected": "{count} ausgewählt",

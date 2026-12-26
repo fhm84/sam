@@ -4,11 +4,25 @@ import {
   DocumentDownload,
   DocumentsAssignRequest,
   Instrumentation,
+  SheetClassification,
 } from '../../../model/datamodels';
 import { PartName, repeatsPart } from '../../../shared/utils/part.utils';
+import { choicesFrom, repeatedParts } from '../classification-dialog/classification-form';
 
 /** Target ID that stands for the sheet itself, beside the IDs of its parts. */
 export const SHEET_ITSELF = 'sheet';
+
+/** Where a document probably belongs. */
+export interface Suggestion {
+  /** Read from the file name, or from the document by the AI. */
+  source: 'name' | 'ai';
+  targets: string[];
+  newPart: CreateInstrumentation | null;
+  /** Parts that fit equally well: the user picks one. */
+  choices: Instrumentation[];
+  /** Whether it needs no second look. */
+  sure: boolean;
+}
 
 /** Where one document goes. */
 export interface AssignRow {
@@ -18,6 +32,8 @@ export interface AssignRow {
   /** A part the sheet doesn't have yet, in addition to `targets`. */
   newPart: CreateInstrumentation | null;
   type: AttachmentType | null;
+  /** What `targets` and `newPart` were filled with, until the user changes them. */
+  suggestion: Suggestion | null;
 }
 
 /** Why a row can't be assigned yet. */
@@ -29,7 +45,34 @@ const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base'
 export function rowsFor(docs: readonly DocumentDownload[]): AssignRow[] {
   return [...docs]
     .sort((a, b) => byName.compare(a.filename ?? '', b.filename ?? ''))
-    .map((doc) => ({ doc, targets: [], newPart: null, type: null }));
+    .map((doc) => ({ doc, targets: [], newPart: null, type: null, suggestion: null }));
+}
+
+export const isOpen = (row: AssignRow): boolean => row.targets.length === 0 && !row.newPart;
+
+/** Fills in a suggestion, but never over a choice of the user. */
+export function withSuggestion(row: AssignRow, suggestion: Suggestion | null): AssignRow {
+  if (!suggestion || !isOpen(row)) return row;
+  return { ...row, targets: suggestion.targets, newPart: suggestion.newPart, suggestion };
+}
+
+/** For another sheet, which has other parts: document type and the user's own new part still hold. */
+export function withoutTargets(row: AssignRow): AssignRow {
+  return { ...row, targets: [], newPart: row.suggestion ? null : row.newPart, suggestion: null };
+}
+
+/** What the AI read in the document, as a suggestion for this sheet; `null` if it is no help. */
+export function suggestFromAnalysis(result: SheetClassification, parts: readonly Instrumentation[]): Suggestion | null {
+  const { part } = choicesFrom(result);
+  const base: Suggestion = { source: 'ai', targets: [], newPart: null, choices: [], sure: false };
+  const found = repeatedParts(part, parts, result.instrumentCandidates ?? []);
+  if (found.length === 1) return { ...base, targets: [found[0].id!] };
+  if (found.length > 1) return { ...base, choices: found };
+  if (part.mode !== 'existing' || !part.instrumentId) return null;
+  return {
+    ...base,
+    newPart: { instrumentId: part.instrumentId, partLabel: part.partLabel || undefined, clef: part.clef ?? undefined },
+  };
 }
 
 const nameOf = (part: CreateInstrumentation): PartName => ({ ...part, label: part.partLabel });
