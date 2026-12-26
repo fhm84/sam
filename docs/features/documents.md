@@ -30,6 +30,8 @@ Compressed MusicXML (`.mxl`) and MuseScore (`.mscz`) files are ZIP archives to t
 | `MUSIC_XML` | MusicXML / MXL exchange format |
 | `OTHER` / `UNSPECIFIED` | Catch-all |
 
+A PDF or picture uploaded on a part, or assigned to parts only, becomes a `PART` unless another type is chosen.
+
 ## Document features
 
 - **Deduplicated storage** — each file is stored once under a random path; its SHA-256 checksum identifies it, so uploading the same file twice reuses the stored document instead of duplicating it (see [Storage & Deduplication](../architecture/concepts/storage-and-deduplication.md)).

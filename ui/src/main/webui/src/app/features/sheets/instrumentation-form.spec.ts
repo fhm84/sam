@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { Select } from '@openng/optimus-ui/select';
 import { of, Subject, throwError } from 'rxjs';
 
 import { InstrumentationForm } from './instrumentation-form';
@@ -8,7 +10,9 @@ import { TranslationService } from '../../core/translation.service';
 import { Instrumentation } from '../../model/datamodels';
 
 describe('InstrumentationForm', () => {
-  const horn = { id: 'horn', name: 'Horn', transposition: 'F' };
+  const horn = { id: 'horn', name: 'Horn', transposition: 'F', defaultClef: 'TREBLE' };
+  const tuba = { id: 'tuba', name: 'Tuba', defaultClef: 'BASS' };
+  const drums = { id: 'drums', name: 'Drums' };
   const part = { id: 'p1', instrument: horn, partLabel: '1.' } as Instrumentation;
   const api = { create: vi.fn(), update: vi.fn() };
   let fixture: ComponentFixture<InstrumentationForm>;
@@ -20,7 +24,7 @@ describe('InstrumentationForm', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: InstrumentationsApiService, useValue: api },
-        { provide: InstrumentsApiService, useValue: { find: () => of({ data: [horn], totalCount: 1 }) } },
+        { provide: InstrumentsApiService, useValue: { find: () => of({ data: [horn, tuba, drums], totalCount: 3 }) } },
         { provide: TranslationService, useValue: { t: (k: string) => k, version: () => 0 } },
       ],
     });
@@ -106,6 +110,50 @@ describe('InstrumentationForm', () => {
     fillIn();
     fixture.nativeElement.querySelector('button[type=submit]').click();
     expect([saved, added.length]).toEqual([1, 0]);
+  });
+
+  describe('default clef', () => {
+    const choose = (id: string) =>
+      fixture.debugElement
+        .query(By.css('#instr-instrument'))
+        .injector.get(Select)
+        .onOptionSelect(new Event('click'), { label: id, value: id });
+    const clef = () => form.form.controls.clef.value;
+
+    it('follows the instrument, also for the next part', () => {
+      render();
+      choose('horn');
+      expect(clef()).toBe('TREBLE');
+      choose('tuba');
+      expect(clef()).toBe('BASS');
+      choose('drums');
+      expect(clef()).toBeNull();
+      choose('horn');
+      fixture.detectChanges();
+      addAnother().click();
+      expect(clef()).toBeNull();
+      choose('tuba');
+      expect(clef()).toBe('BASS');
+    });
+
+    it("leaves the user's choice alone, also none", () => {
+      render();
+      form.form.controls.clef.markAsDirty();
+      choose('tuba');
+      expect(clef()).toBeNull();
+    });
+
+    it('is not filled in by opening a part without a clef, and keeps the clef a part has', () => {
+      render({ ...part, clef: undefined });
+      expect(clef()).toBeNull();
+      choose('tuba');
+      expect(clef()).toBe('BASS');
+
+      fixture.componentRef.setInput('instrumentation', { ...part, clef: 'TENOR' });
+      fixture.detectChanges();
+      choose('tuba');
+      expect(clef()).toBe('TENOR');
+    });
   });
 
   it('offers no next part when editing one', () => {

@@ -10,23 +10,26 @@ import { provideAuthStub } from '../../core/auth/auth.testing';
 import { SheetDocuments } from './sheet-documents/sheet-documents';
 import { SheetParts } from './sheet-parts/sheet-parts';
 
-const files = ['a.pdf', 'b.pdf', 'c.pdf'].map((name) => new File(['x'], name));
+const files = ['a.pdf', 'b.pdf', 'c.pdf'].map((name) => new File(['x'], name, { type: 'application/pdf' }));
 
 /** Several files dropped or chosen at once, on a sheet and on one of its parts. */
 describe('uploading several files', () => {
   /** Stands in for the server: path → file names. */
   let stored: Map<string, string[]>;
+  let types: (string | undefined)[];
 
   beforeEach(() => {
     // The parts table's pinned column needs one, jsdom has none
     vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
     stored = new Map();
+    types = [];
     const documentsApi = {
       forSheets: (id: string) => `/sheets/${id}`,
       forInstrumentations: (id: string, part: string) => `/sheets/${id}/parts/${part}`,
       list: (path: string) => of({ data: (stored.get(path) ?? []).map((n) => ({ id: n, displayName: n }) as Attachment) }),
-      upload: (path: string, f: File) =>
+      upload: (path: string, f: File, type?: string) =>
         new Observable((o) => {
+          types.push(type);
           stored.set(path, [...(stored.get(path) ?? []), f.name]);
           o.next({ type: 'complete' });
           o.complete();
@@ -46,9 +49,9 @@ describe('uploading several files', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  function drop(zone: Element): void {
+  function drop(zone: Element, dropped = files): void {
     const event = new Event('drop', { bubbles: true, cancelable: true });
-    Object.assign(event, { dataTransfer: { files } });
+    Object.assign(event, { dataTransfer: { files: dropped } });
     zone.dispatchEvent(event);
   }
 
@@ -70,6 +73,8 @@ describe('uploading several files', () => {
     Object.defineProperty(input, 'files', { value: files.slice(0, 2) });
     input.dispatchEvent(new Event('change'));
     expect(stored.get('/sheets/s1')).toHaveLength(5);
+    // Score, cover, programme note: a sheet's file says nothing about its type
+    expect(types).toEqual(Array(5).fill(undefined));
   });
 
   it("keeps a part's new files in view when its row is closed and opened again", () => {
@@ -89,9 +94,13 @@ describe('uploading several files', () => {
     fixture.detectChanges();
     expect(names(el)).toEqual(['a.pdf', 'b.pdf', 'c.pdf']);
 
+    drop(el.querySelector('.instr-drop-zone')!, [new File(['x'], 'horn.mp3', { type: 'audio/mpeg' })]);
+    expect(types).toEqual(['PART', 'PART', 'PART', undefined]);
+    fixture.detectChanges();
+
     toggle();
     expect(names(el)).toEqual([]);
     toggle();
-    expect(names(el)).toEqual(['a.pdf', 'b.pdf', 'c.pdf']);
+    expect(names(el)).toEqual(['a.pdf', 'b.pdf', 'c.pdf', 'horn.mp3']);
   });
 });

@@ -6,8 +6,9 @@ import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { FormsModule } from '@angular/forms';
 import { UploadProgressList } from '../../shared/components/upload-progress/upload-progress';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { partDocumentType } from '../../shared/utils/part.utils';
 import { DocumentHandler } from './document-handler';
-import { Attachment, Instrumentation } from '../../model/datamodels';
+import { Attachment, AttachmentType, Instrumentation } from '../../model/datamodels';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 export interface DocToggleEvent {
@@ -47,6 +48,10 @@ export class InstrumentationDocuments extends DocumentHandler {
 
   protected override getDocumentBasePath(): string {
     return this.documentsApi.forInstrumentations(this.sheetId(), this.instrumentation().id!);
+  }
+
+  protected override typeOf(file: File): AttachmentType | undefined {
+    return partDocumentType(file.type);
   }
 
   protected override loadDocuments(): void {

@@ -1,10 +1,18 @@
-import { Clef } from '../../model/datamodels';
+import { AttachmentType, Clef } from '../../model/datamodels';
 
 /** What names a part of a sheet. */
 export interface PartName {
   instrumentId?: string | null;
   label?: string | null;
   clef?: Clef | null;
+}
+
+/**
+ * The type of a document that goes to parts, unless the user chooses one: a PDF or picture is nearly
+ * always the part itself, a recording or MusicXML file isn't.
+ */
+export function partDocumentType(mimeType: string | undefined): AttachmentType | undefined {
+  return mimeType === 'application/pdf' || mimeType?.startsWith('image/') ? 'PART' : undefined;
 }
 
 /** "1" and "1." or "Solo" and "solo" name the same part. */

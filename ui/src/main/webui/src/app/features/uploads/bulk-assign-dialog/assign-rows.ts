@@ -6,7 +6,7 @@ import {
   Instrumentation,
   SheetClassification,
 } from '../../../model/datamodels';
-import { PartName, repeatsPart } from '../../../shared/utils/part.utils';
+import { partDocumentType, PartName, repeatsPart } from '../../../shared/utils/part.utils';
 import { choicesFrom, repeatedParts } from '../classification-dialog/classification-form';
 
 /** Target ID that stands for the sheet itself, beside the IDs of its parts. */
@@ -31,6 +31,7 @@ export interface AssignRow {
   targets: string[];
   /** A part the sheet doesn't have yet, in addition to `targets`. */
   newPart: CreateInstrumentation | null;
+  /** The type the user chose; {@link typeOf} also knows the one that fits the target. */
   type: AttachmentType | null;
   /** What `targets` and `newPart` were filled with, until the user changes them. */
   suggestion: Suggestion | null;
@@ -49,6 +50,12 @@ export function rowsFor(docs: readonly DocumentDownload[]): AssignRow[] {
 }
 
 export const isOpen = (row: AssignRow): boolean => row.targets.length === 0 && !row.newPart;
+
+/** The row's document type: the user's choice, else the one of a document that goes to parts only. */
+export function typeOf(row: AssignRow): AttachmentType | null {
+  const partsOnly = !isOpen(row) && !row.targets.includes(SHEET_ITSELF);
+  return row.type ?? ((partsOnly && partDocumentType(row.doc.mimeType)) || null);
+}
 
 /** Fills in a suggestion, but never over a choice of the user. */
 export function withSuggestion(row: AssignRow, suggestion: Suggestion | null): AssignRow {
@@ -109,7 +116,7 @@ export function assignRequest(sheetId: string, rows: readonly AssignRow[]): Docu
       sheetLevel: row.targets.includes(SHEET_ITSELF),
       instrumentationIds: row.targets.filter((id) => id !== SHEET_ITSELF),
       newInstrumentation: row.newPart ? shared(row.newPart) : undefined,
-      attachmentType: row.type ?? undefined,
+      attachmentType: typeOf(row) ?? undefined,
     })),
   };
 }

@@ -3,7 +3,7 @@ import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { AuthService } from '../../core/auth/auth.service';
 import { TranslationService } from '../../core/translation.service';
 import { DocumentsApiService } from '../../core/api/documents-api.service';
-import { Attachment } from '../../model/datamodels';
+import { Attachment, AttachmentType } from '../../model/datamodels';
 import { formatSize } from '../../shared/utils/format.utils';
 import { saveDownload } from '../../shared/utils/download.utils';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -28,6 +28,15 @@ export abstract class DocumentHandler {
   protected formatSize = formatSize;
 
   protected abstract getDocumentBasePath(): string;
+
+  /** The document type of a new file, if the place says something about it. */
+  protected typeOf(_file: File): AttachmentType | undefined {
+    return undefined;
+  }
+
+  private upload(files: FileList | null | undefined): void {
+    this.uploadQueue.add(this.getDocumentBasePath(), [...(files ?? [])], (file) => this.typeOf(file));
+  }
 
   /** Saves the file under its original name (from the response), else the attachment's display name. */
   protected downloadDocument(doc: Attachment): void {
@@ -63,7 +72,7 @@ export abstract class DocumentHandler {
 
   protected uploadFiles(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.uploadQueue.add(this.getDocumentBasePath(), [...(input.files ?? [])]);
+    this.upload(input.files);
     input.value = '';
   }
 
@@ -83,7 +92,7 @@ export abstract class DocumentHandler {
     event.preventDefault();
     event.stopPropagation();
     this.dragging.set(false);
-    this.uploadQueue.add(this.getDocumentBasePath(), [...(event.dataTransfer?.files ?? [])]);
+    this.upload(event.dataTransfer?.files);
   }
 
   protected loadDocuments(): void {

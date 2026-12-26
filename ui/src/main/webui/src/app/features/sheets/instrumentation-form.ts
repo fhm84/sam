@@ -10,7 +10,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { InstrumentationsApiService } from '../../core/api';
 import { convertEmptyStringsToNull } from '../../shared/utils/object.utils';
 import { InstrumentSelect } from '../../shared/components/instrument-select/instrument-select';
-import { Clef, CreateInstrumentation, Instrumentation, NotationType, PhysicalCondition } from '../../model/datamodels';
+import { Clef, CreateInstrumentation, Instrument, Instrumentation, NotationType, PhysicalCondition } from '../../model/datamodels';
 import { map, Observable } from 'rxjs';
 import { BaseForm } from '../../shared/base/base-form';
 import { CLEFS, NOTATION_TYPES, PHYSICAL_CONDITIONS } from '../../shared/constants';
@@ -67,6 +67,13 @@ export class InstrumentationForm extends BaseForm<Instrumentation, Instrumentati
       physicalLocation: inst.physicalLocation ?? '',
       physicalCondition: inst.physicalCondition ?? null,
     });
+  }
+
+  /** The instrument's default clef, but never over the user's choice or the one the part has. */
+  protected fillInClef(instrument: Instrument | null): void {
+    const { clef } = this.form.controls;
+    if (clef.dirty || this.instrumentation()?.clef) return;
+    clef.setValue(instrument?.defaultClef ?? null);
   }
 
   protected saveAndAddAnother(): void {
