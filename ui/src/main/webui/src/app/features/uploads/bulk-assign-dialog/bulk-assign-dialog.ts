@@ -52,6 +52,7 @@ import {
   rowsFor,
   SHEET_ITSELF,
   suggestFromAnalysis,
+  typeOf,
   withoutTargets,
   withSuggestion,
 } from './assign-rows';
@@ -133,9 +134,10 @@ export class BulkAssignDialog {
   );
   /** The type all rows have, if it is the same. */
   protected readonly commonType = computed(() => {
-    const [first, ...others] = this.rows();
-    return first && others.every((row) => row.type === first.type) ? first.type : null;
+    const types = new Set(this.rows().map(typeOf));
+    return types.size === 1 ? [...types][0] : null;
   });
+  protected readonly typeOf = typeOf;
   /** The part each row's new part would repeat, by document ID. */
   protected readonly repeated = computed(() => {
     const found = new Map<string, { id: string; label: string }>();
@@ -279,7 +281,7 @@ export class BulkAssignDialog {
     this.change(row, { newPart: null, targets: [...new Set([...row.targets, partId])] });
   }
 
-  protected typeForAll(type: AttachmentType | null): void {
+  protected typeForAll(type: AttachmentType): void {
     this.rows.update((rows) => rows.map((row) => ({ ...row, type })));
   }
 

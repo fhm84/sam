@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, forwardRef, inject, input, OnInit, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Select } from '@openng/optimus-ui/select';
 import { InstrumentOptionsService } from '../../../core/instrument-options.service';
+import { Instrument } from '../../../model/datamodels';
 import { BestMatchFirst } from '../../directives/best-match-first';
 
 /**
@@ -49,6 +50,9 @@ export class InstrumentSelect implements ControlValueAccessor, OnInit {
   readonly showClear = input(false);
   readonly appendTo = input<'body' | null>('body');
 
+  /** The user chose an instrument: for what a form fills in from it. */
+  readonly chosen = output<Instrument | null>();
+
   protected readonly value = signal<string | null>(null);
   protected readonly disabled = signal(false);
   /** What was typed on the closed field, until the list's search field is there to take it. */
@@ -88,6 +92,7 @@ export class InstrumentSelect implements ControlValueAccessor, OnInit {
   protected choose(id: string | null): void {
     this.value.set(id);
     this.onChange(id);
+    this.chosen.emit(this.instruments.instruments().find((i) => i.id === id) ?? null);
   }
 
   writeValue(id: string | null): void {

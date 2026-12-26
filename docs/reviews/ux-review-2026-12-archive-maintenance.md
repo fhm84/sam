@@ -133,10 +133,12 @@ the piece chosen last. Done (#449): ticked documents are assigned to one piece i
 with its own target and document type. Done (#451): the target is suggested from the file name, or by
 the AI for names that say nothing.
 
-### 13. A part's document has no type ⬜ Low
+### 13. A part's document has no type ✅ Low
 
 [#466](https://github.com/fhm84/sam/issues/466). A file uploaded on a part is shown as "Nicht angegeben". "Stimme" (`PART`) would nearly always
 be right.
+
+Fixed for PDFs and pictures, also when documents are assigned to parts from the uploads.
 
 ### 14. The piece form shows everything at once ⬜ Medium
 
@@ -145,10 +147,12 @@ required, "Speichern" is disabled without a reason, and the cursor isn't in the 
 Documents can only be added after saving. Better: the usual fields first, rights and GEMA
 fields folded away.
 
-### 15. The instrument's default clef isn't used ⬜ Low
+### 15. The instrument's default clef isn't used ✅ Low
 
 [#466](https://github.com/fhm84/sam/issues/466). Instruments can have a default clef, but the part form doesn't fill it in (code: `defaultClef`
 is only used in the instrument form).
+
+Fixed: the part form fills it in, unless the user chose a clef or the part already has one.
 
 ### 16. Instrument search shows the best match last ✅ Medium
 

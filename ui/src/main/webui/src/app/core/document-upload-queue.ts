@@ -61,10 +61,16 @@ export class DocumentUploadQueue {
       .subscribe();
   }
 
-  /** @param type the document type, which the server needs to link files to a sheet itself */
-  add(basePath: string, files: File[], type?: AttachmentType): void {
+  /** @param type the document type, also for each file; without one, the server stores `UNSPECIFIED` */
+  add(basePath: string, files: File[], type?: AttachmentType | ((file: File) => AttachmentType | undefined)): void {
     if (files.length === 0) return;
-    const added = files.map((file) => ({ basePath, file, type, filename: file.name, progress: signal(0) }));
+    const added = files.map((file) => ({
+      basePath,
+      file,
+      type: typeof type === 'function' ? type(file) : type,
+      filename: file.name,
+      progress: signal(0),
+    }));
     const batch = this.batches.get(basePath) ?? { count: 0, failed: [] };
     batch.count += files.length;
     this.batches.set(basePath, batch);

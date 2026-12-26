@@ -7,6 +7,7 @@ import {
   SHEET_ITSELF,
   suggestFromAnalysis,
   Suggestion,
+  typeOf,
   withoutTargets,
   withSuggestion,
 } from './assign-rows';
@@ -27,6 +28,18 @@ describe('assign rows', () => {
     expect(rowProblem(row({ targets: ['p1'], newPart: { instrumentId: '' } }), PARTS)).toBe('noInstrument');
     expect(rowProblem(row({ newPart: { instrumentId: 'horn', partLabel: '1' } }), PARTS)).toBe('exists');
     expect(rowProblem(row({ newPart: { instrumentId: 'horn', partLabel: '2' } }), PARTS)).toBeNull();
+  });
+
+  it('takes a PDF or picture for parts only as a part, unless the user says otherwise', () => {
+    const pdf = { ...doc('d'), mimeType: 'application/pdf' };
+    expect(typeOf(row({ doc: pdf }))).toBeNull();
+    expect(typeOf(row({ doc: pdf, targets: ['p1', 'p2'] }))).toBe('PART');
+    expect(typeOf(row({ doc: pdf, newPart: { instrumentId: 'horn' } }))).toBe('PART');
+    expect(typeOf(row({ doc: { ...pdf, mimeType: 'image/png' }, targets: ['p1'] }))).toBe('PART');
+    expect(typeOf(row({ doc: { ...pdf, mimeType: 'audio/mpeg' }, targets: ['p1'] }))).toBeNull();
+    expect(typeOf(row({ doc: pdf, targets: [SHEET_ITSELF, 'p1'] }))).toBeNull();
+    expect(typeOf(row({ doc: pdf, targets: ['p1'], type: 'UNSPECIFIED' }))).toBe('UNSPECIFIED');
+    expect(assignRequest('s1', [row({ doc: pdf, targets: ['p1'] })]).documents![0].attachmentType).toBe('PART');
   });
 
   it('fills in a suggestion only where the user has chosen nothing', () => {

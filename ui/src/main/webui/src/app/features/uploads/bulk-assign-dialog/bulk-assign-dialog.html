@@ -36,11 +36,11 @@
               <p-select
                 inputId="bulk-type-all"
                 [ngModel]="commonType()"
-                (ngModelChange)="typeForAll($event)"
+                (ngModelChange)="typeForAll($event ?? 'UNSPECIFIED')"
                 [options]="typeOptions()"
                 optionLabel="label"
                 optionValue="value"
-                [showClear]="true"
+                [showClear]="commonType() !== 'UNSPECIFIED'"
                 styleClass="w-full"
                 appendTo="body"
               />
@@ -126,12 +126,12 @@
                 <p-floatlabel variant="on">
                   <p-select
                     [inputId]="'bulk-type-' + row.doc.id"
-                    [ngModel]="row.type"
-                    (ngModelChange)="change(row, { type: $event })"
+                    [ngModel]="typeOf(row)"
+                    (ngModelChange)="change(row, { type: $event ?? 'UNSPECIFIED' })"
                     [options]="typeOptions()"
                     optionLabel="label"
                     optionValue="value"
-                    [showClear]="true"
+                    [showClear]="typeOf(row) !== 'UNSPECIFIED'"
                     styleClass="w-full"
                     appendTo="body"
                   />

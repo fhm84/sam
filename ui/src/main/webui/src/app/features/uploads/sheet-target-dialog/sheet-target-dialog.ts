@@ -29,6 +29,7 @@ import { DocumentsApiService } from '../../../core/api/documents-api.service';
 import { InstrumentationsApiService } from '../../../core/api/instrumentations-api.service';
 import { InstrumentSelect } from '../../../shared/components/instrument-select/instrument-select';
 import { ATTACHMENT_TYPES, CLEFS, NOTATION_TYPES } from '../../../shared/constants';
+import { partDocumentType } from '../../../shared/utils/part.utils';
 import {
   AttachmentType,
   CreateInstrumentation,
@@ -114,7 +115,17 @@ export class SheetTargetDialog {
     NOTATION_TYPES.map((n) => ({ label: this.t.t(`instruments.notationType.${n}`), value: n })),
   );
 
-  protected readonly type = signal<AttachmentType | null>(null);
+  private readonly chosenType = signal<AttachmentType | null>(null);
+  /** The user's choice, else the type that fits if only parts are selected. */
+  protected readonly type = computed(() => {
+    const chosen = this.chosenType();
+    if (chosen) return chosen;
+    // The files for an upload target aren't known yet: most are PDFs
+    if (this.mode() === 'upload') return this.selectedInstr() || this.newPart() ? 'PART' : null;
+    const ids = this.selectedInstrIds();
+    const partsOnly = !ids.has('sheet') && (ids.size > 0 || !!this.newPart());
+    return (partsOnly && partDocumentType(this.doc()?.mimeType)) || null;
+  });
   protected readonly typeOptions = computed(() =>
     ATTACHMENT_TYPES.map((t) => ({ label: this.t.t(`uploads.attachmentTypes.${t}`), value: t })),
   );
@@ -175,6 +186,10 @@ export class SheetTargetDialog {
 
   protected updateNewPart(changes: Partial<CreateInstrumentation>): void {
     this.newPart.update((part) => part && { ...part, ...changes });
+  }
+
+  protected chooseType(type: AttachmentType | null): void {
+    this.chosenType.set(type ?? 'UNSPECIFIED');
   }
 
   protected canConfirm(): boolean {
@@ -293,7 +308,7 @@ export class SheetTargetDialog {
     this.selectedInstr.set(null);
     this.selectedInstrIds.set(new Set());
     this.newPart.set(null);
-    this.type.set(null);
+    this.chosenType.set(null);
     // A confirmation still on its way keeps the button disabled until it is answered
   }
 }

@@ -111,9 +111,21 @@ describe('SheetTargetDialog', () => {
       dialog.confirm();
 
       expect(instrumentationsApi.create).not.toHaveBeenCalled();
-      expect(addLinks.mock.calls).toEqual([['doc-1', 'sheet-1', new Set(['part-1']), undefined]]);
+      expect(addLinks.mock.calls).toEqual([['doc-1', 'sheet-1', new Set(['part-1']), 'PART']]);
       expect(host.assigned).toBe(1);
       expect(host.open()).toBe(false);
+    });
+
+    it('suggests the type "part" for parts only, and none once the user chose', () => {
+      const { dialog } = open();
+      expect(dialog.type()).toBeNull();
+      dialog.toggleInstr('part-1');
+      expect(dialog.type()).toBe('PART');
+      dialog.toggleInstr('sheet');
+      expect(dialog.type()).toBeNull();
+      dialog.toggleInstr('sheet');
+      dialog.chooseType(null);
+      expect(dialog.type()).toBe('UNSPECIFIED');
     });
 
     it('creates the new part and links the document to it', () => {
@@ -127,7 +139,7 @@ describe('SheetTargetDialog', () => {
         partLabel: '1.',
         clef: 'BASS',
       });
-      expect(addLinks.mock.calls).toEqual([['doc-1', 'sheet-1', new Set(['part-2']), undefined]]);
+      expect(addLinks.mock.calls).toEqual([['doc-1', 'sheet-1', new Set(['part-2']), 'PART']]);
       expect(host.open()).toBe(false);
     });
 
@@ -211,7 +223,7 @@ describe('SheetTargetDialog', () => {
       created.next(TUBA_PART);
       created.complete();
 
-      expect(addLinks.mock.calls).toEqual([['doc-1', 'sheet-1', new Set(['part-1', 'part-2']), undefined]]);
+      expect(addLinks.mock.calls).toEqual([['doc-1', 'sheet-1', new Set(['part-1', 'part-2']), 'PART']]);
       // The other sheet now shown keeps its own parts and selection
       expect(dialog.instrs().map((i: Instrumentation) => i.id)).toEqual(['part-9']);
       expect(dialog.selectedInstrIds()).toEqual(new Set(['part-9']));
@@ -253,7 +265,7 @@ describe('SheetTargetDialog', () => {
       fixture.detectChanges();
       dialog.selectSheet(MARCH);
       dialog.selectedInstr.set(FLUTE_PART);
-      dialog.type.set('SCORE');
+      dialog.chooseType('SCORE');
       dialog.confirm();
       expect(host.chosen[1]).toEqual({ sheet: MARCH, instr: FLUTE_PART, type: 'SCORE' });
       expect(instrumentationsApi.create).not.toHaveBeenCalled();
@@ -272,7 +284,7 @@ describe('SheetTargetDialog', () => {
         instrumentId: 'tuba',
         partLabel: '1.',
       });
-      expect(host.chosen).toEqual([{ sheet: MARCH, instr: TUBA_PART, type: null }]);
+      expect(host.chosen).toEqual([{ sheet: MARCH, instr: TUBA_PART, type: 'PART' }]);
       expect(host.open()).toBe(false);
       expect(addLinks).not.toHaveBeenCalled();
     });

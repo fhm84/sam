@@ -124,11 +124,11 @@
             <p-select
               inputId="picker-type"
               [ngModel]="type()"
-              (ngModelChange)="type.set($event)"
+              (ngModelChange)="chooseType($event)"
               [options]="typeOptions()"
               optionLabel="label"
               optionValue="value"
-              [showClear]="true"
+              [showClear]="type() !== 'UNSPECIFIED'"
               styleClass="w-full"
               appendTo="body"
             />
