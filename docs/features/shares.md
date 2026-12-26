@@ -65,7 +65,7 @@ endpoints, all of which validate the token (unknown → 404; expired/revoked →
 | Endpoint | Returns |
 |----------|---------|
 | `GET /api/public/shares/{token}` | Share metadata (`PublicShareInfo`) for the landing page |
-| `GET /api/public/shares/{token}/download` | Instrumentation: the part (single file or ZIP). Sheet/collection: ZIP of all parts the link covers (`?type=`, default `PART`) |
+| `GET /api/public/shares/{token}/download` | Instrumentation: the part (single file or ZIP). Sheet/collection: ZIP of all parts the link covers (`?type=`; by default the `PART` files and those of the parts without a type) |
 | `GET /api/public/shares/{token}/toc` | Collection only: table-of-contents PDF |
 | `GET /api/public/shares/{token}/download/{instrumentationId}` | Sheet/collection: one part, only if it belongs to the shared resource |
 | `GET /api/public/shares/{token}/sheet/{attachmentId}` | Sheet only: one sheet-level attachment |

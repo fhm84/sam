@@ -7,7 +7,6 @@ import de.halbmann.sam.api.entity.shares.PublicShareInfo;
 import de.halbmann.sam.api.entity.shares.ShareType;
 import de.halbmann.sam.api.entity.sheets.DownloadFormat;
 import de.halbmann.sam.business.collections.controller.CollectionTocService;
-import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.downloads.controller.DocumentBundleService;
@@ -41,9 +40,6 @@ public class PublicShareResourceImpl implements PublicShareResource {
     DocumentStore documentStore;
 
     @Inject
-    AttachmentLinkService attachmentLinkService;
-
-    @Inject
     DocumentBundleService documentBundleService;
 
     @Inject
@@ -72,13 +68,11 @@ public class PublicShareResourceImpl implements PublicShareResource {
             shareService.logAccess(share.getId(), "instrumentation", share.getResourceId());
             return buildInstrumentationResponse(share, share.getResourceId());
         } else if (share.getResourceType() == ShareType.SHEET) {
-            AttachmentType effectiveType = type != null ? type : AttachmentType.PART;
             shareService.logAccess(share.getId(), "sheet", share.getResourceId());
-            return buildSheetAllResponse(share.getResourceId(), effectiveType);
+            return buildSheetAllResponse(share.getResourceId(), type);
         } else if (share.getResourceType() == ShareType.COLLECTION) {
-            AttachmentType effectiveType = type != null ? type : AttachmentType.PART;
             shareService.logAccess(share.getId(), "collection", share.getResourceId());
-            return buildCollectionAllResponse(share, effectiveType);
+            return buildCollectionAllResponse(share, type);
         }
         return Response.status(Response.Status.NOT_FOUND).build();
     }
@@ -131,16 +125,32 @@ public class PublicShareResourceImpl implements PublicShareResource {
                 dl, downloadNames.forAttachmentId(attachmentId.toString(), dl.filename(), locale()));
     }
 
+    /**
+     * Whether "download all" holds a file filed under a part: those of the type asked for, else the
+     * parts. A file without a type counts as one: the page offers it with the part, and leaving it
+     * out would go unnoticed.
+     */
+    private static boolean wantedPartFile(AttachmentEntity document, AttachmentType type) {
+        AttachmentType actual = document.getType();
+        if (type != null) {
+            return type == actual;
+        }
+        return actual == null || actual == AttachmentType.PART || actual == AttachmentType.UNSPECIFIED;
+    }
+
     private Response buildSheetAllResponse(UUID sheetId, AttachmentType type) {
-        List<AttachmentEntity> attachments =
-                attachmentLinkService.loadAttachmentEntitiesBySheetInstrumentations(sheetId.toString(), type);
-        if (attachments.isEmpty()) {
+        AttachmentType bundleType = type != null ? type : AttachmentType.PART;
+        StreamWriter zip = documentBundleService.buildZipForSheet(
+                sheetId.toString(),
+                document -> document.getType() == bundleType,
+                document -> wantedPartFile(document, type),
+                locale());
+        if (zip == null) {
             return Response.noContent().build();
         }
-        StreamWriter zip = documentBundleService.buildZipForSheetInstrumentations(sheetId.toString(), type, locale());
         // Named as when logged in: the title and the type
         return Downloads.attachment(new ExportResult(
-                zip, downloadNames.forSheetBundle(sheetId, type, locale()) + ".zip", "application/zip"));
+                zip, downloadNames.forSheetBundle(sheetId, bundleType, locale()) + ".zip", "application/zip"));
     }
 
     private Response buildCollectionAllResponse(ShareEntity share, AttachmentType type) {
@@ -148,7 +158,7 @@ public class PublicShareResourceImpl implements PublicShareResource {
         StreamWriter zip = documentBundleService.buildZipForCollectionInstrumentations(
                 collectionId.toString(),
                 instr -> ShareService.covers(share, instr),
-                document -> (type == null || type == document.getType()) && ShareService.covers(share, document),
+                document -> wantedPartFile(document, type) && ShareService.covers(share, document),
                 locale());
         if (zip == null) {
             return Response.noContent().build();
