@@ -35,7 +35,7 @@
         <jandex-maven-plugin.version>3.6.1</jandex-maven-plugin.version>
         <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
         <palantir-java-format.version>2.89.0</palantir-java-format.version>
-        <dependency-check-maven.version>13.0.0</dependency-check-maven.version>
+        <dependency-check-maven.version>13.1.0</dependency-check-maven.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
 
         <quarkus.platform.version>3.40.2.1</quarkus.platform.version>
