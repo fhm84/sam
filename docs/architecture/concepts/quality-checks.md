@@ -55,10 +55,13 @@ disable the rule and say why.
   `trivy:<image>`, dismissable there) and in the run's summary; the scan never fails the run,
   since vendors often lag behind upstream fixes. A finding in a third-party image means
   "bump the tag" (or wait for the vendor); one in our images usually means a newer base image,
-  which the next build on `main` picks up.
-- **Dependabot**: weekly version updates for Maven, npm, GitHub Actions, the compose images and
-  the `Dockerfile` base images, each release only after a 7-day cooldown; security updates as
-  soon as an advisory appears.
+  which the next build on `main` picks up. One in `usr/bin/caddy` is ours to fix: Go comes with
+  the next build, a library with `go get <module>@<version> && go mod tidy` in `docker/caddy`.
+  Parts of third-party images that the stack never runs or uses (`gosu`, Grafana's datasource
+  plugins except Prometheus) are left out (`skip-files` / `skip-dirs`, with the reasons).
+- **Dependabot**: weekly version updates for Maven, npm, GitHub Actions, Caddy (`docker/caddy`),
+  the compose images and the `Dockerfile` base images, each release only after a 7-day cooldown;
+  security updates as soon as an advisory appears.
 - **CodeQL** weekly, **PMD** weekly (Tuesday).
 - **Secret scanning** with push protection: a push containing a known token format is rejected.
 

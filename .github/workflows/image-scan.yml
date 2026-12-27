@@ -62,6 +62,27 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           scanners: vuln
+          # Not used by our stack, so their findings would only hide the real ones:
+          # - gosu (postgres) drops root's privileges, but both databases start as uid 999
+          # - Grafana's bundled datasource plugins; ours is Prometheus, which stays in the scan
+          # Remove an entry here when docker-compose.prod.yml or monitoring/grafana starts using it.
+          skip-files: usr/local/bin/gosu
+          # Quoted with \ at the line ends: Trivy doesn't trim spaces between the entries.
+          skip-dirs: "\
+            usr/share/grafana/data/plugins-bundled/cloudwatch,\
+            usr/share/grafana/data/plugins-bundled/elasticsearch,\
+            usr/share/grafana/data/plugins-bundled/grafana-azure-monitor-datasource,\
+            usr/share/grafana/data/plugins-bundled/grafana-postgresql-datasource,\
+            usr/share/grafana/data/plugins-bundled/grafana-pyroscope-datasource,\
+            usr/share/grafana/data/plugins-bundled/influxdb,\
+            usr/share/grafana/data/plugins-bundled/jaeger,\
+            usr/share/grafana/data/plugins-bundled/loki,\
+            usr/share/grafana/data/plugins-bundled/mssql,\
+            usr/share/grafana/data/plugins-bundled/mysql,\
+            usr/share/grafana/data/plugins-bundled/opentsdb,\
+            usr/share/grafana/data/plugins-bundled/stackdriver,\
+            usr/share/grafana/data/plugins-bundled/tempo,\
+            usr/share/grafana/data/plugins-bundled/zipkin"
 
       - name: Report
         id: report
