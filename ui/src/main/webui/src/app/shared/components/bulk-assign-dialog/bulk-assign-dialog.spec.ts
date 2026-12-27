@@ -27,11 +27,12 @@ const PARTS = [
 
 @Component({
   imports: [BulkAssignDialog],
-  template: `<app-bulk-assign-dialog [docs]="docs()" [(visible)]="open" [(lastSheet)]="last" (assigned)="assigned.push($event)" />`,
+  template: `<app-bulk-assign-dialog [docs]="docs()" [forSheet]="forSheet()" [(visible)]="open" [(lastSheet)]="last" (assigned)="assigned.push($event)" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class Host {
   readonly docs = signal(DOCS);
+  readonly forSheet = signal<SheetMusicSearchResult | null>(null);
   readonly open = signal(true);
   readonly last = signal<SheetMusicSearchResult | null>(null);
   readonly assigned: string[][] = [];
@@ -64,8 +65,9 @@ describe('BulkAssignDialog', () => {
 
   afterEach(() => document.body.querySelectorAll('.p-dialog-mask, .p-dialog').forEach((e) => e.remove()));
 
-  function open(docs = DOCS) {
+  function open(docs = DOCS, forSheet: SheetMusicSearchResult | null = null) {
     const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.forSheet.set(forSheet);
     fixture.componentInstance.docs.set(docs);
     fixture.detectChanges();
     const dialog = fixture.debugElement.query(By.directive(BulkAssignDialog)).componentInstance as any;
@@ -88,6 +90,13 @@ describe('BulkAssignDialog', () => {
     expect(rows[0]).toContain('scan 1.pdf');
     expect(rows[1]).toContain('scan 2.pdf');
     expect(list).toHaveBeenCalledExactlyOnceWith('sheet-1');
+  });
+
+  it('on a sheet\'s page, starts with that sheet and offers no other', () => {
+    const { el } = open(DOCS, MARCH);
+    expect(list).toHaveBeenCalledExactlyOnceWith('sheet-1');
+    expect(document.querySelectorAll('[data-testid="bulk-row"]').length).toBe(2);
+    expect(el('btn-change-sheet')).toBeNull();
   });
 
   it('assigns only once every row has a target, in one request', () => {

@@ -1,4 +1,4 @@
-import { Clef, Instrumentation } from '../../../model/datamodels';
+import { Clef, Instrumentation } from '../../model/datamodels';
 
 /** What the scan or the form says about a part. */
 export interface PartHints {

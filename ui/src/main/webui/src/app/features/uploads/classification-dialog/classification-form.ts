@@ -12,7 +12,7 @@ import {
   SheetMusicSearchResult,
 } from '../../../model/datamodels';
 import { partLabel, withPartLabel } from '../../../shared/utils/format.utils';
-import { matchingParts } from './matching-parts';
+import { matchingParts } from '../../../shared/utils/matching-parts';
 
 /**
  * The classification form's state, one value per step, and what follows from it: whether it is

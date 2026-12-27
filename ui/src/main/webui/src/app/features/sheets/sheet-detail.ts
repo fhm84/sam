@@ -119,6 +119,8 @@ export class SheetDetail implements OnChanges {
 
   protected readonly sheet = signal<SheetMusic | null>(null);
   protected readonly instrumentations = signal<Instrumentation[]>([]);
+  /** The documents of the sheet itself, as its documents panel loaded them. */
+  protected readonly sheetDocs = signal<Attachment[]>([]);
   /**
    * "Only my parts": own and stand-in parts only. On from the start for musicians, who come for
    * their part (on a phone the full list is long); the librarian and the admin start with all.
@@ -300,7 +302,8 @@ export class SheetDetail implements OnChanges {
     this.relinkVisible.set(true);
   }
 
-  protected onRelinked(): void {
+  /** Documents moved between the sheet and its parts, or away. */
+  protected reloadDocuments(): void {
     this.documentsPanel()?.reload();
     this.loadInstrumentations();
   }

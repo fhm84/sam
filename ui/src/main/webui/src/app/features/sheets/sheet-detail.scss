@@ -2,6 +2,7 @@
 
 .enrich-prompt {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   padding: 0.625rem 1rem;
@@ -16,8 +17,9 @@
     flex-shrink: 0;
   }
 
+  // On a phone the buttons go below the text instead of widening the page
   .enrich-prompt-text {
-    flex: 1;
+    flex: 1 1 12rem;
     font-size: 0.875rem;
     color: var(--p-text-color);
   }

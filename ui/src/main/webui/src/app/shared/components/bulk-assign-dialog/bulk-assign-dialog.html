@@ -21,16 +21,18 @@
               @if (chosen.composer?.name) {
                 <span class="text-[var(--sam-text-muted)] text-[0.875rem]">— {{ chosen.composer!.name }}</span>
               }
-              <p-button
-                icon="pi pi-pencil"
-                size="small"
-                severity="secondary"
-                [text]="true"
-                [disabled]="saving()"
-                [label]="t.t('uploads.target.change')"
-                data-testid="btn-change-sheet"
-                (onClick)="chooseSheet(null)"
-              />
+              @if (!forSheet()) {
+                <p-button
+                  icon="pi pi-pencil"
+                  size="small"
+                  severity="secondary"
+                  [text]="true"
+                  [disabled]="saving()"
+                  [label]="t.t('uploads.target.change')"
+                  data-testid="btn-change-sheet"
+                  (onClick)="chooseSheet(null)"
+                />
+              }
             </div>
             <p-floatlabel variant="on" class="w-full sm:w-56">
               <p-select

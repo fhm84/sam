@@ -260,8 +260,8 @@ flowchart LR
 - Every step can be skipped, and the same steps work later on an existing piece.
 - The suggestion per file uses the file name first, then the classification
   ([#451](https://github.com/fhm84/sam/issues/451)); it needs finding 3 fixed to be useful.
-- The check answers the question the piece's page doesn't answer today: which parts still have
-  no file?
+- The check answers the question the piece's page didn't answer: which parts still have no file?
+  Built that way on the piece's page ([#534](https://github.com/fhm84/sam/issues/534)).
 
 ### Not now
 

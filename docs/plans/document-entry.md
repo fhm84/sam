@@ -60,7 +60,8 @@ skipped, and the same panels work later on an existing sheet.
    Measured on an archive of 715 sheets with about 32 parts each, the publisher's usual parts need
    the fewest corrections (about 7 per sheet, against 11 for the whole archive's and 13 to 17 for a
    single other sheet). An ensemble's voices have no part numbers.
-3. **Files and check:** task 19.
+3. **Files and check:** all scans dropped at once, a part suggested for each, and the parts without a
+   file (task 19).
 
 Parts are listed in score order everywhere, see
 [Instruments](../features/instruments.md#score-order).
@@ -84,5 +85,5 @@ Parts are listed in score order everywhere, see
 - `api/src/main/java/de/halbmann/sam/api/entity/documents/DocumentLinkRequest.java`
 - `ui/src/main/webui/src/app/features/sheets/document-handler.ts`
 - `ui/src/main/webui/src/app/core/document-preview.service.ts`
-- `ui/src/main/webui/src/app/features/uploads/` (assign dialog)
-- `ui/src/main/webui/src/app/features/sheets/` (`sheet-documents/`, `sheet-parts/`, `take-over-parts/`, `instrumentation-documents.*`)
+- `ui/src/main/webui/src/app/shared/components/bulk-assign-dialog/`
+- `ui/src/main/webui/src/app/features/sheets/` (`sheet-documents/`, `sheet-parts/`, `part-files/`, `take-over-parts/`, `instrumentation-documents.*`)

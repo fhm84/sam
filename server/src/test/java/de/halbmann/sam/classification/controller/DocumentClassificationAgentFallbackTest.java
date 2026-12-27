@@ -6,7 +6,9 @@ import static org.mockito.Mockito.*;
 
 import de.halbmann.sam.api.entity.classification.ClassificationApplyRequest;
 import de.halbmann.sam.api.entity.classification.SheetClassification;
+import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
 import de.halbmann.sam.business.documents.boundary.DocumentRepository;
+import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
 import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
@@ -44,6 +46,7 @@ class DocumentClassificationAgentFallbackTest {
     InstrumentRepository instrumentRepository;
 
     SheetRepository sheetRepository;
+    AttachmentRepository attachmentRepository;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -57,6 +60,10 @@ class DocumentClassificationAgentFallbackTest {
         doc.setMimeType("image/png");
         service.documentRepository = mock(DocumentRepository.class);
         when(service.documentRepository.require(DOCUMENT_ID)).thenReturn(doc);
+
+        attachmentRepository = mock(AttachmentRepository.class);
+        service.attachmentRepository = attachmentRepository;
+        when(attachmentRepository.findByIdOptional(any())).thenReturn(Optional.empty());
 
         service.filesystem = mock(FileSystemWrapper.class);
         when(service.filesystem.openForRead(anyString())).thenReturn(new ByteArrayInputStream(new byte[] {1}));
@@ -133,6 +140,16 @@ class DocumentClassificationAgentFallbackTest {
         assertEquals(sheetId, suggested.getSheetId());
         assertEquals(composerId, suggested.getComposerId());
         assertEquals("flugelhorn", suggested.getInstrumentId());
+    }
+
+    @Test
+    void anAttachmentsIdStandsForItsDocument() {
+        AttachmentEntity attachment = new AttachmentEntity();
+        attachment.setDocument(service.documentRepository.require(DOCUMENT_ID));
+        UUID attachmentId = UUID.randomUUID();
+        when(attachmentRepository.findByIdOptional(attachmentId)).thenReturn(Optional.of(attachment));
+
+        assertEquals("Some March", service.classify(attachmentId).suggested().getTitle());
     }
 
     @Test

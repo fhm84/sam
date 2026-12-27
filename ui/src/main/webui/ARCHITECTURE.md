@@ -170,6 +170,10 @@ Components, directives, pipes, and utility functions used across multiple featur
   link or move documents.
 - `<app-part-download [sheetId] [part] [standIn]>`: a part in a list of pieces, as a button that
   downloads its file (My Parts, a collection's "My parts" column).
+- `<app-bulk-assign-dialog [docs] [forSheet] [(visible)] (assigned)>`: assigns several documents to one
+  sheet and its parts, with a part suggested from each file name. The Uploads page lets the user choose
+  the sheet; a sheet's page gives its own (`forSheet`).
+- `<app-document-split-view [doc]>`: a document's preview beside a form.
 - `<app-row-actions>`: a table row's action buttons, folded into a menu on phones.
 - `<app-upload-progress [uploads]>`: the files being uploaded, each with its progress.
 

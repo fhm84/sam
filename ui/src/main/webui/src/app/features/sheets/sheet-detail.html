@@ -237,6 +237,7 @@
           [sheetId]="sheetId()"
           [dropZone]="true"
           [linkActions]="true"
+          (loaded)="sheetDocs.set($event)"
           (relink)="openRelinkDialog($event)"
           (alsoLink)="openAlsoLinkDialog($event, null)"
         />
@@ -249,7 +250,9 @@
         [(onlyMine)]="onlyMine"
         (add)="openNewInstrumentation()"
         (addSeveral)="addPartsVisible.set(true)"
+        [sheetDocs]="sheetDocs()"
         (added)="loadInstrumentations()"
+        (filesAssigned)="reloadDocuments()"
         (edit)="openEditInstrumentation($event)"
         (share)="openShareDialog($event)"
         (remove)="confirmDeleteInstrumentation($event)"
@@ -325,7 +328,7 @@
     [parts]="instrumentations()"
     [link]="relinkLink()"
     [(visible)]="relinkVisible"
-    (moved)="onRelinked()"
+    (moved)="reloadDocuments()"
   />
 }
 

@@ -314,6 +314,17 @@
       "empty": "Noch keine Instrumentierungen definiert",
       "save": "Speichern",
       "saveAndAddAnother": "Speichern und weitere",
+      "files": {
+        "all": "Alle Stimmen haben eine Datei ({count})",
+        "none": "Noch keine Stimme hat eine Datei",
+        "some": "{done} von {count} Stimmen haben eine Datei",
+        "onlyMissing": "Nur ohne Datei",
+        "missing": "fehlt",
+        "drop": "Alle Scans hierher ziehen oder klicken zum Durchsuchen.",
+        "dropHint": "SAM schlägt nach dem Dateinamen vor, welche Datei zu welcher Stimme gehört.",
+        "unassigned": "Dateien am Stück ohne Stimme: {count}",
+        "assign": "Zuordnen"
+      },
       "takeOver": {
         "open": "Stimmen übernehmen",
         "sources": {

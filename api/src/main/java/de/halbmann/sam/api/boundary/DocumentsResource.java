@@ -127,7 +127,8 @@ public interface DocumentsResource {
     /**
      * Link several documents to one sheet at once, each to the sheet itself, some of its
      * instrumentations or a new one, in one transaction: if one of them can't be linked, none is and
-     * no instrumentation is created. Adds links like {@code POST /{id}/links}.
+     * no instrumentation is created. Adds links like {@code POST /{id}/links}; one of the sheet's own
+     * attachments moves instead: it leaves the sheet unless the sheet is a target, too.
      *
      * @return the attachments created (none for places that already have the document)
      */
@@ -138,7 +139,7 @@ public interface DocumentsResource {
     List<Attachment> assignDocuments(DocumentsAssignRequest request);
 
     /**
-     * Run AI-based classification on the stored document.
+     * Run AI-based classification on the stored document (or on an attachment's document).
      * Returns detected metadata and pre-matched entity references.
      * Only applicable to documents with MIME type {@code application/pdf} or image types.
      */

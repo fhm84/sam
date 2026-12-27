@@ -1,0 +1,39 @@
+.scan-zone {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.625rem 1rem;
+  border: 2px dashed color-mix(in srgb, var(--sam-text-muted) 50%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sam-text-secondary);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+
+  // So that dragging over the text doesn't count as leaving the zone
+  > * {
+    pointer-events: none;
+  }
+
+  .pi {
+    font-size: 1.25rem;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+
+  &:hover,
+  &.dragging {
+    border-color: var(--p-primary-color);
+  }
+
+  &.dragging {
+    background: color-mix(in srgb, var(--p-primary-color) 8%, transparent);
+  }
+}

@@ -25,7 +25,7 @@ import { InstrumentationsApiService } from '../../../core/api/instrumentations-a
 import { InstrumentOption, instrumentOption, InstrumentOptionsService } from '../../../core/instrument-options.service';
 import { instrumentLabel } from '../../../shared/utils/format.utils';
 import { ClassificationApplyResult, DocumentDownload, Instrumentation, SheetClassification } from '../../../model/datamodels';
-import { DocumentSplitView } from '../document-split-view/document-split-view';
+import { DocumentSplitView } from '../../../shared/components/document-split-view/document-split-view';
 import {
   applyDetail,
   applyRequest,

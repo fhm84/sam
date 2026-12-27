@@ -47,6 +47,22 @@ A PDF or picture uploaded on a part, or assigned to parts only, becomes a `PART`
 - **Download names** — a downloaded file is named after the sheet, not the scanner: a part as `<title> – <instrument>` (`1000 Träume weit – Tenorhorn in B 1.pdf`, with `(<type>)` added for non-parts such as audio), a document of the sheet as `<title> – <type>` (`… – Partitur.pdf`). The same names apply to single downloads, share links and the files inside ZIPs; the type follows the app's language (sent as `Accept-Language`). Umlauts stay, characters file systems reject are replaced. A document not attached anywhere keeps its original file name. Built in `DownloadNames`.
 - **Unlinked pool** (`/uploads`) — staging area showing all documents not yet assigned, with classify and assign actions. The newest upload comes first; the list can be sorted by file name or upload date and searched by file name. Files dropped together are uploaded one after the other (also when the page is left meanwhile) and end in one message, which names the refused ones. The assign dialog offers the piece chosen last. Ticked documents (also on several pages of the list) are assigned to one piece together: the piece is chosen once, then each document gets its target (the piece itself, one or more of its parts, or a new part) and its document type, which can also be set for all; the preview shows the document in use. Either all of them are assigned or none, and a new part named for several documents is created once. The target is suggested from the file name ("Horn 2 in F.pdf"): instrument name or alias, key, number and clef are compared with the parts of the piece. A part the piece lacks is suggested as a new one, a score for the piece itself; if several parts fit equally well, they are offered to pick from. For names that say nothing ("scan_0012.pdf") the librarian can start the AI analysis, which reads the documents one after the other and can be stopped. Uncertain suggestions and those of the AI are marked, and nothing is linked before the librarian confirms.
 
+## Scans on a piece's page
+
+Above the parts of a piece, the librarian sees how many parts have a file ("5 of 35 parts have a
+file"), can list only those without one, and can drop all scans at once:
+
+1. The scans are uploaded to the piece itself, PDFs and pictures as `PART`.
+2. The assign dialog of the uploads page opens for the new files, with this piece given and a part
+   suggested for each from its file name (or by the AI).
+3. Assigned files move from the piece to their parts, all of them or none.
+
+Files that aren't assigned stay on the piece, where "Assign" offers them again: those of type `PART` or
+without a type, not a score or a recording. Substitutes and guests don't see them there
+([ADR-0021](../architecture/decisions/adr-0021-access-model.md)). A part without a file says "missing"
+once another part of the piece has one; a piece that exists only on paper lacks nothing. The side panel
+of the list shows none of this.
+
 ## Related
 
 - [AI Classification](ai-classification.md) — turning an uploaded document into archive entities

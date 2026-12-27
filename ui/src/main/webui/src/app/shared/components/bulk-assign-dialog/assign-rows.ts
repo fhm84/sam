@@ -6,8 +6,8 @@ import {
   Instrumentation,
   SheetClassification,
 } from '../../../model/datamodels';
-import { partDocumentType, PartName, repeatsPart } from '../../../shared/utils/part.utils';
-import { choicesFrom, repeatedParts } from '../classification-dialog/classification-form';
+import { partDocumentType, PartName, repeatsPart } from '../../utils/part.utils';
+import { matchingParts } from '../../utils/matching-parts';
 
 /** Target ID that stands for the sheet itself, beside the IDs of its parts. */
 export const SHEET_ITSELF = 'sheet';
@@ -70,15 +70,21 @@ export function withoutTargets(row: AssignRow): AssignRow {
 
 /** What the AI read in the document, as a suggestion for this sheet; `null` if it is no help. */
 export function suggestFromAnalysis(result: SheetClassification, parts: readonly Instrumentation[]): Suggestion | null {
-  const { part } = choicesFrom(result);
+  const read = result.suggested;
+  if (!read) return null;
   const base: Suggestion = { source: 'ai', targets: [], newPart: null, choices: [], sure: false };
-  const found = repeatedParts(part, parts, result.instrumentCandidates ?? []);
+  // Without one instrument of the catalogue, those that fit equally well; none for an unknown name
+  const candidates = read.instrumentName ? [] : (result.instrumentCandidates ?? []);
+  const instrumentIds = read.instrumentId
+    ? [read.instrumentId]
+    : candidates.filter((c) => c.score === candidates[0].score).map((c) => c.id!);
+  const found = matchingParts(parts, { instrumentIds, label: read.partLabel ?? '', clef: read.clef ?? null });
   if (found.length === 1) return { ...base, targets: [found[0].id!] };
   if (found.length > 1) return { ...base, choices: found };
-  if (part.mode !== 'existing' || !part.instrumentId) return null;
+  if (!read.instrumentId) return null;
   return {
     ...base,
-    newPart: { instrumentId: part.instrumentId, partLabel: part.partLabel || undefined, clef: part.clef ?? undefined },
+    newPart: { instrumentId: read.instrumentId, partLabel: read.partLabel || undefined, clef: read.clef ?? undefined },
   };
 }
 

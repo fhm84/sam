@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 
-import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { DocumentPreviewService } from '../../../core/document-preview.service';
 import { DocumentDownload } from '../../../model/datamodels';
 

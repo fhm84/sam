@@ -1,4 +1,4 @@
-import { Clef, Instrumentation } from '../../../model/datamodels';
+import { Clef, Instrumentation } from '../../model/datamodels';
 import { matchingParts } from './matching-parts';
 
 const part = (id: string, instrument: string, partLabel?: string, clef?: Clef) =>

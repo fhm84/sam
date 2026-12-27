@@ -35,7 +35,7 @@ Each [sheet](sheets.md) can have multiple instrumentations — one per instrumen
   - **Same as another piece**: all parts of a sheet chosen by search.
   - **From an ensemble**: a part for each voice's own instruments, with alternates and stand-ins on
     offer. Voices have no part numbers, so "1.", "2.", "3." are added by hand afterwards.
-- Each instrumentation has its own **document attachments** (individual part files) — see [Documents & Attachments](documents.md).
+- Each instrumentation has its own **document attachments** (individual part files) — see [Documents & Attachments](documents.md). All scans can be dropped at once above the parts, which also shows the parts without a file ([Scans on a piece's page](documents.md#scans-on-a-pieces-page)).
 
 ## Order
 

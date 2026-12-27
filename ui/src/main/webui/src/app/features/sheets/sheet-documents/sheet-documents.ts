@@ -30,6 +30,8 @@ export class SheetDocuments extends DocumentHandler {
 
   readonly relink = output<Attachment>();
   readonly alsoLink = output<Attachment>();
+  /** The list was loaded, the first time or again. */
+  readonly loaded = output<Attachment[]>();
 
   protected readonly canUpload = this.auth.canWrite;
 
@@ -47,6 +49,10 @@ export class SheetDocuments extends DocumentHandler {
   /** Loads the list again, e.g. after the page moved a document away. */
   reload(): void {
     this.loadDocuments();
+  }
+
+  protected override onLoaded(docs: Attachment[]): void {
+    this.loaded.emit(docs);
   }
 
   protected getDocumentBasePath(): string {
