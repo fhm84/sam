@@ -1536,9 +1536,6 @@
   "myParts": {
     "title": "Meine Stimmen",
     "subtitle": "Stücke mit Stimmen für deine Instrumente in deinen Ensembles. Ein Tipp auf eine Stimme lädt ihre Datei herunter.",
-    "download": "{part} herunterladen",
-    "chooseFile": "{part}: {count} Dateien zur Auswahl",
-    "withoutFile": "{part} – ohne Datei",
     "empty": "Keine Stücke für deine Instrumente gefunden. Stelle sicher, dass dein Musikerkonto im Ensemble-Besetzungsplan verknüpft ist.",
     "columns": {
       "title": "Stück",
@@ -1546,6 +1543,11 @@
       "genre": "Genre",
       "myParts": "Meine Stimmen"
     }
+  },
+  "partDownload": {
+    "download": "{part} herunterladen",
+    "chooseFile": "{part}: {count} Dateien zur Auswahl",
+    "withoutFile": "{part} – ohne Datei"
   },
   "publicShare": {
     "loading": "Wird geladen…",

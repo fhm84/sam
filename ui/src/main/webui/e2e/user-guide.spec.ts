@@ -91,6 +91,11 @@ test('Erste Schritte: a musician signs in, finds their parts and downloads them'
     await shot(page, 'collection-download');
     const merged = await download(page, () => asPdf.click());
     expect(merged.suggestedFilename()).toMatch(/\.pdf$/);
+
+    // Or a single part, from its piece in the programme
+    const part = page.locator('tbody tr').filter({ hasText: PIECE }).getByRole('button', { name: /Tenorhorn.* 1\./ });
+    const single = await download(page, () => part.click());
+    expect(single.suggestedFilename()).toMatch(/Tenorhorn.* 1\.pdf$/);
   });
 
   await test.step('a piece: only one\'s own parts from the start', async () => {

@@ -93,7 +93,7 @@ Das ist der häufigste Fall, und er geht mit einem Tipp für alle Stücke auf ei
    Ersatzstimmen (ZIP)“**.
 
 Darunter steht das **Programm** mit allen Stücken und in der Spalte „Meine Stimmen“, welche
-Stimmen davon deine sind.
+Stimmen davon deine sind. Ein Tipp auf eine davon lädt nur diese herunter.
 
 <br clear="right">
 

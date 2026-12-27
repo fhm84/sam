@@ -1536,9 +1536,6 @@
   "myParts": {
     "title": "My parts",
     "subtitle": "Pieces with parts for your instruments across your ensembles. Tap a part to download its file.",
-    "download": "Download {part}",
-    "chooseFile": "{part}: choose from {count} files",
-    "withoutFile": "{part} – no file yet",
     "empty": "No pieces found for your instruments. Make sure your musician account is linked in the ensemble roster.",
     "columns": {
       "title": "Piece",
@@ -1546,6 +1543,11 @@
       "genre": "Genre",
       "myParts": "My parts"
     }
+  },
+  "partDownload": {
+    "download": "Download {part}",
+    "chooseFile": "{part}: choose from {count} files",
+    "withoutFile": "{part} – no file yet"
   },
   "publicShare": {
     "loading": "Loading…",

@@ -1,0 +1,33 @@
+@let tooltip = standIn() ? t.t('sheets.instrumentations.standInPartTooltip') : undefined;
+@if (files().length > 0) {
+  @let several = files().length > 1;
+  <p-button
+    [label]="label()"
+    [icon]="several ? 'pi pi-chevron-down' : 'pi pi-download'"
+    size="small"
+    [severity]="standIn() ? 'secondary' : undefined"
+    [outlined]="true"
+    [loading]="downloading()"
+    [ariaLabel]="
+      several
+        ? t.t('partDownload.chooseFile', { part: label(), count: files().length })
+        : t.t('partDownload.download', { part: label() })
+    "
+    [pTooltip]="tooltip"
+    tooltipPosition="top"
+    [attr.data-testid]="'btn-part-file-' + part().id"
+    (onClick)="open($event)"
+  />
+  @if (several) {
+    <p-menu [model]="fileItems()" [popup]="true" appendTo="body" />
+  }
+} @else {
+  <span
+    class="inline-flex items-center px-2 py-1 text-xs text-[var(--sam-text-muted)] border border-dashed border-[var(--sam-border)] rounded-[var(--p-border-radius)]"
+    [pTooltip]="tooltip"
+    tooltipPosition="top"
+    [attr.data-testid]="'part-without-file-' + part().id"
+  >
+    {{ t.t('partDownload.withoutFile', { part: label() }) }}
+  </span>
+}
