@@ -99,10 +99,12 @@ Fixed: the form asks before it is left with changes, also when the tab is closed
 several parts in one table ("Horn (F)", "1., 2., 3.").
 Fixed: both exist, and the table leaves out parts the piece has already.
 
-### 9. Every piece starts without parts ⬜ Medium
+### 9. Every piece starts without parts ✅ Medium
 
 [#463](https://github.com/fhm84/sam/issues/463). Pieces for the same ensemble have much the same parts, but there is no way to take them over.
 Two sources: the ensemble's voices, or an existing piece ("same parts as …").
+Fixed with a third source in front: the parts usual among the publisher's pieces. A piece without
+parts offers them on its page.
 
 ### 10. After saving or cancelling an edit, the piece is gone ✅ High
 
@@ -142,16 +144,18 @@ be right.
 
 Fixed for PDFs and pictures, also when documents are assigned to parts from the uploads.
 
-### 14. The piece form shows everything at once ⬜ Medium
+### 14. The piece form shows everything at once ✅ Medium
 
 [#464](https://github.com/fhm84/sam/issues/464). 27 fields with the same weight, and only the title is needed. The title isn't marked as
 required, "Speichern" is disabled without a reason, and the cursor isn't in the title field.
 Documents can only be added after saving. Better: the usual fields first, rights and GEMA
 fields folded away.
 
-Partly fixed: the title is marked as required, a new piece starts with the cursor there, and
+Fixed: the title is marked as required, a new piece starts with the cursor there, and
 "Speichern" says what is missing instead of being disabled. Fields that have no room beside each
-other stand below each other, so their labels are no longer cut off. Open: the usual fields first.
+other stand below each other, so their labels are no longer cut off. The usual fields
+come first; edition, rights and notes are folded away unless they are filled in. Documents are added
+on the piece's page, which opens after saving.
 
 ### 15. The instrument's default clef isn't used ✅ Low
 
@@ -198,9 +202,8 @@ Fixed: the uploads page does without the term, and the dialog uses the part form
 - The button for a new piece shows only a "+" at 1440 px, although its text is meant to appear
   from 900 px on ([#467](https://github.com/fhm84/sam/issues/467)). Fixed: it shows from 1200 px on;
   below that it would cost the toolbar another row.
-- Parts are sorted by instrument name, so the flute comes after the flugelhorn. To decide: would
-  score order (woodwind, brass, percussion) be easier to check against the paper? No ticket yet,
-  see the open questions.
+- Parts are sorted by instrument name, so the flute comes after the flugelhorn. Fixed: they are in
+  score order (woodwind, brass, percussion), which is easier to check against the paper.
 
 ## D. Musician on the phone
 
@@ -268,8 +271,9 @@ will change first.
 
 ## Open questions
 
-Not decided yet; none of them blocks the first fixes.
+Not decided yet:
 
-1. Which source of parts is used more often: the ensemble's voices or a similar piece? (9)
-2. Should deleting a part's document delete the file, or put it back into Uploads? (11)
-3. Parts in score order or by name? (19)
+- Should deleting a part's document delete the file, or put it back into Uploads? (11)
+
+Decided 2026-12-27: parts are taken over from the publisher's usual ones first, then from another
+piece, then from an ensemble (9), and are listed in score order (19).

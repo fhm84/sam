@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { CreateInstrumentation, Instrumentation } from '../../model/datamodels';
+import { CreateInstrumentation, Instrumentation, PartSuggestions } from '../../model/datamodels';
 
 @Injectable({ providedIn: 'root' })
 export class InstrumentationsApiService {
@@ -14,6 +14,11 @@ export class InstrumentationsApiService {
 
   list(sheetId: string): Observable<Instrumentation[]> {
     return this.http.get<Instrumentation[]>(this.url(sheetId));
+  }
+
+  /** Parts to take over: another sheet's, an ensemble's, or without either the usual ones. */
+  suggest(sheetId: string, from: { fromSheet?: string; fromEnsemble?: string }): Observable<PartSuggestions> {
+    return this.http.get<PartSuggestions>(`${this.url(sheetId)}/suggestions`, { params: from });
   }
 
   load(sheetId: string, instrumentationId: string): Observable<Instrumentation> {

@@ -249,6 +249,7 @@
         [(onlyMine)]="onlyMine"
         (add)="openNewInstrumentation()"
         (addSeveral)="addPartsVisible.set(true)"
+        (added)="loadInstrumentations()"
         (edit)="openEditInstrumentation($event)"
         (share)="openShareDialog($event)"
         (remove)="confirmDeleteInstrumentation($event)"

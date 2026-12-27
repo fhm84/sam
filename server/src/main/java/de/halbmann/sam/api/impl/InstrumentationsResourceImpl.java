@@ -4,6 +4,8 @@ import de.halbmann.sam.api.boundary.DocumentsResource;
 import de.halbmann.sam.api.boundary.InstrumentationsResource;
 import de.halbmann.sam.api.entity.sheets.CreateInstrumentation;
 import de.halbmann.sam.api.entity.sheets.Instrumentation;
+import de.halbmann.sam.api.entity.sheets.PartSuggestions;
+import de.halbmann.sam.business.partsuggestions.PartSuggestionService;
 import de.halbmann.sam.business.sheets.controller.InstrumentationService;
 import io.quarkus.security.Authenticated;
 import jakarta.annotation.security.RolesAllowed;
@@ -27,9 +29,24 @@ public class InstrumentationsResourceImpl implements InstrumentationsResource {
     @Inject
     InstrumentationService instrumentationService;
 
+    @Inject
+    PartSuggestionService partSuggestionService;
+
     @Override
     public List<Instrumentation> listAll() {
         return instrumentationService.getInstrumentations(sheetId);
+    }
+
+    @Override
+    @RolesAllowed({"music_librarian", "admin"})
+    public PartSuggestions suggest(final String fromSheet, final String fromEnsemble) {
+        if (fromSheet != null) {
+            return partSuggestionService.ofSheet(sheetId, fromSheet);
+        }
+        if (fromEnsemble != null) {
+            return partSuggestionService.ofEnsemble(sheetId, fromEnsemble);
+        }
+        return partSuggestionService.usual(sheetId);
     }
 
     @Override

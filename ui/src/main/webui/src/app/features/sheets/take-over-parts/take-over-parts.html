@@ -1,0 +1,101 @@
+<p-selectbutton
+  class="self-start"
+  data-testid="take-over-source"
+  [options]="sourceOptions()"
+  optionLabel="label"
+  optionValue="value"
+  [allowEmpty]="false"
+  [ariaLabel]="t.t('sheets.instrumentations.takeOver.open')"
+  [ngModel]="source()"
+  (ngModelChange)="choose($event)"
+/>
+
+@if (source() === 'sheet') {
+  @if (otherSheet(); as other) {
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="font-semibold">{{ other.title }}</span>
+      <p-button
+        [label]="t.t('sheets.instrumentations.takeOver.otherSheet')"
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="choose('sheet')"
+      />
+    </div>
+  } @else {
+    <app-sheet-search (chosen)="chooseSheet($event)" />
+  }
+}
+
+@if (source() === 'ensemble' && ensembles().length > 1) {
+  <p-floatlabel variant="on" class="block w-full max-w-md">
+    <p-select
+      inputId="take-over-ensemble"
+      [options]="ensembles()"
+      optionLabel="name"
+      optionValue="id"
+      styleClass="w-full"
+      [ngModel]="ensembleId()"
+      (ngModelChange)="chooseEnsemble($event)"
+    />
+    <label for="take-over-ensemble">{{ 'sheets.instrumentations.takeOver.ensemble' | translate }}</label>
+  </p-floatlabel>
+}
+
+@if (loading()) {
+  <div class="flex justify-center p-4 text-[1.2rem] text-[var(--sam-text-muted)]">
+    <i class="pi pi-spinner pi-spin"></i>
+  </div>
+}
+
+@if (suggestions()) {
+  <p class="m-0 text-sm text-[var(--sam-text-secondary)]">{{ hint() }}</p>
+  <div class="instruments">
+    @for (row of rows(); track row.choices[0].part) {
+      <div class="instrument-block">
+        @if (row.section) {
+          <h3 class="section">{{ 'sheets.instrumentations.takeOver.sections.' + row.section | translate }}</h3>
+        }
+        <div class="instrument-row">
+          <span class="instrument">{{ row.instrument }}</span>
+          <div class="flex flex-wrap gap-1.5">
+            @for (choice of row.choices; track choice.part) {
+              <button
+                type="button"
+                class="choice"
+                data-testid="take-over-part"
+                [class.rare]="!choice.part.usual"
+                [disabled]="choice.exists"
+                [attr.aria-pressed]="choice.chosen"
+                [attr.aria-label]="choice.name + (choice.exists ? ' (' + t.t('sheets.instrumentations.addSeveral.exists') + ')' : '')"
+                [title]="choice.exists ? t.t('sheets.instrumentations.addSeveral.exists') : ''"
+                (click)="toggle(choice.part)"
+              >
+                @if (choice.chosen || choice.exists) {
+                  <i class="pi pi-check" aria-hidden="true"></i>
+                }
+                {{ choice.part.partLabel || t.t('sheets.instrumentations.takeOver.onePart') }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+<div class="flex justify-end gap-2">
+  <p-button
+    [label]="t.t('sheets.instrumentations.cancel')"
+    severity="secondary"
+    [text]="true"
+    (onClick)="closed.emit()"
+  />
+  <p-button
+    data-testid="btn-take-over"
+    [label]="t.t('sheets.instrumentations.takeOver.save', { count: chosen().length })"
+    [disabled]="chosen().length === 0 || saving()"
+    [loading]="saving()"
+    (onClick)="save()"
+  />
+</div>

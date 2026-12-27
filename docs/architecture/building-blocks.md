@@ -44,8 +44,9 @@ flowchart LR
 The `server` module is layered per domain area: `business/<area>/` (sheets, collections,
 documents, ensembles, instruments, members, persons, shares, eventlog) has `boundary/`
 for Panache repositories, `controller/` for services and MapStruct mappers, and `entity/`
-for the Hibernate entities. Two areas only build on the others: `business/myparts/` (one
-service) and `business/downloads/` (part bundles, merged PDFs, download names, "my parts of a
+for the Hibernate entities. Three areas only build on the others: `business/myparts/` (one
+service), `business/partsuggestions/` (one service: parts a sheet can take over) and
+`business/downloads/` (part bundles, merged PDFs, download names, "my parts of a
 collection"). `business/shared/` holds what every area uses and knows none of them
 (`ArchitectureTest.sharedKnowsNoArea`): the `EntityRepository` / `UuidRepository` base
 interfaces (`require(id)` = find or 404, `findInOrder`, paging via `Paging`,

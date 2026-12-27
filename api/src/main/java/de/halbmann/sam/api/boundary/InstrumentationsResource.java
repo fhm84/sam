@@ -2,6 +2,7 @@ package de.halbmann.sam.api.boundary;
 
 import de.halbmann.sam.api.entity.sheets.CreateInstrumentation;
 import de.halbmann.sam.api.entity.sheets.Instrumentation;
+import de.halbmann.sam.api.entity.sheets.PartSuggestions;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import java.util.List;
@@ -16,12 +17,25 @@ import java.util.List;
 public interface InstrumentationsResource {
 
     /**
-     * Returns all instrumentations for the parent sheet.
+     * Returns all instrumentations for the parent sheet, in score order.
      *
      * @return list of instrumentations
      */
     @GET
     List<Instrumentation> listAll();
+
+    /**
+     * Suggests parts to take over for the parent sheet: those of another sheet, the voices of an
+     * ensemble, or without either the parts usual among the publisher's sheets (else in the whole
+     * archive). Nothing is saved; {@code POST bulk} adds the chosen ones.
+     *
+     * @param fromSheet    the ID of the sheet to take the parts from
+     * @param fromEnsemble the ID of the ensemble to take the voices from
+     * @return the suggested parts, in score order
+     */
+    @GET
+    @Path("suggestions")
+    PartSuggestions suggest(@QueryParam("fromSheet") String fromSheet, @QueryParam("fromEnsemble") String fromEnsemble);
 
     /**
      * Loads a single instrumentation by its ID.

@@ -16,6 +16,7 @@ import { RowActions } from '../../../shared/components/row-actions/row-actions';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { saveDownload } from '../../../shared/utils/download.utils';
 import { DocumentUploadQueue } from '../../../core/document-upload-queue';
+import { TakeOverParts } from '../take-over-parts/take-over-parts';
 import { DocsLoadedEvent, DocToggleEvent, InstrumentationDocuments } from '../instrumentation-documents';
 
 const NO_DOCS: Attachment[] = [];
@@ -73,7 +74,7 @@ export function batchFileName(title: string): string {
  */
 @Component({
   selector: 'app-sheet-parts',
-  imports: [NgTemplateOutlet, TableModule, PrimeTemplate, Panel, Button, Tag, Tooltip, RowActions, TranslatePipe, InstrumentationDocuments],
+  imports: [NgTemplateOutlet, TableModule, PrimeTemplate, Panel, Button, Tag, Tooltip, RowActions, TranslatePipe, InstrumentationDocuments, TakeOverParts],
   templateUrl: './sheet-parts.html',
   styleUrl: './sheet-parts.scss',
   host: { class: 'block' },
@@ -99,11 +100,22 @@ export class SheetParts {
 
   readonly add = output<void>();
   readonly addSeveral = output<void>();
+  /** Parts were taken over: the page loads them again. */
+  readonly added = output<void>();
   readonly edit = output<Instrumentation>();
   readonly share = output<Instrumentation>();
   readonly remove = output<Instrumentation>();
   readonly relink = output<PartDocument>();
   readonly alsoLink = output<PartDocument>();
+
+  /**
+   * Taking over parts, in place of the table. Open from the start for a sheet without any, so that a
+   * new one goes on from its form to its parts.
+   */
+  protected readonly takingOver = linkedSignal<boolean, boolean>({
+    source: () => !this.compact() && !this.loading() && this.parts().length === 0 && this.auth.canWrite(),
+    computation: (empty) => empty,
+  });
 
   /** Highlight own parts and offer "only mine" only to users who play an instrument somewhere. */
   protected readonly hasOwnParts = this.myAccess.hasOwnParts;
@@ -192,6 +204,11 @@ export class SheetParts {
       .list(basePath)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({ next: (res) => this.onDocsLoaded({ instrId: part.id!, docs: res.data ?? [] }) });
+  }
+
+  protected onTakenOver(): void {
+    this.takingOver.set(false);
+    this.added.emit();
   }
 
   protected onDocsLoaded(event: DocsLoadedEvent): void {

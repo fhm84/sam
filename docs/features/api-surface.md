@@ -8,7 +8,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | Resource | Base path | Notes |
 |----------|-----------|-------|
 | Sheets | `/api/sheets` | Includes `/genres`, `/letters`, `/explore` (+ `/explore/surprise`); per sheet `/enrich`, `/coverage`, `/export`, `/tags`, `/favorite`, `/collections` |
-| Instrumentations | `/api/sheets/{id}/instrumentations` | Sub-resource; `POST` returns the created part, `POST /bulk` creates several at once |
+| Instrumentations | `/api/sheets/{id}/instrumentations` | Sub-resource; `POST` returns the created part, `POST /bulk` creates several at once; `GET /suggestions` lists parts to take over: the usual ones, or with `?fromSheet=` / `?fromEnsemble=` those of another sheet or an ensemble |
 | Sheet documents | `/api/sheets/{id}/documents` | Sub-resource |
 | Instrumentation documents | `/api/sheets/{sid}/instrumentations/{iid}/documents` | Sub-resource |
 | Global documents | `/api/documents` | Unlinked pool (`/unlinked`, newest first; `q` searches the file names, `sortBy` = `created`, `filename` or `size`), `/batch` download by attachment IDs (ZIP or merged PDF), `/assign` (link several documents to one sheet, its parts and new parts; all or none), `/{id}/link` (link, or move an attachment, also to another sheet; without a target, back to the unlinked pool), `/{id}/links` (link to several places of one sheet at once, moving none), `/{id}/classify`, `/{id}/apply` |
@@ -75,6 +75,7 @@ Endpoints not listed (writes) keep their `@RolesAllowed` as today, except the pe
 |---|---|---|---|
 | `/sheets`, `/sheets/{id}`, `/genres`, `/letters`, `/explore`, `/explore/surprise`, `/{id}/coverage`, `/{id}/collections`, `/{id}/export` | any | any; with released-only reading on, members only the sheets released to their ensemble (404 otherwise) | |
 | `/sheets/{id}/instrumentations`, `…/{iid}` | any | any, for a sheet the caller reads; a part only under its own sheet (404 otherwise); with released-only reading on, substitutes and guests (only `SUBSTITUTE` / `GUEST` seats) only their seats' instruments' parts, here, in `/sheets`, `/sheets/{id}`, `/explore`, `/me/parts` and the exports (others left out or 404); for them `/sheets/{id}/coverage` and the coverage summaries carry no per-voice details, and `partCount` counts only their parts | done |
+| `/sheets/{id}/instrumentations/suggestions` (parts to take over; counts over the whole archive) | librarian + admin | librarian + admin | done |
 | Sheet and instrumentation `…/documents`, `/documents/{id}`, `/documents/batch` (GET and POST by IDs) | any | any — musicians need their parts; by attachment ID (`/documents/{id}`, `/documents/batch`): a sheet's or part's only for who reads the sheet, a collection text item's only for who may see the collection, one linked to neither only with the whole archive (404, left out of a batch); substitutes and guests not another instrument's part, no full score, and of the sheet's own documents only `AUDIO`, `LYRICS`, `COVER`, `PROGRAM_NOTE`, `ANNOTATIONS`, `EXTERNAL_LINK`; `/documents/{id}` with a bare document ID (the upload inbox's preview) librarian + admin | done |
 | `/documents` without sheet context (always empty) | any | any | |
 | `/documents/unlinked` (upload inbox, not yet reviewed) | librarian + admin | librarian + admin | done |

@@ -25,10 +25,10 @@ describe('SheetParts', () => {
     documentsApi = { downloadBatchByIds: vi.fn().mockReturnValue(EMPTY) };
   });
 
-  function create(parts: Instrumentation[] = []) {
+  function create(parts: Instrumentation[] = [], roles?: readonly string[]) {
     TestBed.overrideComponent(SheetParts, { set: { imports: [], template: '<div></div>' } }).configureTestingModule({
       providers: [
-        provideAuthStub(),
+        provideAuthStub(roles),
         MessageService,
         { provide: DocumentsApiService, useValue: documentsApi },
         { provide: TranslationService, useValue: { t: (k: string) => k } },
@@ -65,6 +65,37 @@ describe('SheetParts', () => {
     expect(batchFileName('My  Song')).toBe('My_Song');
     expect(batchFileName('')).toBe('documents');
     expect(batchFileName('   ')).toBe('documents');
+  });
+
+  // ── taking over parts ──────────────────────────────────
+
+  it('starts with taking over parts when the sheet has none, and with the table otherwise', () => {
+    expect(create([]).c.takingOver()).toBe(true);
+    TestBed.resetTestingModule();
+    expect(create([part('i1')]).c.takingOver()).toBe(false);
+  });
+
+  it('waits for the parts to load, and shows the table once some were taken over', () => {
+    const { fixture, c, setParts } = create([]);
+    fixture.componentRef.setInput('loading', true);
+    expect(c.takingOver()).toBe(false);
+    fixture.componentRef.setInput('loading', false);
+    expect(c.takingOver()).toBe(true);
+
+    const added = vi.fn();
+    fixture.componentInstance.added.subscribe(added);
+    c.onTakenOver();
+    expect(added).toHaveBeenCalledOnce();
+    setParts([part('i1')]);
+    expect(c.takingOver()).toBe(false);
+  });
+
+  it('is for the page and for who may add parts, not for the drawer or a musician', () => {
+    const { fixture, c } = create([]);
+    fixture.componentRef.setInput('compact', true);
+    expect(c.takingOver()).toBe(false);
+    TestBed.resetTestingModule();
+    expect(create([], []).c.takingOver()).toBe(false);
   });
 
   // ── documents per part ─────────────────────────────────

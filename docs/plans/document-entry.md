@@ -31,6 +31,7 @@ upload, one dialog per document, a download just to see what a document is. The
 | 16 | **My parts**: open the file from the list, show which parts have one. | [#465](https://github.com/fhm84/sam/issues/465) |
 | 17 | **Defaults**: document type of a part's file, default clef of the instrument. | [#466](https://github.com/fhm84/sam/issues/466) |
 | 18 | **One spelling for parts**, texts as in the glossary. | [#467](https://github.com/fhm84/sam/issues/467) |
+| 19 | **Files and check** on the sheet's page: drop all scans on the parts panel, see which parts still have no file, assign a file from there (step 3 of the [entry flow](#entry-flow)). | [#534](https://github.com/fhm84/sam/issues/534) |
 
 Task 3 can use the multi-target link request from task 1; task 5 needs the dialog from
 task 3, and task 14 builds on task 10. The others are independent.
@@ -47,13 +48,28 @@ The classification fixes [#457](https://github.com/fhm84/sam/issues/457), [#458]
 and [#453](https://github.com/fhm84/sam/issues/453) belong to
 [classification form enhancements](classification-enhancements.md); task 5 needs the first one.
 
+## Entry flow
+
+Decided 2026-12-27, after comparing three sketches: the way from paper to a finished piece runs on
+**the sheet's own page**, not in a wizard and not in a table for many pieces. Each step can be
+skipped, and the same panels work later on an existing sheet.
+
+1. **Form:** the usual fields, everything else folded away (task 15). Saving opens the sheet's page.
+2. **Parts:** a sheet without parts shows what it can take over in place of the empty table (task 14).
+   The parts usual among the publisher's sheets come first, then another sheet, then an ensemble.
+   Measured on an archive of 715 sheets with about 32 parts each, the publisher's usual parts need
+   the fewest corrections (about 7 per sheet, against 11 for the whole archive's and 13 to 17 for a
+   single other sheet). An ensemble's voices have no part numbers.
+3. **Files and check:** task 19.
+
+Parts are listed in score order everywhere, see
+[Instruments](../features/instruments.md#score-order).
+
 ## Open questions
 
 1. Does a preview count as a download in the event log? It uses the same endpoint, so
    today it would (task 4).
-2. Which source of parts comes first, the ensemble's voices or a similar sheet? (task 14)
-3. Should deleting a part's document delete the file, or put it back into Uploads? (task 13)
-4. Are parts listed in score order or by name, as today? (no task yet)
+2. Should deleting a part's document delete the file, or put it back into Uploads? (task 13)
 
 ## Related
 
@@ -69,4 +85,4 @@ and [#453](https://github.com/fhm84/sam/issues/453) belong to
 - `ui/src/main/webui/src/app/features/sheets/document-handler.ts`
 - `ui/src/main/webui/src/app/core/document-preview.service.ts`
 - `ui/src/main/webui/src/app/features/uploads/` (assign dialog)
-- `ui/src/main/webui/src/app/features/sheets/` (`sheet-documents/`, `sheet-parts/`, `instrumentation-documents.*`)
+- `ui/src/main/webui/src/app/features/sheets/` (`sheet-documents/`, `sheet-parts/`, `take-over-parts/`, `instrumentation-documents.*`)
