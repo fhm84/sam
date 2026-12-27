@@ -41,14 +41,6 @@ describe('SheetDocuments', () => {
     return { fixture, el, icons };
   }
 
-  it('asks to save the sheet first when there is none yet, and loads nothing', () => {
-    const { el, icons } = render({ dropZone: true });
-    expect(el.textContent).toContain('sheets.detail.documentsAfterSave');
-    expect(documentsApi.list).not.toHaveBeenCalled();
-    expect(icons()).not.toContain('pi pi-upload');
-    expect(el.querySelector('.drop-zone')).toBeNull();
-  });
-
   it("lists the sheet's documents with download, delete, upload and the drop zone", () => {
     const { el, icons } = render({ sheetId: 's1', dropZone: true });
     expect(documentsApi.list).toHaveBeenCalledWith('/api/sheets/s1/documents');

@@ -326,6 +326,9 @@ it at three different locations (top-level, under sheets, under instrumentations
   invalid field; the template shows the field's message from `saveRefused()` on. A required field's
   label ends in `*` and its input has `aria-required`. The sheet form does this; the other forms
   still disable Save.
+- **Long forms** show the usual fields first and fold the rest into named groups. A group opens by
+  itself when one of its fields has a value, and its heading lists what is in it. The controls belong
+  to the form whether their group is open or not, so nothing is lost on saving. See `sheet-form`.
 - **Dialogs** with their own state are components next to the page that opens them (e.g.
   `features/collections/add-sheet-dialog/`): `visible = model(false)`, inputs for what they
   work on, an output when they changed something (the page reloads). They reset in an

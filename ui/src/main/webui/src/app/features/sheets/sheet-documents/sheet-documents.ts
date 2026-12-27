@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, output, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, output, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PrimeTemplate } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
@@ -12,8 +12,7 @@ import { DocumentHandler } from '../document-handler';
 /**
  * The documents of a sheet itself (not of one of its parts): list, upload button and, with
  * `dropZone`, a drop zone. Download and delete are its own; moving a document (`relink`) and
- * linking it to parts too (`alsoLink`) are the page's dialogs. Without `sheetId` (a sheet not
- * saved yet) it says documents can be added after saving.
+ * linking it to parts too (`alsoLink`) are the page's dialogs.
  */
 @Component({
   selector: 'app-sheet-documents',
@@ -24,7 +23,7 @@ import { DocumentHandler } from '../document-handler';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SheetDocuments extends DocumentHandler {
-  readonly sheetId = input<string | null>(null);
+  readonly sheetId = input.required<string>();
   readonly dropZone = input(false);
   /** Offers "move" and "also link to parts" per document (the sheet detail has those dialogs). */
   readonly linkActions = input(false);
@@ -32,12 +31,13 @@ export class SheetDocuments extends DocumentHandler {
   readonly relink = output<Attachment>();
   readonly alsoLink = output<Attachment>();
 
-  protected readonly canUpload = computed(() => !!this.sheetId() && this.auth.canWrite());
+  protected readonly canUpload = this.auth.canWrite;
 
   constructor() {
     super();
     effect(() => {
-      if (this.sheetId()) untracked(() => this.loadDocuments());
+      this.sheetId();
+      untracked(() => this.loadDocuments());
     });
     this.uploadQueue.finished.pipe(takeUntilDestroyed()).subscribe((basePath) => {
       if (basePath === this.getDocumentBasePath()) this.loadDocuments();
@@ -50,7 +50,6 @@ export class SheetDocuments extends DocumentHandler {
   }
 
   protected getDocumentBasePath(): string {
-    const id = this.sheetId();
-    return id ? this.documentsApi.forSheets(id) : '';
+    return this.documentsApi.forSheets(this.sheetId());
   }
 }

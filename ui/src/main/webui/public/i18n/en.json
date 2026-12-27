@@ -161,7 +161,11 @@
       "additionalNotes": "Additional notes",
       "tags": "Tags",
       "tagsTooltip": "Free-form labels to help find and group pieces, e.g. 'outdoor', 'christmas', 'easy'. Separate with Enter or comma.",
-      "rightsSection": "Rights & identifiers",
+      "groups": {
+        "edition": { "title": "Edition and performance", "fields": "Subtitle, duration, tempo, key …" },
+        "rights": { "title": "Rights and GEMA", "fields": "Rights status, work number, ISWC …" },
+        "notes": { "title": "Tags and notes" }
+      },
       "rightsStatus": "Rights status",
       "rightsStatusTooltip": "Legal status with respect to archiving, digitisation, and distribution.",
       "gemaReportable": "GEMA reportable",
@@ -261,7 +265,6 @@
       "uploadsIncomplete": "{failed} of {count} files not uploaded",
       "fileTooLarge": "File is too large",
       "dropFiles": "Drop files here or click to browse",
-      "documentsAfterSave": "Save the piece first to attach documents.",
       "backToList": "Back to list"
     },
     "instrumentations": {
