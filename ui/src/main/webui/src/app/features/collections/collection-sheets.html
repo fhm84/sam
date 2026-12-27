@@ -60,8 +60,8 @@
         @if (editable()) {
           <th class="w-8"></th>
         }
-        <th class="w-12 xs:!px-2 text-right tabular-nums">{{ 'collections.items.columns.nr' | translate }}</th>
-        <th class="xs:!px-2">{{ 'collections.items.columns.title' | translate }}</th>
+        <th class="w-12 xs:!px-1 text-right tabular-nums">{{ 'collections.items.columns.nr' | translate }}</th>
+        <th class="xs:!pl-2 xs:!pr-1">{{ 'collections.items.columns.title' | translate }}</th>
         @if (hasOwnParts()) {
           <th class="w-56 xs:!px-2">{{ 'collections.items.columns.myParts' | translate }}</th>
         }
@@ -81,8 +81,8 @@
             <i class="pi pi-bars" pReorderableRowHandle></i>
           </td>
         }
-        <td class="xs:!px-2 text-right font-semibold text-[var(--sam-text-secondary)] tabular-nums">{{ i + 1 }}</td>
-        <td class="xs:!px-2">
+        <td class="xs:!px-1 text-right font-semibold text-[var(--sam-text-secondary)] tabular-nums">{{ i + 1 }}</td>
+        <td class="xs:!pl-2 xs:!pr-1">
           @if (item.type === 'SHEET') {
             <a class="text-[var(--p-primary-color)] no-underline font-medium hover:underline" [routerLink]="['/sheets', item.sheetId]">{{ item.title }}</a>
             @if (item.recentlyAdded) {
@@ -117,15 +117,30 @@
               <span class="block text-[0.75rem] text-[var(--sam-text-muted)]">{{ item.identifier }}</span>
             }
             @if (item.attachment) {
-              <button
-                type="button"
-                class="inline-flex items-center gap-1 mt-1 p-0 border-0 bg-transparent cursor-pointer font-[inherit] text-[0.75rem] text-[var(--p-primary-color)] hover:underline"
-                [attr.data-testid]="'attachment-link-' + item.id"
-                (click)="downloadAttachment(item)"
-              >
-                <i class="pi pi-paperclip text-[0.7rem]"></i>
-                {{ item.attachment.displayName }}
-              </button>
+              <div class="flex items-center gap-1 mt-1">
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1 p-0 border-0 bg-transparent cursor-pointer font-[inherit] text-[0.75rem] text-[var(--p-primary-color)] hover:underline"
+                  [attr.data-testid]="'attachment-link-' + item.id"
+                  (click)="downloadAttachment(item)"
+                >
+                  <i class="pi pi-paperclip text-[0.7rem]"></i>
+                  {{ item.attachment.displayName }}
+                </button>
+                @if (canPreview(item.attachment.mimeType)) {
+                  <p-button
+                    icon="pi pi-eye"
+                    [rounded]="true"
+                    [text]="true"
+                    size="small"
+                    [ariaLabel]="t.t('documentPreview.action')"
+                    [pTooltip]="t.t('documentPreview.action')"
+                    tooltipPosition="top"
+                    [attr.data-testid]="'btn-attachment-preview-' + item.id"
+                    (onClick)="previewDoc.set(asDocument(item.attachment))"
+                  />
+                }
+              </div>
             }
           }
         </td>
@@ -134,10 +149,10 @@
             @if (item.myInstrumentations?.length || item.standInInstrumentations?.length) {
               <div class="flex flex-wrap gap-1">
                 @for (part of item.myInstrumentations; track part.id) {
-                  <app-part-download [sheetId]="item.sheetId" [part]="part" />
+                  <app-part-download [sheetId]="item.sheetId" [part]="part" (preview)="previewDoc.set($event)" />
                 }
                 @for (part of item.standInInstrumentations; track part.id) {
-                  <app-part-download [sheetId]="item.sheetId" [part]="part" [standIn]="true" />
+                  <app-part-download [sheetId]="item.sheetId" [part]="part" [standIn]="true" (preview)="previewDoc.set($event)" />
                 }
               </div>
             } @else if (item.type === 'SHEET') {
@@ -251,6 +266,8 @@
   class="hidden"
   (change)="onFileSelected($event)"
 />
+
+<app-document-preview-dialog [(doc)]="previewDoc" />
 
 <app-add-sheet-dialog [collectionId]="collectionId()" [(visible)]="addSheetOpen" (added)="loadItems()" />
 

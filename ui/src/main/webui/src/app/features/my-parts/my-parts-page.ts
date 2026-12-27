@@ -12,12 +12,13 @@ import { Tag } from '@openng/optimus-ui/tag';
 import { MyPartsApiService } from '../../core/api/my-parts-api.service';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
-import { SheetWithMyParts } from '../../model/datamodels';
+import { DocumentDownload, SheetWithMyParts } from '../../model/datamodels';
+import { DocumentPreviewDialog } from '../../shared/components/document-preview-dialog/document-preview-dialog';
 import { PartDownload } from '../../shared/components/part-download/part-download';
 
 @Component({
   selector: 'app-my-parts-page',
-  imports: [TableModule, Tag, PartDownload, RouterLink, TranslatePipe],
+  imports: [DocumentPreviewDialog, TableModule, Tag, PartDownload, RouterLink, TranslatePipe],
   templateUrl: './my-parts-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -29,6 +30,9 @@ export class MyPartsPage {
   protected readonly sheets = signal<SheetWithMyParts[]>([]);
   protected readonly totalRecords = signal(0);
   protected readonly loading = signal(true);
+
+  /** The document in the preview dialog. */
+  protected readonly previewDoc = signal<DocumentDownload | null>(null);
 
   protected readonly rows = 20;
   private currentPage = 0;

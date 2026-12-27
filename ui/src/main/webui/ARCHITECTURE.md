@@ -169,8 +169,9 @@ Components, directives, pipes, and utility functions used across multiple featur
   failed search. `[value]` shows a search the page restores or resets.
 - `<app-sheet-search [selected] [lastSheet] (chosen)>`: a searchable table of sheets, for dialogs that
   link or move documents.
-- `<app-part-download [sheetId] [part] [standIn]>`: a part in a list of pieces, as a button that
-  downloads its file (My Parts, a collection's "My parts" column).
+- `<app-part-download [sheetId] [part] [standIn] (preview)>`: a part in a list of pieces, as a button that
+  downloads its file, with an eye that asks the page to show it in its one preview dialog (My Parts, a
+  collection's "My parts" column).
 - `<app-bulk-assign-dialog [docs] [forSheet] [(visible)] (assigned)>`: assigns several documents to one
   sheet and its parts, with a part suggested from each file name. The Uploads page lets the user choose
   the sheet; a sheet's page gives its own (`forSheet`).

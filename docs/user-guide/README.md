@@ -44,7 +44,7 @@ npm run guide:screenshots                               # in a third
 - **Logins:** one-time links from the dev Pocket ID (its static API key), as
   `docker compose run --rm pocket-id-seed login-link` makes them.
 - **What it checks**, beyond taking pictures: the member view (released-only, no export of
-  every part), both downloads of one's own parts (ZIP and one PDF), "only my parts" on from the
+  every part), both downloads of one's own parts (ZIP and one PDF), the preview of a part, "only my parts" on from the
   start, parts in order on "Meine Stimmen".
 - **Options:** `GUIDE_LANG=en` writes `en/images/` with the app in English (the English guide);
   `PLAYWRIGHT_CHANNEL` picks the browser (default: the installed Chrome; `chromium` after

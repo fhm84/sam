@@ -85,7 +85,7 @@ This is the most common case, and one tap gets every piece at once:
    play when yours is missing), the arrow also offers **"With stand-in parts (ZIP)"**.
 
 Below that is the **programme** with every piece, and the column "My parts" shows which of its
-parts are yours. Tapping one of them downloads just that part.
+parts are yours. Tapping one of them downloads just that part; the **eye** next to it only shows it.
 
 <br clear="right">
 
@@ -94,7 +94,8 @@ parts are yours. Tapping one of them downloads just that part.
 <img src="images/piece-my-parts.png" alt="A piece with Only my parts" width="260" align="right">
 
 The quickest way is **"My parts"** in the menu (☰ at the top left): tapping the part next to a
-piece downloads its file.
+piece downloads its file. The **eye** next to it shows the part without downloading it. If your phone
+doesn't show it properly there, tap **"Open in a new tab"**.
 
 Or from the piece:
 

@@ -1,25 +1,49 @@
 @let tooltip = standIn() ? t.t('sheets.instrumentations.standInPartTooltip') : undefined;
 @if (files().length > 0) {
   @let several = files().length > 1;
-  <p-button
-    [label]="label()"
-    [icon]="several ? 'pi pi-chevron-down' : 'pi pi-download'"
-    size="small"
-    [severity]="standIn() ? 'secondary' : undefined"
-    [outlined]="true"
-    [loading]="downloading()"
-    [ariaLabel]="
-      several
-        ? t.t('partDownload.chooseFile', { part: label(), count: files().length })
-        : t.t('partDownload.download', { part: label() })
-    "
-    [pTooltip]="tooltip"
-    tooltipPosition="top"
-    [attr.data-testid]="'btn-part-file-' + part().id"
-    (onClick)="open($event)"
-  />
+  <p-buttongroup>
+    <p-button
+      [label]="label()"
+      [icon]="several ? 'pi pi-chevron-down' : 'pi pi-download'"
+      styleClass="xs:!px-1.5"
+      size="small"
+      [severity]="standIn() ? 'secondary' : undefined"
+      [outlined]="true"
+      [loading]="downloading()"
+      [ariaLabel]="
+        several
+          ? t.t('partDownload.chooseFile', { part: label(), count: files().length })
+          : t.t('partDownload.download', { part: label() })
+      "
+      [pTooltip]="tooltip"
+      tooltipPosition="top"
+      [attr.data-testid]="'btn-part-file-' + part().id"
+      (onClick)="open($event)"
+    />
+    @if (previews().length > 0) {
+      <p-button
+        icon="pi pi-eye"
+        styleClass="h-full xs:!px-1.5"
+        size="small"
+        [severity]="standIn() ? 'secondary' : undefined"
+        [outlined]="true"
+        [ariaLabel]="
+          previews().length > 1
+            ? t.t('partDownload.choosePreview', { part: label(), count: previews().length })
+            : t.t('partDownload.preview', { part: label() })
+        "
+        [pTooltip]="t.t('documentPreview.action')"
+        tooltipPosition="top"
+        [attr.data-testid]="'btn-part-preview-' + part().id"
+        (onClick)="openPreview($event)"
+      />
+    }
+  </p-buttongroup>
   @if (several) {
-    <p-menu [model]="fileItems()" [popup]="true" appendTo="body" />
+    <p-menu #fileMenu [model]="fileItems()" [popup]="true" appendTo="body" />
+  }
+  @if (previews().length > 1) {
+    <p-menu #previewMenu [model]="previewItems()" [popup]="true" appendTo="body" />
   }
 } @else {
   <span
