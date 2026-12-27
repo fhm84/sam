@@ -314,6 +314,40 @@
       "empty": "No instrumentations defined yet",
       "save": "Save",
       "saveAndAddAnother": "Save and add another",
+      "takeOver": {
+        "open": "Take over parts",
+        "sources": {
+          "usual": "Usual parts",
+          "sheet": "Same as another piece",
+          "ensemble": "From an ensemble"
+        },
+        "hints": {
+          "PUBLISHER": "Selected: what at least half of the other pieces from {publisher} have (counted: {count}). Dashed parts are rarer: tap them if this piece has them too.",
+          "ARCHIVE": "Selected: what at least half of the other pieces in the archive have (counted: {count}). Dashed parts are rarer: tap them if this piece has them too.",
+          "SHEET": "The parts of “{title}”. Tap what this piece doesn't have.",
+          "ENSEMBLE": "An ensemble names only the instruments. Add numbers such as 1., 2. and 3. yourself afterwards. Dashed instruments can stand in for another one."
+        },
+        "none": {
+          "usual": "No other piece in the archive has parts yet.",
+          "sheet": "This piece has no parts.",
+          "ensemble": "This ensemble has no parts with instruments yet."
+        },
+        "sections": {
+          "SCORE": "Score",
+          "WOODWIND": "Woodwind",
+          "BRASS": "Brass",
+          "PERCUSSION": "Percussion",
+          "KEYBOARD": "Keyboards",
+          "STRING": "Strings",
+          "VOICE": "Vocals",
+          "OTHER": "Others"
+        },
+        "otherSheet": "Another piece",
+        "ensemble": "Ensemble",
+        "onePart": "one part",
+        "save": "Take over ({count})",
+        "saved": "Parts taken over: {count}"
+      },
       "addSeveral": {
         "open": "Several",
         "title": "Add several instrumentations",
@@ -1115,7 +1149,7 @@
       "catalogSection": "Catalogue section",
       "catalogSectionTooltip": "The section this instrument appears in, e.g. 'Brass · High'.",
       "catalogPosition": "Position",
-      "catalogPositionTooltip": "Numeric ordering position within the catalogue section.",
+      "catalogPositionTooltip": "Place within the family, small numbers first. Empty: known instruments stand as in a score, 10 apart.",
       "catalogOrderHeader": "Catalogue order",
       "save": "Save",
       "cancel": "Cancel"

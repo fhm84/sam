@@ -69,10 +69,23 @@
             [outlined]="true"
             (onClick)="addSeveral.emit()"
           />
+          <p-button
+            data-testid="btn-take-over-parts"
+            icon="pi pi-copy"
+            [label]="t.t('sheets.instrumentations.takeOver.open')"
+            size="small"
+            [outlined]="true"
+            [disabled]="takingOver()"
+            (onClick)="takingOver.set(true)"
+          />
         }
       </div>
     </ng-template>
-    <ng-container *ngTemplateOutlet="partsTable" />
+    @if (takingOver()) {
+      <app-take-over-parts [sheet]="sheet()" [existing]="parts()" (added)="onTakenOver()" (closed)="takingOver.set(false)" />
+    } @else {
+      <ng-container *ngTemplateOutlet="partsTable" />
+    }
   </p-panel>
 }
 

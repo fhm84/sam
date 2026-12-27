@@ -25,7 +25,22 @@ Each [sheet](sheets.md) can have multiple instrumentations — one per instrumen
   with the labels of its parts ("1., 2., 3.") and, if needed, the clef. The dialog shows the parts a
   row stands for and leaves out those the sheet has already: same instrument, label and clef ("1" is
   "1."), or no clef chosen. All are saved in one request, so either all parts are added or none.
+- **Taking over parts** — a sheet without parts offers them in place of the empty table; on any other
+  sheet "Stimmen übernehmen" / "Take over parts" opens the same panel. Each part is a button to choose
+  or leave out, in score order; parts the sheet has already are greyed out. All chosen ones are saved
+  in one request. For librarians and admins, on the sheet's page only (not in the side panel). Sources:
+  - **Usual parts** (first): what at least half of the other sheets of the same publisher have is
+    chosen, what at least a fifth have is on offer (dashed). A publisher with fewer than five sheets
+    with parts, or a sheet without a publisher, gets the whole archive's usual parts.
+  - **Same as another piece**: all parts of a sheet chosen by search.
+  - **From an ensemble**: a part for each voice's own instruments, with alternates and stand-ins on
+    offer. Voices have no part numbers, so "1.", "2.", "3." are added by hand afterwards.
 - Each instrumentation has its own **document attachments** (individual part files) — see [Documents & Attachments](documents.md).
+
+## Order
+
+Parts are listed in [score order](instruments.md#score-order), then by part label: on the sheet, in
+downloads and merged PDFs, on shared pages and in "My parts".
 
 ## Who reads which parts
 

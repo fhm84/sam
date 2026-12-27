@@ -642,6 +642,20 @@ export interface ExploreShelves {
     tagCloud?: TagCount[];
 }
 
+export interface PartSuggestions {
+    basis: PartSuggestionBasis;
+    parts: PartSuggestion[];
+    sheetCount?: number;
+}
+
+export interface PartSuggestion {
+    clef?: Clef;
+    instrument: Instrument;
+    partLabel?: string;
+    section: ScoreSection;
+    usual: boolean;
+}
+
 export interface Instrumentation {
     attachments?: Attachment[];
     clef?: Clef;
@@ -753,6 +767,10 @@ export type Clef = "TREBLE" | "ALTO" | "TENOR" | "BASS";
 export type InstrumentFamily = "BRASS" | "WOODWIND" | "STRING" | "PERCUSSION" | "KEYBOARD" | "VOICE" | "OTHER";
 
 export type InstrumentTransposing = "C" | "Db" | "D" | "Eb" | "F" | "G" | "A" | "Ab" | "Bb";
+
+export type ScoreSection = "SCORE" | "WOODWIND" | "BRASS" | "PERCUSSION" | "KEYBOARD" | "STRING" | "VOICE" | "OTHER";
+
+export type PartSuggestionBasis = "PUBLISHER" | "ARCHIVE" | "SHEET" | "ENSEMBLE";
 
 export type VoiceOptionType = "PRIMARY" | "ALTERNATE" | "FALLBACK";
 

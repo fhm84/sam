@@ -5,6 +5,7 @@ import de.halbmann.sam.api.entity.sheets.NotationType;
 import de.halbmann.sam.api.entity.sheets.PhysicalCondition;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
+import de.halbmann.sam.business.instruments.entity.ScoreOrder;
 import de.halbmann.sam.business.shared.entity.AbstractEntity;
 import jakarta.persistence.*;
 import java.util.Comparator;
@@ -90,9 +91,9 @@ public class InstrumentationEntity extends AbstractEntity {
     @ManyToOne
     SheetMusicEntity sheet;
 
-    /** The order parts are listed in everywhere: by instrument name, then part label. */
+    /** The order parts are listed in everywhere: as in the score, then by part label. */
     public static final Comparator<InstrumentationEntity> ORDER = Comparator.comparing(
-                    (InstrumentationEntity part) -> part.getInstrument().getName())
+                    InstrumentationEntity::getInstrument, ScoreOrder.comparator())
             .thenComparing(part -> Objects.requireNonNullElse(part.getPartLabel(), ""));
 
     /** The ID of the part's instrument; {@code null} for a part without one. */

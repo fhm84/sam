@@ -83,6 +83,8 @@ class ReadAccessTest {
             Map.entry("GET " + SHEET + "/documents/unlinked", Access.LIBRARIAN),
             Map.entry("GET " + SHEET + "/documents/{docIdentifier}", Access.ANY),
             Map.entry("GET " + SHEET + "/instrumentations", Access.ANY),
+            // Counts parts in the whole archive
+            Map.entry("GET " + SHEET + "/instrumentations/suggestions", Access.LIBRARIAN),
             Map.entry("GET " + PART, Access.ANY),
             Map.entry("GET " + PART + "/documents", Access.ANY),
             Map.entry("GET " + PART + "/documents/batch", Access.ANY),

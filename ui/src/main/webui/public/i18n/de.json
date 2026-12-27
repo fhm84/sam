@@ -314,6 +314,40 @@
       "empty": "Noch keine Instrumentierungen definiert",
       "save": "Speichern",
       "saveAndAddAnother": "Speichern und weitere",
+      "takeOver": {
+        "open": "Stimmen übernehmen",
+        "sources": {
+          "usual": "Übliche Stimmen",
+          "sheet": "Wie ein anderes Stück",
+          "ensemble": "Aus einem Ensemble"
+        },
+        "hints": {
+          "PUBLISHER": "Ausgewählt ist, was mindestens die Hälfte der anderen Stücke von {publisher} hat (gezählt: {count}). Gestricheltes ist seltener: Tippe es an, wenn dieses Stück es auch hat.",
+          "ARCHIVE": "Ausgewählt ist, was mindestens die Hälfte der anderen Stücke im Archiv hat (gezählt: {count}). Gestricheltes ist seltener: Tippe es an, wenn dieses Stück es auch hat.",
+          "SHEET": "Die Stimmen von „{title}“. Tippe an, was dieses Stück nicht hat.",
+          "ENSEMBLE": "Ein Ensemble nennt nur die Instrumente. Nummern wie 1., 2. und 3. ergänzt du danach selbst. Gestrichelte Instrumente können für ein anderes einspringen."
+        },
+        "none": {
+          "usual": "Noch kein anderes Stück im Archiv hat Stimmen.",
+          "sheet": "Dieses Stück hat keine Stimmen.",
+          "ensemble": "Dieses Ensemble hat noch keine Stimmen mit Instrumenten."
+        },
+        "sections": {
+          "SCORE": "Partitur",
+          "WOODWIND": "Holzbläser",
+          "BRASS": "Blechbläser",
+          "PERCUSSION": "Schlagwerk",
+          "KEYBOARD": "Tasteninstrumente",
+          "STRING": "Saiteninstrumente",
+          "VOICE": "Gesang",
+          "OTHER": "Weitere"
+        },
+        "otherSheet": "Anderes Stück",
+        "ensemble": "Ensemble",
+        "onePart": "eine Stimme",
+        "save": "Übernehmen ({count})",
+        "saved": "Übernommene Stimmen: {count}"
+      },
       "addSeveral": {
         "open": "Mehrere",
         "title": "Mehrere Instrumentierungen anlegen",
@@ -1115,7 +1149,7 @@
       "catalogSection": "Katalogbereich",
       "catalogSectionTooltip": "Der Bereich, in dem dieses Instrument erscheint, z.B. 'Blechblasinstrumente · Hoch'.",
       "catalogPosition": "Position",
-      "catalogPositionTooltip": "Numerische Reihenfolge innerhalb des Katalogbereichs.",
+      "catalogPositionTooltip": "Platz innerhalb der Familie, kleine Zahlen zuerst. Leer: Bekannte Instrumente stehen wie in der Partitur, im Abstand von 10.",
       "catalogOrderHeader": "Katalogreihenfolge",
       "save": "Speichern",
       "cancel": "Abbrechen"
