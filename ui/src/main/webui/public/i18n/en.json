@@ -134,7 +134,7 @@
       "composer": "Composer",
       "composerPlaceholder": "Select composer",
       "arranger": "Arranger",
-      "arrangerPlaceholder": "Select arranger",
+      "arrangerPlaceholder": "Select arranger",
       "personNotChosen": "Not in the catalogue: choose from the list or create the person.",
       "genre": "Genre",
       "genreTooltip": "The formal/structural category of the piece, e.g. March, Suite, Overture.",
@@ -1535,7 +1535,10 @@
   },
   "myParts": {
     "title": "My parts",
-    "subtitle": "Pieces with parts for your instruments across your ensembles.",
+    "subtitle": "Pieces with parts for your instruments across your ensembles. Tap a part to download its file.",
+    "download": "Download {part}",
+    "chooseFile": "{part}: choose from {count} files",
+    "withoutFile": "{part} – no file yet",
     "empty": "No pieces found for your instruments. Make sure your musician account is linked in the ensemble roster.",
     "columns": {
       "title": "Piece",

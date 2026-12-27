@@ -203,13 +203,17 @@ Fixed: no sideways scrolling from 375 px up. A document's name shortens, its typ
 move below it on a phone, and the parts table fits (below 375 px it scrolls inside itself, the
 actions pinned).
 
-### 21. "My parts" doesn't lead to the part ⬜ Medium
+### 21. "My parts" doesn't lead to the part ✅ Medium
 
 [#465](https://github.com/fhm84/sam/issues/465).
 
 - The parts look like buttons, but nothing happens on a tap. Only the piece's title is a link.
 - It doesn't show which parts have a file. One of the three listed had none.
 - From the start page to the file takes 4 taps: my parts, piece, open the part, download.
+
+Fixed: a tap on a part downloads its file (2 taps from the start page), and a part without one looks
+different and says so. Showing the file in the page is left to
+[#450](https://github.com/fhm84/sam/issues/450).
 
 ### What works well
 

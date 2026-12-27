@@ -101,8 +101,12 @@ Stimmen davon deine sind.
 
 <img src="images/piece-my-parts.png" alt="Ein Stück mit Nur meine Stimmen" width="260" align="right">
 
-1. Im Menü (☰ oben links) **„Meine Stimmen“** öffnen, oder in einer Sammlung auf den
-   Titel tippen.
+Am schnellsten geht es im Menü (☰ oben links) über **„Meine Stimmen“**: Ein Tipp auf die
+Stimme neben dem Stück lädt ihre Datei herunter.
+
+Oder über das Stück:
+
+1. In „Meine Stimmen“ oder in einer Sammlung auf den Titel tippen.
 2. Im Stück stehen gleich nur **deine Stimmen** („Nur meine Stimmen“ ist grün). Ein Tipp
    darauf zeigt alle Stimmen des Stücks.
 3. Auf das **grüne Dokument-Symbol** bei der Stimme tippen: Die PDF öffnet sich bzw. wird

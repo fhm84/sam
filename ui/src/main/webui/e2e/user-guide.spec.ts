@@ -112,7 +112,7 @@ test('Erste Schritte: a musician signs in, finds their parts and downloads them'
     await page.goto('/my-parts');
     const row = page.locator('tbody tr').filter({ hasText: PIECE });
     await expect(row).toBeVisible();
-    await expect(row.locator('.p-tag').filter({ hasText: 'Tenorhorn' })).toHaveText([/1\.$/, /2\.$/, /3\.$/]);
+    await expect(row.getByRole('button').filter({ hasText: 'Tenorhorn' })).toHaveText([/1\.$/, /2\.$/, /3\.$/]);
   });
 
   await test.step('the user menu: own data, activity, settings, signing out', async () => {
