@@ -30,7 +30,8 @@ CI publishes both images publicly to the GitHub Container Registry, for `linux/a
 rebuilt on the current base images and gets `latest` and `sha-<short>-<yyyymmdd>`: base-image
 fixes arrive without a commit, and a rebuild never changes an existing `sha-<short>` or version
 tag, so a pinned deployment keeps its image until you pin the dated tag. The `sam-ui` image runs
-`apk upgrade` on each build, so Alpine fixes don't wait for a new `caddy` image; the server
+`apk upgrade` on each build and compiles Caddy itself (`docker/caddy`, standard modules only), so
+fixes in Alpine, Go and Caddy's libraries don't wait for a new `caddy` image; the server
 image (Jib) takes the Red Hat base as it is. Local builds use the same names, so
 `docker-compose.prod.yml` runs either; it takes the tag from `SAM_IMAGE_TAG` (default `latest`).
 

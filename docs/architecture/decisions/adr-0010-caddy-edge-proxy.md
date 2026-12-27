@@ -25,6 +25,9 @@ TLS (automatic Let's Encrypt). `/q/*` answers 404 at the edge; Prometheus scrape
 - The UI image is now also the edge image: the TLS setup and the hostnames
   (`SAM_DOMAIN`, `LOGIN_DOMAIN`, `ACME_EMAIL`, all from env) live in it, and
   swapping the proxy means rebuilding the UI image.
+- Since December 2026 the image compiles Caddy from `docker/caddy` (standard modules, no plugins)
+  and takes only the rest from the `caddy` image: security fixes in Go and Caddy's libraries
+  otherwise wait for the next Caddy release.
 - Caddy has no default request-body limit, so large scan uploads work without extra config.
 - `/q/info` (version/build id) is no longer reachable from outside; read it
   via the internal network (`docker compose exec sam-ui wget -qO- http://sam-server:9000/q/info`).
