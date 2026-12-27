@@ -161,7 +161,11 @@
       "additionalNotes": "Zusätzliche Anmerkungen",
       "tags": "Tags",
       "tagsTooltip": "Frei vergebene Schlagwörter zum schnellen Finden und Gruppieren von Stücken, z.B. 'outdoor', 'weihnachten', 'leicht'. Mit Enter oder Komma trennen.",
-      "rightsSection": "Rechte & Kennzeichnungen",
+      "groups": {
+        "edition": { "title": "Ausgabe und Aufführung", "fields": "Untertitel, Dauer, Tempo, Tonart …" },
+        "rights": { "title": "Rechte und GEMA", "fields": "Rechtestatus, Werknummer, ISWC …" },
+        "notes": { "title": "Tags und Anmerkungen" }
+      },
       "rightsStatus": "Rechtestatus",
       "rightsStatusTooltip": "Rechtlicher Status hinsichtlich Archivierung, Digitalisierung und Weitergabe.",
       "gemaReportable": "GEMA-pflichtig",
@@ -261,7 +265,6 @@
       "uploadsIncomplete": "{failed} von {count} Dateien nicht hochgeladen",
       "fileTooLarge": "Datei ist zu groß",
       "dropFiles": "Dateien hierher ziehen oder klicken zum Durchsuchen",
-      "documentsAfterSave": "Speichere das Stück, um Dokumente anzuhängen.",
       "backToList": "Zurück zur Liste"
     },
     "instrumentations": {

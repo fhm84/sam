@@ -17,7 +17,7 @@ import { PersonPicker } from '../../shared/components/person-picker/person-picke
 
 @Component({ selector: 'app-sheet-documents', template: '' })
 class SheetDocumentsStub {
-  readonly sheetId = input<string | null>(null);
+  readonly sheetId = input.required<string>();
   readonly dropZone = input(false);
 }
 
@@ -136,6 +136,47 @@ describe('SheetFormPage', () => {
     created.next({ id: 'p1', name: 'Johann Brahm' } as Person);
     await clickSave(0);
     expect(create).toHaveBeenCalledOnce();
+  });
+
+  it('shows the usual fields first, and the others once their group is opened', async () => {
+    const { fixture, element } = await render(null);
+    const has = (id: string) => element.querySelector('#' + id) !== null;
+    const group = (name: string) => element.querySelector<HTMLButtonElement>(`[data-testid=sheet-group-${name}]`)!;
+    expect(['sheet-title', 'sheet-composer', 'sheet-genre', 'sheet-publisher', 'sheet-collection'].every(has)).toBe(true);
+    expect(['sheet-subtitle', 'sheet-gema', 'sheet-notes'].some(has)).toBe(false);
+    expect(group('rights').getAttribute('aria-expanded')).toBe('false');
+
+    group('rights').click();
+    await fixture.whenStable();
+    expect(has('sheet-gema')).toBe(true);
+    expect(has('sheet-notes')).toBe(false);
+    expect(group('rights').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('opens the groups that have content, and saves what a closed one holds', async () => {
+    const sheet = { id: 's1', title: 'March', duration: 'PT45S' as never, tags: [], additionalNotes: 'Folder 3' };
+    const { fixture, form, element } = await render('s1', sheet);
+    const open = () =>
+      ['edition', 'rights', 'notes'].filter(
+        (name) => element.querySelector(`[data-testid=sheet-group-${name}]`)!.getAttribute('aria-expanded') === 'true',
+      );
+    expect(open()).toEqual(['edition', 'notes']);
+
+    element.querySelector<HTMLButtonElement>('[data-testid=sheet-group-notes]')!.click();
+    await fixture.whenStable();
+    expect(open()).toEqual(['edition']);
+    const update = vi.spyOn(TestBed.inject(SheetsApiService), 'update');
+    form.submit();
+    expect(update.mock.calls[0][1].additionalNotes).toBe('Folder 3');
+  });
+
+  it('offers documents only for a sheet that exists', async () => {
+    const { element } = await render(null);
+    expect(element.querySelector('app-sheet-documents')).toBeNull();
+
+    TestBed.resetTestingModule();
+    const edit = await render('s1', { id: 's1', title: 'March' });
+    expect(edit.element.querySelector('app-sheet-documents')).not.toBeNull();
   });
 
   it('starts a new sheet in the title field, but not an existing one', async () => {

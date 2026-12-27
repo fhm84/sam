@@ -1,4 +1,5 @@
 import { afterNextRender, Component, computed, ElementRef, inject, OnInit, signal, ChangeDetectionStrategy, input, viewChild } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { InputText } from '@openng/optimus-ui/inputtext';
@@ -21,11 +22,32 @@ import { PersonForm } from '../../shared/components/person-form/person-form';
 import { chosenPerson, PersonPicker, PersonPickerValue, personOf } from '../../shared/components/person-picker/person-picker';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+/** The fields that aren't among the usual ones, by the group they stand in. */
+const GROUP_FIELDS = {
+  edition: ['subtitle', 'edition', 'durationMinutes', 'durationSeconds', 'difficultyLevel', 'tempo', 'tonality', 'yearOfComposition', 'source'],
+  rights: ['rightsStatus', 'gemaReportable', 'gemaWorkNumber', 'iswc', 'copyright', 'originalBy', 'publisherIpi', 'arrangementPublisher', 'arrangementRightsUntil'],
+  notes: ['tags', 'additionalNotes'],
+} as const;
+type FieldGroup = keyof typeof GROUP_FIELDS;
+
+/**
+ * The form of a piece: the usual fields first, the others in groups to open. A group with content is
+ * open from the start, so nothing that is filled in stays hidden.
+ */
 @Component({
   selector: 'app-sheet-form',
-  imports: [ReactiveFormsModule, FloatLabel, InputText, InputNumber, Textarea, Select, AutoComplete, EnterAddsEntry, Button, Dialog, Tooltip, TranslatePipe, PersonForm, PersonPicker],
+  imports: [NgTemplateOutlet, ReactiveFormsModule, FloatLabel, InputText, InputNumber, Textarea, Select, AutoComplete, EnterAddsEntry, Button, Dialog, Tooltip, TranslatePipe, PersonForm, PersonPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './sheet-form.html',
+  // As many columns as have the room for their labels, up to three
+  styles: `
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, max(16rem, 30%)), 1fr));
+      align-items: start;
+      gap: 1.25rem 1rem;
+    }
+  `,
 })
 export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnInit {
   private readonly api = inject(SheetsApiService);
@@ -34,6 +56,8 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
   readonly sheet = input<SheetMusic | null>(null);
 
   protected readonly collections = signal<SheetCollection[]>([]);
+
+  protected readonly openGroups = signal<ReadonlySet<FieldGroup>>(new Set());
 
   protected readonly showPersonDialog = signal(false);
   protected personDialogTarget: 'composer' | 'arranger' = 'composer';
@@ -148,6 +172,28 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
       source: s.source ?? '',
       tags: s.tags ?? [],
     });
+    this.openFilledGroups();
+  }
+
+  protected override resetForm(): void {
+    super.resetForm();
+    this.openFilledGroups();
+  }
+
+  private openFilledGroups(): void {
+    const values = this.form.getRawValue();
+    const filled = (field: keyof typeof values): boolean => {
+      const value = values[field];
+      return Array.isArray(value) ? value.length > 0 : value !== null && value !== '';
+    };
+    const groups = Object.keys(GROUP_FIELDS) as FieldGroup[];
+    this.openGroups.set(new Set(groups.filter((group) => GROUP_FIELDS[group].some(filled))));
+  }
+
+  protected toggleGroup(group: FieldGroup): void {
+    const open = new Set(this.openGroups());
+    if (!open.delete(group)) open.add(group);
+    this.openGroups.set(open);
   }
 
   openPersonDialog(target: 'composer' | 'arranger'): void {

@@ -14,9 +14,7 @@
       </span>
     }
   </ng-template>
-  @if (!sheetId()) {
-    <span class="text-[0.9rem] text-[var(--sam-text-muted)] italic">{{ 'sheets.detail.documentsAfterSave' | translate }}</span>
-  } @else if (documentsLoading()) {
+  @if (documentsLoading()) {
     <div class="flex justify-center p-4 text-[1.2rem] text-[var(--sam-text-muted)]">
       <i class="pi pi-spinner pi-spin"></i>
     </div>
