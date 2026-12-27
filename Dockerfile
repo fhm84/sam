@@ -11,6 +11,20 @@ RUN npm ci
 COPY ui/src/main/webui/ .
 RUN npm run build
 
+# Caddy itself, built from docker/caddy instead of taken from the caddy image: that binary keeps the
+# Go version and libraries of its release day, so their security fixes would wait for the next
+# Caddy release. The Caddy version is the one in docker/caddy/go.mod; the build tags are those of
+# the official build. Cross-compiled on the host platform, like the UI.
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS caddy
+WORKDIR /src
+COPY docker/caddy/go.mod docker/caddy/go.sum ./
+RUN go mod download
+COPY docker/caddy/main.go .
+ARG TARGETOS TARGETARCH
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -trimpath -tags=nobadger,nomysql,nopgx -ldflags='-s -w' -o /caddy .
+
+# The caddy image for everything around the binary (directories, certificates, command).
 # 2.11 or later: docker/Caddyfile's access log uses roll_at, which older versions reject
 FROM caddy:2.11 AS runtime
 # Alpine package fixes (e.g. OpenSSL) without waiting for a rebuilt caddy image; CI never
@@ -23,6 +37,7 @@ RUN apk upgrade --no-cache     && addgroup -S -g 1001 caddy \
     && adduser -S -D -H -h /data -u 1001 -G caddy caddy \
     && mkdir -p /var/log/caddy \
     && chown -R caddy:caddy /data /config /var/log/caddy
+COPY --from=caddy /caddy /usr/bin/caddy
 COPY --from=build /app/dist/sam/browser /srv
 COPY docker/Caddyfile /etc/caddy/Caddyfile
 USER 1001:1001
