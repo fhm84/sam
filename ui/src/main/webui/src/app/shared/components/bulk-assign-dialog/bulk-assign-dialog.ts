@@ -35,14 +35,14 @@ import {
   SheetClassification,
   SheetMusicSearchResult,
 } from '../../../model/datamodels';
-import { InstrumentSelect } from '../../../shared/components/instrument-select/instrument-select';
-import { ATTACHMENT_TYPES, CLEFS } from '../../../shared/constants';
-import { BestMatchFirst } from '../../../shared/directives/best-match-first';
-import { EscapeWhenClosable } from '../../../shared/directives/escape-when-closable';
-import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
-import { partLabel } from '../../../shared/utils/format.utils';
+import { InstrumentSelect } from '../instrument-select/instrument-select';
+import { ATTACHMENT_TYPES, CLEFS } from '../../constants';
+import { BestMatchFirst } from '../../directives/best-match-first';
+import { EscapeWhenClosable } from '../../directives/escape-when-closable';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { partLabel } from '../../utils/format.utils';
 import { DocumentSplitView } from '../document-split-view/document-split-view';
-import { SheetSearch } from '../../../shared/components/sheet-search/sheet-search';
+import { SheetSearch } from '../sheet-search/sheet-search';
 import {
   assignRequest,
   AssignRow,
@@ -59,7 +59,7 @@ import {
 import { suggestFromName } from './name-suggestion';
 
 /**
- * Assigns several uploaded documents to one sheet: the sheet is chosen once, then each document
+ * Assigns several documents to one sheet: the sheet is chosen once (or given), then each document
  * gets its row with the sheet's parts (or a new one) and the document type, beside the preview of
  * the row in use. The part is suggested from the file name; for names that say nothing, the user
  * can let the AI read the documents. Sent as one request, so all of them are assigned or none.
@@ -92,7 +92,10 @@ export class BulkAssignDialog {
   private readonly messageService = inject(MessageService);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Uploads, or files of the sheet itself, which then move to their parts. */
   readonly docs = input.required<DocumentDownload[]>();
+  /** On a sheet's page: this sheet, without a choice. */
+  readonly forSheet = input<SheetMusicSearchResult | null>(null);
   readonly visible = model(false);
   /** The sheet confirmed last in one of the page's dialogs. */
   readonly lastSheet = model<SheetMusicSearchResult | null>(null);
@@ -285,7 +288,7 @@ export class BulkAssignDialog {
     this.rows.update((rows) => rows.map((row) => ({ ...row, type })));
   }
 
-  /** The document stays in the uploads. */
+  /** The document stays where it is. */
   protected leaveOut(row: AssignRow): void {
     this.rows.update((rows) => rows.filter((r) => r.doc.id !== row.doc.id));
   }
@@ -324,6 +327,6 @@ export class BulkAssignDialog {
     this.rows.set(rowsFor(this.docs()));
     this.activeId.set(null);
     this.readings.set(new Map());
-    this.chooseSheet(null);
+    this.chooseSheet(this.forSheet());
   }
 }

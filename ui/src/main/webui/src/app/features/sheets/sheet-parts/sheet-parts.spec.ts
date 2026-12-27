@@ -98,6 +98,31 @@ describe('SheetParts', () => {
     expect(create([], []).c.takingOver()).toBe(false);
   });
 
+  // ── parts without a file ───────────────────────────────
+
+  it('filters for the parts without a file, until the last one has one', () => {
+    const { fixture, c } = create([part('i1', 'i1', [makeDoc('d1', 'PART')]), part('i2'), part('i3')]);
+    expect(c.missingCount()).toBe(2);
+    expect(c.marksMissing()).toBe(true);
+    c.onlyMissing.set(true);
+    expect(c.shown().map((p: Instrumentation) => p.id)).toEqual(['i2', 'i3']);
+
+    c.onDocsLoaded({ instrId: 'i2', docs: [makeDoc('d2', 'PART')] });
+    expect(c.shown().map((p: Instrumentation) => p.id)).toEqual(['i3']);
+    c.onDocsLoaded({ instrId: 'i3', docs: [makeDoc('d3', 'PART')] });
+    expect(c.shown().length).toBe(3);
+
+    fixture.componentRef.setInput('compact', true);
+    c.onDocsLoaded({ instrId: 'i3', docs: [] });
+    expect(c.shown().length).toBe(3);
+  });
+
+  it('calls nothing missing on a sheet without any file, or for a musician', () => {
+    expect(create([part('i1'), part('i2')]).c.marksMissing()).toBe(false);
+    TestBed.resetTestingModule();
+    expect(create([part('i1', 'i1', [makeDoc('d1', 'PART')]), part('i2')], []).c.marksMissing()).toBe(false);
+  });
+
   // ── documents per part ─────────────────────────────────
 
   it('counts and groups the documents that came with the parts', () => {

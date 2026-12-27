@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal, model, output, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MenuItem, PrimeTemplate } from '@openng/optimus-ui/api';
@@ -16,6 +16,7 @@ import { RowActions } from '../../../shared/components/row-actions/row-actions';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { saveDownload } from '../../../shared/utils/download.utils';
 import { DocumentUploadQueue } from '../../../core/document-upload-queue';
+import { PartFiles } from '../part-files/part-files';
 import { TakeOverParts } from '../take-over-parts/take-over-parts';
 import { DocsLoadedEvent, DocToggleEvent, InstrumentationDocuments } from '../instrumentation-documents';
 
@@ -74,7 +75,7 @@ export function batchFileName(title: string): string {
  */
 @Component({
   selector: 'app-sheet-parts',
-  imports: [NgTemplateOutlet, TableModule, PrimeTemplate, Panel, Button, Tag, Tooltip, RowActions, TranslatePipe, InstrumentationDocuments, TakeOverParts],
+  imports: [NgTemplateOutlet, TableModule, PrimeTemplate, Panel, Button, Tag, Tooltip, RowActions, TranslatePipe, InstrumentationDocuments, PartFiles, TakeOverParts],
   templateUrl: './sheet-parts.html',
   styleUrl: './sheet-parts.scss',
   host: { class: 'block' },
@@ -90,6 +91,8 @@ export class SheetParts {
   readonly sheet = input.required<SheetMusic>();
   readonly parts = input<Instrumentation[]>([]);
   readonly loading = input(false);
+  /** The documents of the sheet itself: scans among them can still go to a part. */
+  readonly sheetDocs = input<Attachment[]>([]);
   /** The drawer's layout: buttons above the table, clef in the expanded row. */
   readonly compact = input(false);
   /**
@@ -102,6 +105,8 @@ export class SheetParts {
   readonly addSeveral = output<void>();
   /** Parts were taken over: the page loads them again. */
   readonly added = output<void>();
+  /** Files of the sheet itself went to its parts: the page loads both lists again. */
+  readonly filesAssigned = output<void>();
   readonly edit = output<Instrumentation>();
   readonly share = output<Instrumentation>();
   readonly remove = output<Instrumentation>();
@@ -119,9 +124,21 @@ export class SheetParts {
 
   /** Highlight own parts and offer "only mine" only to users who play an instrument somewhere. */
   protected readonly hasOwnParts = this.myAccess.hasOwnParts;
-  protected readonly shown = computed(() =>
-    this.onlyMine() && this.hasOwnParts() ? this.parts().filter((i) => this.partKind(i) !== null) : this.parts(),
+  protected readonly shown = computed(() => {
+    const parts = this.missingOnly() ? this.missing() : this.parts();
+    return this.onlyMine() && this.hasOwnParts() ? parts.filter((i) => this.partKind(i) !== null) : parts;
+  });
+
+  /** The parts without a file, for who may add one. */
+  private readonly missing = computed(() => this.parts().filter((i) => !this.docsByPart().get(i.id!)?.length));
+  protected readonly missingCount = computed(() => this.missing().length);
+  /** Says "missing" only once other parts have a file: an archive on paper lacks nothing. */
+  protected readonly marksMissing = computed(
+    () => !this.compact() && this.auth.canWrite() && this.missingCount() < this.parts().length,
   );
+  protected readonly onlyMissing = signal(false);
+  /** Off again by itself when the last file is there. */
+  protected readonly missingOnly = computed(() => this.onlyMissing() && this.marksMissing() && this.missingCount() > 0);
 
   /** Expanded rows; the table adds and removes keys in this object itself. */
   protected readonly expandedRows = linkedSignal<Instrumentation[], Record<string, boolean>>({

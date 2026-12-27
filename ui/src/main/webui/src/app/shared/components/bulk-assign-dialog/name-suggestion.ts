@@ -1,5 +1,5 @@
 import { Clef, Instrument, Instrumentation, InstrumentTransposing } from '../../../model/datamodels';
-import { matchingParts } from '../classification-dialog/matching-parts';
+import { matchingParts } from '../../utils/matching-parts';
 import { SHEET_ITSELF, Suggestion } from './assign-rows';
 
 /**

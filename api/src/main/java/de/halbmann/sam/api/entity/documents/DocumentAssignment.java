@@ -12,6 +12,7 @@ import lombok.Setter;
 @Setter
 public class DocumentAssignment {
 
+    /** A document's ID, or that of an attachment of the sheet itself, which moves to its targets. */
     private UUID documentId;
 
     /** Whether to link the document to the sheet itself. */

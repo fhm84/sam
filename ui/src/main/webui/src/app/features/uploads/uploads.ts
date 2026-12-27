@@ -15,7 +15,7 @@ import { DocumentsApiService } from '../../core/api/documents-api.service';
 import { DocumentUploadQueue } from '../../core/document-upload-queue';
 import { AttachmentType, DocumentDownload, Instrumentation, SheetMusicSearchResult } from '../../model/datamodels';
 import { ClassificationAppliedEvent, ClassificationDialog } from './classification-dialog/classification-dialog';
-import { BulkAssignDialog } from './bulk-assign-dialog/bulk-assign-dialog';
+import { BulkAssignDialog } from '../../shared/components/bulk-assign-dialog/bulk-assign-dialog';
 import { SheetTargetDialog, UploadTarget } from './sheet-target-dialog/sheet-target-dialog';
 import { formatSize } from '../../shared/utils/format.utils';
 import { saveDownload } from '../../shared/utils/download.utils';

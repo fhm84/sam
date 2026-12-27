@@ -19,7 +19,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Files several uploaded documents under one sheet in one step: all of them, or none. */
+/**
+ * Files several uploaded documents, or files that so far belong to the sheet itself, under one sheet
+ * in one step: all of them, or none.
+ */
 @ApplicationScoped
 @Transactional
 public class DocumentAssignmentService {
@@ -51,6 +54,7 @@ public class DocumentAssignmentService {
                 links.getInstrumentationIds().add(created.computeIfAbsent(part, p -> create(sheetId, p, existing)));
             }
             attachments.addAll(attachmentLinkService.addLinks(assignment.getDocumentId(), links));
+            attachmentLinkService.settleSheetLink(assignment.getDocumentId(), links);
         }
         return attachments;
     }

@@ -314,6 +314,17 @@
       "empty": "No instrumentations defined yet",
       "save": "Save",
       "saveAndAddAnother": "Save and add another",
+      "files": {
+        "all": "All parts have a file ({count})",
+        "none": "No part has a file yet",
+        "some": "{done} of {count} parts have a file",
+        "onlyMissing": "Only without a file",
+        "missing": "missing",
+        "drop": "Drop all scans here or click to browse.",
+        "dropHint": "SAM suggests from the file name which file belongs to which part.",
+        "unassigned": "Files on the piece without a part: {count}",
+        "assign": "Assign"
+      },
       "takeOver": {
         "open": "Take over parts",
         "sources": {

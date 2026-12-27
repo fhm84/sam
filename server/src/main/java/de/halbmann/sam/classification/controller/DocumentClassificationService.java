@@ -100,8 +100,15 @@ public class DocumentClassificationService {
 
     /**
      * Runs AI classification on the stored document and pre-matches existing entities by name/title.
+     *
+     * @param id a document's ID, or an attachment's for its document
      */
-    public SheetClassification classify(UUID documentId) {
+    public SheetClassification classify(UUID id) {
+        UUID documentId = attachmentRepository
+                .findByIdOptional(id)
+                .map(AttachmentEntity::getDocument)
+                .map(DocumentEntity::getId)
+                .orElse(id);
         DocumentEntity doc = documentRepository.require(documentId);
 
         log.info("Classifying document {} ({})", documentId, doc.getMimeType());

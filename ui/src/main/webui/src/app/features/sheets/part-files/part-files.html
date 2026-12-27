@@ -1,0 +1,51 @@
+@if (partCount() > 0) {
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <span class="flex items-center gap-2 text-sm" data-testid="part-files-status">
+      @if (missing() === 0) {
+        <i class="pi pi-check-circle text-[var(--p-primary-color)]" aria-hidden="true"></i>
+      }
+      {{ status() }}
+    </span>
+    @if (missing() > 0 && missing() < partCount()) {
+      <span class="flex items-center gap-2 text-sm">
+        <p-checkbox inputId="parts-only-missing" data-testid="only-missing" [binary]="true" [(ngModel)]="onlyMissing" />
+        <label for="parts-only-missing" class="cursor-pointer">{{ 'sheets.instrumentations.files.onlyMissing' | translate }}</label>
+      </span>
+    }
+  </div>
+}
+
+<input #fileInput type="file" multiple hidden (change)="uploadFiles($event)" />
+<button
+  type="button"
+  class="scan-zone"
+  data-testid="scan-zone"
+  [class.dragging]="dragging()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
+  (click)="fileInput.click()"
+>
+  <i class="pi pi-cloud-upload" aria-hidden="true"></i>
+  <span>
+    <strong>{{ 'sheets.instrumentations.files.drop' | translate }}</strong>
+    {{ 'sheets.instrumentations.files.dropHint' | translate }}
+  </span>
+</button>
+<app-upload-progress class="block empty:hidden" [uploads]="activeUploads()" />
+
+@if (unassigned().length > 0 && activeUploads().length === 0) {
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm" data-testid="unassigned-files">
+    <span>{{ t.t('sheets.instrumentations.files.unassigned', { count: unassigned().length }) }}</span>
+    <p-button
+      data-testid="btn-assign-files"
+      icon="pi pi-link"
+      [label]="t.t('sheets.instrumentations.files.assign')"
+      size="small"
+      [outlined]="true"
+      (onClick)="assign(unassigned())"
+    />
+  </div>
+}
+
+<app-bulk-assign-dialog [docs]="toAssign()" [forSheet]="sheet()" [(visible)]="assignOpen" (assigned)="assigned.emit()" />

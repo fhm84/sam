@@ -6,6 +6,8 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.halbmann.sam.api.entity.documents.Attachment;
+import de.halbmann.sam.api.entity.documents.AttachmentType;
 import de.halbmann.sam.api.entity.sheets.CreateInstrumentation;
 import de.halbmann.sam.api.entity.sheets.CreateSheetMusic;
 import de.halbmann.sam.api.entity.sheets.Instrumentation;
@@ -16,11 +18,13 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import io.restassured.http.ContentType;
 import io.restassured.response.ValidatableResponse;
+import io.restassured.specification.RequestSpecification;
 import jakarta.inject.Inject;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -136,6 +140,53 @@ class DocumentsAssignTest {
     }
 
     @Test
+    void theSheetsOwnFilesMoveToTheirParts() {
+        String toPart = uploadToSheet("PART");
+        String toBoth = uploadToSheet(null);
+        String staysAsScore = uploadToSheet(null);
+
+        assign(
+                        Map.of("documentId", toPart, "instrumentationIds", List.of(partA), "attachmentType", "PART"),
+                        Map.of("documentId", toBoth, "sheetLevel", true, "instrumentationIds", List.of(partA, partB)),
+                        Map.of("documentId", staysAsScore, "sheetLevel", true, "attachmentType", "FULL_SCORE"))
+                .statusCode(200)
+                .body("$", hasSize(3));
+
+        assertEquals(2, attachments(partA));
+        assertEquals(1, attachments(partB));
+        Map<String, AttachmentType> onSheet = attachmentLinkService.loadAttachmentsBySheet(sheet).stream()
+                .collect(Collectors.toMap(a -> a.getId().toString(), Attachment::getType));
+        assertEquals(Map.of(toBoth, AttachmentType.UNSPECIFIED, staysAsScore, AttachmentType.FULL_SCORE), onSheet);
+        // Still one link to the file: deleting it deletes the file, too
+        assertEquals(
+                1,
+                attachmentLinkService.loadAttachmentsByInstrumentation(partA).stream()
+                        .filter(a -> !a.getLinkedElsewhere())
+                        .count());
+    }
+
+    @Test
+    void ifOneFailsTheSheetsOwnFilesStay() {
+        String file = uploadToSheet("PART");
+        assign(
+                        Map.of("documentId", file, "instrumentationIds", List.of(partA)),
+                        Map.of("documentId", second, "newInstrumentation", newPart("2.")))
+                .statusCode(409);
+        assertEquals(1, attachmentLinkService.loadAttachmentsBySheet(sheet).size());
+        assertEquals(0, attachments(partA));
+    }
+
+    @Test
+    void aFileOfAnotherPlaceIsLinkedAndStaysThere() {
+        String other = sheet();
+        String file = uploadTo(other, "PART");
+        assign(Map.of("documentId", file, "instrumentationIds", List.of(partA))).statusCode(200);
+        assertEquals(1, attachments(partA));
+        assertEquals(1, attachmentLinkService.loadAttachmentsBySheet(other).size());
+        sheetService.deleteSheet(other);
+    }
+
+    @Test
     void needsASheetAndDocuments() {
         assign().statusCode(400);
         given().contentType(ContentType.JSON)
@@ -172,6 +223,24 @@ class DocumentsAssignTest {
         part.setInstrumentId(INSTRUMENT);
         part.setPartLabel(label);
         return instrumentationService.addInstrumentation(sheetId, part).getId().toString();
+    }
+
+    private String uploadToSheet(String type) {
+        return uploadTo(sheet, type);
+    }
+
+    /** The ID of the attachment on the sheet itself. */
+    private static String uploadTo(String sheetId, String type) {
+        byte[] content = ("scan " + UUID.randomUUID()).getBytes(StandardCharsets.UTF_8);
+        RequestSpecification request = given().multiPart("file", "scan.txt", content, "text/plain");
+        if (type != null) {
+            request.multiPart("type", type);
+        }
+        return request.post("/api/sheets/" + sheetId + "/documents")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("attachment.id");
     }
 
     private static String upload() {

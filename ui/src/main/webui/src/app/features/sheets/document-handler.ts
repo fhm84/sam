@@ -34,7 +34,7 @@ export abstract class DocumentHandler {
     return undefined;
   }
 
-  private upload(files: FileList | null | undefined): void {
+  protected upload(files: FileList | null | undefined): void {
     this.uploadQueue.add(this.getDocumentBasePath(), [...(files ?? [])], (file) => this.typeOf(file));
   }
 
@@ -113,6 +113,9 @@ export abstract class DocumentHandler {
     this.upload(event.dataTransfer?.files);
   }
 
+  /** For a subclass that passes the list on. */
+  protected onLoaded(_docs: Attachment[]): void {}
+
   protected loadDocuments(): void {
     const basePath = this.getDocumentBasePath();
     if (!basePath) return;
@@ -121,6 +124,7 @@ export abstract class DocumentHandler {
       next: (res) => {
         this.documents.set(res.data ?? []);
         this.documentsLoading.set(false);
+        this.onLoaded(this.documents());
       },
       error: () => {
         this.documentsLoading.set(false);

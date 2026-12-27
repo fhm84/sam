@@ -316,6 +316,24 @@ public class AttachmentLinkService {
         return created;
     }
 
+    /**
+     * Completes {@link #addLinks} for one of the sheet's own attachments, a scan waiting for its part:
+     * its link to the sheet goes, unless the sheet is one of the targets, too; then it gets the type.
+     * Does nothing for a document's ID or an attachment that is elsewhere.
+     */
+    public void settleSheetLink(UUID attachmentId, DocumentLinksRequest request) {
+        sheetRepository.require(request.getSheetId()).getAttachments().stream()
+                .filter(attachment -> attachment.getId().equals(attachmentId))
+                .findFirst()
+                .ifPresent(attachment -> {
+                    if (!request.isSheetLevel()) {
+                        unlinkAttachments(List.of(attachment));
+                    } else if (request.getAttachmentType() != null) {
+                        attachment.setType(request.getAttachmentType());
+                    }
+                });
+    }
+
     private static boolean hasDocument(Collection<AttachmentEntity> attachments, DocumentEntity document) {
         return attachments.stream()
                 .anyMatch(a -> a.getDocument() != null

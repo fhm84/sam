@@ -84,6 +84,16 @@
     @if (takingOver()) {
       <app-take-over-parts [sheet]="sheet()" [existing]="parts()" (added)="onTakenOver()" (closed)="takingOver.set(false)" />
     } @else {
+      @if (auth.canWrite() && !loading()) {
+        <app-part-files
+          [sheet]="sheet()"
+          [sheetDocs]="sheetDocs()"
+          [partCount]="parts().length"
+          [missing]="missingCount()"
+          [(onlyMissing)]="onlyMissing"
+          (assigned)="filesAssigned.emit()"
+        />
+      }
       <ng-container *ngTemplateOutlet="partsTable" />
     }
   </p-panel>
@@ -157,7 +167,11 @@
               </span>
             }
             @if (instrDocBadges(instr.id!).length === 0 && (!compact() || instrDocCount(instr.id!) === 0) && !expandedRows()[instr.id!]) {
-              <span class="doc-badge-empty">—</span>
+              @if (marksMissing()) {
+                <span class="text-[0.8125rem] text-[var(--p-orange-600)] dark:text-[var(--p-orange-400)]" data-testid="no-file">{{ 'sheets.instrumentations.files.missing' | translate }}</span>
+              } @else {
+                <span class="doc-badge-empty">—</span>
+              }
             }
           </div>
         </td>
