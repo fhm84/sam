@@ -75,7 +75,7 @@
 
           <div class="flex items-center gap-2">
             <p-tag
-              [value]="[data.instrumentName, data.partLabel].filter((x) => !!x).join(' ')"
+              [value]="withPartLabel(data.instrumentName, data.partLabel)"
               severity="secondary"
             />
           </div>
@@ -171,7 +171,7 @@
                         @if (instr.hasAttachments) {
                           <div class="flex items-center gap-2">
                             <span class="text-sm text-[var(--sam-text)] flex-1">
-                              {{ [instr.instrumentName, instr.partLabel].filter((x) => !!x).join(' ') }}
+                              {{ withPartLabel(instr.instrumentName, instr.partLabel) }}
                             </span>
                             <p-button
                               icon="pi pi-download"
@@ -249,7 +249,7 @@
                   @if (instr.hasAttachments) {
                     <div class="flex items-center gap-2">
                       <span class="text-sm text-[var(--sam-text)] flex-1">
-                        {{ [instr.instrumentName, instr.partLabel].filter((x) => !!x).join(' ') }}
+                        {{ withPartLabel(instr.instrumentName, instr.partLabel) }}
                       </span>
                       <p-button
                         icon="pi pi-download"

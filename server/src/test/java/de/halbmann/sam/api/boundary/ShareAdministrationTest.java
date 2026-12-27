@@ -7,12 +7,15 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 
+import de.halbmann.sam.api.entity.instruments.InstrumentTransposing;
 import de.halbmann.sam.api.entity.members.Member;
 import de.halbmann.sam.api.entity.shares.ShareType;
+import de.halbmann.sam.api.entity.sheets.CreateInstrumentation;
 import de.halbmann.sam.api.entity.sheets.CreateSheetMusic;
 import de.halbmann.sam.business.members.controller.MemberService;
 import de.halbmann.sam.business.shares.boundary.ShareRepository;
 import de.halbmann.sam.business.shares.entity.ShareEntity;
+import de.halbmann.sam.business.sheets.controller.InstrumentationService;
 import de.halbmann.sam.business.sheets.controller.SheetService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
@@ -40,6 +43,12 @@ class ShareAdministrationTest {
 
     @Inject
     SheetService sheetService;
+
+    @Inject
+    InstrumentationService instrumentationService;
+
+    @Inject
+    TestInstruments testInstruments;
 
     @Inject
     MemberService memberService;
@@ -99,6 +108,29 @@ class ShareAdministrationTest {
     void admin_ownListStillShowsOnlyOwnLinks() {
         given().get("/api/shares").then().statusCode(200).body("data.id", not(hasItem(token.toString())));
         given().get("/api/shares").then().body("data.creatorName", everyItem(nullValue()));
+    }
+
+    @Test
+    @TestSecurity(
+            user = "admin1",
+            roles = {"admin"})
+    @OidcSecurity(claims = @Claim(key = "sub", value = "sub-admin"))
+    void aLinkToAPart_isListedByThePartsNameAsTheUiWritesIt() {
+        testInstruments.ensure(
+                "SHARE_ADMIN_HORN", "Share Admin Horn", horn -> horn.setTransposition(InstrumentTransposing.F));
+        CreateInstrumentation part = ObjectMother.flute1C();
+        part.setInstrumentId("SHARE_ADMIN_HORN");
+        UUID partId = instrumentationService.addInstrumentation(sheetId, part).getId();
+        QuarkusTransaction.requiringNew().run(() -> {
+            ShareEntity share = shareRepository.findById(token);
+            share.setResourceType(ShareType.INSTRUMENTATION);
+            share.setResourceId(partId);
+        });
+
+        given().get("/api/shares/all")
+                .then()
+                .statusCode(200)
+                .body("data.find { it.id == '" + token + "' }.resourceLabel", is("Share Admin Horn (F) · 1"));
     }
 
     @Test

@@ -22,7 +22,7 @@ from this page; a new term gets a row here first.
 | Instrumentierung | instrumentation | `InstrumentationEntity` | The same thing when it is edited in the archive (instrument, clef, part label, archive location) |
 | Meine Stimmen | My parts | `MyPartsService` | Every piece with a part for the user's instruments, and that part |
 | Ersatzstimme | stand-in part | `VoiceOptionType.ALTERNATE` / `FALLBACK` | A part for another instrument that a musician can play when their own is missing |
-| Stimmenbezeichnung | part label | `InstrumentationEntity.partLabel` | Tells parts of the same instrument apart ("1.", "2.") |
+| Stimmenbezeichnung | part label | `InstrumentationEntity.partLabel` | Tells parts of the same instrument apart ("1.", "2."); written after the instrument, "Horn (F) · 2." (`partLabel()` in the UI) |
 | Archivort | archive location | `InstrumentationEntity.physicalLocation` | Where the printed copy is kept (cabinet, shelf, folder) |
 | Anhang | attachment | `AttachmentEntity` | A file linked to a piece or a part: the PDF of a part, a full score, audio, a link |
 | Dokument | document | `DocumentEntity` | An uploaded file, linked or not yet |

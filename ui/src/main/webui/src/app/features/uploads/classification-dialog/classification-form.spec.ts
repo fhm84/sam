@@ -48,7 +48,7 @@ describe('classification form', () => {
       partLabel: '1.',
       attachmentType: 'PART',
     });
-    expect(applyDetail(c, () => '')).toBe('March — Brahms · Tuba (1.)');
+    expect(applyDetail(c, () => '')).toBe('March — Brahms · Tuba · 1.');
   });
 
   it('sends only the sheet id for an existing sheet', () => {

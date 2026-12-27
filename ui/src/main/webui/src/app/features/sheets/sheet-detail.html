@@ -399,7 +399,7 @@
   <app-share-dialog
     resourceType="INSTRUMENTATION"
     [resourceId]="instr.id!"
-    [resourceLabel]="instr.instrument.name + (instr.partLabel ? ' ' + instr.partLabel : '')"
+    [resourceLabel]="partLabel(instr)"
     [visible]="shareDialogVisible()"
     (visibleChange)="shareDialogVisible.set($event)"
   />

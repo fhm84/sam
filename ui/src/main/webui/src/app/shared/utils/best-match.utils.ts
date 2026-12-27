@@ -5,6 +5,9 @@ const plain = (text: string) =>
     .replace(/\p{M}/gu, '')
     .toLowerCase();
 
+/** A part's name as one types it: "horn (f) 2." finds "Horn (F) · 2." */
+const withoutDots = (text: string) => text.replace(/ · /g, ' ');
+
 /** How well `text` fits `query` (both {@link plain}): 0 is best, `null` no match. */
 function rank(text: string, query: string): number | null {
   let at = text.indexOf(query);
@@ -33,7 +36,7 @@ export function bestMatches<T>(
   return items
     .flatMap((item) => {
       const ranks = textsOf(item).flatMap((text, i) => {
-        const found = text ? rank(plain(text), wanted) : null;
+        const found = text ? (rank(plain(text), wanted) ?? rank(withoutDots(plain(text)), wanted)) : null;
         return found === null ? [] : [i === 0 ? found : found + 0.5];
       });
       return ranks.length > 0 ? [{ item, rank: Math.min(...ranks) }] : [];

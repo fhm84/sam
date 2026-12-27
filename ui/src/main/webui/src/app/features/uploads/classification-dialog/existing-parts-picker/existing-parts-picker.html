@@ -20,10 +20,7 @@
           (ngModelChange)="toggle(part.id!)"
         />
         <label [for]="'add-instr-' + part.id" class="check-label">
-          {{ part.partLabel ? part.partLabel + ' – ' : '' }}{{ part.instrument.displayName || part.instrument.name }}
-          @if (part.instrument.transposition) {
-            <span class="text-[0.8125rem] text-[var(--sam-text-muted)] ml-1">· {{ part.instrument.transposition }}</span>
-          }
+          {{ partLabel(part) }}
         </label>
       </div>
     }

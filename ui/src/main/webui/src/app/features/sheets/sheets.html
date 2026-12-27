@@ -59,12 +59,15 @@
     @if (auth.canWrite()) {
       <p-button
         data-testid="btn-new-sheet"
-        icon="pi pi-plus"
         [ariaLabel]="'sheets.new' | translate"
         [pTooltip]="'sheets.new' | translate"
         tooltipPosition="bottom"
         (onClick)="openNew()"
-      />
+      >
+        <!-- Only the plus, as high as with the text, where the text would need another row -->
+        <span class="inline-flex items-center before:content-['\200b']"><i class="pi pi-plus" aria-hidden="true"></i></span>
+        <span class="hidden min-[1200px]:inline">{{ 'sheets.new' | translate }}</span>
+      </p-button>
     }
   </app-page-header>
 

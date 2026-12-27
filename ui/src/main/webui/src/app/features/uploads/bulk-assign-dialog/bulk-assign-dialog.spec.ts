@@ -172,7 +172,7 @@ describe('BulkAssignDialog', () => {
       expect(dialog.rows()[0].newPart).toMatchObject({ instrumentId: 'horn', partLabel: '3.' });
       expect(notes()).toEqual(['uploads.bulk.suggestedCheck']);
       const buttons = el('bulk-choices')!.querySelectorAll('button');
-      expect([...buttons].map((b) => b.textContent!.trim())).toEqual(['Horn 1.', 'Horn 2.']);
+      expect([...buttons].map((b) => b.textContent!.trim())).toEqual(['Horn · 1.', 'Horn · 2.']);
       buttons[1].click();
       dialog.change(dialog.rows()[0], { newPart: null });
       fixture.detectChanges();
