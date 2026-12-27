@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, DestroyRef, Directive, effect, inject, OnChanges, output, signal } from '@angular/core';
+import { ChangeDetectorRef, DestroyRef, Directive, effect, ElementRef, inject, OnChanges, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -13,6 +13,9 @@ export abstract class BaseForm<TEntity, TSaved = void> implements OnChanges {
   readonly cancelled = output<void>();
 
   readonly saving = signal(false);
+  /** The user tried to save while something was missing or wrong: time to say what. */
+  protected readonly saveRefused = signal(false);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** The form's value as it was filled or saved last, to tell what the user has changed since. */
   private unchanged: string | null = null;
 
@@ -45,6 +48,7 @@ export abstract class BaseForm<TEntity, TSaved = void> implements OnChanges {
       this.resetForm();
     }
     this.unchanged = this.currentValue();
+    this.saveRefused.set(false);
   }
 
   /**
@@ -71,9 +75,20 @@ export abstract class BaseForm<TEntity, TSaved = void> implements OnChanges {
     this.onSave();
   }
 
+  /** Puts the cursor into the first field that keeps the form from being saved. */
+  private focusInvalidField(): void {
+    const field = this.host.nativeElement.querySelector<HTMLElement>('[formcontrolname].ng-invalid');
+    const input = field?.matches('input, textarea') ? field : field?.querySelector<HTMLElement>('input, textarea');
+    input?.focus();
+  }
+
   /** Saves a valid form; `then` gets the result, by default for whoever listens to `saved`. */
   protected onSave(then: (result: TSaved) => void = (result) => this.saved.emit(result)): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.saveRefused.set(true);
+      this.focusInvalidField();
+      return;
+    }
 
     this.saving.set(true);
     this.buildSaveRequest().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

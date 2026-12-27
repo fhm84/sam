@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy, input } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, inject, OnInit, signal, ChangeDetectionStrategy, input, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { InputText } from '@openng/optimus-ui/inputtext';
@@ -65,7 +65,8 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
   );
 
   readonly form = new FormGroup({
-    title: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    // Not only spaces either: the server refuses those
+    title: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/)] }),
     subtitle: new FormControl('', { nonNullable: true }),
     composer: new FormControl<PersonPickerValue>(null, { validators: [chosenPerson] }),
     arranger: new FormControl<PersonPickerValue>(null, { validators: [chosenPerson] }),
@@ -93,6 +94,16 @@ export class SheetForm extends BaseForm<SheetMusic, SheetMusic> implements OnIni
     tags: new FormControl<string[]>([], { nonNullable: true }),
     collectionId: new FormControl<string | null>(null),
   });
+
+  private readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
+
+  constructor() {
+    super();
+    // A new sheet starts with its title
+    afterNextRender(() => {
+      if (!this.isEdit) this.titleInput()?.nativeElement.focus({ preventScroll: true });
+    });
+  }
 
   getEntity = () => this.sheet();
 

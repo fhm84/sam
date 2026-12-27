@@ -321,6 +321,11 @@ it at three different locations (top-level, under sheets, under instrumentations
   A form's own state (`form.invalid`, a control's value) isn't a signal: `BaseForm` redraws on
   `form.events`. A form outside `BaseForm` is redrawn by the user's input only, so after setting
   a value in a callback also change a signal the template reads.
+- **What a form still needs:** Save stays usable while the form is invalid, so that a click can say
+  what is missing: `BaseForm.onSave()` then sets `saveRefused` and puts the cursor into the first
+  invalid field; the template shows the field's message from `saveRefused()` on. A required field's
+  label ends in `*` and its input has `aria-required`. The sheet form does this; the other forms
+  still disable Save.
 - **Dialogs** with their own state are components next to the page that opens them (e.g.
   `features/collections/add-sheet-dialog/`): `visible = model(false)`, inputs for what they
   work on, an output when they changed something (the page reloads). They reset in an

@@ -135,6 +135,7 @@
       "composerPlaceholder": "Komponist auswählen",
       "arranger": "Arrangeur",
       "arrangerPlaceholder": "Arrangeur auswählen",
+      "titleMissing": "Bitte gib einen Titel ein.",
       "personNotChosen": "Nicht im Katalog: aus der Liste wählen oder neu anlegen.",
       "genre": "Genre",
       "genreTooltip": "Die formale Kategorie des Stücks, z.B. Marsch, Suite oder Ouvertüre.",
