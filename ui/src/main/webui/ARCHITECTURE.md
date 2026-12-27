@@ -166,6 +166,8 @@ Components, directives, pipes, and utility functions used across multiple featur
   `queryChange` emits the trimmed text once typing pauses (300 ms), so the page loads straight
   from it (`BaseCrudList.onSearch`). The same text emits again, so retyping a query retries a
   failed search. `[value]` shows a search the page restores or resets.
+- `<app-sheet-search [selected] [lastSheet] (chosen)>`: a searchable table of sheets, for dialogs that
+  link or move documents.
 - `<app-row-actions>`: a table row's action buttons, folded into a menu on phones.
 - `<app-upload-progress [uploads]>`: the files being uploaded, each with its progress.
 

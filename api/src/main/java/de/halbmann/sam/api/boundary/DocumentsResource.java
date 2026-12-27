@@ -94,12 +94,15 @@ public interface DocumentsResource {
      * Link or relink a document/attachment to a sheet or instrumentation.
      * <ul>
      *   <li>If {@code docIdentifier} is an existing <em>attachment</em> ID, the attachment is moved
-     *       to the new target and its type is updated if provided (relink / correct a wrong link).</li>
+     *       to the new target, of the same sheet or another one, and its type is updated if provided
+     *       (relink / correct a wrong link). 409 if the target has the document already.</li>
      *   <li>If {@code docIdentifier} is a <em>document</em> ID, a new attachment is created and
      *       linked to the specified target (original behaviour).</li>
      * </ul>
-     * Passing neither {@code sheetId} nor {@code instrumentationId} in the body moves the attachment
-     * to the unlinked pool without deleting the physical file.
+     * Passing neither {@code sheetId} nor {@code instrumentationId} for an attachment removes it and
+     * keeps the document, which returns to the unlinked pool unless it is linked elsewhere, too.
+     *
+     * @return the attachment; nothing (204) when it was removed
      */
     @POST
     @Path("{docIdentifier}/link")

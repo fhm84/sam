@@ -225,18 +225,22 @@
       "noDocuments": "Keine Dokumente vorhanden",
       "upload": "Hochladen",
       "deleteDocument": {
-        "confirm": "Möchtest du dieses Dokument wirklich löschen?",
+        "confirm": "„{name}“ löschen? Auch die Datei selbst wird gelöscht.",
+        "confirmLink": "„{name}“ hier entfernen? Die Datei bleibt erhalten, denn sie ist noch an anderer Stelle verknüpft.",
         "header": "Löschen bestätigen"
       },
       "documentDeleted": "Dokument gelöscht",
+      "documentLinkRemoved": "Verknüpfung entfernt",
       "relinkDocument": {
         "tooltip": "Verknüpfung bearbeiten",
         "header": "Dokumentverknüpfung bearbeiten",
-        "type": "Anhangstyp",
-        "target": "Verschieben nach",
-        "targetSheet": "Zum Stück (allgemein)",
-        "targetInstrumentation": "Instrumentierung",
-        "selectInstrumentation": "Instrumentierung wählen…",
+        "changeSheet": "Anderes Stück wählen",
+        "keepSheet": "Nicht ändern",
+        "target": "Ziel",
+        "toUploads": "Zurück zu den Uploads",
+        "toUploadsDone": "Dokument wieder in den Uploads",
+        "linkedElsewhere": "Die Datei ist noch an anderer Stelle verknüpft. Löschen entfernt nur die Verknüpfung hier.",
+        "moved": "Dokument verschoben",
         "save": "Speichern",
         "cancel": "Abbrechen",
         "success": "Dokumentverknüpfung aktualisiert"

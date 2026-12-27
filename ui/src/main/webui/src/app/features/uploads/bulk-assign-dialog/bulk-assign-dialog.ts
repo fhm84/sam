@@ -42,7 +42,7 @@ import { EscapeWhenClosable } from '../../../shared/directives/escape-when-closa
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { partLabel } from '../../../shared/utils/format.utils';
 import { DocumentSplitView } from '../document-split-view/document-split-view';
-import { SheetSearch } from '../sheet-search/sheet-search';
+import { SheetSearch } from '../../../shared/components/sheet-search/sheet-search';
 import {
   assignRequest,
   AssignRow,

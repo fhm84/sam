@@ -1,5 +1,6 @@
 package de.halbmann.sam.business.shares.controller;
 
+import de.halbmann.sam.api.entity.documents.Attachment;
 import de.halbmann.sam.api.entity.eventlog.EventType;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
 import de.halbmann.sam.api.entity.shares.*;
@@ -341,7 +342,8 @@ public class ShareService {
         info.setComposerName(sheet != null ? sheet.composerName() : null);
         info.setInstrumentName(instrumentLabel(instr));
         info.setPartLabel(instr.getPartLabel());
-        info.setAttachments(attachmentLinkService.loadAttachmentsByInstrumentation(instrumentationId.toString()));
+        info.setAttachments(
+                forGuests(attachmentLinkService.loadAttachmentsByInstrumentation(instrumentationId.toString())));
     }
 
     /**
@@ -421,7 +423,13 @@ public class ShareService {
                 .map(this::toInstrumentationItem)
                 .toList();
         info.setInstrumentations(items);
-        info.setAttachments(attachmentLinkService.loadAttachmentsBySheet(sheetId.toString()));
+        info.setAttachments(forGuests(attachmentLinkService.loadAttachmentsBySheet(sheetId.toString())));
+    }
+
+    /** Where else the archive links a file is not a guest's business. */
+    private static List<Attachment> forGuests(List<Attachment> attachments) {
+        attachments.forEach(a -> a.setLinkedElsewhere(null));
+        return attachments;
     }
 
     /**

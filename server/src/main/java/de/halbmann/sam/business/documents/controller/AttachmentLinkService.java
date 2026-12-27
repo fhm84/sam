@@ -5,6 +5,7 @@ import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
 import de.halbmann.sam.business.documents.boundary.DocumentRepository;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
+import de.halbmann.sam.business.shared.exception.ConflictException;
 import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
@@ -224,10 +225,21 @@ public class AttachmentLinkService {
         }
     }
 
+    /**
+     * Moves an attachment to the target, or links a document that isn't one yet. Without a target,
+     * an attachment's link goes and its document returns to the uploads (unless it is linked
+     * elsewhere, too): then there is no attachment to return, {@code null}.
+     */
     public Attachment linkDocument(UUID docIdentifier, DocumentLinkRequest documentLink) {
+        boolean hasTarget = documentLink.getInstrumentationId() != null || documentLink.getSheetId() != null;
         Optional<AttachmentEntity> existingAttachment = attachmentRepository.findByIdOptional(docIdentifier);
         if (existingAttachment.isPresent()) {
             AttachmentEntity attachment = existingAttachment.get();
+            if (!hasTarget) {
+                returnToUploads(attachment);
+                return null;
+            }
+            requireNotThereYet(attachment, documentLink);
 
             instrumentationRepository.removeAttachment(attachment);
             sheetRepository.removeAttachment(attachment);
@@ -242,6 +254,9 @@ public class AttachmentLinkService {
         }
 
         DocumentEntity document = documentRepository.require(docIdentifier);
+        if (!hasTarget) {
+            throw new ValidationException("A document needs a sheet or an instrumentation to be linked to");
+        }
 
         AttachmentEntity attachment = new AttachmentEntity();
         attachment.setType(Optional.ofNullable(documentLink.getAttachmentType()).orElse(AttachmentType.UNSPECIFIED));
@@ -317,16 +332,40 @@ public class AttachmentLinkService {
         return attachment;
     }
 
+    private void returnToUploads(AttachmentEntity attachment) {
+        if (attachment.getDocument() == null) {
+            throw new ValidationException("Attachment " + attachment.getId() + " has no document to return to uploads");
+        }
+        // A collection item's attachment isn't moved here
+        if (instrumentationRepository.findByAttachment(attachment.getId()).isEmpty()
+                && sheetRepository.findByAttachment(attachment.getId()).isEmpty()) {
+            throw new EntityNotFoundException("Attachment", attachment.getId());
+        }
+        unlinkAttachments(List.of(attachment));
+    }
+
+    /** Moving a document to a place that has it already would list the same file there twice. */
+    private void requireNotThereYet(AttachmentEntity attachment, DocumentLinkRequest request) {
+        Collection<AttachmentEntity> there = request.getInstrumentationId() != null
+                ? instrumentationRepository
+                        .require(request.getInstrumentationId())
+                        .getAttachments()
+                : sheetRepository.require(request.getSheetId()).getAttachments();
+        boolean staysThere = there.stream().anyMatch(a -> a.getId().equals(attachment.getId()));
+        if (!staysThere && attachment.getDocument() != null && hasDocument(there, attachment.getDocument())) {
+            throw new ConflictException("The target already has the document '" + attachment.getDisplayName() + "'");
+        }
+    }
+
     private void linkToTarget(AttachmentEntity attachment, DocumentLinkRequest request) {
         if (request.getInstrumentationId() != null) {
             InstrumentationEntity instrumentation = instrumentationRepository.require(request.getInstrumentationId());
             instrumentation.getAttachments().add(attachment);
             instrumentationRepository.persist(instrumentation);
-        } else if (request.getSheetId() != null) {
+        } else {
             SheetMusicEntity sheet = sheetRepository.require(request.getSheetId());
             sheet.getAttachments().add(attachment);
             sheetRepository.persist(sheet);
         }
-        // Neither → attachment stays/becomes unlinked (physical file preserved)
     }
 }

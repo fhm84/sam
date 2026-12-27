@@ -6,7 +6,6 @@ import { ConfirmationService, MessageService, PrimeTemplate } from '@openng/opti
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { Button } from '@openng/optimus-ui/button';
 import { Panel } from '@openng/optimus-ui/panel';
-import { Select } from '@openng/optimus-ui/select';
 import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { Divider } from '@openng/optimus-ui/divider';
 import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@openng/optimus-ui/tabs';
@@ -18,10 +17,10 @@ import { SheetsApiService, InstrumentationsApiService } from '../../core/api';
 import { DocumentsApiService } from '../../core/api/documents-api.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { TranslationService } from '../../core/translation.service';
-import { Attachment, AttachmentType, CoverageSnapshotSummary, Instrumentation, SheetMusic } from '../../model/datamodels';
-import { ATTACHMENT_TYPES } from '../../shared/constants';
+import { Attachment, CoverageSnapshotSummary, Instrumentation, SheetMusic } from '../../model/datamodels';
 import { AddPartsDialog } from './add-parts-dialog/add-parts-dialog';
 import { InstrumentationForm } from './instrumentation-form';
+import { LinkedDocument, RelinkDialog } from './relink-dialog/relink-dialog';
 import { EnrichmentDialog } from './enrichment-dialog/enrichment-dialog';
 import { SheetCollections } from './sheet-collections';
 import { ShareDialogComponent } from '../../shared/share-dialog/share-dialog';
@@ -41,7 +40,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     Dialog,
     Button,
     Panel,
-    Select,
     Checkbox,
     Divider,
     Tabs,
@@ -54,6 +52,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     FormsModule,
     AddPartsDialog,
     InstrumentationForm,
+    RelinkDialog,
     Skeleton,
     SheetBaseData,
     SheetDocuments,
@@ -137,11 +136,8 @@ export class SheetDetail implements OnChanges {
   protected readonly showEnrichPrompt = signal(false);
 
   // Relink dialog state
-  protected readonly relinkDialogVisible = signal(false);
-  protected readonly relinkingDoc = signal<Attachment | null>(null);
-  protected readonly relinkTargetType = signal<'sheet' | 'instrumentation'>('sheet');
-  protected readonly relinkInstrumentationId = signal<string | null>(null);
-  protected readonly relinkAttachmentType = signal<AttachmentType | null>(null);
+  protected readonly relinkVisible = signal(false);
+  protected readonly relinkLink = signal<LinkedDocument | null>(null);
 
   // Share dialog state (per-instrumentation)
   protected readonly shareDialogVisible = signal(false);
@@ -156,17 +152,6 @@ export class SheetDetail implements OnChanges {
   protected readonly alsoLinkSourceInstrId = signal<string | null>(null);
   protected readonly alsoLinkSelectedIds = signal(new Set<string>());
   protected readonly alsoLinkApplying = signal(false);
-
-  protected readonly attachmentTypeOptions = computed(() =>
-    ATTACHMENT_TYPES.map((v) => ({ label: this.t.t(`uploads.attachmentTypes.${v}`), value: v }))
-  );
-
-  protected readonly instrumentationOptions = computed(() =>
-    this.instrumentations().map((i) => ({
-      label: instrumentLabel(i.instrument!) + (i.partLabel ? ` (${i.partLabel})` : ''),
-      value: i.id!,
-    }))
-  );
 
   ngOnChanges(): void {
     if (this.sheetId()) {
@@ -309,36 +294,14 @@ export class SheetDetail implements OnChanges {
 
   // --- Relink document ---
 
-  protected openRelinkDialog(doc: Attachment, instrId?: string): void {
-    this.relinkingDoc.set(doc);
-    this.relinkAttachmentType.set(doc.type ?? null);
-    if (instrId) {
-      this.relinkTargetType.set('instrumentation');
-      this.relinkInstrumentationId.set(instrId);
-    } else {
-      this.relinkTargetType.set('sheet');
-      this.relinkInstrumentationId.set(null);
-    }
-    this.relinkDialogVisible.set(true);
+  protected openRelinkDialog(doc: Attachment, instrId: string | null = null): void {
+    this.relinkLink.set({ doc, instrId });
+    this.relinkVisible.set(true);
   }
 
-  protected saveRelink(): void {
-    const doc = this.relinkingDoc();
-    if (!doc?.id) return;
-    const instrId =
-      this.relinkTargetType() === 'instrumentation' ? (this.relinkInstrumentationId() ?? undefined) : undefined;
-    this.documentsApi
-      .linkToSheet(doc.id, this.sheetId(), instrId, this.relinkAttachmentType() ?? undefined)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.relinkDialogVisible.set(false);
-          this.messageService.add({ severity: 'success', summary: this.t.t('sheets.detail.relinkDocument.success') });
-          this.documentsPanel()?.reload();
-          this.loadInstrumentations();
-        },
-        error: () => {},
-      });
+  protected onRelinked(): void {
+    this.documentsPanel()?.reload();
+    this.loadInstrumentations();
   }
 
   // --- Also-link document ---

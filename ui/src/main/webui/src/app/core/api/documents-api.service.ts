@@ -103,6 +103,14 @@ export class DocumentsApiService {
   }
 
   /**
+   * Removes the link and keeps the file, which returns to the uploads unless it is linked elsewhere, too.
+   * Expects: POST /api/documents/{attachmentId}/link  {}
+   */
+  returnToUploads(attachmentId: string): Observable<void> {
+    return this.http.post<void>(`${this.forTopLevel()}/${attachmentId}/link`, {});
+  }
+
+  /**
    * Link a document (or an attachment's document) to several places of one sheet in one request.
    * Adds links and moves none; places that already have the document are skipped.
    * Expects: POST /api/documents/{id}/links  { sheetId, sheetLevel, instrumentationIds, attachmentType? }

@@ -38,7 +38,7 @@ import {
   SheetMusicSearchResult,
 } from '../../../model/datamodels';
 import { DocumentSplitView } from '../document-split-view/document-split-view';
-import { SheetSearch } from '../sheet-search/sheet-search';
+import { SheetSearch } from '../../../shared/components/sheet-search/sheet-search';
 
 /** Where new uploads go: a sheet, optionally one of its parts, and the attachment type. */
 export interface UploadTarget {

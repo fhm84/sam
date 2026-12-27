@@ -225,18 +225,22 @@
       "noDocuments": "No documents attached",
       "upload": "Upload",
       "deleteDocument": {
-        "confirm": "Are you sure you want to delete this document?",
+        "confirm": "Delete “{name}”? The file itself will be deleted, too.",
+        "confirmLink": "Remove “{name}” here? The file is kept, as it is still linked elsewhere.",
         "header": "Confirm deletion"
       },
       "documentDeleted": "Document deleted",
+      "documentLinkRemoved": "Link removed",
       "relinkDocument": {
         "tooltip": "Edit link",
         "header": "Edit document link",
-        "type": "Attachment type",
-        "target": "Move to",
-        "targetSheet": "On the piece (general)",
-        "targetInstrumentation": "Instrumentation",
-        "selectInstrumentation": "Select instrumentation…",
+        "changeSheet": "Choose another piece",
+        "keepSheet": "Keep as it is",
+        "target": "Target",
+        "toUploads": "Back to Uploads",
+        "toUploadsDone": "Document is back in Uploads",
+        "linkedElsewhere": "The file is also linked elsewhere. Deleting only removes the link here.",
+        "moved": "Document moved",
         "save": "Save",
         "cancel": "Cancel",
         "success": "Document link updated"

@@ -318,67 +318,15 @@
   (added)="loadInstrumentations()"
 />
 
-<p-dialog
-  [header]="t.t('sheets.detail.relinkDocument.header')"
-  [(visible)]="relinkDialogVisible"
-  [modal]="true"
-  [style]="{ width: '28rem' }"
->
-  @if (relinkDialogVisible() && relinkingDoc()) {
-    <div class="relink-form">
-      <div class="relink-field">
-        <label id="relink-type-label" for="relink-type" class="relink-label">{{ 'sheets.detail.relinkDocument.type' | translate }}</label>
-        <p-select
-          inputId="relink-type"
-          ariaLabelledBy="relink-type-label"
-          [options]="attachmentTypeOptions()"
-          [(ngModel)]="relinkAttachmentType"
-          optionLabel="label"
-          optionValue="value"
-          [style]="{ width: '100%' }"
-          appendTo="body"
-        />
-      </div>
-      <div class="relink-field">
-        <span id="relink-target-label" class="relink-label">{{ 'sheets.detail.relinkDocument.target' | translate }}</span>
-        <div class="relink-target-options" role="radiogroup" aria-labelledby="relink-target-label">
-          <label class="relink-radio-label">
-            <input type="radio" name="relinkTarget" value="sheet" [(ngModel)]="relinkTargetType" />
-            {{ 'sheets.detail.relinkDocument.targetSheet' | translate }}
-          </label>
-          <label class="relink-radio-label">
-            <input type="radio" name="relinkTarget" value="instrumentation" [(ngModel)]="relinkTargetType" />
-            {{ 'sheets.detail.relinkDocument.targetInstrumentation' | translate }}
-          </label>
-        </div>
-        @if (relinkTargetType() === 'instrumentation') {
-          <p-select
-            [options]="instrumentationOptions()"
-            [(ngModel)]="relinkInstrumentationId"
-            optionLabel="label"
-            optionValue="value"
-            [placeholder]="t.t('sheets.detail.relinkDocument.selectInstrumentation')"
-            [style]="{ width: '100%', marginTop: '0.5rem' }"
-            appendTo="body"
-          />
-        }
-      </div>
-    </div>
-  }
-  <ng-template pTemplate="footer">
-    <p-button
-      [label]="t.t('sheets.detail.relinkDocument.cancel')"
-      severity="secondary"
-      [outlined]="true"
-      (onClick)="relinkDialogVisible.set(false)"
-    />
-    <p-button
-      [label]="t.t('sheets.detail.relinkDocument.save')"
-      (onClick)="saveRelink()"
-      [disabled]="relinkTargetType() === 'instrumentation' && !relinkInstrumentationId()"
-    />
-  </ng-template>
-</p-dialog>
+@if (sheet(); as s) {
+  <app-relink-dialog
+    [sheet]="s"
+    [parts]="instrumentations()"
+    [link]="relinkLink()"
+    [(visible)]="relinkVisible"
+    (moved)="onRelinked()"
+  />
+}
 
 <p-dialog
   [header]="t.t('sheets.detail.alsoLinkDocument.header')"

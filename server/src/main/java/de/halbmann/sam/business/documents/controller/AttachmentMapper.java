@@ -13,6 +13,9 @@ public interface AttachmentMapper {
     @Mapping(target = "mimeType", source = "document.mimeType")
     @Mapping(target = "fileSize", source = "document.size")
     @Mapping(target = "checksum", source = "document.sha256")
+    @Mapping(
+            target = "linkedElsewhere",
+            expression = "java(entity.getDocument() != null && entity.getDocument().getRefCount() > 1)")
     Attachment toDto(AttachmentEntity entity);
 
     @Mapping(target = "id", ignore = true)

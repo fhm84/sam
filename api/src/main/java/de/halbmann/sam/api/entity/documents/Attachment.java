@@ -47,4 +47,10 @@ public class Attachment {
      * Timestamp of when the attachment was uploaded or updated.
      */
     LocalDateTime uploadedAt;
+
+    /**
+     * Whether the file is linked in other places as well: deleting this attachment then keeps it.
+     * {@code null} on a public share.
+     */
+    Boolean linkedElsewhere;
 }
