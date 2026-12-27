@@ -185,6 +185,7 @@ export interface Attachment {
     displayName?: string;
     fileSize?: number;
     id?: string;
+    linkedElsewhere?: boolean;
     mimeType?: string;
     type?: AttachmentType;
     uploadedAt?: Date;

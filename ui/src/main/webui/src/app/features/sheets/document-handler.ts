@@ -47,9 +47,27 @@ export abstract class DocumentHandler {
       });
   }
 
+  /**
+   * Asks before the link goes, and says what happens to the file. Looks the document up first: the
+   * lists on the page don't notice when the file's other links change.
+   */
   protected confirmDeleteDocument(doc: Attachment): void {
+    this.documentsApi.list(this.getDocumentBasePath()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ({ data }) => {
+        const current = data?.find((d) => d.id === doc.id);
+        if (current) this.askToDelete(current);
+        else this.loadDocuments();
+      },
+      error: () => {},
+    });
+  }
+
+  private askToDelete(doc: Attachment): void {
+    const keepsFile = !!doc.linkedElsewhere;
     this.confirmationService.confirm({
-      message: this.t.t('sheets.detail.deleteDocument.confirm'),
+      message: this.t.t(`sheets.detail.deleteDocument.${keepsFile ? 'confirmLink' : 'confirm'}`, {
+        name: doc.displayName ?? '',
+      }),
       header: this.t.t('sheets.detail.deleteDocument.header'),
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',
@@ -60,7 +78,7 @@ export abstract class DocumentHandler {
             next: () => {
               this.messageService.add({
                 severity: 'success',
-                summary: this.t.t('sheets.detail.documentDeleted'),
+                summary: this.t.t(`sheets.detail.${keepsFile ? 'documentLinkRemoved' : 'documentDeleted'}`),
               });
               this.loadDocuments();
             },

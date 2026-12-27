@@ -12,7 +12,7 @@ import { TranslationService } from '../../../core/translation.service';
 import { SheetMusicSearchResult } from '../../../model/datamodels';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 
-/** Finds the sheet that uploads go to, for the dialogs of the uploads page. Starts afresh with each dialog. */
+/** Finds the sheet that documents go to, for the dialogs that link or move them. Starts afresh with each dialog. */
 @Component({
   selector: 'app-sheet-search',
   imports: [TableModule, Button, IconField, InputIcon, InputText, TranslatePipe],

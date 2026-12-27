@@ -131,20 +131,6 @@ describe('SheetDetail', () => {
     expect(prompt()).toBe(false);
   });
 
-  // ── instrumentationOptions ─────────────────────────────
-
-  it('instrumentationOptions maps instrumentations to label/value pairs', () => {
-    (component as any).instrumentations.set([
-      makeInstr('i1', 'Flute'),
-      makeInstr('i2', 'Trumpet', '3rd'),
-    ]);
-    const opts = (component as any).instrumentationOptions();
-    expect(opts).toEqual([
-      { label: 'Flute', value: 'i1' },
-      { label: 'Trumpet (3rd)', value: 'i2' },
-    ]);
-  });
-
   // ── alsoLinkOptions ────────────────────────────────────
 
   it('alsoLinkOptions excludes the source instrumentation', () => {

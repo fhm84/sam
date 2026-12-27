@@ -1,0 +1,116 @@
+<p-dialog
+  appEscapeWhenClosable
+  data-testid="dialog-relink"
+  [(visible)]="visible"
+  [header]="t.t('sheets.detail.relinkDocument.header')"
+  [modal]="true"
+  [closable]="!saving()"
+  [draggable]="false"
+  [style]="{ width: searching() ? 'min(56rem, 96vw)' : 'min(34rem, 96vw)' }"
+>
+  @if (visible() && link(); as current) {
+    <div class="flex flex-col gap-5">
+      <span class="flex items-baseline gap-2 text-sm text-[var(--sam-text-muted)] min-w-0">
+        <i class="pi pi-file"></i>
+        <span class="break-all">{{ current.doc.displayName }}</span>
+      </span>
+
+      <div
+        class="flex flex-wrap items-center gap-x-3 gap-y-1 p-3 bg-[var(--sam-active-bg)] rounded-[var(--p-border-radius)] border-0 border-l-[3px] border-solid border-[var(--p-primary-color)]"
+      >
+        <span class="font-semibold" data-testid="relink-sheet">{{ targetSheet().title }}</span>
+        @if (searching()) {
+          <p-button
+            size="small"
+            severity="secondary"
+            [text]="true"
+            [label]="t.t('sheets.detail.relinkDocument.keepSheet')"
+            (onClick)="searching.set(false)"
+          />
+        } @else {
+          <p-button
+            icon="pi pi-pencil"
+            size="small"
+            severity="secondary"
+            [text]="true"
+            [disabled]="saving()"
+            [label]="t.t('sheets.detail.relinkDocument.changeSheet')"
+            data-testid="btn-relink-other-sheet"
+            (onClick)="searching.set(true)"
+          />
+        }
+      </div>
+
+      @if (searching()) {
+        <app-sheet-search [selected]="otherSheet()" (chosen)="chooseSheet($event)" />
+      } @else {
+        <p-floatlabel variant="on">
+          <p-select
+            appBestMatchFirst
+            inputId="relink-target"
+            [ngModel]="target()"
+            (ngModelChange)="target.set($event)"
+            [options]="targetOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [filter]="true"
+            filterBy="label,aliases"
+            [loading]="partsLoading()"
+            styleClass="w-full"
+            appendTo="body"
+          />
+          <label for="relink-target">{{ 'sheets.detail.relinkDocument.target' | translate }}</label>
+        </p-floatlabel>
+        <p-floatlabel variant="on">
+          <p-select
+            inputId="relink-type"
+            [ngModel]="type()"
+            (ngModelChange)="type.set($event)"
+            [options]="typeOptions()"
+            optionLabel="label"
+            optionValue="value"
+            styleClass="w-full"
+            appendTo="body"
+          />
+          <label for="relink-type">{{ 'classification.attachmentType' | translate }}</label>
+        </p-floatlabel>
+
+        @if (linkedElsewhere()) {
+          <span class="flex items-baseline gap-2 text-sm text-[var(--sam-text-muted)]" data-testid="relink-linked-elsewhere">
+            <i class="pi pi-info-circle"></i>
+            {{ 'sheets.detail.relinkDocument.linkedElsewhere' | translate }}
+          </span>
+        } @else if (linkedElsewhere() === false) {
+          <p-button
+            class="self-start"
+            icon="pi pi-inbox"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            [disabled]="saving()"
+            [label]="t.t('sheets.detail.relinkDocument.toUploads')"
+            data-testid="btn-return-to-uploads"
+            (onClick)="toUploads()"
+          />
+        }
+      }
+    </div>
+  }
+
+  <ng-template #footer>
+    <p-button
+      [label]="t.t('sheets.detail.relinkDocument.cancel')"
+      severity="secondary"
+      [text]="true"
+      [disabled]="saving()"
+      (onClick)="visible.set(false)"
+    />
+    <p-button
+      [label]="t.t('sheets.detail.relinkDocument.save')"
+      [disabled]="searching() || !target()"
+      [loading]="saving()"
+      data-testid="btn-save-relink"
+      (onClick)="save()"
+    />
+  </ng-template>
+</p-dialog>

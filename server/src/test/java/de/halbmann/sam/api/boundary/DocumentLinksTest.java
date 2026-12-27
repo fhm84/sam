@@ -3,28 +3,35 @@ package de.halbmann.sam.api.boundary;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.halbmann.sam.api.entity.documents.Attachment;
 import de.halbmann.sam.api.entity.documents.AttachmentType;
 import de.halbmann.sam.api.entity.instruments.Clef;
+import de.halbmann.sam.api.entity.shares.ShareType;
 import de.halbmann.sam.api.entity.sheets.CreateInstrumentation;
 import de.halbmann.sam.api.entity.sheets.CreateSheetMusic;
 import de.halbmann.sam.api.entity.sheets.NotationType;
 import de.halbmann.sam.business.documents.boundary.DocumentRepository;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
+import de.halbmann.sam.business.shares.boundary.ShareRepository;
+import de.halbmann.sam.business.shares.entity.ShareEntity;
 import de.halbmann.sam.business.sheets.controller.InstrumentationService;
 import de.halbmann.sam.business.sheets.controller.SheetService;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import io.restassured.http.ContentType;
+import io.restassured.response.ValidatableResponse;
 import jakarta.inject.Inject;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -61,6 +68,9 @@ class DocumentLinksTest {
 
     @Inject
     AttachmentLinkService attachmentLinkService;
+
+    @Inject
+    ShareRepository shareRepository;
 
     private final List<String> sheetIds = new ArrayList<>();
     private String sheet;
@@ -165,6 +175,113 @@ class DocumentLinksTest {
         assertTrue(ids(partA).isEmpty());
         assertEquals(List.of(attachment), ids(partB));
         assertEquals(1, refCount());
+    }
+
+    @Test
+    void relinking_movesTheAttachmentToAnotherSheetsPart() {
+        String otherPart = part(sheet(), "1");
+        relink(Map.of("sheetId", sheetIds.getLast(), "instrumentationId", otherPart, "attachmentType", "FULL_SCORE"))
+                .statusCode(200)
+                .body("type", is("FULL_SCORE"));
+
+        assertTrue(ids(partA).isEmpty());
+        assertEquals(List.of(attachment), ids(otherPart));
+        assertEquals(1, refCount());
+    }
+
+    @Test
+    void relinkingToAPlaceThatHasTheDocument_isRefused_andMovesNothing() {
+        given().contentType(ContentType.JSON)
+                .body(Map.of("sheetId", sheet, "instrumentationIds", List.of(partB)))
+                .post("/api/documents/{id}/links", attachment)
+                .then()
+                .statusCode(200);
+
+        relink(Map.of("sheetId", sheet, "instrumentationId", partB)).statusCode(409);
+        assertEquals(List.of(attachment), ids(partA));
+        assertEquals(1, ids(partB).size());
+
+        // Where it is already, only the type changes
+        relink(Map.of("sheetId", sheet, "instrumentationId", partA, "attachmentType", "LYRICS"))
+                .statusCode(200)
+                .body("type", is("LYRICS"));
+        assertEquals(List.of(attachment), ids(partA));
+    }
+
+    @Test
+    void withoutATarget_theDocumentReturnsToTheUploads() {
+        relink(Map.of()).statusCode(204);
+
+        assertTrue(ids(partA).isEmpty());
+        assertEquals(0, refCount());
+        assertEquals(1, unlinkedCopies());
+        given().get("/api/documents/{id}", document).then().statusCode(200);
+        // A document there has no link to give up
+        given().contentType(ContentType.JSON)
+                .body(Map.of())
+                .post("/api/documents/{id}/link", document)
+                .then()
+                .statusCode(400);
+        assertEquals(1, unlinkedCopies());
+    }
+
+    @Test
+    void aDocumentSaysWhetherItIsLinkedElsewhere() {
+        assertFalse(linkedElsewhere(partA));
+        given().contentType(ContentType.JSON)
+                .body(Map.of("sheetId", sheet, "instrumentationIds", List.of(partB)))
+                .post("/api/documents/{id}/links", attachment)
+                .then()
+                .statusCode(200);
+        assertTrue(linkedElsewhere(partA));
+        // A guest with a share link doesn't learn it
+        given().get("/api/public/shares/{token}", share(partA))
+                .then()
+                .statusCode(200)
+                .body("attachments", hasSize(1))
+                .body("attachments[0].linkedElsewhere", nullValue());
+
+        // Only this link goes: the document isn't among the uploads
+        relink(Map.of()).statusCode(204);
+        assertFalse(linkedElsewhere(partB));
+        assertEquals(0, unlinkedCopies());
+    }
+
+    private ValidatableResponse relink(Map<String, String> target) {
+        return given().contentType(ContentType.JSON)
+                .body(target)
+                .post("/api/documents/{id}/link", attachment)
+                .then();
+    }
+
+    private int unlinkedCopies() {
+        List<String> ids = given().queryParam("q", "horn-1.txt")
+                .queryParam("size", 100)
+                .get("/api/documents/unlinked")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("data.id");
+        return Collections.frequency(ids, document.toString());
+    }
+
+    private UUID share(String part) {
+        return QuarkusTransaction.requiringNew().call(() -> {
+            ShareEntity share = new ShareEntity();
+            share.setCreatorUserId("librarian1");
+            share.setResourceType(ShareType.INSTRUMENTATION);
+            share.setResourceId(UUID.fromString(part));
+            shareRepository.persist(share);
+            return share.getId();
+        });
+    }
+
+    private boolean linkedElsewhere(String part) {
+        return given().get("/api/sheets/{s}/instrumentations/{p}/documents", sheet, part)
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("data[0].linkedElsewhere");
     }
 
     @Test

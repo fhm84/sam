@@ -30,7 +30,7 @@ describe('SheetDocuments', () => {
         ConfirmationService,
         MessageService,
         { provide: DocumentsApiService, useValue: documentsApi },
-        { provide: TranslationService, useValue: { t: (k: string) => k } },
+        { provide: TranslationService, useValue: { t: (k: string, p?: { name: string }) => (p ? `${k} ${p.name}` : k) } },
       ],
     });
     const fixture = TestBed.createComponent(SheetDocuments);
@@ -68,6 +68,25 @@ describe('SheetDocuments', () => {
     (buttons[2] as HTMLButtonElement).click();
     (buttons[3] as HTMLButtonElement).click();
     expect(asked).toEqual(['relink d1', 'alsoLink d1']);
+  });
+
+  it('says before deleting whether the file goes, as things are now', () => {
+    const { fixture, el } = render({ sheetId: 's1' });
+    const ask = vi.spyOn(TestBed.inject(ConfirmationService), 'confirm');
+    const question = () => {
+      el.querySelector<HTMLElement>('p-button[icon="pi pi-trash"] button')!.click();
+      return ask.mock.lastCall?.[0].message;
+    };
+    expect(question()).toBe('sheets.detail.deleteDocument.confirm score.pdf');
+    documentsApi.list.mockReturnValue(of({ data: [{ ...docs[0], linkedElsewhere: true }] }));
+    expect(question()).toBe('sheets.detail.deleteDocument.confirmLink score.pdf');
+
+    // Gone meanwhile: no question, only the current list
+    documentsApi.list.mockReturnValue(of({ data: [] }));
+    question();
+    fixture.detectChanges();
+    expect(ask).toHaveBeenCalledTimes(2);
+    expect(el.textContent).not.toContain('score.pdf');
   });
 
   it('lets a musician only download', () => {

@@ -111,11 +111,13 @@ closed, so the piece has to be searched again to go on with its parts. Better: b
 edit was opened, and the search kept in the address.
 Fixed that way: search, filters, page and the open side panel are in the address.
 
-### 11. A document on the wrong piece can't be moved ⬜ Medium
+### 11. A document on the wrong piece can't be moved ✅ Medium
 
 [#462](https://github.com/fhm84/sam/issues/462). "Edit link" only offers targets within the same piece. The way out is to delete the document and
 upload it again. The question before deleting doesn't say whether the file itself goes, or only
 this link. Better: choose another piece, or "back to Uploads".
+
+Fixed that way. Deleting still deletes the file unless it is linked elsewhere, and the question says so.
 
 ### 12. The uploads page doesn't cope with many files ✅ High
 
