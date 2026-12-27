@@ -5,9 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import de.halbmann.sam.api.entity.documents.DocumentDownload;
+import de.halbmann.sam.api.entity.eventlog.EventType;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
 import de.halbmann.sam.business.downloads.controller.DownloadNames;
@@ -15,6 +18,7 @@ import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.security.CurrentUserService;
 import jakarta.ws.rs.core.Response;
 import java.io.ByteArrayInputStream;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -76,7 +80,7 @@ class DocumentsResourceImplStreamTest {
 
     @Test
     void notModified_closesTheUnsentFile() {
-        try (Response response = resource.load(documentId.toString(), "\"sha256:abc\"")) {
+        try (Response response = resource.load(documentId.toString(), false, "\"sha256:abc\"")) {
             assertEquals(304, response.getStatus());
         }
         assertTrue(stream.closed);
@@ -84,9 +88,19 @@ class DocumentsResourceImplStreamTest {
 
     @Test
     void download_leavesTheFileToTheStreamingBody() {
-        try (Response response = resource.load(documentId.toString(), null)) {
+        try (Response response = resource.load(documentId.toString(), false, null)) {
             assertEquals(200, response.getStatus());
         }
         assertFalse(stream.closed);
+        verify(eventLogService)
+                .log(EventType.DOCUMENT_DOWNLOAD, "document", documentId, Map.of("filename", "scan.pdf"));
+    }
+
+    @Test
+    void preview_sendsTheSameFileButIsNoDownloadInTheEventLog() {
+        try (Response response = resource.load(documentId.toString(), true, null)) {
+            assertEquals(200, response.getStatus());
+        }
+        verifyNoInteractions(eventLogService);
     }
 }

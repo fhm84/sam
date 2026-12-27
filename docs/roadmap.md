@@ -47,8 +47,7 @@ unprioritised backlog.
    the snapshots.
 4. [Home dashboard](#home-dashboard--planned) → [plan](plans/home-dashboard.md) · [#193](https://github.com/fhm84/sam/issues/193),
    including the gap report from [coverage breakdown enhancements](#coverage-breakdown-enhancements--planned) → [plan](plans/coverage-breakdown.md) · [#166](https://github.com/fhm84/sam/issues/166)
-5. [Smoother document and part entry](#smoother-document-and-part-entry--planned) → [plan](plans/document-entry.md) · [#446](https://github.com/fhm84/sam/issues/446);
-   its tasks are small and mostly independent, so they can go in between
+5. ~~Smoother document and part entry~~ — [done](#smoother-document-and-part-entry--done) (2026-12)
 6. [Virus scan of uploaded documents](#virus-scan-of-uploaded-documents--planned) → [plan](plans/virus-scan.md) · [#475](https://github.com/fhm84/sam/issues/475):
    ClamAV, fail closed, stored files scanned once
 
@@ -1284,7 +1283,7 @@ events are currently recorded:
 
 | Event type | Trigger |
 |------------|---------|
-| `DOCUMENT_DOWNLOAD` | Single document served via `GET /documents/{id}` |
+| `DOCUMENT_DOWNLOAD` | Single document served via `GET /documents/{id}`, except for a preview |
 | `DOCUMENT_BATCH_DOWNLOAD` | ZIP or merged-PDF batch download |
 | `SHEET_EXPORT` | Sheet exported as JSON, CSV, or ZIP |
 | `COLLECTION_EXPORT` | Collection exported |
@@ -1519,17 +1518,23 @@ query (e.g. "playable marches for the summer concert shortlist").
 
 ---
 
-### Smoother document and part entry — `planned`
+### Smoother document and part entry — `done`
 
-Entering a new piece with its scanned parts should take fewer steps. Task breakdown:
-[plan](plans/document-entry.md).
+Entering a new piece with its scanned parts takes fewer steps
+([#446](https://github.com/fhm84/sam/issues/446)). The way from paper to a finished piece runs on the
+piece's own page, chosen over a wizard and over a table for many pieces: short form, then
+[parts](features/instrumentations.md) to take over, then
+[all scans at once](features/documents.md#scans-on-a-pieces-page). Each step can be skipped, and the
+same panels work on an existing piece.
 
 - **Upload several files at once** to a sheet or part, not only on the uploads page
 - **Assign several uploaded documents** to a sheet in one go, with a suggested part for each
 - **Preview** PDFs and images without downloading them
 - **Instrument pickers** show the best match first
 - **"Also link to"** adds a link instead of moving the document (bug)
-- **Add several parts at once**, or take them over from an ensemble or another sheet
+- **Add several parts at once**, or take them over from an ensemble or another sheet. The publisher's
+  usual parts come first: measured on 715 sheets with about 32 parts each, they need the fewest
+  corrections (about 7 per sheet, against 11 for the whole archive's and 13 to 17 for another sheet's)
 - **Findings of the [UX review](reviews/ux-review-2026-12-archive-maintenance.md)**: lost input
   in the sheet form, the sheet page on a phone, the uploads page with many files
 

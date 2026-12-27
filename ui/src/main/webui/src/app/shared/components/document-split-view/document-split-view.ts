@@ -1,10 +1,7 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
-import { SafeResourceUrl } from '@angular/platform-browser';
-import { Subscription } from 'rxjs';
+import { ChangeDetectionStrategy, Component, computed, input, viewChild } from '@angular/core';
 
-import { TranslatePipe } from '../../pipes/translate.pipe';
-import { DocumentPreviewService } from '../../../core/document-preview.service';
 import { DocumentDownload } from '../../../model/datamodels';
+import { DocumentViewer } from '../document-viewer/document-viewer';
 
 /**
  * A document's preview beside a form, for the dialogs that file an upload: the preview on the
@@ -12,50 +9,15 @@ import { DocumentDownload } from '../../../model/datamodels';
  */
 @Component({
   selector: 'app-document-split-view',
-  imports: [TranslatePipe],
+  imports: [DocumentViewer],
   templateUrl: './document-split-view.html',
   styleUrl: './document-split-view.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocumentSplitView {
-  private readonly previewService = inject(DocumentPreviewService);
-
   readonly doc = input.required<DocumentDownload>();
 
-  protected readonly url = signal<SafeResourceUrl | null>(null);
-  /** Loading from the start: the first preview is requested as soon as the view exists. */
-  protected readonly loading = signal(true);
+  private readonly viewer = viewChild(DocumentViewer);
   /** The preview is shown, or known to be unavailable: nothing is left to wait for. */
-  readonly ready = computed(() => !this.loading());
-  protected readonly isPdf = computed(() => this.doc().mimeType === 'application/pdf');
-  private blobUrl: string | null = null;
-  private request: Subscription | null = null;
-
-  constructor() {
-    effect(() => this.load(this.doc().id!));
-    inject(DestroyRef).onDestroy(() => this.release());
-  }
-
-  private load(id: string): void {
-    this.release();
-    this.loading.set(true);
-    this.request = this.previewService.load(id).subscribe({
-      next: ({ safeUrl, rawUrl }) => {
-        this.blobUrl = rawUrl;
-        this.url.set(safeUrl);
-        this.loading.set(false);
-      },
-      // Not fatal: the form works without the preview
-      error: () => this.loading.set(false),
-    });
-  }
-
-  /** Drops the request of an earlier document and frees its blob. */
-  private release(): void {
-    this.request?.unsubscribe();
-    this.request = null;
-    if (this.blobUrl) URL.revokeObjectURL(this.blobUrl);
-    this.blobUrl = null;
-    this.url.set(null);
-  }
+  readonly ready = computed(() => this.viewer()?.ready() ?? false);
 }

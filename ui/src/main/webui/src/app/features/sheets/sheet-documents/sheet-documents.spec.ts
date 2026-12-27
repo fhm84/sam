@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 
@@ -9,6 +10,7 @@ import { DocumentsApiService } from '../../../core/api/documents-api.service';
 import { provideAuthStub } from '../../../core/auth/auth.testing';
 import { TranslationService } from '../../../core/translation.service';
 import { Attachment } from '../../../model/datamodels';
+import { DocumentPreviewDialog } from '../../../shared/components/document-preview-dialog/document-preview-dialog';
 
 describe('SheetDocuments', () => {
   const docs = [{ id: 'd1', displayName: 'score.pdf', type: 'FULL_SCORE' }] as Attachment[];
@@ -60,6 +62,19 @@ describe('SheetDocuments', () => {
     (buttons[2] as HTMLButtonElement).click();
     (buttons[3] as HTMLButtonElement).click();
     expect(asked).toEqual(['relink d1', 'alsoLink d1']);
+  });
+
+  it('offers the preview for a file the browser can show, to musicians too', () => {
+    const scan = { id: 'd2', displayName: 'horn.pdf', type: 'PART', mimeType: 'application/pdf' };
+    const midi = { id: 'd3', displayName: 'horn.mid', type: 'MIDI', mimeType: 'audio/midi' };
+    documentsApi.list.mockReturnValue(of({ data: [midi, scan] }));
+    const { fixture, el, icons } = render({ sheetId: 's1' }, []);
+    expect(icons()).toEqual(['pi pi-download', 'pi pi-eye', 'pi pi-download']);
+    const dialog = fixture.debugElement.query(By.directive(DocumentPreviewDialog)).componentInstance;
+    expect(dialog.doc()).toBeNull();
+    // Without a detectChanges: the dialog would load the file
+    el.querySelector<HTMLElement>('[data-testid="btn-preview"] button')!.click();
+    expect((fixture.componentInstance as any).previewDoc()).toMatchObject({ id: 'd2', filename: 'horn.pdf' });
   });
 
   it('says before deleting whether the file goes, as things are now', () => {

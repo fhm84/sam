@@ -10,6 +10,7 @@ import { Badge } from '@openng/optimus-ui/badge';
 import { Drawer } from '@openng/optimus-ui/drawer';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { FormsModule } from '@angular/forms';
+import { EscapeWhenOnTop } from '../../shared/directives/escape-when-on-top';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { LayoutPreferenceService } from '../../core/layout-preference.service';
@@ -57,6 +58,7 @@ import { SheetFilterPanel } from './sheet-list/sheet-filter-panel/sheet-filter-p
     SheetDetail,
     SheetCollections,
     Drawer,
+    EscapeWhenOnTop,
     Dialog,
     Tooltip,
   ],

@@ -1506,8 +1506,6 @@
       "applied": "Classification applied successfully.",
       "applyError": "Failed to apply classification."
     },
-    "loadingPreview": "Loading document…",
-    "previewUnavailable": "Preview unavailable",
     "additionalLinks": {
       "title": "Also link to",
       "loading": "Loading instrumentations…",
@@ -1589,6 +1587,13 @@
       "genre": "Genre",
       "myParts": "My parts"
     }
+  },
+  "documentPreview": {
+    "action": "Preview",
+    "loading": "Loading document…",
+    "unavailable": "Preview unavailable",
+    "openInTab": "Open in a new tab",
+    "noPdfViewer": "Your browser can't show PDFs here."
   },
   "partDownload": {
     "download": "Download {part}",

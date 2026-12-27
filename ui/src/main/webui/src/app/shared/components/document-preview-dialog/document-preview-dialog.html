@@ -1,0 +1,36 @@
+<!-- On the body: a dialog within a drawer or a table row would be confined to it -->
+<p-dialog
+  data-testid="dialog-document-preview"
+  appendTo="body"
+  [visible]="!!doc()"
+  (visibleChange)="$event || doc.set(null)"
+  [header]="doc()?.filename ?? ''"
+  [modal]="true"
+  [dismissableMask]="true"
+  [draggable]="false"
+  [style]="{ width: 'min(1000px, 96vw)', height: '92vh' }"
+  [contentStyle]="{ padding: '0', display: 'flex', overflow: 'hidden', flex: '1' }"
+>
+  @if (doc(); as shown) {
+    <app-document-viewer class="flex-1" [doc]="shown" />
+  }
+  <ng-template #footer>
+    <div class="flex flex-wrap items-center justify-end gap-2 pt-4">
+      @if (!viewer()?.onlyLinks() && viewer()?.fileUrl(); as url) {
+        <a pButton class="no-underline" size="small" [text]="true" [href]="url" target="_blank" rel="noopener" data-testid="link-preview-new-tab">
+          <i class="pi pi-external-link" pButtonIcon></i>
+          <span pButtonLabel>{{ 'documentPreview.openInTab' | translate }}</span>
+        </a>
+      }
+      @if (doc(); as shown) {
+        <p-button
+          icon="pi pi-download"
+          size="small"
+          data-testid="btn-preview-download"
+          [label]="'common.download' | translate"
+          (onClick)="download(shown)"
+        />
+      }
+    </div>
+  </ng-template>
+</p-dialog>

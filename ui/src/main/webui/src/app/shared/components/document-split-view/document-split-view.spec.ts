@@ -52,40 +52,11 @@ describe('DocumentSplitView', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('.form-panel .form')).not.toBeNull();
-    expect(el.textContent).toContain('classification.loadingPreview');
     expect(fixture.componentInstance.view()!.ready()).toBe(false);
 
     responses[0].next(blob('blob:1'));
     fixture.detectChanges();
     expect(el.querySelector('iframe')).not.toBeNull();
     expect(fixture.componentInstance.view()!.ready()).toBe(true);
-  });
-
-  it('says the preview is unavailable when it cannot be loaded, and is ready all the same', () => {
-    const fixture = TestBed.createComponent(Host);
-    fixture.detectChanges();
-    responses[0].error(new Error('gone'));
-    fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('classification.previewUnavailable');
-    expect(fixture.componentInstance.view()!.ready()).toBe(true);
-  });
-
-  it('frees the blob for another document and when it goes away', () => {
-    const fixture = TestBed.createComponent(Host);
-    fixture.detectChanges();
-    responses[0].next(blob('blob:1'));
-
-    fixture.componentInstance.doc.set({ id: 'd2', mimeType: 'image/png', filename: 'b.png' } as DocumentDownload);
-    fixture.detectChanges();
-    expect(load).toHaveBeenLastCalledWith('d2');
-    expect(fixture.componentInstance.view()!.ready()).toBe(false);
-    expect(revoke).toHaveBeenCalledWith('blob:1');
-
-    responses[1].next(blob('blob:2'));
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('img')).not.toBeNull();
-    fixture.componentInstance.shown.set(false);
-    fixture.detectChanges();
-    expect(revoke).toHaveBeenCalledWith('blob:2');
   });
 });

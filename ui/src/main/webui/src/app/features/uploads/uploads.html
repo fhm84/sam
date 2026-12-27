@@ -137,6 +137,19 @@
         <td>{{ doc.mimeType }}</td>
         <td pFrozenColumn alignFrozen="right">
           <app-row-actions [items]="rowMenuItems(doc)">
+            @if (canPreview(doc.mimeType)) {
+              <p-button
+                icon="pi pi-eye"
+                [rounded]="true"
+                [text]="true"
+                styleClass="row-action"
+                data-testid="btn-preview"
+                [ariaLabel]="t.t('documentPreview.action')"
+                [pTooltip]="t.t('documentPreview.action')"
+                tooltipPosition="top"
+                (onClick)="previewDoc.set(doc)"
+              />
+            }
             <p-button
               icon="pi pi-sparkles"
               [rounded]="true"
@@ -190,6 +203,8 @@
   </p-table>
 </div>
 
+
+<app-document-preview-dialog [(doc)]="previewDoc" />
 
 <app-sheet-target-dialog
   [mode]="targetDialogMode()"

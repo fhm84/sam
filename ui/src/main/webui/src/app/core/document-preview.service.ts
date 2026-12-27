@@ -26,9 +26,10 @@ export class DocumentPreviewService {
   private readonly documentsApi = inject(DocumentsApiService);
   private readonly sanitizer = inject(DomSanitizer);
 
+  /** `documentId`: a document's or an attachment's. */
   load(documentId: string): Observable<PreviewBlob> {
     return this.documentsApi
-      .download(this.documentsApi.forTopLevel(), documentId)
+      .preview(documentId)
       .pipe(
         map((response) => {
           const blob = response.body!;

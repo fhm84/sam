@@ -16,8 +16,10 @@ import { DocumentUploadQueue } from '../../core/document-upload-queue';
 import { AttachmentType, DocumentDownload, Instrumentation, SheetMusicSearchResult } from '../../model/datamodels';
 import { ClassificationAppliedEvent, ClassificationDialog } from './classification-dialog/classification-dialog';
 import { BulkAssignDialog } from '../../shared/components/bulk-assign-dialog/bulk-assign-dialog';
+import { DocumentPreviewDialog } from '../../shared/components/document-preview-dialog/document-preview-dialog';
 import { SheetTargetDialog, UploadTarget } from './sheet-target-dialog/sheet-target-dialog';
 import { formatSize } from '../../shared/utils/format.utils';
+import { canPreview } from '../../shared/utils/document.utils';
 import { saveDownload } from '../../shared/utils/download.utils';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { UploadProgressList } from '../../shared/components/upload-progress/upload-progress';
@@ -40,6 +42,7 @@ import { PageHeader } from '../../shared/components/page-header/page-header';
     TranslatePipe,
     BulkAssignDialog,
     ClassificationDialog,
+    DocumentPreviewDialog,
     SheetTargetDialog,
   ],
   templateUrl: './uploads.html',
@@ -56,6 +59,9 @@ export class Uploads {
 
   protected rowMenuItems(doc: DocumentDownload): MenuItem[] {
     return [
+      ...(canPreview(doc.mimeType)
+        ? [{ label: this.t.t('documentPreview.action'), icon: 'pi pi-eye', command: () => this.previewDoc.set(doc) }]
+        : []),
       { label: this.t.t('classification.action'), icon: 'pi pi-sparkles', command: () => this.openClassify(doc) },
       { label: this.t.t('uploads.assign.action'), icon: 'pi pi-link', command: () => this.openAssignPicker(doc) },
       { label: this.t.t('uploads.download'), icon: 'pi pi-download', command: () => this.onDownload(doc) },
@@ -102,6 +108,10 @@ export class Uploads {
   // ── Several documents at once: ticked rows, also on other pages ───
   protected readonly selection = signal<DocumentDownload[]>([]);
   protected readonly bulkOpen = signal(false);
+
+  // ── Preview dialog ────────────────────────────────────────────────
+  protected readonly previewDoc = signal<DocumentDownload | null>(null);
+  protected readonly canPreview = canPreview;
 
   // ── Classification dialog ─────────────────────────────────────────
   protected readonly classifyDoc = signal<DocumentDownload | null>(null);
