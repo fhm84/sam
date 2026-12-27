@@ -11,8 +11,10 @@ import { MyAccessService } from '../../core/auth/my-access.service';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { CollectionsApiService, DocumentsApiService } from '../../core/api';
+import { asDocument, canPreview } from '../../shared/utils/document.utils';
 import { saveDownload } from '../../shared/utils/download.utils';
-import { CollectionItem } from '../../model/datamodels';
+import { CollectionItem, DocumentDownload } from '../../model/datamodels';
+import { DocumentPreviewDialog } from '../../shared/components/document-preview-dialog/document-preview-dialog';
 import { PartDownload } from '../../shared/components/part-download/part-download';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { Overflows } from '../../shared/directives/overflows';
@@ -26,6 +28,7 @@ import { SetlistAssistantDialog } from './setlist-assistant-dialog/setlist-assis
   imports: [
     RouterLink,
     TableModule,
+    DocumentPreviewDialog,
     PartDownload,
     RowActions,
     Overflows,
@@ -78,6 +81,11 @@ export class CollectionSheets implements OnChanges {
       return next;
     });
   }
+
+  /** The document in the preview dialog. */
+  protected readonly previewDoc = signal<DocumentDownload | null>(null);
+  protected readonly canPreview = canPreview;
+  protected readonly asDocument = asDocument;
 
   /** Through the API with the login token: a plain link to the file can't send it and gets a 401. */
   protected downloadAttachment(item: CollectionItem): void {

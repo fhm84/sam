@@ -81,6 +81,34 @@ describe('PartDownload', () => {
     expect(download).toHaveBeenCalledExactlyOnceWith('/s1/p1', 'b.mp3');
   });
 
+  it('asks for the preview of the file the browser can show, also with a choice, and downloads nothing', async () => {
+    const eye = () => fixture.nativeElement.querySelector('[data-testid="btn-part-preview-p1"] button') as HTMLElement;
+    const shown = part('horn.mp3', 'b.pdf');
+    render(shown);
+    expect(eye()).toBeNull();
+
+    const asked: (string | undefined)[] = [];
+    shown.attachments![1].mimeType = 'application/pdf';
+    render(shown);
+    fixture.componentInstance.preview.subscribe((doc) => asked.push(doc.filename));
+    eye().click();
+    expect(asked).toEqual(['b.pdf']);
+
+    const several = part('horn.mp3', 'b.pdf', 'a.png');
+    several.attachments![1].mimeType = 'application/pdf';
+    several.attachments![2].mimeType = 'image/png';
+    render(several);
+    fixture.componentInstance.preview.subscribe((doc) => asked.push(doc.filename));
+    eye().click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const items = [...document.querySelectorAll<HTMLElement>('.p-menu-item')];
+    expect(items.map((i) => i.textContent!.trim())).toEqual(['a.png', 'b.pdf']);
+    items[0].querySelector<HTMLElement>('.p-menu-item-content')!.click();
+    expect(asked).toEqual(['b.pdf', 'a.png']);
+    expect(download).not.toHaveBeenCalled();
+  });
+
   it('shows a part without a file as such, and not as a button', () => {
     expect(render(part()).textContent!.trim()).toBe('partDownload.withoutFile Horn · 1.');
     expect(button()).toBeNull();

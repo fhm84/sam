@@ -93,7 +93,8 @@ Das ist der häufigste Fall, und er geht mit einem Tipp für alle Stücke auf ei
    Ersatzstimmen (ZIP)“**.
 
 Darunter steht das **Programm** mit allen Stücken und in der Spalte „Meine Stimmen“, welche
-Stimmen davon deine sind. Ein Tipp auf eine davon lädt nur diese herunter.
+Stimmen davon deine sind. Ein Tipp auf eine davon lädt nur diese herunter, das **Auge** daneben
+zeigt sie nur an.
 
 <br clear="right">
 
@@ -102,7 +103,8 @@ Stimmen davon deine sind. Ein Tipp auf eine davon lädt nur diese herunter.
 <img src="images/piece-my-parts.png" alt="Ein Stück mit Nur meine Stimmen" width="260" align="right">
 
 Am schnellsten geht es im Menü (☰ oben links) über **„Meine Stimmen“**: Ein Tipp auf die
-Stimme neben dem Stück lädt ihre Datei herunter.
+Stimme neben dem Stück lädt ihre Datei herunter. Mit dem **Auge** daneben schaust du sie an, ohne
+sie herunterzuladen. Zeigt dein Handy sie dort nicht richtig, hilft **„In neuem Tab öffnen“**.
 
 Oder über das Stück:
 

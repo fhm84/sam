@@ -50,12 +50,13 @@ A PDF or picture uploaded on a part, or assigned to parts only, becomes a `PART`
 ## Preview
 
 "Preview" next to "Download" shows a PDF or an image in a dialog: on the uploads page and for the
-documents of a piece and of its parts, also on the edit page and in the list's side panel. Other files
-(MIDI, MusicXML, TIFF) can only be downloaded. The dialog also opens the file in a new browser tab,
+documents of a piece and of its parts, also on the edit page and in the list's side panel. An eye does
+the same beside a part in [My Parts](my-parts.md) and in a collection, and beside the attachment of a
+collection's text item. Other files (MIDI, MusicXML, TIFF) can only be downloaded. The dialog also opens the file in a new browser tab,
 which is the way to see a PDF where a phone's browser shows none within a page. Who may download a
 document may preview it; a preview is no download in the [event log](event-log.md#recorded-events).
 
-My Parts, collections and share links have no preview, only the download.
+Share links have no preview, only the download.
 
 ## Scans on a piece's page
 

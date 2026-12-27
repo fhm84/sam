@@ -93,9 +93,17 @@ test('Erste Schritte: a musician signs in, finds their parts and downloads them'
     expect(merged.suggestedFilename()).toMatch(/\.pdf$/);
 
     // Or a single part, from its piece in the programme
-    const part = page.locator('tbody tr').filter({ hasText: PIECE }).getByRole('button', { name: /Tenorhorn.* 1\./ });
+    const row = page.locator('tbody tr').filter({ hasText: PIECE });
+    const part = row.getByRole('button').filter({ hasText: /Tenorhorn.* 1\./ });
     const single = await download(page, () => part.click());
     expect(single.suggestedFilename()).toMatch(/Tenorhorn.* 1\.pdf$/);
+
+    // The eye beside it only shows the part
+    await row.locator('[data-testid^="btn-part-preview-"]').first().click();
+    const preview = page.getByRole('dialog');
+    await expect(preview.getByTestId('document-preview').locator('iframe, a')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(preview).toHaveCount(0);
   });
 
   await test.step('a piece: only one\'s own parts from the start', async () => {

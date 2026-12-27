@@ -55,7 +55,7 @@
         <td>
           <div class="flex flex-wrap gap-1">
             @for (instr of sheet.myInstrumentations; track instr.id) {
-              <app-part-download [sheetId]="sheet.id" [part]="instr" />
+              <app-part-download [sheetId]="sheet.id" [part]="instr" (preview)="previewDoc.set($event)" />
             }
           </div>
         </td>
@@ -71,3 +71,5 @@
     </ng-template>
   </p-table>
 </div>
+
+<app-document-preview-dialog [(doc)]="previewDoc" />
