@@ -98,6 +98,12 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    # Version updates only cover Caddy itself; its libraries move with security updates. One PR for
+    # all of them: libraries such as OpenTelemetry's are released together.
+    groups:
+      caddy-security:
+        applies-to: security-updates
+        patterns: ["*"]
     commit-message:
       prefix: "chore"
       include: "scope"
