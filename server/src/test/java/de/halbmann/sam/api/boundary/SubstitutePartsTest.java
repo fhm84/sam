@@ -264,6 +264,13 @@ class SubstitutePartsTest {
                 .body(
                         "data.find { it.id == '" + sheetId + "' }.myInstrumentations[0].attachments.id",
                         contains(trumpetFile));
+        // The collection's "my parts" column offers these files, too
+        given().get("/api/sheet-collections/" + collectionId + "/items")
+                .then()
+                .statusCode(200)
+                .body(
+                        "data.find { it.sheetId == '" + sheetId + "' }.myInstrumentations[0].attachments.id",
+                        contains(trumpetFile));
         given().get("/api/sheets/" + sheetId + "/documents")
                 .then()
                 .statusCode(200)

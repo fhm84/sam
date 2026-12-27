@@ -55,31 +55,7 @@
         <td>
           <div class="flex flex-wrap gap-1">
             @for (instr of sheet.myInstrumentations; track instr.id) {
-              @let files = instr.attachments ?? [];
-              @if (files.length > 0) {
-                <!-- Several files: the menu lets the reader choose -->
-                <p-button
-                  [label]="partLabel(instr)"
-                  [icon]="files.length > 1 ? 'pi pi-chevron-down' : 'pi pi-download'"
-                  size="small"
-                  [outlined]="true"
-                  [loading]="downloading().has(instr.id!)"
-                  [ariaLabel]="
-                    files.length > 1
-                      ? t.t('myParts.chooseFile', { part: partLabel(instr), count: files.length })
-                      : t.t('myParts.download', { part: partLabel(instr) })
-                  "
-                  [attr.data-testid]="'btn-my-part-' + instr.id"
-                  (onClick)="open(sheet, instr, $event)"
-                />
-              } @else {
-                <span
-                  class="inline-flex items-center px-2 py-1 text-xs text-[var(--sam-text-muted)] border border-dashed border-[var(--sam-border)] rounded-[var(--p-border-radius)]"
-                  [attr.data-testid]="'my-part-without-file-' + instr.id"
-                >
-                  {{ 'myParts.withoutFile' | translate: { part: partLabel(instr) } }}
-                </span>
-              }
+              <app-part-download [sheetId]="sheet.id" [part]="instr" />
             }
           </div>
         </td>
@@ -94,6 +70,4 @@
       </tr>
     </ng-template>
   </p-table>
-
-  <p-menu #fileMenu [model]="fileItems()" [popup]="true" appendTo="body" />
 </div>

@@ -168,6 +168,8 @@ Components, directives, pipes, and utility functions used across multiple featur
   failed search. `[value]` shows a search the page restores or resets.
 - `<app-sheet-search [selected] [lastSheet] (chosen)>`: a searchable table of sheets, for dialogs that
   link or move documents.
+- `<app-part-download [sheetId] [part] [standIn]>`: a part in a list of pieces, as a button that
+  downloads its file (My Parts, a collection's "My parts" column).
 - `<app-row-actions>`: a table row's action buttons, folded into a menu on phones.
 - `<app-upload-progress [uploads]>`: the files being uploaded, each with its progress.
 

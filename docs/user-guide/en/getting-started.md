@@ -85,7 +85,7 @@ This is the most common case, and one tap gets every piece at once:
    play when yours is missing), the arrow also offers **"With stand-in parts (ZIP)"**.
 
 Below that is the **programme** with every piece, and the column "My parts" shows which of its
-parts are yours.
+parts are yours. Tapping one of them downloads just that part.
 
 <br clear="right">
 

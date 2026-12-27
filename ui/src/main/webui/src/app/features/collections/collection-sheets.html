@@ -60,13 +60,14 @@
         @if (editable()) {
           <th class="w-8"></th>
         }
-        <th class="w-12 text-right tabular-nums">{{ 'collections.items.columns.nr' | translate }}</th>
-        <th>{{ 'collections.items.columns.title' | translate }}</th>
+        <th class="w-12 xs:!px-2 text-right tabular-nums">{{ 'collections.items.columns.nr' | translate }}</th>
+        <th class="xs:!px-2">{{ 'collections.items.columns.title' | translate }}</th>
         @if (hasOwnParts()) {
-          <th class="w-56">{{ 'collections.items.columns.myParts' | translate }}</th>
+          <th class="w-56 xs:!px-2">{{ 'collections.items.columns.myParts' | translate }}</th>
         }
-        <th class="w-28">{{ 'collections.items.columns.type' | translate }}</th>
-        <th class="w-32">{{ 'collections.items.columns.genre' | translate }}</th>
+        <!-- On a phone the titles and parts get the room: less padding, no type and genre -->
+        <th class="w-28 xs:hidden">{{ 'collections.items.columns.type' | translate }}</th>
+        <th class="w-32 xs:hidden">{{ 'collections.items.columns.genre' | translate }}</th>
         @if (editable()) {
           <th class="w-32" pFrozenColumn alignFrozen="right">{{ 'collections.items.columns.actions' | translate }}</th>
         }
@@ -80,8 +81,8 @@
             <i class="pi pi-bars" pReorderableRowHandle></i>
           </td>
         }
-        <td class="text-right font-semibold text-[var(--sam-text-secondary)] tabular-nums">{{ i + 1 }}</td>
-        <td>
+        <td class="xs:!px-2 text-right font-semibold text-[var(--sam-text-secondary)] tabular-nums">{{ i + 1 }}</td>
+        <td class="xs:!px-2">
           @if (item.type === 'SHEET') {
             <a class="text-[var(--p-primary-color)] no-underline font-medium hover:underline" [routerLink]="['/sheets', item.sheetId]">{{ item.title }}</a>
             @if (item.recentlyAdded) {
@@ -129,20 +130,14 @@
           }
         </td>
         @if (hasOwnParts()) {
-          <td [attr.data-testid]="'my-parts-' + item.id">
+          <td class="xs:!px-2" [attr.data-testid]="'my-parts-' + item.id">
             @if (item.myInstrumentations?.length || item.standInInstrumentations?.length) {
               <div class="flex flex-wrap gap-1">
                 @for (part of item.myInstrumentations; track part.id) {
-                  <p-tag [value]="partLabel(part)" severity="info" icon="pi pi-user" styleClass="text-xs" />
+                  <app-part-download [sheetId]="item.sheetId" [part]="part" />
                 }
                 @for (part of item.standInInstrumentations; track part.id) {
-                  <p-tag
-                    [value]="partLabel(part)"
-                    severity="secondary"
-                    styleClass="text-xs part-standin-chip"
-                    [pTooltip]="t.t('sheets.instrumentations.standInPartTooltip')"
-                    tooltipPosition="top"
-                  />
+                  <app-part-download [sheetId]="item.sheetId" [part]="part" [standIn]="true" />
                 }
               </div>
             } @else if (item.type === 'SHEET') {
@@ -150,14 +145,14 @@
             }
           </td>
         }
-        <td>
+        <td class="xs:hidden">
           <p-tag
             [value]="t.t('collections.items.types.' + item.type)"
             [severity]="item.type === 'SHEET' ? 'info' : 'secondary'"
             [rounded]="true"
           />
         </td>
-        <td>
+        <td class="xs:hidden">
           @if (item.type === 'SHEET' && item.genre) {
             {{ 'sheets.genres.' + item.genre | translate }}
           } @else {

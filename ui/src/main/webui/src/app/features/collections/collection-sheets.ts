@@ -8,12 +8,12 @@ import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { Tag } from '@openng/optimus-ui/tag';
 import { MyAccessService } from '../../core/auth/my-access.service';
-import { partLabel } from '../../shared/utils/format.utils';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { CollectionsApiService, DocumentsApiService } from '../../core/api';
 import { saveDownload } from '../../shared/utils/download.utils';
 import { CollectionItem } from '../../model/datamodels';
+import { PartDownload } from '../../shared/components/part-download/part-download';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { Overflows } from '../../shared/directives/overflows';
 import { AuthService } from '../../core/auth/auth.service';
@@ -26,6 +26,7 @@ import { SetlistAssistantDialog } from './setlist-assistant-dialog/setlist-assis
   imports: [
     RouterLink,
     TableModule,
+    PartDownload,
     RowActions,
     Overflows,
     Button,
@@ -50,7 +51,6 @@ export class CollectionSheets implements OnChanges {
   private readonly myAccess = inject(MyAccessService);
   /** The "my parts" column and filter only for users who play an instrument somewhere. */
   protected readonly hasOwnParts = this.myAccess.hasOwnParts;
-  protected readonly partLabel = partLabel;
 
   readonly collectionId = input.required<string>();
   readonly ensembleId = input<string>();
