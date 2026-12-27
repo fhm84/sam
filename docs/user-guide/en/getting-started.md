@@ -93,7 +93,12 @@ parts are yours.
 
 <img src="images/piece-my-parts.png" alt="A piece with Only my parts" width="260" align="right">
 
-1. Open **"My parts"** from the menu (☰ at the top left), or tap a title in a collection.
+The quickest way is **"My parts"** in the menu (☰ at the top left): tapping the part next to a
+piece downloads its file.
+
+Or from the piece:
+
+1. Tap a title in "My parts" or in a collection.
 2. The piece shows **only your parts** right away ("Only my parts" is green). Tapping it shows
    every part of the piece.
 3. Tap the **green document icon** next to the part: the PDF opens or downloads.

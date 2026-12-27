@@ -27,7 +27,7 @@ A personalised, read-only view for members with a login showing only the sheets 
 
 ## Angular UI
 
-Route `/my-parts` — paginated table with columns: Piece (title + subtitle, links to sheet detail), Composer, Genre (translated), My Parts (instrument+partLabel chips for each matching instrumentation, in part order: 1st, 2nd, 3rd). On a phone only the piece and the parts are shown. Translated as "Meine Stimmen" in German.
+Route `/my-parts` — paginated table with columns: Piece (title + subtitle, links to sheet detail), Composer, Genre (translated), My Parts (a button with instrument+partLabel for each matching instrumentation, in part order: 1st, 2nd, 3rd). The button downloads the part's file; a part with several files lists them to choose from, and one without a file is a muted, dashed label ("ohne Datei") instead. Only files the user may read count. On a phone only the piece and the parts are shown. Translated as "Meine Stimmen" in German.
 
 ## Own and stand-in parts elsewhere
 
