@@ -1506,8 +1506,6 @@
       "applied": "Klassifizierung erfolgreich angewendet.",
       "applyError": "Klassifizierung konnte nicht angewendet werden."
     },
-    "loadingPreview": "Dokument wird geladen…",
-    "previewUnavailable": "Vorschau nicht verfügbar",
     "additionalLinks": {
       "title": "Auch verknüpfen mit",
       "loading": "Instrumentierungen werden geladen…",
@@ -1589,6 +1587,13 @@
       "genre": "Genre",
       "myParts": "Meine Stimmen"
     }
+  },
+  "documentPreview": {
+    "action": "Vorschau",
+    "loading": "Dokument wird geladen…",
+    "unavailable": "Vorschau nicht verfügbar",
+    "openInTab": "In neuem Tab öffnen",
+    "noPdfViewer": "Dein Browser zeigt PDFs hier nicht an."
   },
   "partDownload": {
     "download": "{part} herunterladen",

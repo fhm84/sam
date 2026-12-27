@@ -3,8 +3,9 @@ import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { AuthService } from '../../core/auth/auth.service';
 import { TranslationService } from '../../core/translation.service';
 import { DocumentsApiService } from '../../core/api/documents-api.service';
-import { Attachment, AttachmentType } from '../../model/datamodels';
+import { Attachment, AttachmentType, DocumentDownload } from '../../model/datamodels';
 import { formatSize } from '../../shared/utils/format.utils';
+import { asDocument, canPreview } from '../../shared/utils/document.utils';
 import { saveDownload } from '../../shared/utils/download.utils';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DocumentUploadQueue } from '../../core/document-upload-queue';
@@ -25,7 +26,11 @@ export abstract class DocumentHandler {
   protected readonly dragging = signal(false);
   protected readonly activeUploads = computed(() => this.uploadQueue.uploadsTo(this.getDocumentBasePath()));
 
+  /** The document in the preview dialog. */
+  protected readonly previewDoc = signal<DocumentDownload | null>(null);
+
   protected formatSize = formatSize;
+  protected canPreview = canPreview;
 
   protected abstract getDocumentBasePath(): string;
 
@@ -36,6 +41,10 @@ export abstract class DocumentHandler {
 
   protected upload(files: FileList | null | undefined): void {
     this.uploadQueue.add(this.getDocumentBasePath(), [...(files ?? [])], (file) => this.typeOf(file));
+  }
+
+  protected preview(doc: Attachment): void {
+    this.previewDoc.set(asDocument(doc));
   }
 
   /** Saves the file under its original name (from the response), else the attachment's display name. */

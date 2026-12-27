@@ -27,6 +27,19 @@
             }
             <span class="text-xs text-[var(--sam-text-muted)] whitespace-nowrap shrink-0">{{ formatSize(doc.fileSize) }}</span>
             <div class="flex gap-0.5">
+              @if (canPreview(doc.mimeType)) {
+                <p-button
+                  icon="pi pi-eye"
+                  [rounded]="true"
+                  [text]="true"
+                  size="small"
+                  data-testid="btn-preview"
+                  [ariaLabel]="'documentPreview.action' | translate"
+                  [pTooltip]="'documentPreview.action' | translate"
+                  tooltipPosition="top"
+                  (onClick)="preview(doc)"
+                />
+              }
               <p-button
                 icon="pi pi-download"
                 [rounded]="true"
@@ -99,3 +112,5 @@
     <app-upload-progress class="block mt-3 empty:hidden" [uploads]="activeUploads()" />
   </div>
 }
+
+<app-document-preview-dialog [(doc)]="previewDoc" />

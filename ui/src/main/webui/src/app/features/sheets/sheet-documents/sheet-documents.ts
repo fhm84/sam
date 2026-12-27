@@ -6,6 +6,7 @@ import { Panel } from '@openng/optimus-ui/panel';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { Attachment } from '../../../model/datamodels';
 import { UploadProgressList } from '../../../shared/components/upload-progress/upload-progress';
+import { DocumentPreviewDialog } from '../../../shared/components/document-preview-dialog/document-preview-dialog';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { DocumentHandler } from '../document-handler';
 
@@ -16,7 +17,7 @@ import { DocumentHandler } from '../document-handler';
  */
 @Component({
   selector: 'app-sheet-documents',
-  imports: [Panel, PrimeTemplate, Button, Tooltip, TranslatePipe, UploadProgressList],
+  imports: [Panel, PrimeTemplate, Button, DocumentPreviewDialog, Tooltip, TranslatePipe, UploadProgressList],
   templateUrl: './sheet-documents.html',
   styleUrl: './sheet-documents.scss',
   host: { class: 'block' },

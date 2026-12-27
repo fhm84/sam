@@ -112,7 +112,8 @@ Specs provide `ConfirmationService` in their TestBed providers.
 
 **Dialogs** close on Escape. One with `[closable]` or `[closeOnEscape]` also gets
 `appEscapeWhenClosable` (`shared/directives/`), since Optimus looks at both only when the dialog opens.
-Where Escape would lose what was typed, bind `[closeOnEscape]` to "nothing typed yet".
+Where Escape would lose what was typed, bind `[closeOnEscape]` to "nothing typed yet". A `p-drawer` gets
+`appEscapeWhenOnTop`, else Escape closes it together with a dialog opened from it.
 
 **Menu labels** are plain text too. `p-menu` and `p-breadcrumb` show them as text unless an item says
 `escape: false`, which ESLint rejects. `p-splitButton` does the opposite: pass its items through
@@ -173,7 +174,10 @@ Components, directives, pipes, and utility functions used across multiple featur
 - `<app-bulk-assign-dialog [docs] [forSheet] [(visible)] (assigned)>`: assigns several documents to one
   sheet and its parts, with a part suggested from each file name. The Uploads page lets the user choose
   the sheet; a sheet's page gives its own (`forSheet`).
-- `<app-document-split-view [doc]>`: a document's preview beside a form.
+- `<app-document-preview-dialog [(doc)]>`: shows a PDF or image, open while `doc` is set; offer it where
+  `canPreview(mimeType)` (`shared/utils/document.utils`).
+- `<app-document-viewer [doc]>`: the PDF or image itself, in that dialog and in
+  `<app-document-split-view [doc]>`, which puts it beside a form.
 - `<app-row-actions>`: a table row's action buttons, folded into a menu on phones.
 - `<app-upload-progress [uploads]>`: the files being uploaded, each with its progress.
 

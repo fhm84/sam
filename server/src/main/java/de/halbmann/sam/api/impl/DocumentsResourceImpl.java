@@ -190,7 +190,7 @@ public class DocumentsResourceImpl implements DocumentsResource {
     }
 
     @Override
-    public Response load(String docIdentifier, String ifNoneMatch) {
+    public Response load(String docIdentifier, boolean preview, String ifNoneMatch) {
         requirePartOnSheet();
         DocumentDownload attachment;
         if (instrumentationId != null) {
@@ -224,8 +224,13 @@ public class DocumentsResourceImpl implements DocumentsResource {
             return Response.notModified().tag(etagValue).build();
         }
 
-        eventLogService.log(
-                EventType.DOCUMENT_DOWNLOAD, "document", attachment.id(), Map.of("filename", attachment.filename()));
+        if (!preview) {
+            eventLogService.log(
+                    EventType.DOCUMENT_DOWNLOAD,
+                    "document",
+                    attachment.id(),
+                    Map.of("filename", attachment.filename()));
+        }
 
         try {
             return Response.ok(Downloads.stream(attachment))

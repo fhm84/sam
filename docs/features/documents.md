@@ -47,6 +47,16 @@ A PDF or picture uploaded on a part, or assigned to parts only, becomes a `PART`
 - **Download names** — a downloaded file is named after the sheet, not the scanner: a part as `<title> – <instrument>` (`1000 Träume weit – Tenorhorn in B 1.pdf`, with `(<type>)` added for non-parts such as audio), a document of the sheet as `<title> – <type>` (`… – Partitur.pdf`). The same names apply to single downloads, share links and the files inside ZIPs; the type follows the app's language (sent as `Accept-Language`). Umlauts stay, characters file systems reject are replaced. A document not attached anywhere keeps its original file name. Built in `DownloadNames`.
 - **Unlinked pool** (`/uploads`) — staging area showing all documents not yet assigned, with classify and assign actions. The newest upload comes first; the list can be sorted by file name or upload date and searched by file name. Files dropped together are uploaded one after the other (also when the page is left meanwhile) and end in one message, which names the refused ones. The assign dialog offers the piece chosen last. Ticked documents (also on several pages of the list) are assigned to one piece together: the piece is chosen once, then each document gets its target (the piece itself, one or more of its parts, or a new part) and its document type, which can also be set for all; the preview shows the document in use. Either all of them are assigned or none, and a new part named for several documents is created once. The target is suggested from the file name ("Horn 2 in F.pdf"): instrument name or alias, key, number and clef are compared with the parts of the piece. A part the piece lacks is suggested as a new one, a score for the piece itself; if several parts fit equally well, they are offered to pick from. For names that say nothing ("scan_0012.pdf") the librarian can start the AI analysis, which reads the documents one after the other and can be stopped. Uncertain suggestions and those of the AI are marked, and nothing is linked before the librarian confirms.
 
+## Preview
+
+"Preview" next to "Download" shows a PDF or an image in a dialog: on the uploads page and for the
+documents of a piece and of its parts, also on the edit page and in the list's side panel. Other files
+(MIDI, MusicXML, TIFF) can only be downloaded. The dialog also opens the file in a new browser tab,
+which is the way to see a PDF where a phone's browser shows none within a page. Who may download a
+document may preview it; a preview is no download in the [event log](event-log.md#recorded-events).
+
+My Parts, collections and share links have no preview, only the download.
+
 ## Scans on a piece's page
 
 Above the parts of a piece, the librarian sees how many parts have a file ("5 of 35 parts have a
@@ -66,4 +76,4 @@ of the list shows none of this.
 ## Related
 
 - [AI Classification](ai-classification.md) — turning an uploaded document into archive entities
-- [Event Log](event-log.md) — downloads are tracked as read events
+- [Event Log](event-log.md) — downloads are tracked as read events, previews aren't

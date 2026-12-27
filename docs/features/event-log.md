@@ -6,7 +6,7 @@ A write-once access and activity log. Captures read events (downloads, exports) 
 
 | Event type | Trigger |
 |------------|---------|
-| `DOCUMENT_DOWNLOAD` | Single document served |
+| `DOCUMENT_DOWNLOAD` | Single document downloaded; not its [preview](documents.md#preview) |
 | `DOCUMENT_BATCH_DOWNLOAD` | ZIP or merged-PDF batch download |
 | `SHEET_EXPORT` | Sheet exported as JSON, CSV, or ZIP |
 | `COLLECTION_EXPORT` | Collection exported |
@@ -19,6 +19,10 @@ A write-once access and activity log. Captures read events (downloads, exports) 
 | `SHARE_REVOKED` | Share token revoked by its creator or an admin |
 | `SETLIST_AI_SUGGESTION_GENERATED` | AI setlist assistant generated program suggestions |
 | `SETLIST_AI_TEXT_DRAFTED` | AI assistant drafted programme text for a TEXT item |
+
+A preview in the app is no download (`GET /documents/{id}?preview=true`): librarians look at many files
+while sorting scans, which would bury the real downloads. So the log doesn't show who only looked at a
+document, nor who saved it with the browser's own PDF viewer from the preview.
 
 ## Log entry fields
 

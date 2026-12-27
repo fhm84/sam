@@ -7,6 +7,7 @@ import { Select } from '@openng/optimus-ui/select';
 import { EnsemblesApiService } from '../../../core/api';
 import { TranslationService } from '../../../core/translation.service';
 import { Ensemble, SheetMusic, SheetMusicSearchResult } from '../../../model/datamodels';
+import { EscapeWhenOnTop } from '../../../shared/directives/escape-when-on-top';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { SheetDetail } from '../sheet-detail';
 import { ExploreView } from './explore-view';
@@ -20,7 +21,7 @@ import { OPENED_IN_APP } from '../opener';
  */
 @Component({
   selector: 'app-explore-page',
-  imports: [PageHeader, FormsModule, Select, Drawer, TranslatePipe, ExploreView, SheetDetail],
+  imports: [PageHeader, FormsModule, Select, Drawer, EscapeWhenOnTop, TranslatePipe, ExploreView, SheetDetail],
   templateUrl: './explore-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

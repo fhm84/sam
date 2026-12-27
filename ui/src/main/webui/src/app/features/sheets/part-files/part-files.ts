@@ -7,18 +7,12 @@ import { Attachment, AttachmentType, DocumentDownload, SheetMusic } from '../../
 import { BulkAssignDialog } from '../../../shared/components/bulk-assign-dialog/bulk-assign-dialog';
 import { UploadProgressList } from '../../../shared/components/upload-progress/upload-progress';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
+import { asDocument } from '../../../shared/utils/document.utils';
 import { partDocumentType } from '../../../shared/utils/part.utils';
 import { DocumentHandler } from '../document-handler';
 
 /** A file of the sheet itself that may be a part's: not a score, a cover or a recording. */
 const maybeAPart = (doc: Attachment): boolean => !doc.type || doc.type === 'PART' || doc.type === 'UNSPECIFIED';
-
-const asDocument = (doc: Attachment): DocumentDownload => ({
-  id: doc.id,
-  filename: doc.displayName,
-  mimeType: doc.mimeType,
-  size: doc.fileSize,
-});
 
 /**
  * Above the parts table, for who may edit: how many parts have a file, "only those without", and a

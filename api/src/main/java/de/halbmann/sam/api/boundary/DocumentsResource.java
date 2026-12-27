@@ -71,13 +71,18 @@ public interface DocumentsResource {
      * {@code If-None-Match} / ETag to allow efficient client-side caching.
      *
      * @param docIdentifier the attachment or document ID
+     * @param preview       the file is shown in the app, not saved: the event log doesn't count it as a
+     *                      download
      * @param ifNoneMatch   optional ETag from a previous response for cache validation
      * @return the file content, or 304 Not Modified if the ETag matches
      */
     @GET
     @Path("{docIdentifier}")
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
-    Response load(@PathParam("docIdentifier") String docIdentifier, @HeaderParam("If-None-Match") String ifNoneMatch);
+    Response load(
+            @PathParam("docIdentifier") String docIdentifier,
+            @QueryParam("preview") @DefaultValue("false") boolean preview,
+            @HeaderParam("If-None-Match") String ifNoneMatch);
 
     /**
      * Uploads a new document file. The document is stored and returned as an unlinked record until

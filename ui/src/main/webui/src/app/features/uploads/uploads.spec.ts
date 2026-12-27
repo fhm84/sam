@@ -56,6 +56,12 @@ describe('Uploads', () => {
     expect(component.assignDoc()).toBe(doc);
   });
 
+  it('offers the preview in the row menu for a file the browser can show', () => {
+    const icons = (mimeType: string) => component.rowMenuItems({ id: 'd', mimeType }).map((item: any) => item.icon);
+    expect(icons('application/pdf')[0]).toBe('pi pi-eye');
+    expect(icons('audio/midi')).not.toContain('pi pi-eye');
+  });
+
   it('uploads to the chosen part with the chosen type, and to the sheet itself without a part', () => {
     const file = new File(['%PDF'], 'part.pdf', { type: 'application/pdf' });
     component.onTargetChosen({ sheet: MARCH, instr: FLUTE_PART, type: 'SCORE' });

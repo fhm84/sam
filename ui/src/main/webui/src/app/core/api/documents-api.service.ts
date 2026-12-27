@@ -58,6 +58,15 @@ export class DocumentsApiService {
     });
   }
 
+  /** The file of a document or attachment to show in the app: not a download in the event log. */
+  preview(docIdentifier: string): Observable<HttpResponse<Blob>> {
+    return this.http.get(`${this.forTopLevel()}/${docIdentifier}`, {
+      observe: 'response',
+      responseType: 'blob',
+      params: { preview: true },
+    });
+  }
+
   upload(basePath: string, file: File, type?: AttachmentType, context?: HttpContext): Observable<UploadProgress> {
     const formData = new FormData();
     formData.append('file', file);

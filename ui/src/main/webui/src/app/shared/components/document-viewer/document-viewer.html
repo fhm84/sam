@@ -1,0 +1,28 @@
+@if (loading()) {
+  <div class="preview-placeholder">
+    <i class="pi pi-spin pi-spinner"></i>
+    <span>{{ 'documentPreview.loading' | translate }}</span>
+  </div>
+} @else if (blob(); as file) {
+  @if (!isPdf()) {
+    <div class="preview-image-wrap">
+      <img class="preview-image" [src]="file.safeUrl" [alt]="doc().filename ?? ''" />
+    </div>
+  } @else if (onlyLinks()) {
+    <div class="preview-placeholder">
+      <i class="pi pi-file-pdf"></i>
+      <span>{{ 'documentPreview.noPdfViewer' | translate }}</span>
+      <a pButton class="no-underline" size="small" [outlined]="true" [href]="file.rawUrl" target="_blank" rel="noopener" data-testid="link-preview-tab">
+        <i class="pi pi-external-link" pButtonIcon></i>
+        <span pButtonLabel>{{ 'documentPreview.openInTab' | translate }}</span>
+      </a>
+    </div>
+  } @else {
+    <iframe class="preview-iframe" [src]="file.safeUrl" type="application/pdf" [title]="doc().filename ?? ''"></iframe>
+  }
+} @else {
+  <div class="preview-placeholder">
+    <i class="pi pi-eye-slash"></i>
+    <span>{{ 'documentPreview.unavailable' | translate }}</span>
+  </div>
+}

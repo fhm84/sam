@@ -13,7 +13,7 @@ describe('DocumentPreviewService', () => {
       providers: [
         {
           provide: DocumentsApiService,
-          useValue: { forTopLevel: () => '', download: () => of({ body: new Blob(['x'], { type }) }) },
+          useValue: { preview: () => of({ body: new Blob(['x'], { type }) }) },
         },
       ],
     });
