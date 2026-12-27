@@ -690,7 +690,7 @@
   },
   "uploads": {
     "title": "Uploads",
-    "subtitle": "Staging-Bereich für Dokumente – Dateien hochladen und Stücken oder Instrumentierungen zuordnen.",
+    "subtitle": "Dateien hochladen und Stücken oder Instrumentierungen zuordnen.",
     "target": {
       "label": "Hochladen nach:",
       "select": "Stück auswählen…",
@@ -1444,10 +1444,7 @@
       "selectPart": "Instrumentierung des Stücks",
       "repeated": "Das Stück hat diese Instrumentierung schon: {part}",
       "usePart": "Verwenden",
-      "name": "Instrumentname",
-      "partLabel": "Stimmbezeichnung",
-      "clef": "Schlüssel",
-      "notation": "Notationstyp"
+      "name": "Instrumentname"
     },
     "attachmentType": "Dokumenttyp",
     "person": {

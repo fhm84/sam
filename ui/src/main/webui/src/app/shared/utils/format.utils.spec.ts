@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { instrumentLabel, formatSize } from './format.utils';
+import { instrumentLabel, formatSize, partLabel, withPartLabel } from './format.utils';
 
 describe('instrumentLabel', () => {
   it('returns name when no displayName or transposition', () => {
@@ -22,6 +22,21 @@ describe('instrumentLabel', () => {
 
   it('returns name without parens when transposition is empty string', () => {
     expect(instrumentLabel({ name: 'Violin', transposition: '' })).toBe('Violin');
+  });
+});
+
+describe('partLabel', () => {
+  const horn = { name: 'Horn', transposition: 'F' };
+
+  it('puts the part label after the instrument', () => {
+    expect(partLabel({ instrument: horn, partLabel: '2.' })).toBe('Horn (F) · 2.');
+    expect(withPartLabel('Tuba', '1.')).toBe('Tuba · 1.');
+  });
+
+  it('leaves out what is missing, with its dot', () => {
+    expect(partLabel({ instrument: horn })).toBe('Horn (F)');
+    expect(partLabel({ instrument: horn, partLabel: '' })).toBe('Horn (F)');
+    expect(partLabel({ partLabel: '2.' })).toBe('2.');
   });
 });
 

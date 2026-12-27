@@ -14,6 +14,7 @@ import { TranslationService } from '../../core/translation.service';
 import { SharesApiService } from '../../core/api/shares-api.service';
 import { BrandingService } from '../../core/branding.service';
 import { LegalLinks } from '../../shared/components/legal-links/legal-links';
+import { withPartLabel } from '../../shared/utils/format.utils';
 import { PublicShareCollectionItem, PublicShareInfo } from '../../model/datamodels';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -33,6 +34,8 @@ export class PublicSharePage implements OnInit {
 
   protected readonly phase = signal<'loading' | 'ready' | 'error' | 'expired'>('loading');
   protected readonly info = signal<PublicShareInfo | null>(null);
+
+  protected readonly withPartLabel = withPartLabel;
   private token = '';
 
   ngOnInit(): void {

@@ -5,15 +5,19 @@ export function instrumentLabel(i: { name: string; displayName?: string; transpo
 }
 
 /**
- * A part's short label for chips: the instrument with its transposition, as in the sheet's parts
- * table, plus the part label ("Euphonium (Bb) 1."), so variants of one instrument stay apart.
+ * A part's name wherever the app shows one: the instrument with its transposition, plus the part
+ * label ("Euphonium (Bb) · 1."), so variants of one instrument stay apart.
  */
 export function partLabel(part: {
   instrument?: { name: string; displayName?: string; transposition?: string };
   partLabel?: string;
 }): string {
-  const name = part.instrument ? instrumentLabel(part.instrument) : '';
-  return part.partLabel ? `${name} ${part.partLabel}` : name;
+  return withPartLabel(part.instrument ? instrumentLabel(part.instrument) : '', part.partLabel);
+}
+
+/** {@link partLabel} for an instrument whose name is already put together. */
+export function withPartLabel(instrument: string | undefined, label: string | undefined): string {
+  return [instrument, label].filter(Boolean).join(' · ');
 }
 
 /** The time since `date` in words, e.g. "vor 2 Tagen" / "2 days ago"; `null` within the first minute. */

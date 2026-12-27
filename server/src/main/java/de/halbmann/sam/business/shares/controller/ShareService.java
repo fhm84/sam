@@ -269,8 +269,8 @@ public class ShareService {
             if (instr == null) {
                 return null;
             }
-            String name = instr.getInstrument() != null ? instr.getInstrument().getName() : "?";
-            return instr.getPartLabel() != null ? name + " " + instr.getPartLabel() : name;
+            String name = Objects.requireNonNullElse(instrumentLabel(instr), "?");
+            return instr.getPartLabel() != null ? name + " · " + instr.getPartLabel() : name;
         } else if (entity.getResourceType() == ShareType.COLLECTION) {
             SheetCollectionEntity col = collectionRepository.findById(entity.getResourceId());
             return col != null ? col.getName() : null;

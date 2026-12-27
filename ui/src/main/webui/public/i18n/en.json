@@ -690,7 +690,7 @@
   },
   "uploads": {
     "title": "Uploads",
-    "subtitle": "Staging area for documents — upload files and assign them to pieces or instrumentations.",
+    "subtitle": "Upload files and assign them to pieces or instrumentations.",
     "target": {
       "label": "Upload to:",
       "select": "Select piece…",
@@ -1444,10 +1444,7 @@
       "selectPart": "The piece's instrumentation",
       "repeated": "The piece has this instrumentation already: {part}",
       "usePart": "Use it",
-      "name": "Instrument name",
-      "partLabel": "Part label",
-      "clef": "Clef",
-      "notation": "Notation type"
+      "name": "Instrument name"
     },
     "attachmentType": "Document type",
     "person": {

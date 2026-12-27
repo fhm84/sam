@@ -11,7 +11,7 @@ import {
   SheetClassification,
   SheetMusicSearchResult,
 } from '../../../model/datamodels';
-import { partLabel } from '../../../shared/utils/format.utils';
+import { partLabel, withPartLabel } from '../../../shared/utils/format.utils';
 import { matchingParts } from './matching-parts';
 
 /**
@@ -220,7 +220,7 @@ export function applyRequest(c: ClassificationChoices): ClassificationApplyReque
   return req;
 }
 
-/** The toast's line: "Title — Composer · Instrument (part)"; `sheetParts` are the existing sheet's. */
+/** The toast's line: "Title — Composer · Instrument · part"; `sheetParts` are the existing sheet's. */
 export function applyDetail(
   c: ClassificationChoices,
   instrumentName: (id: string | null) => string,
@@ -236,7 +236,7 @@ export function applyDetail(
     if (chosen) parts.push(`· ${partLabel(chosen)}`);
   } else if (part.mode !== 'none') {
     const name = part.mode === 'existing' ? instrumentName(part.instrumentId) : part.instrumentName;
-    if (name) parts.push(`· ${name}${part.partLabel ? ` (${part.partLabel})` : ''}`);
+    if (name) parts.push(`· ${withPartLabel(name, part.partLabel)}`);
   }
   return parts.join(' ');
 }

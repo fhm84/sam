@@ -23,6 +23,11 @@ describe('bestMatches', () => {
     expect(search('horn', 'Hornquartett · 9 Stücke', 'Horn · 1 Stück')[0]).toBe('Horn · 1 Stück');
   });
 
+  it('finds a part by its name typed without the dot', () => {
+    expect(search('horn (f) 2', 'Horn (F) · 1.', 'Horn (F) · 2.')).toEqual(['Horn (F) · 2.']);
+    expect(search('horn (f) · 2', 'Horn (F) · 1.', 'Horn (F) · 2.')).toEqual(['Horn (F) · 2.']);
+  });
+
   it('ignores case, accents and spaces around', () => {
     expect(search(' FLUGEL ', 'Flügelhorn (Bb)', 'Flöte (C)')).toEqual(['Flügelhorn (Bb)']);
     expect(search('große', 'Große Trommel (C)')).toEqual(['Große Trommel (C)']);

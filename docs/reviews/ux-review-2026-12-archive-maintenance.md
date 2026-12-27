@@ -168,7 +168,7 @@ Fixed: every instrument picker lists the best match first and knows the aliases.
 
 ## C. Wording and consistency
 
-### 17. One part, four spellings ⬜ Low
+### 17. One part, four spellings ✅ Low
 
 [#467](https://github.com/fhm84/sam/issues/467).
 
@@ -181,7 +181,9 @@ Fixed: every instrument picker lists the best match first and knows the aliases.
 
 `partLabel()` in `format.utils.ts` is a good place for the one form.
 
-### 18. Texts that differ from the glossary or each other ⬜ Low
+Fixed: "Horn (F) · 2." everywhere, also in shared links and in a collection's "Meine Stimmen".
+
+### 18. Texts that differ from the glossary or each other ✅ Low
 
 [#467](https://github.com/fhm84/sam/issues/467).
 
@@ -189,10 +191,13 @@ Fixed: every instrument picker lists the best match first and knows the aliases.
 - The classification dialog says "Stimmbezeichnung", "Schlüssel" and "Notationstyp"; the part
   form says "Stimmenbezeichnung", "Notenschlüssel" and "Notationsart".
 
+Fixed: the uploads page does without the term, and the dialog uses the part form's texts.
+
 ### 19. Small things ⬜ Low
 
 - The button for a new piece shows only a "+" at 1440 px, although its text is meant to appear
-  from 900 px on ([#467](https://github.com/fhm84/sam/issues/467)).
+  from 900 px on ([#467](https://github.com/fhm84/sam/issues/467)). Fixed: it shows from 1200 px on;
+  below that it would cost the toolbar another row.
 - Parts are sorted by instrument name, so the flute comes after the flugelhorn. To decide: would
   score order (woodwind, brass, percussion) be easier to check against the paper? No ticket yet,
   see the open questions.

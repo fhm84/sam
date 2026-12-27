@@ -61,8 +61,8 @@ describe('PartDownload', () => {
 
   it("downloads a part's only file on a tap", () => {
     render(part('horn-1.pdf'));
-    expect(button()!.textContent).toContain('Horn 1.');
-    expect(button()!.getAttribute('aria-label')).toBe('partDownload.download Horn 1.');
+    expect(button()!.textContent).toContain('Horn · 1.');
+    expect(button()!.getAttribute('aria-label')).toBe('partDownload.download Horn · 1.');
     button()!.click();
     expect(download).toHaveBeenCalledExactlyOnceWith('/s1/p1', 'horn-1.pdf');
     expect(saved).toEqual(['horn-1.pdf']);
@@ -70,7 +70,7 @@ describe('PartDownload', () => {
 
   it('lists several files by name to choose from', async () => {
     render(part('b.mp3', 'a.pdf'));
-    expect(button()!.getAttribute('aria-label')).toBe('partDownload.chooseFile Horn 1. 2');
+    expect(button()!.getAttribute('aria-label')).toBe('partDownload.chooseFile Horn · 1. 2');
     button()!.click();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -82,7 +82,7 @@ describe('PartDownload', () => {
   });
 
   it('shows a part without a file as such, and not as a button', () => {
-    expect(render(part()).textContent!.trim()).toBe('partDownload.withoutFile Horn 1.');
+    expect(render(part()).textContent!.trim()).toBe('partDownload.withoutFile Horn · 1.');
     expect(button()).toBeNull();
   });
 

@@ -101,9 +101,9 @@ public class InstrumentationEntity extends AbstractEntity {
     }
 
     /**
-     * The part as the UI shows it: the instrument's {@link InstrumentEntity#label() label}, then the
-     * part label, e.g. "Bariton (C) 1." — so "Bariton (C)" and "Bariton (Bb)" parts don't end up with
-     * the same name.
+     * The part's name in file names: the instrument's {@link InstrumentEntity#label() label}, then the
+     * part label, e.g. "Bariton (C) 1." (the UI writes "Bariton (C) · 1.") — so "Bariton (C)" and
+     * "Bariton (Bb)" parts don't end up with the same name.
      */
     public String label() {
         final String label = instrument != null ? instrument.label() : "";

@@ -29,6 +29,7 @@ import { DocumentsApiService } from '../../../core/api/documents-api.service';
 import { InstrumentationsApiService } from '../../../core/api/instrumentations-api.service';
 import { InstrumentSelect } from '../../../shared/components/instrument-select/instrument-select';
 import { ATTACHMENT_TYPES, CLEFS, NOTATION_TYPES } from '../../../shared/constants';
+import { partLabel } from '../../../shared/utils/format.utils';
 import { partDocumentType } from '../../../shared/utils/part.utils';
 import {
   AttachmentType,
@@ -103,7 +104,7 @@ export class SheetTargetDialog {
     return ids.has('sheet') && this.instrs().every((i) => ids.has(i.id!));
   });
   protected readonly instrOptions = computed(() =>
-    this.instrs().map((i) => ({ label: this.instrLabel(i), value: i })),
+    this.instrs().map((i) => ({ label: partLabel(i), value: i })),
   );
 
   /** A part the sheet doesn't have yet, created when the dialog is confirmed. */
@@ -268,12 +269,7 @@ export class SheetTargetDialog {
       });
   }
 
-  protected instrLabel(i: Instrumentation): string {
-    const name = i.instrument.displayName || i.instrument.name;
-    const part = i.partLabel ? `${i.partLabel} ` : '';
-    const transposition = i.instrument.transposition ? ` · ${i.instrument.transposition}` : '';
-    return `${part}${name}${transposition}`;
-  }
+  protected readonly partLabel = partLabel;
 
   /**
    * Creates the part entered in the form, if any. While the dialog still shows that sheet, the
@@ -296,7 +292,7 @@ export class SheetTargetDialog {
   private assignDetail(sheet: SheetMusicSearchResult, instr: Instrumentation | null): string {
     const parts: string[] = [sheet.title];
     if (sheet.composer?.name) parts.push(`— ${sheet.composer.name}`);
-    if (instr) parts.push(`· ${this.instrLabel(instr)}`);
+    if (instr) parts.push(`· ${partLabel(instr)}`);
     return parts.join(' ');
   }
 

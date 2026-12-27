@@ -24,7 +24,7 @@ import { LinkedDocument, RelinkDialog } from './relink-dialog/relink-dialog';
 import { EnrichmentDialog } from './enrichment-dialog/enrichment-dialog';
 import { SheetCollections } from './sheet-collections';
 import { ShareDialogComponent } from '../../shared/share-dialog/share-dialog';
-import { instrumentLabel, partLabel } from '../../shared/utils/format.utils';
+import { partLabel } from '../../shared/utils/format.utils';
 import { SheetBaseData } from './sheet-base-data/sheet-base-data';
 import { SheetDocuments } from './sheet-documents/sheet-documents';
 import { SheetNotes } from './sheet-notes/sheet-notes';
@@ -279,6 +279,7 @@ export class SheetDetail implements OnChanges {
   }
 
   protected readonly pct = percent;
+  protected readonly partLabel = partLabel;
 
   protected toggleFavorite(): void {
     const s = this.sheet();
@@ -311,7 +312,7 @@ export class SheetDetail implements OnChanges {
       .filter((i) => i.id !== this.alsoLinkSourceInstrId())
       .map((i) => ({
         id: i.id!,
-        label: instrumentLabel(i.instrument!) + (i.partLabel ? ` (${i.partLabel})` : ''),
+        label: partLabel(i),
       })),
   );
 
