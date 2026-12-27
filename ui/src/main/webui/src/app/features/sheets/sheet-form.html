@@ -1,13 +1,27 @@
+@let titleMissing = saveRefused() && form.controls.title.invalid;
 <form [formGroup]="form" (ngSubmit)="onSave()" class="flex flex-col gap-5">
 
   <!-- Title -->
   <div class="flex flex-col gap-1.5">
     <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
       <p-floatlabel variant="on" class="block">
-        <input pInputText id="sheet-title" formControlName="title" class="w-full" />
-        <label for="sheet-title">{{ 'sheets.form.title' | translate }}</label>
+        <input
+          #titleInput
+          pInputText
+          id="sheet-title"
+          formControlName="title"
+          class="w-full"
+          aria-required="true"
+          [invalid]="titleMissing"
+          [attr.aria-invalid]="titleMissing"
+          [attr.aria-describedby]="titleMissing ? 'sheet-title-missing' : null"
+        />
+        <label for="sheet-title">{{ 'sheets.form.title' | translate }} <span aria-hidden="true">*</span></label>
       </p-floatlabel>
     </div>
+    @if (titleMissing) {
+      <small id="sheet-title-missing" class="text-[var(--p-red-500)]">{{ 'sheets.form.titleMissing' | translate }}</small>
+    }
   </div>
 
   <!-- Subtitle -->
@@ -20,9 +34,10 @@
     </div>
   </div>
 
+  <!-- Two fields share a row where each has the room for its label, else they stand below each other -->
   <!-- Composer / Arranger -->
-  <div class="flex gap-4">
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+  <div class="flex flex-wrap gap-x-4 gap-y-5">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <app-person-picker
@@ -49,7 +64,7 @@
         <small class="text-[var(--p-red-500)]">{{ 'sheets.form.personNotChosen' | translate }}</small>
       }
     </div>
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <app-person-picker
@@ -79,8 +94,8 @@
   </div>
 
   <!-- Genre / Style -->
-  <div class="flex gap-4">
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+  <div class="flex flex-wrap gap-x-4 gap-y-5">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <p-select
@@ -102,7 +117,7 @@
         ></i>
       </div>
     </div>
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <p-select
@@ -127,8 +142,8 @@
   </div>
 
   <!-- Publisher / Edition -->
-  <div class="flex gap-4">
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+  <div class="flex flex-wrap gap-x-4 gap-y-5">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <input pInputText id="sheet-publisher" formControlName="publisher" class="w-full" />
@@ -136,7 +151,7 @@
         </p-floatlabel>
       </div>
     </div>
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <input pInputText id="sheet-edition" formControlName="edition" class="w-full" />
@@ -152,8 +167,8 @@
   </div>
 
   <!-- Year / Difficulty -->
-  <div class="flex gap-4">
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+  <div class="flex flex-wrap gap-x-4 gap-y-5">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <p-inputnumber
@@ -168,7 +183,7 @@
         </p-floatlabel>
       </div>
     </div>
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <p-select
@@ -193,8 +208,8 @@
   </div>
 
   <!-- Tempo / Tonality -->
-  <div class="flex gap-4">
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+  <div class="flex flex-wrap gap-x-4 gap-y-5">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <p-inputnumber
@@ -215,7 +230,7 @@
         ></i>
       </div>
     </div>
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <p-select
@@ -236,8 +251,8 @@
   </div>
 
   <!-- Copyright / Source -->
-  <div class="flex gap-4">
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+  <div class="flex flex-wrap gap-x-4 gap-y-5">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <input pInputText id="sheet-copyright" formControlName="copyright" class="w-full" />
@@ -245,7 +260,7 @@
         </p-floatlabel>
       </div>
     </div>
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <input pInputText id="sheet-source" formControlName="source" class="w-full" />
@@ -260,10 +275,10 @@
     </div>
   </div>
 
-  <!-- Duration (half-width) / empty right -->
-  <div class="flex gap-4">
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
-      <div class="grid items-center gap-2 [grid-template-columns:1fr_0.5rem_1fr_2rem]">
+  <!-- Duration -->
+  <div class="flex flex-wrap gap-x-4 gap-y-5">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
+      <div class="grid items-center gap-2 [grid-template-columns:7rem_0.5rem_7rem]">
         <p-floatlabel variant="on" class="block">
           <p-inputnumber
             inputId="sheet-duration-min"
@@ -290,7 +305,6 @@
         </p-floatlabel>
       </div>
     </div>
-    <div class="flex-1 min-w-0"></div>
   </div>
 
   <!-- Tags (full-width) -->
@@ -321,8 +335,8 @@
 
   <!-- Add to collection (create only) -->
   @if (!isEdit) {
-    <div class="flex gap-4">
-      <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+    <div class="flex flex-wrap gap-x-4 gap-y-5">
+      <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
         <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
           <p-floatlabel variant="on" class="block">
             <p-select
@@ -345,7 +359,6 @@
           ></i>
         </div>
       </div>
-      <div class="flex-1 min-w-0"></div>
     </div>
   }
 
@@ -353,8 +366,8 @@
   <div class="text-[0.6875rem] font-semibold tracking-[0.07em] uppercase text-[var(--sam-text-muted)] pt-2 border-t border-[var(--sam-border)]">{{ 'sheets.form.rightsSection' | translate }}</div>
 
   <!-- Rights status / GEMA reportable -->
-  <div class="flex gap-4">
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+  <div class="flex flex-wrap gap-x-4 gap-y-5">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <p-select
@@ -376,7 +389,7 @@
         ></i>
       </div>
     </div>
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <p-select
@@ -401,8 +414,8 @@
   </div>
 
   <!-- Original by / Publisher IPI -->
-  <div class="flex gap-4">
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+  <div class="flex flex-wrap gap-x-4 gap-y-5">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <input pInputText id="sheet-original-by" formControlName="originalBy" class="w-full" />
@@ -415,7 +428,7 @@
         ></i>
       </div>
     </div>
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <input pInputText id="sheet-publisher-ipi" formControlName="publisherIpi" class="w-full" />
@@ -431,8 +444,8 @@
   </div>
 
   <!-- GEMA Work No. / ISWC -->
-  <div class="flex gap-4">
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+  <div class="flex flex-wrap gap-x-4 gap-y-5">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <input pInputText id="sheet-gema" formControlName="gemaWorkNumber" class="w-full" />
@@ -445,7 +458,7 @@
         ></i>
       </div>
     </div>
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <input pInputText id="sheet-iswc" formControlName="iswc" class="w-full" />
@@ -461,8 +474,8 @@
   </div>
 
   <!-- Arrangement publisher / Arrangement rights until -->
-  <div class="flex gap-4">
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+  <div class="flex flex-wrap gap-x-4 gap-y-5">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <input pInputText id="sheet-arrangement-publisher" formControlName="arrangementPublisher" class="w-full" />
@@ -475,7 +488,7 @@
         ></i>
       </div>
     </div>
-    <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+    <div class="flex flex-col gap-1.5 flex-[1_1_15rem] min-w-0">
       <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
         <p-floatlabel variant="on" class="block">
           <p-inputnumber
@@ -526,7 +539,7 @@
     <p-button
       [label]="t.t('sheets.save')"
       type="submit"
-      [disabled]="form.invalid || saving()"
+      [disabled]="saving()"
       [loading]="saving()"
     />
   </div>

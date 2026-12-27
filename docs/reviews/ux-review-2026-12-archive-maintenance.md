@@ -149,6 +149,10 @@ required, "Speichern" is disabled without a reason, and the cursor isn't in the 
 Documents can only be added after saving. Better: the usual fields first, rights and GEMA
 fields folded away.
 
+Partly fixed: the title is marked as required, a new piece starts with the cursor there, and
+"Speichern" says what is missing instead of being disabled. Fields that have no room beside each
+other stand below each other, so their labels are no longer cut off. Open: the usual fields first.
+
 ### 15. The instrument's default clef isn't used ✅ Low
 
 [#466](https://github.com/fhm84/sam/issues/466). Instruments can have a default clef, but the part form doesn't fill it in (code: `defaultClef`

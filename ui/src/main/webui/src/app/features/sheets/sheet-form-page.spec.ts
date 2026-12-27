@@ -26,13 +26,14 @@ describe('SheetFormPage', () => {
   async function render(id: string | null, sheet?: Partial<SheetMusic>) {
     const created = new Subject<Person>();
     const saved = new Subject<SheetMusic>();
+    const create = vi.fn(() => saved);
     TestBed.configureTestingModule({
       providers: [
         provideNoopAnimations(),
         provideRouter([]),
         MessageService,
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } } },
-        { provide: SheetsApiService, useValue: { load: () => of(sheet), create: () => saved, update: () => saved } },
+        { provide: SheetsApiService, useValue: { load: () => of(sheet), create, update: () => saved } },
         { provide: CollectionsApiService, useValue: { find: () => of({ data: [] }) } },
         { provide: PersonsApiService, useValue: { find: () => of({ data: [] }), create: () => created } },
         { provide: TranslationService, useValue: { t: (k: string) => k } },
@@ -48,16 +49,48 @@ describe('SheetFormPage', () => {
         .filter((b) => b.textContent?.includes('sheets.save'))
         .map((b) => (b.disabled ? 'disabled' : 'enabled'));
     const form = fixture.debugElement.query(By.directive(SheetForm)).componentInstance as SheetForm;
-    return { fixture, form, saveButtons, created, saved };
+    const element = fixture.nativeElement as HTMLElement;
+    const title = element.querySelector<HTMLInputElement>('#sheet-title')!;
+    const clickSave = async (which: number) => {
+      [...element.querySelectorAll('button')].filter((b) => b.textContent?.includes('sheets.save'))[which].click();
+      await fixture.whenStable();
+    };
+    return { fixture, form, saveButtons, created, saved, create, element, title, clickSave };
   }
 
-  it('offers Save in the toolbar only once the form is valid', async () => {
-    const { fixture, form, saveButtons } = await render(null);
-    expect(saveButtons()).toEqual(['disabled', 'disabled']);
+  it.each([0, 1])('says that the title is missing when saving without one (Save button %i)', async (which) => {
+    const { fixture, form, create, element, title, clickSave } = await render(null);
+    const message = () => element.querySelector('#sheet-title-missing');
+    expect(title.getAttribute('aria-required')).toBe('true');
+    expect(message()).toBeNull();
+
+    title.blur();
+    await clickSave(which);
+    expect(message()?.textContent).toBe('sheets.form.titleMissing');
+    expect(title.getAttribute('aria-describedby')).toBe('sheet-title-missing');
+    expect(document.activeElement).toBe(title);
+
+    // The server refuses a title of spaces
+    form.form.controls.title.setValue('  ');
+    await fixture.whenStable();
+    expect(message()).not.toBeNull();
+    expect(create).not.toHaveBeenCalled();
 
     form.form.controls.title.setValue('March');
     await fixture.whenStable();
-    expect(saveButtons()).toEqual(['enabled', 'enabled']);
+    expect(message()).toBeNull();
+    await clickSave(which);
+    expect(create).toHaveBeenCalledOnce();
+  });
+
+  it('puts the cursor into the composer when that one keeps the sheet from being saved', async () => {
+    const { fixture, form, create, element, clickSave } = await render(null);
+    form.form.patchValue({ title: 'March', composer: 'Nobody' });
+    await fixture.whenStable();
+    await clickSave(0);
+    expect(document.activeElement).toBe(element.querySelector('#sheet-composer'));
+    expect(element.textContent).toContain('sheets.form.personNotChosen');
+    expect(create).not.toHaveBeenCalled();
   });
 
   it('has unsaved changes once a field differs from the sheet, until it is saved', async () => {
@@ -91,17 +124,26 @@ describe('SheetFormPage', () => {
   });
 
   it('allows saving once the composer created from the field has arrived', async () => {
-    const { fixture, form, saveButtons, created } = await render(null);
+    const { fixture, form, created, create, clickSave } = await render(null);
     form.form.controls.title.setValue('March');
     const picker = fixture.debugElement.query(By.directive(PersonPicker)).query(By.directive(AutoComplete));
     const entry = { name: 'Johann Brahm', create: true };
     picker.triggerEventHandler('ngModelChange', entry);
     picker.triggerEventHandler('onSelect', { value: entry });
-    await fixture.whenStable();
-    expect(saveButtons()).toEqual(['disabled', 'disabled']);
+    await clickSave(0);
+    expect(create).not.toHaveBeenCalled();
 
     created.next({ id: 'p1', name: 'Johann Brahm' } as Person);
-    await fixture.whenStable();
-    expect(saveButtons()).toEqual(['enabled', 'enabled']);
+    await clickSave(0);
+    expect(create).toHaveBeenCalledOnce();
+  });
+
+  it('starts a new sheet in the title field, but not an existing one', async () => {
+    const { title } = await render(null);
+    expect(document.activeElement).toBe(title);
+
+    TestBed.resetTestingModule();
+    const edit = await render('s1', { id: 's1', title: 'March' });
+    expect(document.activeElement).not.toBe(edit.title);
   });
 });
