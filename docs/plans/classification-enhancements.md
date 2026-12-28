@@ -4,6 +4,7 @@ Roadmap: [Classification form enhancements](../roadmap.md#classification-form-en
 · Tracking issue: [#172](https://github.com/fhm84/sam/issues/172) (milestone [Everyday use](https://github.com/fhm84/sam/milestone/2))
 · Feature: [AI classification](../features/ai-classification.md)
 · Concept: [Classification](../architecture/concepts/classification.md)
+· Design: prototype board "Add and classify · Classify, all fields"
 
 **Why:** the two-step classify/apply workflow works, but the design shows richer AI
 output (per-field confidence, ranked alternatives) and apply fields (tags, notes,
@@ -11,6 +12,8 @@ document type) that the DTOs don't carry. This pays off most during the initial
 digitisation push, when many scans go through the form.
 
 Queue and batch management is a separate plan: [classification queue](classification-queue.md).
+The board shows both; the queue on its left, the progress bar and "Apply & next" are not part
+of this plan.
 
 ## Tasks
 

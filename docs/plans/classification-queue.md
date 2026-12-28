@@ -2,9 +2,11 @@
 
 Roadmap: [Classification queue](../roadmap.md#classification-queue--planned)
 · Depends on: [classification form enhancements](classification-enhancements.md)
+· Design: prototype boards "Add and classify · Classify, one card at a time", "… all fields" (with the queue) and "… in conversation"
 
 **Status:** placeholder. The scope must be settled (open questions below) before any task
-breakdown.
+breakdown. Stays on the Later list (2026-12-28): suggesting the part for each of many files at
+once already covers most cases.
 
 **Why:** the design (`Classify`) shows a batch inbox for working through many scans:
 Pending / Skipped / Done tabs, progress with a time estimate, and pause/resume. It is a

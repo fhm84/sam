@@ -266,7 +266,7 @@ flowchart LR
 ### Not now
 
 A visual redesign
-([roadmap](../roadmap.md#align-ui-with-the-improved-claude-design--idea)): the screens above
+([roadmap](../roadmap.md#align-ui-with-the-design-prototype--planned)): the screens above
 will change first.
 
 ## Open questions

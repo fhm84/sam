@@ -31,15 +31,20 @@ Conventions:
 | [Storage encryption](storage-encryption.md), phase A only | Encryption of stored documents (backup encryption) | [#162](https://github.com/fhm84/sam/issues/162) | — |
 | [Pocket ID as default OIDC provider](pocket-id-provider.md) | Pocket ID as default OIDC provider | [#210](https://github.com/fhm84/sam/issues/210) | — |
 
-## Next: everyday use for the music librarian
+## Next: everyday use
+
+In the order of the [roadmap](../roadmap.md#now--next--later). It starts with three small steps
+for musicians and conductors that have an issue each and no plan page:
+[#547](https://github.com/fhm84/sam/issues/547), [#548](https://github.com/fhm84/sam/issues/548) and
+[#549](https://github.com/fhm84/sam/issues/549).
 
 | Plan | Roadmap item | Issue |
 |---|---|---|
 | [Classification form enhancements](classification-enhancements.md) | Classification form enhancements | [#172](https://github.com/fhm84/sam/issues/172) |
-| [Sheets overview filters & bulk actions](sheets-overview.md) | Sheets overview filter & bulk actions | [#182](https://github.com/fhm84/sam/issues/182) |
 | [Coverage snapshot invalidation](coverage-snapshot-invalidation.md) | Automatic coverage snapshot invalidation | [#137](https://github.com/fhm84/sam/issues/137) |
 | [Home dashboard](home-dashboard.md) | Home dashboard | [#193](https://github.com/fhm84/sam/issues/193) |
 | [Coverage breakdown enhancements](coverage-breakdown.md) | Coverage breakdown enhancements | [#166](https://github.com/fhm84/sam/issues/166) |
+| [Sheets overview filters & bulk actions](sheets-overview.md) | Sheets overview filter & bulk actions | [#182](https://github.com/fhm84/sam/issues/182) |
 | [Virus scan of uploaded documents](virus-scan.md) | Virus scan of uploaded documents | [#475](https://github.com/fhm84/sam/issues/475) |
 
 ## Later
@@ -52,5 +57,7 @@ Conventions:
 | [Tailwind CSS v4 upgrade](tailwind-v4.md) | Tailwind CSS v4 upgrade |
 | [Quarkus 4 migration](quarkus-4.md) | Quarkus 4 migration ([#434](https://github.com/fhm84/sam/issues/434)) |
 
-Most plans were derived from the Claude Design mockups (`*.html` handoff files, not in
-the repo). They capture the data-model and feature gaps those mockups showed.
+Most plans were derived from earlier Claude Design mockups and capture the data-model and
+feature gaps those showed. The mockups are replaced by one clickable prototype, which is not in
+the repo: a plan's "Design" line names its boards, and the roadmap says
+[how pages take them over](../roadmap.md#align-ui-with-the-design-prototype--planned).

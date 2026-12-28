@@ -4,6 +4,7 @@ Roadmap: [Coverage breakdown enhancements](../roadmap.md#coverage-breakdown-enha
 · Tracking issue: [#166](https://github.com/fhm84/sam/issues/166) (milestone [Everyday use](https://github.com/fhm84/sam/milestone/2))
 · Feature: [Ensembles & coverage](../features/ensembles-coverage.md)
 · Concept: [Coverage evaluation](../architecture/concepts/coverage.md)
+· Design: prototype board "Sheets · Coverage breakdown"
 
 **Why:** the coverage engine already computes good scores, but the design (`Coverage
 Breakdown`) shows richer annotations and two aggregate views that don't exist yet.

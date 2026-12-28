@@ -36,10 +36,16 @@ unprioritised backlog.
 3. ~~Access model~~ — [done](#full-role-based-access-control-rbac--done) (2026-12); switch
    released-only reading on at go-live
 
-**Next: everyday use for the music librarian**
+**Next: everyday use** (order reviewed 2026-12-28 with the [design prototype](#align-ui-with-the-design-prototype--planned))
 
-1. [Classification form enhancements](#classification-form-enhancements--planned) → [plan](plans/classification-enhancements.md) · [#172](https://github.com/fhm84/sam/issues/172)
-2. [Sheets overview filter & bulk actions](#sheets-overview-filter--bulk-actions--planned) → [plan](plans/sheets-overview.md) · [#182](https://github.com/fhm84/sam/issues/182)
+1. Small steps for musicians and conductors, one issue each, no plan page:
+   - ~~Preview in My Parts and collections~~ — done (2026-12)
+   - Where the paper copy is, in My Parts · [#547](https://github.com/fhm84/sam/issues/547)
+     (first step of the [quick-lookup view](#mobile-first-quick-lookup-view--idea))
+   - Contents page and date in "my parts as one PDF" · [#548](https://github.com/fhm84/sam/issues/548)
+     (first step of the [personal concert folder](#personal-concert-folder--idea))
+   - [Running order with times](#running-order-with-times--planned) · [#549](https://github.com/fhm84/sam/issues/549)
+2. [Classification form enhancements](#classification-form-enhancements--planned) → [plan](plans/classification-enhancements.md) · [#172](https://github.com/fhm84/sam/issues/172)
 3. [Automatic coverage snapshot invalidation](#automatic-coverage-snapshot-invalidation--planned)
    → [plan](plans/coverage-snapshot-invalidation.md) · [#137](https://github.com/fhm84/sam/issues/137)
    (needs open question #5: [#138](https://github.com/fhm84/sam/issues/138)); moved from Now
@@ -47,8 +53,10 @@ unprioritised backlog.
    the snapshots.
 4. [Home dashboard](#home-dashboard--planned) → [plan](plans/home-dashboard.md) · [#193](https://github.com/fhm84/sam/issues/193),
    including the gap report from [coverage breakdown enhancements](#coverage-breakdown-enhancements--planned) → [plan](plans/coverage-breakdown.md) · [#166](https://github.com/fhm84/sam/issues/166)
-5. ~~Smoother document and part entry~~ — [done](#smoother-document-and-part-entry--done) (2026-12)
-6. [Virus scan of uploaded documents](#virus-scan-of-uploaded-documents--planned) → [plan](plans/virus-scan.md) · [#475](https://github.com/fhm84/sam/issues/475):
+5. [Sheets overview filter & bulk actions](#sheets-overview-filter--bulk-actions--planned) → [plan](plans/sheets-overview.md) · [#182](https://github.com/fhm84/sam/issues/182);
+   after the dashboard since 2026-12-28, as the start page helps more people
+6. ~~Smoother document and part entry~~ — [done](#smoother-document-and-part-entry--done) (2026-12)
+7. [Virus scan of uploaded documents](#virus-scan-of-uploaded-documents--planned) → [plan](plans/virus-scan.md) · [#475](https://github.com/fhm84/sam/issues/475):
    ClamAV, fail closed, stored files scanned once
 
 **Later**
@@ -62,8 +70,7 @@ unprioritised backlog.
 - Attachment kind and versioning → [plan](plans/attachment-metadata.md)
 - [In-app encryption of stored documents](#encryption-of-stored-documents--planned) (opt-in, phase B)
   → [plan](plans/storage-encryption.md)
-- [Classification queue](#classification-queue--planned) → [plan](plans/classification-queue.md),
-  then [aligning the UI with the Claude Design](#align-ui-with-the-improved-claude-design--idea)
+- [Classification queue](#classification-queue--planned) → [plan](plans/classification-queue.md)
 - [Tailwind CSS v4 upgrade](#tailwind-css-v4-upgrade--planned) (maintenance, replaces Dependabot PR #120)
   → [plan](plans/tailwind-v4.md)
 - [Quarkus 4 migration](#quarkus-4-migration--planned) (maintenance, after go-live, on the 4.2 LTS;
@@ -328,6 +335,19 @@ always misses it.
 
 ---
 
+### Running order with times — `planned`
+
+A setlist knows its order, its spoken texts and the length of most pieces, but not when it
+starts or how long texts and pauses take. With a start time, minutes for texts and pauses,
+each entry gets a clock time, and the conductor sees when the concert ends; the times follow
+when the order changes. Tracked in [#549](https://github.com/fhm84/sam/issues/549), without a
+plan page. The venue is part of the [home dashboard](#home-dashboard--planned).
+
+**Stakeholders:** S2 (Dirigent), S1 (music librarian)
+**Effort:** Low–Medium (migration for the new fields)
+
+---
+
 ### Programme flow analysis — `idea`
 
 Show how a setlist flows across its pieces: tempo curve, key sequence, difficulty,
@@ -491,6 +511,9 @@ at the archive cabinet:
 Accessible via the QR code on the physical folder or via direct search. No metadata
 panels, no coverage, no batch actions — just the essentials readable at arm's length.
 
+First step (`planned`): the archive location of their own parts in My Parts
+([#547](https://github.com/fhm84/sam/issues/547)).
+
 **Stakeholders:** S3 (Musiker)
 **Effort:** Low (new route + minimal component, reuses existing API)
 
@@ -522,6 +545,9 @@ Most building blocks exist: My Parts already resolves who plays which instrument
 the batch download already merges PDFs, and setlist items have an order. What's new is
 per-musician assembly, the TOC/page-number stamping, and handling parts that have no
 digital file yet (listed as "physical only" in the TOC).
+
+First step (`planned`): a contents page with the date in front of a member's own "my parts as
+one PDF" ([#548](https://github.com/fhm84/sam/issues/548)); the bookmarks below exist already.
 
 The tablet version is also how SAM connects to sheet music apps (forScore, MobileSheets
 and similar): every app can import a PDF, so a plain download is enough. Two details make
@@ -577,9 +603,10 @@ share link containing only the parts they would play.
 
 ### Home dashboard — `planned`
 
-A data-driven home page replacing the current static landing page (greeting + navigation
-cards, no data). Two tabs, derived from the
-Claude Design `Hi-Fi Shell (PrimeNG).html`. Task breakdown: [plan](plans/home-dashboard.md).
+One start page whose content depends on the role. Members already see their collections, the
+pieces to try out and their parts there; next they get the coming concert with its programme.
+For the music librarian, whose start page is still only links, two tabs replace them.
+Task breakdown: [plan](plans/home-dashboard.md).
 
 **Inbox tab:**
 - KPI row: to-classify count, instrumentations missing archive location, stale coverage
@@ -600,7 +627,7 @@ Claude Design `Hi-Fi Shell (PrimeNG).html`. Task breakdown: [plan](plans/home-da
 - `MEMBER_JOINED` / `MEMBER_LEFT` added to `EventType` enum
 - Coverage staleness threshold config (`sam.coverage.stale-threshold-days`)
 
-**Stakeholders:** S1 (music librarian), S2 (Dirigent), S4 (Administrator)
+**Stakeholders:** S1 (music librarian), S2 (Dirigent), S3 (Musiker), S4 (Administrator)
 **Effort:** High
 **Depends on:** Coverage snapshots, event log, ensemble memberships
 
@@ -864,7 +891,7 @@ Can be implemented as an extension of the checkout/lending feature (Section 1) w
 
 ### Coverage breakdown enhancements — `planned`
 
-Extend the coverage engine to match the `Coverage Breakdown (PrimeNG).html` design.
+Extend the coverage engine to match the design prototype's coverage breakdown.
 Task breakdown: [plan](plans/coverage-breakdown.md).
 
 - **Condition/substitute annotations** — surface `conditionPenalty` and
@@ -911,7 +938,7 @@ is the link from a snapshot to that state. Overlaps with
 ### Classification queue — `planned`
 
 A batch inbox for working through a queue of unclassified documents. Shown in the
-Claude Design `Classify (PrimeNG).html`. Scope and open questions: [plan](plans/classification-queue.md).
+design prototype. Scope and open questions: [plan](plans/classification-queue.md).
 
 The queue sits on top of the existing 2-step classify/apply workflow and adds:
 - Inbox tabs: Pending / Skipped / Done
@@ -1413,7 +1440,7 @@ one instance serves one band; separate instances are the simpler way to host sev
 ### Sheets overview filter & bulk actions — `planned`
 
 Extend the sheet list API and Angular UI to match the filter toolbar and bulk actions
-shown in the Claude Design `Sheets Overview (PrimeNG).html`. Task breakdown: [plan](plans/sheets-overview.md).
+shown in the design prototype. Task breakdown: [plan](plans/sheets-overview.md).
 
 **Missing filter dimensions** (to add to `SheetFilterRequest`):
 - Coverage status filter (COMPLETE / PLAYABLE / INCOMPLETE, per ensemble)
@@ -1576,26 +1603,33 @@ unspecified fields untouched on each selected sheet.
 
 ---
 
-### Align UI with the improved Claude Design — `idea`
+### Align UI with the design prototype — `planned`
 
-A visual/interaction redesign of SAM already exists as Claude Design mockups
-(`Hi-Fi Shell (PrimeNG).html`, `Sheets Overview (PrimeNG).html`, `Sheet Detail (PrimeNG).html`
-/ `v2`, `Create Flows (PrimeNG).html`, `Coverage Breakdown (PrimeNG).html`,
-`Classify (PrimeNG).html`). So far these mockups have only been mined for **data model
-and feature gaps** (see Open Question #10 and the resulting [implementation plans](plans/README.md)) —
-the improved **look & feel itself** (shell layout, page compositions, visual hierarchy,
-component styling) has not been implemented.
+A clickable prototype of the whole app exists in Claude Design (private, so not linked here;
+the plans name its boards). It replaces the earlier mockups (`Hi-Fi Shell`, `Sheets Overview`,
+`Sheet Detail`, `Create Flows`, `Coverage Breakdown` and `Classify (PrimeNG).html`), which were
+mined for data model and feature gaps (Open Question #10).
 
-Revisit the mockups and align the implemented UI with them where the design is an
-improvement over the current Sakai-based layout. Likely incremental: start with the
-highest-traffic pages (shell/navigation, sheets overview, sheet detail) rather than a
-big-bang restyle.
+**Approach (2026-12-28):** no big-bang restyle. A page takes over the look and layout of its
+board when a feature changes that page anyway; the board is the starting point for the UI
+task, the plan decides the scope.
+
+| Boards | Taken over with |
+|---|---|
+| Musician's phone · All my parts; Musician's tablet · Take it with me | small steps [#547](https://github.com/fhm84/sam/issues/547), [#548](https://github.com/fhm84/sam/issues/548) |
+| Setlists · Builder; Conductor's tablet · Running order | [running order with times](#running-order-with-times--planned) |
+| Classify, all fields | [classification form](plans/classification-enhancements.md) |
+| Start · Inbox; Musician's phone · My concert | [home dashboard](plans/home-dashboard.md) |
+| Sheets · Coverage breakdown | [coverage breakdown](plans/coverage-breakdown.md) |
+| Sheets · List | [sheets overview](plans/sheets-overview.md) |
+| Classify, one card at a time | [classification queue](plans/classification-queue.md) (Later) |
+
+**Left out until someone asks for it:** a reader for playing from the screen (a sheet music
+app does that better, and SAM stays open to any of them), saving parts for offline use,
+notifications, and an inventory of the band's instruments.
 
 **Stakeholders:** All (UI-wide)
-**Effort:** Medium–High (scope depends on how much of the design is adopted)
-**Depends on:** The feature-gap plans derived from the same mockups (many are `planned`
-/ `in progress`) — implementing those first avoids restyling screens that are about to
-change structurally.
+**Effort:** Spread over the features above
 
 ---
 
