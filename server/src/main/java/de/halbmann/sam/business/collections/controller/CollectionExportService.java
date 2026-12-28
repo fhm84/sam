@@ -100,6 +100,8 @@ public class CollectionExportService {
         copy.setDescription(collection.getDescription());
         copy.setType(collection.getType());
         copy.setDate(collection.getDate());
+        copy.setStartTime(collection.getStartTime());
+        copy.setChangeover(collection.getChangeover());
         copy.setItems(collection.getItems().stream()
                 .filter(i -> i.getType() == CollectionItemType.SHEET)
                 .toList());

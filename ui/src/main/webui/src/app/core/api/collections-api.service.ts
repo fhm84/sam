@@ -10,6 +10,7 @@ import {
   MyCollection,
   PaginatedResponse,
   PaginationRequest,
+  RunningOrder,
   SetlistSuggestions,
   SheetCollection,
   SheetCollectionFilterRequest,
@@ -37,6 +38,11 @@ export class CollectionsApiService {
 
   load(id: string): Observable<SheetCollection> {
     return this.http.get<SheetCollection>(`${this.baseUrl}/${id}`);
+  }
+
+  /** When each item comes up and when it ends, over all items (also those a filter leaves out). */
+  runningOrder(id: string): Observable<RunningOrder> {
+    return this.http.get<RunningOrder>(`${this.baseUrl}/${id}/running-order`);
   }
 
   /** The instruments with parts in the collection, with their piece counts (for those who share). */

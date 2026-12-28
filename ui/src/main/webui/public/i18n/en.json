@@ -583,6 +583,9 @@
       "type": "Type",
       "typePlaceholder": "Select type",
       "date": "Date",
+      "startTime": "Start time",
+      "changeover": "Time between two pieces (seconds)",
+      "changeoverTooltip": "For applause and changing sheets, e.g. 60. The programme counts it between two pieces, but not before or after an interval or a text with minutes.",
       "visibility": "Visibility",
       "visibilityTooltip": "Who sees this collection. Not released: the music librarian, the admin and the ensemble’s conductors. Draft: only you (and the admin). To release it to the members: “Release” on the collection’s page.",
       "coverColor": "Cover colour",
@@ -645,11 +648,24 @@
       "title": "Programme",
       "addSheet": "Add piece",
       "addTextBlock": "Add text block",
+      "addInterval": "Add interval",
+      "interval": "Interval",
+      "noLength": "no length",
+      "runningOrder": {
+        "span": "{start} to about {end}",
+        "music": "Music {length}",
+        "texts": "Texts and intervals {length}",
+        "changeovers": "Between the pieces {length}",
+        "withoutLength": "Pieces without a length: {count}.",
+        "estimates": "Times with ~ are estimates.",
+        "noStart": "With a start time (under “Edit”), this shows when each piece comes up."
+      },
       "editSheet": "Edit entry",
       "editTextBlock": "Edit text block",
       "columns": {
         "nr": "Nr.",
         "identifier": "No.",
+        "time": "Time",
         "title": "Title / Text",
         "type": "Type",
         "genre": "Genre",
@@ -667,7 +683,9 @@
         "identifierTooltip": "Position or label within the collection, e.g. 1, A1, or Intro.",
         "noResults": "No pieces found",
         "textContent": "Text",
-        "textContentPlaceholder": "Enter the text for this programme note…"
+        "textContentPlaceholder": "Enter the text for this programme note…",
+        "minutes": "Length (minutes)",
+        "minutesTooltip": "How long this takes, e.g. an announcement or the interval. Empty: it takes no time in the running order."
       },
       "delete": {
         "confirm": "Remove \"{title}\" from this collection?",

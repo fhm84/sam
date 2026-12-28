@@ -47,7 +47,8 @@ substitute, who then sees nothing of the other sections. Several instruments cov
 - leaves out a full score filed under one of its parts, as substitutes' reading does
   ([ADR-0021](../architecture/decisions/adr-0021-access-model.md)): it would show every other
   section;
-- leaves the programme PDF (`/toc`) as it is.
+- leaves the programme PDF (`/toc`) as it is (without the clock times of the
+  [running order](collections.md#running-order), as for every share link).
 
 Other link types can't be limited (400); an unknown instrument answers 404. An instrument an
 active link is limited to can't be deleted (409; no cascade: that would widen the link to every

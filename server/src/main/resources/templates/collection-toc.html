@@ -130,6 +130,10 @@
             width: 60px;
         }
 
+        td.start {
+            white-space: nowrap;
+        }
+
         td.title {
             font-weight: bold;
         }
@@ -196,6 +200,9 @@
         {#if collection.date}
         &#160;&#160;{collection.date}
         {/if}
+        {#if order.startTime}
+        &#160;&#160;Starts {order.startTime}, ends about {order.endsAt}
+        {/if}
     </p>
     {#if collection.description}
     <p class="description">{collection.description}</p>
@@ -207,6 +214,9 @@
     <thead>
         <tr>
             <th style="width:60px">#</th>
+            {#if order.startTime}
+            <th style="width:50px">Time</th>
+            {/if}
             <th>Title</th>
             <th>Subtitle</th>
             <th>Genre</th>
@@ -218,11 +228,18 @@
         {#if row.textItem}
         <tr class="{#if row_odd}even{/if}">
             <td class="identifier">{row.identifier}</td>
-            <td class="text-content" colspan="4">{row.subtitle}</td>
+            {#if order.startTime}
+            <td class="start">{row.start}</td>
+            {/if}
+            <td class="text-content" colspan="3">{row.subtitle}</td>
+            <td class="duration">{row.duration}</td>
         </tr>
         {#else}
         <tr class="{#if row_odd}even{/if}">
             <td class="identifier">{row.identifier}</td>
+            {#if order.startTime}
+            <td class="start">{row.start}</td>
+            {/if}
             <td class="title">{row.title}</td>
             <td class="subtitle">{row.subtitle}</td>
             <td class="genre">{row.genre}</td>
@@ -234,13 +251,19 @@
     {#if totalDuration}
     <tfoot>
         <tr>
-            <td colspan="4" class="total-duration">Total</td>
+            <td colspan="{#if order.startTime}5{#else}4{/if}" class="total-duration">Total</td>
             <td class="total-duration">{totalDuration}</td>
         </tr>
     </tfoot>
     {/if}
 </table>
 
+{#if order.startTime && changeovers}
+<p class="meta">The times include {changeovers} between the pieces.</p>
+{/if}
+{#if order.startTime && order.piecesWithoutDuration > 0}
+<p class="meta">~ is a guess: a piece before it has no length ({order.piecesWithoutDuration} in total).</p>
+{/if}
 <p class="footer">Generated on {generatedAt}</p>
 
 </body>

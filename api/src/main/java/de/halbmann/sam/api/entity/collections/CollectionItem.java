@@ -51,6 +51,10 @@ public class CollectionItem {
     Genre genre;
     Style style;
 
+    /**
+     * How long the item takes: the piece's length (SHEET, read-only here), or the minutes set for a
+     * TEXT item, e.g. a speech or an interval.
+     */
     @JsonbTypeAdapter(DurationJsonbAdapter.class)
     Duration duration;
 

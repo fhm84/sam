@@ -1,4 +1,4 @@
-import { fromLocalDateString, toLocalDateString } from './date.utils';
+import { formatLocalTime, fromLocalDateString, fromLocalTimeString, toLocalDateString, toLocalTimeString } from './date.utils';
 
 describe('date.utils', () => {
   it('turns a picked date into a LocalDate string', () => {
@@ -13,6 +13,18 @@ describe('date.utils', () => {
 
   it('round-trips', () => {
     expect(toLocalDateString(fromLocalDateString('2026-12-31')!)).toBe('2026-12-31');
+  });
+
+  it('turns a picked time into a LocalTime string and back', () => {
+    expect(toLocalTimeString(new Date(2027, 2, 31, 9, 5))).toBe('09:05');
+    const time = fromLocalTimeString('19:30:00')!;
+    expect([time.getHours(), time.getMinutes(), time.getSeconds()]).toEqual([19, 30, 0]);
+    expect(fromLocalTimeString(undefined)).toBeNull();
+  });
+
+  it('shows a LocalTime without its seconds', () => {
+    expect(formatLocalTime('19:30:00')).toBe('19:30');
+    expect(formatLocalTime(undefined)).toBe('');
   });
 
   it('keeps empty values empty', () => {

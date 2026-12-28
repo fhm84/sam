@@ -50,3 +50,17 @@ export function formatDuration(iso: unknown): string {
   }
   return `${m}:${String(s).padStart(2, '0')}`;
 }
+
+/** The whole minutes of an ISO 8601 duration ("PT1H20M" is 80); `null` for none. */
+export function durationMinutes(iso: unknown): number | null {
+  if (!iso || typeof iso !== 'string') return null;
+  const match = iso.match(/^PT(?:(\d+)H)?(?:(\d+)M)?/);
+  return match ? Number(match[1] ?? 0) * 60 + Number(match[2] ?? 0) : null;
+}
+
+/** An ISO 8601 duration ("PT1M30S" is 90) in seconds; `null` for none. */
+export function durationSeconds(iso: unknown): number | null {
+  if (!iso || typeof iso !== 'string') return null;
+  const match = iso.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)(?:\.\d+)?S)?$/);
+  return match ? Number(match[1] ?? 0) * 3600 + Number(match[2] ?? 0) * 60 + Number(match[3] ?? 0) : null;
+}

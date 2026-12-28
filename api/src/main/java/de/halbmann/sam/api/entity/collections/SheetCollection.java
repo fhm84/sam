@@ -1,8 +1,12 @@
 package de.halbmann.sam.api.entity.collections;
 
+import de.halbmann.sam.api.entity.sheets.DurationJsonbAdapter;
+import jakarta.json.bind.annotation.JsonbTypeAdapter;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -26,6 +30,16 @@ public class SheetCollection {
     CollectionType type;
 
     LocalDate date;
+
+    /** When the performance starts; the items' clock times ({@link RunningOrder}) count from it. */
+    LocalTime startTime;
+
+    /**
+     * The time between two pieces (applause, getting the next sheets ready), counted in the running
+     * order; {@code null} for none.
+     */
+    @JsonbTypeAdapter(DurationJsonbAdapter.class)
+    Duration changeover;
 
     /**
      * Who can see this collection.

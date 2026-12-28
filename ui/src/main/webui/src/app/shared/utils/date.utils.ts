@@ -25,6 +25,25 @@ export function formatLocalDate(value: Date | string | null | undefined, locale?
   return fromLocalDateString(value)?.toLocaleDateString(locale) ?? '';
 }
 
+/** A time picker's value as the server's `LocalTime` (`19:30`), in the browser's own time zone. */
+export function toLocalTimeString(date: Date): string {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
+/** A `LocalTime` from the server (`19:30:00`) as that time today, for a time picker. */
+export function fromLocalTimeString(value: string | null | undefined): Date | null {
+  if (!value) return null;
+  const [hours, minutes] = value.split(':').map(Number);
+  const date = new Date();
+  date.setHours(hours, minutes, 0, 0);
+  return date;
+}
+
+/** A `LocalTime` from the server for display, e.g. "19:30"; empty for none. */
+export function formatLocalTime(value: string | null | undefined): string {
+  return value?.slice(0, 5) ?? '';
+}
+
 /** Today, as a `LocalDate` string. */
 export function todayLocalDateString(): string {
   return toLocalDateString(new Date());

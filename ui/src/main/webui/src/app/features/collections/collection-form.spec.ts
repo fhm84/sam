@@ -66,6 +66,19 @@ describe('CollectionForm', () => {
     expect((component as any).isEdit).toBe(true);
   });
 
+  // ── start time ─────────────────────────────────────────
+
+  it('saves the start time and changeover of a setlist, and drops them for another type', () => {
+    fixture.componentRef.setInput('collection', makeCollection({ type: 'SETLIST', startTime: '19:30:00', changeover: 'PT1M30S' as never }));
+    fixture.detectChanges();
+    component.buildSaveRequest();
+    expect(collectionsApi.update).toHaveBeenLastCalledWith('1', expect.objectContaining({ startTime: '19:30', changeover: 'PT90S' }));
+
+    component.form.controls.type.setValue('FOLDER');
+    expect(component.form.controls.startTime.value).toBeNull();
+    expect(component.form.controls.changeoverSeconds.value).toBeNull();
+  });
+
   // ── isSetlist ──────────────────────────────────────────
 
   it('isSetlist is false when type is FOLDER', () => {

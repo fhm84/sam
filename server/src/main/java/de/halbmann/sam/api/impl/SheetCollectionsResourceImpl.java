@@ -5,6 +5,7 @@ import de.halbmann.sam.api.boundary.SheetCollectionsResource;
 import de.halbmann.sam.api.entity.assistant.SetlistSuggestions;
 import de.halbmann.sam.api.entity.assistant.SuggestSetlistItemsRequest;
 import de.halbmann.sam.api.entity.collections.CollectionInstrument;
+import de.halbmann.sam.api.entity.collections.RunningOrder;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.collections.SheetCollectionFilterRequest;
 import de.halbmann.sam.api.entity.eventlog.EventType;
@@ -83,6 +84,12 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
     public SheetCollection load(final String collectionId) {
         service.requireVisible(collectionId);
         return service.load(collectionId);
+    }
+
+    @Override
+    public RunningOrder runningOrder(final String collectionId) {
+        service.requireVisible(collectionId);
+        return service.runningOrder(collectionId);
     }
 
     /** For share links limited to instruments: as {@code SharesResourceImpl}, those who may share. */

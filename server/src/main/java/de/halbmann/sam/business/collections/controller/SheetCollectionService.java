@@ -5,6 +5,7 @@ import de.halbmann.sam.api.entity.collections.CollectionItem;
 import de.halbmann.sam.api.entity.collections.CollectionItemType;
 import de.halbmann.sam.api.entity.collections.CollectionVisibility;
 import de.halbmann.sam.api.entity.collections.CreateCollectionItem;
+import de.halbmann.sam.api.entity.collections.RunningOrder;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.collections.SheetCollectionFilterRequest;
 import de.halbmann.sam.api.entity.documents.Attachment;
@@ -48,6 +49,7 @@ import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -228,6 +230,7 @@ public class SheetCollectionService {
             entity.setVisibility(CollectionVisibility.ADMINS_ONLY);
         }
         checkVisibility(entity);
+        checkDuration("A changeover", entity.getChangeover());
         entity.setCreatedBy(currentUserService.getUserId());
         repository.persistAndFlush(entity);
         return mapper.toDto(entity);
@@ -236,6 +239,11 @@ public class SheetCollectionService {
     public SheetCollection load(final String id) {
         SheetCollectionEntity entity = repository.require(id);
         return mapper.toDto(entity);
+    }
+
+    /** When each item comes up and when it ends, over all items of the collection. */
+    public RunningOrder runningOrder(final String id) {
+        return RunningOrders.of(load(id));
     }
 
     /** The instruments with parts in the collection, ordered by label, with their piece counts. */
@@ -260,6 +268,7 @@ public class SheetCollectionService {
             entity.setVisibility(previous);
         }
         checkVisibility(entity);
+        checkDuration("A changeover", entity.getChangeover());
     }
 
     /** Whether the collection exists and belongs to the ensemble. */
@@ -363,6 +372,7 @@ public class SheetCollectionService {
                     || createCollectionItem.getTextContent().isBlank()) {
                 throw new ValidationException("textContent is required for TEXT items");
             }
+            checkDuration("A text item", createCollectionItem.getDuration());
             itemEntity = collectionItemMapper.fromTextDto(createCollectionItem);
         }
 
@@ -375,7 +385,14 @@ public class SheetCollectionService {
         if (itemEntity instanceof SheetCollectionItemEntity sheetItem) {
             collectionItemMapper.updateSheetItem(sheetItem, dto);
         } else if (itemEntity instanceof TextCollectionItemEntity textItem) {
+            checkDuration("A text item", dto.getDuration());
             collectionItemMapper.updateTextItem(textItem, dto);
+        }
+    }
+
+    private static void checkDuration(final String what, final Duration duration) {
+        if (duration != null && (duration.isNegative() || duration.compareTo(Duration.ofDays(1)) >= 0)) {
+            throw new ValidationException(what + " takes between 0 minutes and less than a day");
         }
     }
 

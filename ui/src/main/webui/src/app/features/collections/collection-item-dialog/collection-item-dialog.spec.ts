@@ -17,6 +17,8 @@ import { CollectionItem } from '../../../model/datamodels';
     collectionId="col-1"
     [item]="item()"
     [draftText]="draft()"
+    [interval]="interval()"
+    [timed]="timed()"
     [(visible)]="open"
     (saved)="saved = saved + 1"
   />`,
@@ -25,6 +27,8 @@ import { CollectionItem } from '../../../model/datamodels';
 class Host {
   readonly item = signal<CollectionItem | null>(null);
   readonly draft = signal<string | null>(null);
+  readonly interval = signal(false);
+  readonly timed = signal(true);
   readonly open = signal(false);
   saved = 0;
 }
@@ -44,11 +48,13 @@ describe('CollectionItemDialog', () => {
     });
   });
 
-  function open(item: CollectionItem | null = null, draft: string | null = null) {
+  function open(item: CollectionItem | null = null, draft: string | null = null, options: { interval?: boolean; timed?: boolean } = {}) {
     const fixture = TestBed.createComponent(Host);
     const host = fixture.componentInstance;
     host.item.set(item);
     host.draft.set(draft);
+    host.interval.set(options.interval ?? false);
+    host.timed.set(options.timed ?? true);
     host.open.set(true);
     fixture.detectChanges();
     const q = <T extends Element>(id: string) => document.querySelector<T>(`[data-testid="${id}"]`);
@@ -62,6 +68,27 @@ describe('CollectionItemDialog', () => {
   }
 
   afterEach(() => document.body.querySelectorAll('.p-dialog-mask, .p-dialog').forEach((e) => e.remove()));
+
+  it('adds an interval with its text and minutes filled in', () => {
+    const { q } = open(null, null, { interval: true });
+    q('btn-save-add-text-block')!.querySelector('button')!.click();
+    expect(api.addItem).toHaveBeenCalledWith(
+      'col-1',
+      expect.objectContaining({ type: 'TEXT', textContent: 'collections.items.interval', duration: 'PT20M' }),
+    );
+  });
+
+  it('shows and keeps the minutes of a text block', () => {
+    const item = { id: 'i1', identifier: '', type: 'TEXT', textContent: 'Speech', duration: 'PT1H5M' } as unknown as CollectionItem;
+    const { q } = open(item);
+    expect(q('input-minutes')!.querySelector('input')!.value).toBe('65');
+    q('btn-save-edit')!.querySelector('button')!.click();
+    expect(api.updateItem).toHaveBeenCalledWith('col-1', 'i1', expect.objectContaining({ duration: 'PT65M' }));
+  });
+
+  it('asks for minutes only in a setlist', () => {
+    expect(open(null, null, { timed: false }).q('input-minutes')).toBeNull();
+  });
 
   it('adds a text block once its text is filled in', () => {
     const { fixture, host, q, type } = open();

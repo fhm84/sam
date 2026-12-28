@@ -20,9 +20,9 @@
     </p-floatlabel>
   </div>
 
-  <!-- Type + Date -->
-  <div class="flex gap-4">
-    <div class="flex flex-col gap-1.5 flex-1">
+  <!-- Type, and for a setlist its date and start time -->
+  <div class="flex flex-wrap gap-x-4 gap-y-5">
+    <div class="flex flex-col gap-1.5" [class]="isSetlist ? 'w-full' : 'flex-1'">
       <p-floatlabel variant="on" class="block">
         <p-select
           inputId="collection-type"
@@ -52,8 +52,51 @@
           <label for="collection-date">{{ 'collections.form.date' | translate }}</label>
         </p-floatlabel>
       </div>
+      <div class="flex flex-col gap-1.5 flex-1">
+        <p-floatlabel variant="on" class="block">
+          <p-datepicker
+            inputId="collection-start-time"
+            formControlName="startTime"
+            [timeOnly]="true"
+            [stepMinute]="5"
+            [defaultDate]="usualStart"
+            [showIcon]="true"
+            icon="pi pi-clock"
+            [showClear]="true"
+            styleClass="w-full"
+            appendTo="body"
+          />
+          <label for="collection-start-time">{{ 'collections.form.startTime' | translate }}</label>
+        </p-floatlabel>
+      </div>
     }
   </div>
+
+  @if (isSetlist) {
+    <!-- Time between two pieces, for the running order -->
+    <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
+      <p-floatlabel variant="on" class="block">
+        <p-inputnumber
+          inputId="collection-changeover"
+          data-testid="input-changeover"
+          formControlName="changeoverSeconds"
+          [min]="0"
+          [max]="3600"
+          [step]="15"
+          [showButtons]="true"
+          [useGrouping]="false"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+        />
+        <label for="collection-changeover">{{ 'collections.form.changeover' | translate }}</label>
+      </p-floatlabel>
+      <i
+        class="pi pi-info-circle justify-self-center text-sm text-[var(--sam-text-muted)] cursor-help transition-colors hover:text-[var(--sam-text-secondary)]"
+        [pTooltip]="t.t('collections.form.changeoverTooltip')"
+        tooltipPosition="right"
+      ></i>
+    </div>
+  }
 
   <!-- Visibility -->
   <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">

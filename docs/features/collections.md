@@ -19,6 +19,8 @@ The two-value enum is a deliberate decision — see [ADR-0006](../architecture/d
 | Description | String | |
 | Type | `FOLDER` or `SETLIST` | |
 | Date | Date | For setlists (performance date) |
+| Start time | Time | For setlists; the [running order](#running-order) counts from it |
+| Time between two pieces | Seconds | For setlists: applause and changing sheets, counted in the running order (`changeover`, ISO 8601 on the wire) |
 | Visibility | `WHOLE_ENSEMBLE` (released) / `ADMINS_ONLY` (not released) / `PRIVATE` (draft), required | Who sees the collection ([ADR-0021](../architecture/decisions/adr-0021-access-model.md)). Released: the members of its ensemble (with `SAM_ACCESS_RELEASED_ONLY` off: every login), plus librarian, admin, conductors and members with full archive access; it needs an ensemble (400 otherwise). Not released: `music_librarian`, `admin` and the conductors of its ensemble; the default for new collections. Draft: its creator and `admin` (librarians too while no creator is recorded, i.e. collections from before `createdBy`). Hidden collections are left out of lists (also a sheet's collections) and answer 404, for reads and writes. A share link still opens the collection it names |
 | Cover color | Hex string | Cover background in the collections overview |
 | Cover image | FK → documents | Optional cover image |
@@ -29,9 +31,31 @@ The two-value enum is a deliberate decision — see [ADR-0006](../architecture/d
 An ordered list of items, each either:
 
 - **SHEET** — links to a sheet, carries an **identifier** (position or label, e.g. `1`, `A1`, `Intro`)
-- **TEXT** — a free-text programme block (e.g. the spoken introduction between pieces), optionally with an uploaded attachment. Draftable with AI — see [AI Setlist Assistant](ai-setlist-assistant.md). Texts are clamped to two lines in the programme; when that cuts one off (measured, so it depends on the screen width), "Show more" shows it in full.
+- **TEXT** — a free-text programme block (e.g. the spoken introduction between pieces), optionally with an uploaded attachment. Draftable with AI — see [AI Setlist Assistant](ai-setlist-assistant.md). Texts are clamped to two lines in the programme; when that cuts one off (measured, so it depends on the screen width), "Show more" shows it in full. In a setlist a text can take **minutes** (`duration`, 0 to less than a day, 400 otherwise). An **interval** is such a text: "Add interval" fills in "Interval" and 20 minutes.
 
 Order is persisted server-side (a JPA-managed position, not just array order) and exposed on each item as a 0-based `orderNumber`. Drag-and-drop reordering in the UI calls `PUT /sheet-collections/{id}/items/order` with the full list of item IDs in the new order.
+
+## Running order
+
+A setlist shows when each item comes up, when the concert ends, and how much of it is music,
+texts and intervals, and time between the pieces. `GET /sheet-collections/{id}/running-order`
+(anyone who sees the collection) computes it in `RunningOrders`, over all items, so the times
+stay right while the table shows only "My parts"; the UI loads it again after every change and
+reorder. Nothing of it is stored.
+
+- An item starts when everything before it is over: pieces with their sheet's length, texts with
+  their minutes. A text without minutes takes no time.
+- The time between two pieces counts once between them, also when a text without minutes is in
+  between, but not around a text with minutes: the band changes its sheets during the interval.
+  It isn't counted after the last piece.
+- A piece without a length counts as zero, so every time after it is an estimate, marked with
+  `~`; the page says how many such pieces there are.
+- Clock times are cut to whole minutes (the seconds count on) and start over at midnight.
+- Without a start time there are only the lengths.
+
+The table of contents PDF has the same times when the setlist has a start time. The one a
+[share link](shares.md) gives out has neither times nor the texts' minutes: they are the band's
+own plan, and a guest could take them for fixed.
 
 ## Actions
 
@@ -39,7 +63,7 @@ Order is persisted server-side (a JPA-managed position, not just array order) an
 - Paginated sheet list within each collection.
 - Sheet detail preview accessible from within the collection.
 - **Export formats:** JSON, CSV, and ZIP (metadata + attached documents). In the CSV, a value starting with `= + - @` (or a tab or carriage return) gets a leading `'`, so spreadsheet programs show it as text rather than run it as a formula; a value with a comma or semicolon is quoted, so Excel in a German locale (which splits at `;`) can't cut it into new cells.
-- **Table of contents:** Generate a PDF TOC from a collection/setlist (via `CollectionTocService`)
+- **Table of contents:** Generate a PDF TOC from a collection/setlist (via `CollectionTocService`); with a start time it shows the [running order](#running-order)
 - **Who sees which download:** the TOC and the export of every part are offered to those who manage collections (librarian, admin, conductors) and to users without a part of their own; a musician with an active seat gets *Meine Stimmen herunterladen* only (`MyAccessService.showsFullExport`). The endpoints themselves are unchanged.
 - **GEMA setlist:** Generate the GEMA reporting workbook (xlsx) for a setlist (via `GemaSetlistService`)
 - **Own parts:** for a login with an active seat, a "My parts" column shows per piece the parts of their own instruments and, more weakly, the stand-in parts (`myInstrumentations` / `standInInstrumentations` on sheet items). Each part is a button that downloads its file, with an eye to preview it, as on [My Parts](my-parts.md#angular-ui). "Download my parts" (`GET /sheet-collections/{id}/my-parts`) gets their own parts across the setlist as a ZIP, with stand-in parts as a ZIP, or as one merged PDF; only the files the caller reads (a substitute gets no full score filed under their part, nobody the files of a sheet they don't read, e.g. in a private draft). Files are numbered by setlist position (`01 - …` or the item's identifier) and a document filed under several parts of a piece comes once. The one PDF starts with a contents page: the collection's name and date, "Made on …" (an old copy is easy to spot), and every piece the caller reads with the page their part starts on, or "paper only" (the part has no file), "missing" (nor a printed copy: it is marked lost) or "no part for you". It has a bookmark, as has every part, and follows the language of the UI. When a part isn't a PDF or there are more than 200 files, "as one PDF" sends the ZIP instead and the UI says so. The collection export likewise leaves out sheets the caller doesn't read.

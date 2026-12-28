@@ -44,7 +44,7 @@ unprioritised backlog.
      (first step of the [quick-lookup view](#mobile-first-quick-lookup-view--idea))
    - ~~Contents page and date in "my parts as one PDF"~~ — done (2026-12) · [#548](https://github.com/fhm84/sam/issues/548)
      (first step of the [personal concert folder](#personal-concert-folder--idea))
-   - [Running order with times](#running-order-with-times--planned) · [#549](https://github.com/fhm84/sam/issues/549)
+   - ~~Running order with times~~ — [done](#running-order-with-times--done) (2026-12) · [#549](https://github.com/fhm84/sam/issues/549)
 2. [Classification form enhancements](#classification-form-enhancements--planned) → [plan](plans/classification-enhancements.md) · [#172](https://github.com/fhm84/sam/issues/172)
 3. [Automatic coverage snapshot invalidation](#automatic-coverage-snapshot-invalidation--planned)
    → [plan](plans/coverage-snapshot-invalidation.md) · [#137](https://github.com/fhm84/sam/issues/137)
@@ -335,13 +335,13 @@ always misses it.
 
 ---
 
-### Running order with times — `planned`
+### Running order with times — `done`
 
-A setlist knows its order, its spoken texts and the length of most pieces, but not when it
-starts or how long texts and pauses take. With a start time, minutes for texts and pauses,
-each entry gets a clock time, and the conductor sees when the concert ends; the times follow
-when the order changes. Tracked in [#549](https://github.com/fhm84/sam/issues/549), without a
-plan page. The venue is part of the [home dashboard](#home-dashboard--planned).
+With a start time, minutes for texts and intervals, and a time between two pieces (applause,
+changing sheets), each entry of a setlist gets a clock time, and the conductor sees when the
+concert ends; the times follow when the order changes, and are in the programme PDF. See
+[Collections & Setlists](features/collections.md#running-order);
+[#549](https://github.com/fhm84/sam/issues/549). The venue is part of the [home dashboard](#home-dashboard--planned).
 
 **Stakeholders:** S2 (Dirigent), S1 (music librarian)
 **Effort:** Low–Medium (migration for the new fields)
@@ -1619,7 +1619,7 @@ task, the plan decides the scope.
 | Boards | Taken over with |
 |---|---|
 | Musician's phone · All my parts; Musician's tablet · Take it with me | small steps [#547](https://github.com/fhm84/sam/issues/547), [#548](https://github.com/fhm84/sam/issues/548) |
-| Setlists · Builder; Conductor's tablet · Running order | [running order with times](#running-order-with-times--planned) |
+| Setlists · Builder; Conductor's tablet · Running order | [running order with times](#running-order-with-times--done) |
 | Classify, all fields | [classification form](plans/classification-enhancements.md) |
 | Start · Inbox; Musician's phone · My concert | [home dashboard](plans/home-dashboard.md) |
 | Sheets · Coverage breakdown | [coverage breakdown](plans/coverage-breakdown.md) |

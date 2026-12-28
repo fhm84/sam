@@ -57,7 +57,6 @@ public interface CollectionItemMapper {
     @Mapping(target = "subtitle", ignore = true)
     @Mapping(target = "genre", ignore = true)
     @Mapping(target = "style", ignore = true)
-    @Mapping(target = "duration", ignore = true)
     @Mapping(target = "orderNumber", ignore = true)
     @Mapping(target = "addedAt", source = "created")
     @Mapping(target = "recentlyAdded", expression = "java(CollectionItemMapper.isRecent(entity.getCreated()))")
