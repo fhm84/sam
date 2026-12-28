@@ -9,9 +9,9 @@
 #
 #   scripts/stack/test.sh
 #
-# Needs Linux (or WSL) with bash, Docker with the compose plugin, and curl. Ports 80, 443 and
-# 127.0.0.1:3000 must be free. Builds the sam-ui image from this checkout under a tag of its own
-# and pulls sam-server's published image (SAM_IMAGE_TAG, default latest).
+# Needs Linux (or WSL) with bash, Docker with the compose plugin (2.24.4 or later), and curl.
+# Ports 80, 443 and 3000 must be free on 127.0.0.1. Builds the sam-ui image from this checkout
+# under a tag of its own and pulls sam-server's published image (SAM_IMAGE_TAG, default latest).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -54,11 +54,17 @@ POCKET_ID_ENCRYPTION_KEY=$(head -c 32 /dev/urandom | base64)
 GRAFANA_ADMIN_PASSWORD=test-$RANDOM$RANDOM
 SAM_IMAGE_TAG=${SAM_IMAGE_TAG:-latest}
 EOF
-# The sam-ui image of this checkout, without replacing a local copy of the published one
+# The sam-ui image of this checkout, without replacing a local copy of the published one. Its ports
+# on 127.0.0.1 only: GitHub's runners sometimes run a proxy of their own on 127.0.0.2:443, and
+# then port 443 can't be bound on all addresses.
 cat >"$work/compose.yml" <<EOF
 services:
   sam-ui:
     image: $ui_image
+    ports: !override
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+      - "127.0.0.1:443:443/udp"
 EOF
 
 failures=0
@@ -95,28 +101,8 @@ targets_up() { # Prometheus has scraped every target, and each one is up
 echo "Building sam-ui"
 "${COMPOSE[@]}" build sam-ui >"$log" 2>&1 || { cat "$log"; exit 1; }
 
-up() { "${COMPOSE[@]}" up -d --wait --wait-timeout 300 >"$log" 2>&1; }
-# On GitHub's runners port 443 is now and then already in use, by what is unknown: name the
-# holder and try once more. Every other failure counts at once.
-start_stack() {
-  up && return 0
-  grep -q 'address already in use' "$log" || return 1
-  echo "A port is in use:"
-  grep 'address already in use' "$log"
-  echo "Sockets on the stack's ports (every state, not only listening):"
-  # With sudo where it needs no password: only root sees other users' processes
-  "${as_root[@]}" ss -Hatunp '( sport = :80 or sport = :443 or sport = :3000 )' || true
-  echo "Containers with published ports:"
-  docker ps -a --format '{{.Names}}  {{.Status}}  {{.Ports}}' || true
-  echo "Trying once more"
-  sleep 5
-  up
-}
-as_root=()
-if sudo -n true 2>/dev/null; then as_root=(sudo -n); fi
-
 echo "Starting the test stack"
-if ! start_stack; then
+if ! "${COMPOSE[@]}" up -d --wait --wait-timeout 300 >"$log" 2>&1; then
   cat "$log"
   "${COMPOSE[@]}" ps -a
   "${COMPOSE[@]}" logs --tail 40
