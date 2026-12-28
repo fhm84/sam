@@ -40,9 +40,9 @@ unprioritised backlog.
 
 1. Small steps for musicians and conductors, one issue each, no plan page:
    - ~~Preview in My Parts and collections~~ — done (2026-12)
-   - Where the paper copy is, in My Parts · [#547](https://github.com/fhm84/sam/issues/547)
+   - ~~Where the paper copy is, in My Parts~~ — done (2026-12) · [#547](https://github.com/fhm84/sam/issues/547)
      (first step of the [quick-lookup view](#mobile-first-quick-lookup-view--idea))
-   - Contents page and date in "my parts as one PDF" · [#548](https://github.com/fhm84/sam/issues/548)
+   - ~~Contents page and date in "my parts as one PDF"~~ — done (2026-12) · [#548](https://github.com/fhm84/sam/issues/548)
      (first step of the [personal concert folder](#personal-concert-folder--idea))
    - [Running order with times](#running-order-with-times--planned) · [#549](https://github.com/fhm84/sam/issues/549)
 2. [Classification form enhancements](#classification-form-enhancements--planned) → [plan](plans/classification-enhancements.md) · [#172](https://github.com/fhm84/sam/issues/172)
@@ -546,8 +546,10 @@ the batch download already merges PDFs, and setlist items have an order. What's 
 per-musician assembly, the TOC/page-number stamping, and handling parts that have no
 digital file yet (listed as "physical only" in the TOC).
 
-First step (`planned`): a contents page with the date in front of a member's own "my parts as
-one PDF" ([#548](https://github.com/fhm84/sam/issues/548)); the bookmarks below exist already.
+First step (`done`, 2026-12): a member's own "my parts as one PDF" starts with a contents page:
+page numbers, pieces without a file, and the date it was made
+([#548](https://github.com/fhm84/sam/issues/548)); the bookmarks below exist too. Share links have
+no merged PDF yet, only single files and ZIPs.
 
 The tablet version is also how SAM connects to sheet music apps (forScore, MobileSheets
 and similar): every app can import a PDF, so a plain download is enough. Two details make

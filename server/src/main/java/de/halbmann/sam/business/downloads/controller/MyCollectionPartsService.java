@@ -7,11 +7,13 @@ import de.halbmann.sam.business.shared.controller.StreamWriter;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.controller.SheetService;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
+import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.security.AccessContext;
 import de.halbmann.sam.security.SheetAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -43,6 +45,9 @@ public class MyCollectionPartsService {
     DocumentBundleService documentBundleService;
 
     @Inject
+    PartsContentsService partsContentsService;
+
+    @Inject
     DownloadNames downloadNames;
 
     @Inject
@@ -52,8 +57,9 @@ public class MyCollectionPartsService {
      * The download, or empty when none of the caller's parts in the collection has a file. A
      * merged PDF only when every file is a PDF and there are at most {@link
      * DocumentBundleService#MAX_BATCH_DOCUMENTS} of them; otherwise the ZIP, as the merged-PDF
-     * batch download does, so no part goes missing. The caller checks that they may see the
-     * collection.
+     * batch download does, so no part goes missing. The merged PDF starts with a contents page,
+     * which also lists the pieces without a file for the caller. The caller checks that they may see
+     * the collection.
      */
     public Optional<ExportResult> download(
             final String collectionId, final boolean standIn, final DownloadFormat format, final Locale locale) {
@@ -66,25 +72,32 @@ public class MyCollectionPartsService {
         }
         SheetReader reader = sheetAccessPolicy.reader();
         Map<UUID, Boolean> readableSheets = new HashMap<>();
-        Predicate<InstrumentationEntity> included = part -> instrumentIds.contains(part.instrumentId())
-                && reader.readsPart(part)
-                && readableSheets.computeIfAbsent(part.getSheet().getId(), sheetService::mayRead);
+        Predicate<SheetMusicEntity> readable =
+                sheet -> readableSheets.computeIfAbsent(sheet.getId(), sheetService::mayRead);
+        Predicate<InstrumentationEntity> included = part ->
+                instrumentIds.contains(part.instrumentId()) && reader.readsPart(part) && readable.test(part.getSheet());
         Predicate<AttachmentEntity> document = attachment -> reader.readsPartDocument(attachment.getType());
 
         String baseName = downloadNames.forCollectionBundle(UUID.fromString(collectionId)) + " – "
                 + (Locale.GERMAN.getLanguage().equals(locale.getLanguage()) ? "Meine Stimmen" : "My parts");
         if (format == DownloadFormat.MERGED_PDF) {
-            List<MergedPdfEntry> entries = documentBundleService.buildMergeEntriesForCollectionInstrumentations(
-                    collectionId, included, document);
-            if (entries.isEmpty()) {
+            Optional<DocumentBundleService.CollectionPartsPdf> parts =
+                    documentBundleService.buildCollectionPartsPdf(collectionId, readable, included, document);
+            if (parts.isEmpty() || parts.get().entries().isEmpty()) {
                 return Optional.empty();
             }
+            List<MergedPdfEntry> entries = parts.get().entries();
+            PartsContents contents = parts.get().contents();
             boolean allPdfs = entries.stream()
                     .allMatch(entry -> "application/pdf"
                             .equals(entry.attachment().getDocument().getMimeType()));
             if (allPdfs && entries.size() <= DocumentBundleService.MAX_BATCH_DOCUMENTS) {
-                return Optional.of(new ExportResult(
-                        documentBundleService.buildMergedPdf(entries), baseName + ".pdf", "application/pdf"));
+                LocalDate today = LocalDate.now();
+                StreamWriter pdf = documentBundleService.buildMergedPdf(
+                        entries,
+                        PartsContentsService.Labels.of(locale).contents(),
+                        startPages -> partsContentsService.render(contents, startPages, today, locale));
+                return Optional.of(new ExportResult(pdf, baseName + ".pdf", "application/pdf"));
             }
         }
         StreamWriter zip =

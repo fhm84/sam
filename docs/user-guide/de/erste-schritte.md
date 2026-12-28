@@ -87,7 +87,9 @@ Das ist der häufigste Fall, und er geht mit einem Tipp für alle Stücke auf ei
    Stimme.
 3. Oder auf den **Pfeil daneben** und **„Als ein PDF“**: alle deine Stimmen hintereinander
    in einer Datei, in der Reihenfolge des Programms. Am Handy und zum Ausdrucken ist das
-   meist das Bequemste.
+   meist das Bequemste. Vorne steht ein **Inhaltsverzeichnis** mit den Seitenzahlen. Dort siehst
+   du auch, welche Stimmen es nur auf Papier gibt und wann die Datei **erstellt** wurde. Hat sich
+   am Programm seitdem etwas geändert, lade sie einfach neu herunter.
 4. Gibt es für dein Instrument **Ersatzstimmen** (eine Stimme eines anderen Instruments,
    die du spielen kannst, wenn deine fehlt), steht hinter dem Pfeil auch **„Mit
    Ersatzstimmen (ZIP)“**.

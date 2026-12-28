@@ -80,7 +80,9 @@ This is the most common case, and one tap gets every piece at once:
 2. Tap **"Download my parts"**: you get a ZIP file with one PDF per part.
 3. Or tap the **arrow next to it** and **"As one PDF"**: all your parts one after the other in a
    single file, in the order of the programme. On a phone and for printing, this is usually the
-   easiest.
+   easiest. It starts with a **contents page** with the page numbers. That page also tells you which
+   parts exist on paper only and when the file was **made**. If the programme has changed since,
+   just download it again.
 4. If there are **stand-in parts** for your instrument (a part for another instrument that you can
    play when yours is missing), the arrow also offers **"With stand-in parts (ZIP)"**.
 

@@ -21,7 +21,7 @@ authoritative; the table below only pins the major lines.
 | Frontend tooling | Node.js (CI, Docker) | 26 |
 | Frontend login | angular-auth-oidc-client | 22.x |
 | Auth | Pocket ID (OIDC, default) / Keycloak (OIDC, alternative) | 2.x / 26.x |
-| Documents | PDFBox (text extraction, merged PDFs), Qute + Flying Saucer (programme PDF), Apache POI (GEMA xlsx), Tika (content type of stored files, download file extensions) | (see server pom) |
+| Documents | PDFBox (text extraction, merged PDFs), Qute + Flying Saucer (programme PDF, contents page of merged parts), Apache POI (GEMA xlsx), Tika (content type of stored files, download file extensions) | (see server pom) |
 | Scheduling | Quarkus Scheduler | (via Quarkus BOM) |
 | Metrics / health | Micrometer (Prometheus registry), SmallRye Health; optional Prometheus + Grafana stack | (via Quarkus BOM; images in the compose files) |
 | CLI | PicoCLI (Quarkus ext.) | (via Quarkus BOM) |

@@ -30,6 +30,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.PDResources;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
@@ -255,6 +256,47 @@ class MergedPdfBookmarksTest {
             }
         }
         throw new AssertionError("no image on page " + pageIndex);
+    }
+
+    @Test
+    void frontPagesComeFirst_andBookmarksStillPointToTheirEntries() throws IOException {
+        byte[] p1 = pdfWithPages(3);
+        byte[] p2 = pdfWithPages(1);
+        List<List<Integer>> asked = new ArrayList<>();
+        // Two front pages of another size, to tell them apart
+        DocumentBundleService.FrontPages front = startPages -> {
+            asked.add(startPages);
+            try (PDDocument doc = new PDDocument();
+                    ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                doc.addPage(new PDPage(PDRectangle.A6));
+                doc.addPage(new PDPage(PDRectangle.A5));
+                doc.save(out);
+                return out.toByteArray();
+            }
+        };
+        StreamWriter writer = DocumentBundleService.doMerge(
+                List.of(pdfEntry("a.pdf", "A", p1), pdfEntry("b.pdf", "B", p2)),
+                path -> new ByteArrayInputStream("a.pdf".equals(path) ? p1 : p2),
+                new Semaphore(1),
+                Duration.ofMillis(50),
+                "Contents",
+                front);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        writer.write(out);
+
+        assertThat("the last call has the final page numbers", asked.getLast(), contains(3, 6));
+        try (PDDocument result = Loader.loadPDF(out.toByteArray())) {
+            assertThat(result.getNumberOfPages(), is(6));
+            assertThat(result.getPage(0).getMediaBox().getWidth(), is(PDRectangle.A6.getWidth()));
+            assertThat(result.getPage(1).getMediaBox().getWidth(), is(PDRectangle.A5.getWidth()));
+            assertThat(bookmarkTitles(result), contains("Contents", "A", "B"));
+            List<Integer> targets = new ArrayList<>();
+            for (PDOutlineItem item :
+                    result.getDocumentCatalog().getDocumentOutline().children()) {
+                targets.add(result.getPages().indexOf(((PDPageDestination) item.getDestination()).getPage()));
+            }
+            assertThat(targets, contains(0, 2, 5));
+        }
     }
 
     @Test

@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.empty;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.halbmann.sam.api.entity.collections.CollectionItemType;
@@ -49,8 +50,10 @@ import java.util.List;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -222,12 +225,16 @@ class OwnPartsTest {
         String id = collectionService.add(collection).getId().toString();
         collectionIds.add(id);
         for (String sheet : sheets) {
-            CreateCollectionItem item = new CreateCollectionItem();
-            item.setType(CollectionItemType.SHEET);
-            item.setSheetId(UUID.fromString(sheet));
-            collectionService.addItem(id, item);
+            addPiece(id, sheet);
         }
         return id;
+    }
+
+    private void addPiece(String collection, String sheet) {
+        CreateCollectionItem item = new CreateCollectionItem();
+        item.setType(CollectionItemType.SHEET);
+        item.setSheetId(UUID.fromString(sheet));
+        collectionService.addItem(collection, item);
     }
 
     private void link(byte[] content, String name, AttachmentType type, String... parts) throws Exception {
@@ -357,14 +364,88 @@ class OwnPartsTest {
             user = "musician1",
             roles = {})
     @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
-    void member_downloadsOwnParts_asOneMergedPdf() {
-        Response response =
-                given().queryParam("format", "MERGED_PDF").get("/api/sheet-collections/" + collectionId + "/my-parts");
+    void member_downloadsOwnParts_asOneMergedPdf_withContentsInFront() throws Exception {
+        String paperOnly = sheet(tag + " on paper");
+        part(paperOnly, TRUMPET);
+        addPiece(collectionId, paperOnly);
+
+        Response response = given().header("Accept-Language", "de")
+                .queryParam("format", "MERGED_PDF")
+                .get("/api/sheet-collections/" + collectionId + "/my-parts");
         response.then()
                 .statusCode(200)
                 .contentType("application/pdf")
                 .header("Content-Disposition", containsString(".pdf"));
-        assertTrue(response.asByteArray().length > 0);
+
+        try (PDDocument pdf = Loader.loadPDF(response.asByteArray())) {
+            // The contents, then the two files filed under the trumpet part
+            assertEquals(3, pdf.getNumberOfPages());
+            String contents = contentsOf(pdf);
+            assertTrue(contents.contains("Erstellt am"), contents);
+            assertTrue(contents.contains("Own Parts Trumpet 2"), contents);
+            assertTrue(contents.contains("keine Stimme für dich"), contents);
+            assertTrue(contents.contains("nur auf Papier"), contents);
+            assertFalse(contents.contains("Flugelhorn"), contents);
+        }
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
+    void contentsPage_namesNoSheetTheCallerDoesntRead() throws Exception {
+        // The draft's own unreleased sheet, plus one the member reads through the released collection
+        addPiece(draftCollectionId, sheetId);
+
+        byte[] merged = given().queryParam("format", "MERGED_PDF")
+                .get("/api/sheet-collections/" + draftCollectionId + "/my-parts")
+                .then()
+                .statusCode(200)
+                .contentType("application/pdf")
+                .extract()
+                .asByteArray();
+
+        try (PDDocument pdf = Loader.loadPDF(merged)) {
+            String contents = contentsOf(pdf);
+            assertTrue(contents.contains("Made on"), contents);
+            assertTrue(contents.contains("Own Parts Trumpet"), contents);
+            assertFalse(contents.contains("unreleased"), contents);
+        }
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
+    void contentsPage_namesThePageOfACombinedScan_forEachOfItsParts() throws Exception {
+        // The clarinet part has no other file; the scan itself is in the PDF once
+        link(pdf(), "trumpet-and-clarinet.pdf", AttachmentType.PART, trumpetPart, clarinetPart);
+
+        byte[] merged = given().queryParam("format", "MERGED_PDF")
+                .queryParam("standIn", true)
+                .get("/api/sheet-collections/" + collectionId + "/my-parts")
+                .then()
+                .statusCode(200)
+                .contentType("application/pdf")
+                .extract()
+                .asByteArray();
+
+        try (PDDocument pdf = Loader.loadPDF(merged)) {
+            // Contents, trumpet part and score, flugelhorn part, combined scan
+            assertEquals(5, pdf.getNumberOfPages());
+            String contents = contentsOf(pdf);
+            assertTrue(contents.matches("(?s).*Own Parts Clarinet [2-5]\\s.*"), contents);
+            assertFalse(contents.contains("paper only"), contents);
+        }
+    }
+
+    private static String contentsOf(PDDocument pdf) throws Exception {
+        PDFTextStripper stripper = new PDFTextStripper();
+        stripper.setSortByPosition(true);
+        stripper.setEndPage(1);
+        return stripper.getText(pdf);
     }
 
     @Test
