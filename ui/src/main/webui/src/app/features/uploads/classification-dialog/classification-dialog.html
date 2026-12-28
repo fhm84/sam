@@ -33,7 +33,7 @@
       <!-- Review form -->
       @if (phase() === 'review' && classification()) {
         <div class="flex flex-col gap-4" data-testid="classification-form">
-          <app-classification-sheet-step [(value)]="sheet" />
+          <app-classification-sheet-step [(value)]="sheet" [candidates]="sheetCandidates()" />
 
           <!-- An existing piece keeps its composer and arranger: only a new one gets them -->
           @if (sheet().mode === 'new') {
@@ -52,6 +52,8 @@
           @if (existingSheetId()) {
             <app-existing-parts-picker [parts]="otherParts()" [loading]="sheetPartsLoading()" [(selected)]="extraPartIds" />
           }
+
+          <app-classification-notes-step [(value)]="notes" [existingSheet]="!!existingSheetId()" />
         </div>
       }
   </app-document-split-view>

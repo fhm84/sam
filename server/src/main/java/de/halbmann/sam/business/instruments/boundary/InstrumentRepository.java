@@ -24,19 +24,30 @@ public class InstrumentRepository implements EntityRepository<InstrumentEntity, 
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("id", "name", "displayName", "transposition");
 
     /**
-     * Returns up to {@code limit} instruments whose name is similar to {@code name},
-     * ordered by trigram similarity (best match first). Only instruments with a similarity
-     * score ≥ {@code threshold} are included. Requires the {@code pg_trgm} extension.
+     * Returns up to {@code limit} instruments whose name, display name or one of whose aliases is
+     * similar to {@code name}, ordered by trigram similarity (best match first). The name counts a
+     * little more, so an instrument called "Horn" comes before one with the alias "Horn". Only
+     * instruments with a similarity score ≥ {@code threshold} are included. Requires the
+     * {@code pg_trgm} extension.
      */
     @SuppressWarnings("unchecked")
     public List<InstrumentMatch> findCandidates(String name, double threshold, int limit) {
         List<Object[]> rows = getEntityManager()
-                .createNativeQuery(
-                        "SELECT id, name, displayname, transposition, similarity(lower(name), lower(:name)) AS score"
-                                + " FROM instruments"
-                                + " WHERE similarity(lower(name), lower(:name)) >= :threshold"
-                                + " ORDER BY score DESC"
-                                + " LIMIT :limit")
+                .createNativeQuery("""
+                        SELECT i.id, i.name, i.displayname, i.transposition, m.score
+                        FROM instruments i
+                        CROSS JOIN LATERAL (
+                            SELECT greatest(
+                                similarity(lower(i.name), lower(:name)),
+                                0.95 * similarity(lower(i.displayname), lower(:name)),
+                                0.95 * (SELECT max(similarity(lower(a.alias), lower(:name)))
+                                        FROM instrument_aliases a WHERE a.instrument_id = i.id)
+                            ) AS score
+                        ) m
+                        WHERE m.score >= :threshold
+                        ORDER BY m.score DESC, i.id
+                        LIMIT :limit
+                        """)
                 .setParameter("name", name)
                 .setParameter("threshold", threshold)
                 .setParameter("limit", limit)

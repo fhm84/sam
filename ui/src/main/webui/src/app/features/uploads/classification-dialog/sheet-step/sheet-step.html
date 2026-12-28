@@ -12,6 +12,30 @@
   />
 </div>
 
+@if (candidateRows().length > 0) {
+  <div class="flex flex-col gap-1" role="group" aria-labelledby="sheet-candidates" data-testid="sheet-candidates">
+    <span id="sheet-candidates" class="text-xs text-[var(--p-text-muted-color)]">{{ 'classification.sheet.candidates' | translate }}</span>
+    @for (row of candidateRows(); track row.match.id) {
+      <button
+        type="button"
+        class="flex w-full cursor-pointer items-center gap-3 rounded-md border border-solid bg-transparent px-3 py-2 text-left [font-family:inherit] text-sm text-[var(--p-text-color)] hover:bg-[var(--p-content-hover-background)]"
+        [class]="row.chosen ? 'border-[var(--p-primary-color)]' : 'border-[var(--p-content-border-color)]'"
+        [attr.aria-pressed]="row.chosen"
+        (click)="choose(row.match)"
+      >
+        <i class="pi shrink-0 text-[var(--p-primary-color)]" [class]="row.chosen ? 'pi-check-circle' : 'pi-circle'"></i>
+        <span class="min-w-0 flex-1">
+          <span class="block break-words font-medium">{{ row.match.title }}</span>
+          @if (row.people) {
+            <span class="block text-xs text-[var(--p-text-muted-color)]">{{ row.people }}</span>
+          }
+        </span>
+        <span class="shrink-0 text-xs tabular-nums text-[var(--p-text-muted-color)]">{{ row.percent }}%</span>
+      </button>
+    }
+  </div>
+}
+
 @if (value().mode === 'existing') {
   <p-autocomplete
     data-testid="input-classify-sheet"
@@ -22,6 +46,7 @@
     optionLabel="title"
     [minLength]="1"
     styleClass="w-full"
+    inputStyleClass="w-full"
     [placeholder]="t.t('classification.sheet.searchPlaceholder')"
   />
 } @else {

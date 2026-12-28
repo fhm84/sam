@@ -3,6 +3,7 @@ package de.halbmann.sam.api.entity.classification;
 import de.halbmann.sam.api.entity.instruments.Clef;
 import de.halbmann.sam.api.entity.instruments.InstrumentMatch;
 import de.halbmann.sam.api.entity.sheets.NotationType;
+import de.halbmann.sam.api.entity.sheets.SheetMatch;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,6 +36,8 @@ public record SheetClassification(
         String matchedSheetTitle,
         UUID matchedComposerId,
         UUID matchedArrangerId,
+        // Pieces with a similar title (best match first), for the user to choose another one
+        List<SheetMatch> sheetCandidates,
         // Instrument candidates ordered by trigram similarity (best match first)
         List<InstrumentMatch> instrumentCandidates,
         // Pre-filled apply request for the user to review and confirm

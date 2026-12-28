@@ -61,11 +61,18 @@ export interface PartChoice {
   attachmentType: AttachmentType;
 }
 
+/** Added to the tags and notes the piece has. */
+export interface NotesChoice {
+  tags: string[];
+  notes: string;
+}
+
 export interface ClassificationChoices {
   sheet: SheetChoice;
   composer: PersonChoice;
   arranger: PersonChoice;
   part: PartChoice;
+  notes: NotesChoice;
 }
 
 export function emptyChoices(): ClassificationChoices {
@@ -83,6 +90,7 @@ export function emptyChoices(): ClassificationChoices {
       notation: null,
       attachmentType: 'UNSPECIFIED',
     },
+    notes: { tags: [], notes: '' },
   };
 }
 
@@ -92,15 +100,22 @@ function suggestedPerson(id: string | undefined, matchedName: string | undefined
   return { mode: 'none', picked: null, name: '' };
 }
 
+const sameTitle = (one: string | undefined, other: string | undefined): boolean =>
+  !!one && one.trim().toLowerCase() === other?.trim().toLowerCase();
+
 /** The form as the analysis suggests it. */
 export function choicesFrom(c: SheetClassification): ClassificationChoices {
   const choices = emptyChoices();
   const s = c.suggested;
   if (!s) return choices;
 
+  const candidates = c.sheetCandidates ?? [];
+  // Several pieces of this title and nothing decides between them: the user picks one
+  const severalOfThisTitle = candidates.filter((m) => sameTitle(m.title, s.title)).length > 1;
+  const suggestedTitle = candidates.find((m) => m.id === s.sheetId)?.title ?? c.matchedSheetTitle ?? '';
   choices.sheet = {
-    mode: s.sheetId ? 'existing' : 'new',
-    existing: s.sheetId ? ({ id: s.sheetId, title: c.matchedSheetTitle ?? '' } as SheetMusicSearchResult) : null,
+    mode: s.sheetId || severalOfThisTitle ? 'existing' : 'new',
+    existing: s.sheetId ? ({ id: s.sheetId, title: suggestedTitle } as SheetMusicSearchResult) : null,
     title: s.title ?? '',
     subtitle: s.subtitle ?? '',
     publisher: s.publisher ?? '',
@@ -217,6 +232,8 @@ export function applyRequest(c: ClassificationChoices): ClassificationApplyReque
     if (part.notation) req.notationType = part.notation;
   }
   req.attachmentType = part.attachmentType;
+  if (c.notes.tags.length > 0) req.tags = c.notes.tags;
+  if (c.notes.notes.trim()) req.notes = c.notes.notes.trim();
   return req;
 }
 

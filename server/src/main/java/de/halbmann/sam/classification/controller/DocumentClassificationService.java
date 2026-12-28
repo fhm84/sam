@@ -36,7 +36,6 @@ import java.text.Normalizer;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -144,16 +143,16 @@ public class DocumentClassificationService {
                 InstrumentCandidates.detect(instr));
         List<InstrumentMatch> instrumentCandidates = ranked.candidates();
 
-        // Pre-match existing sheet by title
-        UUID matchedSheetId = null;
-        String matchedSheetTitle = null;
-        if (result.title() != null) {
-            Optional<SheetMusicEntity> matchedSheet = sheetRepository.findByTitle(result.title());
-            if (matchedSheet.isPresent()) {
-                matchedSheetId = matchedSheet.get().getId();
-                matchedSheetTitle = matchedSheet.get().getTitle();
-            }
-        }
+        // Pre-match existing sheets by title; among equal titles composer and arranger decide
+        SheetCandidates.Ranked sheets = SheetCandidates.rank(
+                result.title() != null && !result.title().isBlank()
+                        ? sheetRepository.findMatches(result.title().strip(), 0.3, 20)
+                        : List.of(),
+                result.title(),
+                result.composer(),
+                result.arranger());
+        UUID matchedSheetId = sheets.match() != null ? sheets.match().id() : null;
+        String matchedSheetTitle = sheets.match() != null ? sheets.match().title() : null;
 
         // Build pre-filled suggestion (Option A), optionally replaced by agentic resolution (Option B)
         ClassificationApplyRequest suggested =
@@ -184,6 +183,7 @@ public class DocumentClassificationService {
                 matchedSheetTitle,
                 matchedComposerId,
                 matchedArrangerId,
+                sheets.candidates(),
                 instrumentCandidates,
                 suggested);
     }
@@ -199,6 +199,8 @@ public class DocumentClassificationService {
 
         SheetMusicEntity sheet = resolveSheet(request);
         InstrumentationEntity instrumentation = resolveInstrumentation(request, sheet);
+        addTags(sheet, request.getTags());
+        addNotes(sheet, request.getNotes());
 
         AttachmentEntity attachment = new AttachmentEntity();
         attachment.setType(
@@ -349,6 +351,9 @@ public class DocumentClassificationService {
             ClassificationApplyRequest resolved, ClassificationApplyRequest fallback) {
         // The agent has no tool that lists a sheet's parts, so this one can only be made up
         resolved.setInstrumentationId(null);
+        // Tags and notes are the user's own words, not something to read from the scan
+        resolved.setTags(null);
+        resolved.setNotes(null);
         if (resolved.getSheetId() != null
                 && sheetRepository.findByIdOptional(resolved.getSheetId()).isEmpty()) {
             warnUnknownId("sheet", resolved.getSheetId());
@@ -459,6 +464,27 @@ public class DocumentClassificationService {
         sheet.setGenre(request.getGenre());
         sheetRepository.persistAndFlush(sheet);
         return sheet;
+    }
+
+    /** Adds to the tags the sheet has; stored in lower case like those of the sheet form. */
+    private static void addTags(SheetMusicEntity sheet, List<String> tags) {
+        if (tags == null) {
+            return;
+        }
+        tags.stream()
+                .filter(tag -> tag != null && !tag.isBlank())
+                .map(tag -> tag.strip().toLowerCase(Locale.ROOT))
+                .forEach(sheet.getTags()::add);
+    }
+
+    /** Adds to the notes the sheet has, never replaces them. */
+    private static void addNotes(SheetMusicEntity sheet, String notes) {
+        if (notes == null || notes.isBlank()) {
+            return;
+        }
+        String present = sheet.getAdditionalNotes();
+        sheet.setAdditionalNotes(
+                present == null || present.isBlank() ? notes.strip() : present.stripTrailing() + "\n" + notes.strip());
     }
 
     /**
