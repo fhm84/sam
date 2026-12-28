@@ -21,12 +21,13 @@ import { Toolbar } from '@openng/optimus-ui/toolbar';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { CollectionsApiService, EnsemblesApiService } from '../../core/api';
-import { CollectionVisibility, SheetCollection } from '../../model/datamodels';
+import { CollectionVisibility, PartsFormat, SheetCollection } from '../../model/datamodels';
 import { CollectionForm } from './collection-form';
 import { CollectionSheets } from './collection-sheets';
 import { ShareDialogComponent } from '../../shared/share-dialog/share-dialog';
 import { splitMenuItems } from '../../shared/utils/menu.utils';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY, filter, switchMap, take } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { MyAccessService } from '../../core/auth/my-access.service';
 import { mayEditCollection } from './collection-access';
@@ -88,6 +89,17 @@ export class CollectionDetailPage implements OnInit {
   /** The table of contents and the export of every part; a musician gets "download my parts" alone. */
   protected readonly showsFullExport = this.myAccess.showsFullExport;
 
+  /** The formats of "download my parts"; until the server's list arrives, or without it, the one PDF. */
+  private readonly partsFormats = toSignal(
+    toObservable(this.hasOwnParts).pipe(
+      filter((hasOwnParts) => hasOwnParts),
+      take(1),
+      switchMap(() => this.api.partsFormats()),
+      catchError(() => EMPTY),
+    ),
+    { initialValue: [{ id: 'MERGED_PDF', label: 'PDF' }] as PartsFormat[] },
+  );
+
   // A computed, so the labels follow the language toggle; stand-ins only for those who have some
   protected readonly myPartsMenuItems = computed(() => splitMenuItems([
     ...(this.myAccess.standInInstruments().size > 0
@@ -97,11 +109,14 @@ export class CollectionDetailPage implements OnInit {
           command: () => this.downloadMyParts(true, 'ZIP'),
         }]
       : []),
-    {
-      label: this.t.t('collections.myParts.asPdf'),
-      icon: 'pi pi-file-pdf',
-      command: () => this.downloadMyParts(false, 'MERGED_PDF'),
-    },
+    // The ZIP is the button itself
+    ...this.partsFormats()
+      .filter((format) => format.id !== 'ZIP')
+      .map((format) => ({
+        label: this.partsFormatLabel(format),
+        icon: format.id === 'MERGED_PDF' ? 'pi pi-file-pdf' : 'pi pi-tablet',
+        command: () => this.downloadMyParts(false, format.id),
+      })),
   ]));
 
   ngOnInit(): void {
@@ -234,7 +249,16 @@ export class CollectionDetailPage implements OnInit {
       });
   }
 
-  protected downloadMyParts(standIn: boolean, format: 'ZIP' | 'MERGED_PDF'): void {
+  private partsFormatLabel(format: PartsFormat): string {
+    if (format.id === 'MERGED_PDF') {
+      return this.t.t('collections.myParts.asPdf');
+    }
+    return this.t.t(format.experimental ? 'collections.myParts.forAppExperimental' : 'collections.myParts.forApp', {
+      app: format.label,
+    });
+  }
+
+  protected downloadMyParts(standIn: boolean, format: string): void {
     this.api.downloadMyParts(this.collectionId(), standIn, format)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -243,12 +267,11 @@ export class CollectionDetailPage implements OnInit {
             this.messageService.add({ severity: 'info', summary: this.t.t('collections.myParts.none') });
             return;
           }
-          // The server sends the ZIP instead of one PDF when a part isn't a PDF (or there are too many)
-          const zipInstead = format === 'MERGED_PDF' && !!response.headers.get('Content-Type')?.includes('zip');
-          if (zipInstead) {
+          // By the header, not the content type: an app's format may be a ZIP as well
+          if (format !== 'ZIP' && response.headers.get('Parts-Format') === 'ZIP') {
             this.messageService.add({ severity: 'info', summary: this.t.t('collections.myParts.zipInstead') });
           }
-          saveDownload(response, format === 'MERGED_PDF' && !zipInstead ? 'my-parts.pdf' : 'my-parts.zip');
+          saveDownload(response, 'my-parts');
         },
         error: () => {
           this.messageService.add({ severity: 'error', summary: this.t.t('collections.myParts.error') });

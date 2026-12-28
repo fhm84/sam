@@ -750,9 +750,11 @@
       "download": "Meine Stimmen herunterladen",
       "withStandIns": "Mit Ersatzstimmen (ZIP)",
       "asPdf": "Als ein PDF",
+      "forApp": "Für {app}",
+      "forAppExperimental": "Für {app} (experimentell)",
       "none": "Für deine Stimmen gibt es in dieser Sammlung noch keine Dateien.",
       "error": "Deine Stimmen konnten nicht heruntergeladen werden.",
-      "zipInstead": "Nicht alle Stimmen sind PDFs (oder es sind zu viele für ein PDF): Du erhältst sie als ZIP."
+      "zipInstead": "Deine Stimmen passen nicht in dieses Format (nicht alle sind PDFs, oder es sind zu viele): Du erhältst sie als ZIP."
     }
   },
   "uploads": {

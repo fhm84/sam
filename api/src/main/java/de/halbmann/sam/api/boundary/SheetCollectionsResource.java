@@ -143,7 +143,7 @@ public interface SheetCollectionsResource {
      *                     of the caller's voices); defaults to {@code false}
      * @param format       the id of one of the {@link #partsFormats() formats}, {@code ZIP} by default;
      *                     400 for an unknown one. Parts that don't fit the format come as the ZIP
-     * @return the download, or 204 when none of the caller's parts has a file
+     * @return the download, with the id of the format it came in as the {@code Parts-Format} header; or 204 when none of the caller's parts has a file
      */
     @GET
     @Path("{collectionId}/my-parts")
