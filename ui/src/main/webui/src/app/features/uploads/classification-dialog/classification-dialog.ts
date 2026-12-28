@@ -24,7 +24,7 @@ import { DocumentsApiService } from '../../../core/api/documents-api.service';
 import { InstrumentationsApiService } from '../../../core/api/instrumentations-api.service';
 import { InstrumentOption, instrumentOption, InstrumentOptionsService } from '../../../core/instrument-options.service';
 import { instrumentLabel } from '../../../shared/utils/format.utils';
-import { ClassificationApplyResult, DocumentDownload, Instrumentation, SheetClassification } from '../../../model/datamodels';
+import { ClassificationApplyResult, ClassifiedField, DocumentDownload, Instrumentation, SheetClassification } from '../../../model/datamodels';
 import { DocumentSplitView } from '../../../shared/components/document-split-view/document-split-view';
 import {
   applyDetail,
@@ -34,6 +34,7 @@ import {
   choicesFrom,
   chosenSheet,
   emptyChoices,
+  fieldsToCheck,
   leaveSheetPart,
   NotesChoice,
   PartChoice,
@@ -122,6 +123,12 @@ export class ClassificationDialog {
   protected readonly sheetCandidates = computed(() => this.classification()?.sheetCandidates ?? []);
   protected readonly instrumentCandidates = computed(() => this.classification()?.instrumentCandidates ?? []);
 
+  /** Marked in the form until the user changes them. */
+  protected readonly toCheck = computed<ReadonlySet<ClassifiedField>>(() => {
+    const classification = this.classification();
+    return classification ? fieldsToCheck(classification, this.choices()) : new Set();
+  });
+
   /** The AI's matches first (with their score), then the rest of the instrument catalogue. */
   protected readonly instrumentOptions = computed<InstrumentOption[]>(() => {
     const candidates = this.instrumentCandidates();
@@ -152,18 +159,21 @@ export class ClassificationDialog {
     });
   }
 
-  /** Starts the analysis; the split view loads the preview beside it. */
-  private startAll(): void {
+  /**
+   * Starts the analysis; the split view loads the preview beside it. `notes` are the user's own from
+   * before a repeated one, the AI has none.
+   */
+  private startAll(notes = emptyChoices().notes): void {
     this.phase.set('loading');
     this.classification.set(null);
-    this.fill(emptyChoices());
+    this.fill({ ...emptyChoices(), notes });
     this.instrumentCatalogue.load();
     // An analysis from an earlier opening, maybe of another document, doesn't fill this form
     this.analysis?.unsubscribe();
     this.analysis = this.documentsApi.classify(this.doc().id!).subscribe({
       next: (result) => {
         this.classification.set(result);
-        this.fill(choicesFrom(result));
+        this.fill({ ...choicesFrom(result), notes });
         this.phase.set('review');
       },
       error: () => {
@@ -251,7 +261,8 @@ export class ClassificationDialog {
     this.visibleChange.emit(false);
   }
 
-  protected retry(): void {
-    this.startAll();
+  /** Asks the AI again, also about a document it has read: the form is filled anew, tags and notes stay. */
+  protected analyzeAgain(): void {
+    this.startAll(this.notes());
   }
 }

@@ -2,6 +2,8 @@ package de.halbmann.sam.classification.entity;
 
 import de.halbmann.sam.api.entity.instruments.Clef;
 import de.halbmann.sam.api.entity.sheets.NotationType;
+import dev.langchain4j.model.output.structured.Description;
+import java.util.List;
 
 /**
  * Sheet metadata detected by the AI analyzer from an uploaded document.
@@ -16,6 +18,9 @@ import de.halbmann.sam.api.entity.sheets.NotationType;
  * @param edition           Edition name.
  * @param iswc              International Standard Musical Work Code
  * @param instrumentation   The instrument part detected on the sheet.
+ * @param documentType      Whether the sheet is a part or a score; {@code null} if it can't be told.
+ * @param uncertainFields   Names of the fields the model wasn't sure about ({@code ClassifiedField}).
+ *                          Plain text, so that an unknown name is ignored instead of failing the analysis.
  */
 public record SheetAnalyzerResult(
         String title,
@@ -27,7 +32,20 @@ public record SheetAnalyzerResult(
         Integer yearOfComposition,
         String edition,
         String iswc,
-        InstrumentationAnalyzerResult instrumentation) {
+        InstrumentationAnalyzerResult instrumentation,
+
+        @Description("PART for a single instrument or voice, SCORE for a full, condensed or conductor's score")
+        DocumentType documentType,
+
+        @Description("Fields filled in without being sure. Any of TITLE, SUBTITLE, PUBLISHER, COMPOSER, ARRANGER,"
+                + " GENRE, YEAR_OF_COMPOSITION, EDITION, INSTRUMENT, PART_LABEL")
+        List<String> uncertainFields) {
+
+    /** What kind of music the sheet holds. */
+    public enum DocumentType {
+        PART,
+        SCORE
+    }
 
     /**
      * Instrument part detected on the sheet.

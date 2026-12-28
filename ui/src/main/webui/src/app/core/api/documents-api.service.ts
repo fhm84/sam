@@ -14,7 +14,7 @@ import {
   PaginatedResponse,
   SheetClassification,
 } from '../../model/datamodels';
-import { SKIP_ERROR_TOAST } from '../error.interceptor';
+import { CONFLICT_SUMMARY, SKIP_ERROR_TOAST } from '../error.interceptor';
 
 /** Target ID that stands for the sheet itself in {@link DocumentsApiService.addLinks}. */
 export const SHEET_LEVEL_TARGET = 'sheet';
@@ -186,6 +186,7 @@ export class DocumentsApiService {
     return this.http.post<ClassificationApplyResult>(
       `${this.forTopLevel()}/${documentId}/apply`,
       request,
+      { context: new HttpContext().set(CONFLICT_SUMMARY, 'sheets.messages.duplicate') },
     );
   }
 

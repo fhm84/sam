@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   CreateSheetMusic,
@@ -11,6 +11,7 @@ import {
   SheetMusic,
   SheetMusicSearchResult,
 } from '../../model/datamodels';
+import { CONFLICT_SUMMARY } from '../error.interceptor';
 
 @Injectable({ providedIn: 'root' })
 export class SheetsApiService {
@@ -51,7 +52,9 @@ export class SheetsApiService {
   }
 
   create(data: CreateSheetMusic): Observable<SheetMusic> {
-    return this.http.post<SheetMusic>(this.baseUrl, data);
+    return this.http.post<SheetMusic>(this.baseUrl, data, {
+      context: new HttpContext().set(CONFLICT_SUMMARY, 'sheets.messages.duplicate'),
+    });
   }
 
   update(id: string, data: SheetMusic): Observable<void> {

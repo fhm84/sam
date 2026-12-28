@@ -11,15 +11,16 @@ import { SelectButton } from '@openng/optimus-ui/selectbutton';
 
 import { SheetsApiService } from '../../../../core/api/sheets-api.service';
 import { TranslationService } from '../../../../core/translation.service';
-import { SheetMatch, SheetMusicSearchResult } from '../../../../model/datamodels';
+import { ClassifiedField, SheetMatch, SheetMusicSearchResult } from '../../../../model/datamodels';
 import { GENRES } from '../../../../shared/constants';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { CheckHint } from '../check-hint/check-hint';
 import { chosenSheet, SheetChoice, SheetMode } from '../classification-form';
 
 /** Classification step 1: an existing sheet, found by search, or the fields of a new one. */
 @Component({
   selector: 'app-classification-sheet-step',
-  imports: [FormsModule, AutoComplete, Divider, FloatLabel, InputNumber, InputText, Select, SelectButton, TranslatePipe],
+  imports: [FormsModule, AutoComplete, CheckHint, Divider, FloatLabel, InputNumber, InputText, Select, SelectButton, TranslatePipe],
   templateUrl: './sheet-step.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Its fields sit in the dialog's form column, spaced like the others
@@ -33,6 +34,8 @@ export class SheetStep {
   readonly value = model.required<SheetChoice>();
   /** Pieces of the archive with the same or a similar title as the scan, best match first. */
   readonly candidates = input<SheetMatch[]>([]);
+  /** The fields the AI was unsure about. */
+  readonly toCheck = input<ReadonlySet<ClassifiedField>>(new Set());
 
   protected readonly candidateRows = computed(() => {
     const chosen = chosenSheet(this.value())?.id;

@@ -200,6 +200,21 @@
                     <label for="new-part-notation">{{ 'sheets.instrumentations.form.notationType' | translate }}</label>
                   </p-floatlabel>
                 </div>
+                @if (repeated(); as existing) {
+                  <div class="flex flex-wrap items-center gap-2 text-sm text-[var(--p-orange-600)] dark:text-[var(--p-orange-400)]" data-testid="new-part-repeated">
+                    <span class="flex items-baseline gap-2">
+                      <i class="pi pi-exclamation-triangle"></i>
+                      {{ t.t('classification.instr.repeated', { part: partLabel(existing) }) }}
+                    </span>
+                    <p-button
+                      [label]="'classification.instr.usePart' | translate"
+                      size="small"
+                      [outlined]="true"
+                      [disabled]="confirming()"
+                      (onClick)="takeExisting(existing)"
+                    />
+                  </div>
+                }
               </div>
             } @else {
               <p-button

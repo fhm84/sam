@@ -2,6 +2,7 @@ import { PersonPickerValue, personOf } from '../../../shared/components/person-p
 import {
   AttachmentType,
   ClassificationApplyRequest,
+  ClassifiedField,
   Clef,
   Genre,
   InstrumentMatch,
@@ -143,6 +144,32 @@ export function choicesFrom(c: SheetClassification): ClassificationChoices {
   part.notation = s.notationType ?? null;
   part.attachmentType = s.attachmentType ?? 'UNSPECIFIED';
   return choices;
+}
+
+/** What a field of the form holds, to tell whether it is still what the analysis filled in. */
+const FIELD_VALUES: Record<ClassifiedField, (c: ClassificationChoices) => unknown> = {
+  // For an existing piece, the title is what found it
+  TITLE: ({ sheet }) => (sheet.mode === 'new' ? sheet.title : (chosenSheet(sheet)?.id ?? null)),
+  SUBTITLE: ({ sheet }) => sheet.subtitle,
+  PUBLISHER: ({ sheet }) => sheet.publisher,
+  GENRE: ({ sheet }) => sheet.genre,
+  YEAR_OF_COMPOSITION: ({ sheet }) => sheet.year,
+  EDITION: ({ sheet }) => sheet.edition,
+  COMPOSER: ({ composer }) => personValue(composer),
+  ARRANGER: ({ arranger }) => personValue(arranger),
+  INSTRUMENT: ({ part }) => (part.mode === 'none' ? null : (part.instrumentId ?? part.instrumentName)),
+  PART_LABEL: ({ part }) => part.partLabel,
+};
+
+const personValue = (p: PersonChoice): string | undefined =>
+  p.mode === 'none' ? undefined : p.mode === 'new' ? p.name : personOf(p.picked)?.id;
+
+/** The fields the AI was unsure about and the user hasn't changed since: they need a look. */
+export function fieldsToCheck(c: SheetClassification, now: ClassificationChoices): ReadonlySet<ClassifiedField> {
+  const suggested = choicesFrom(c);
+  return new Set(
+    (c.uncertainFields ?? []).filter((field) => FIELD_VALUES[field](now) === FIELD_VALUES[field](suggested)),
+  );
 }
 
 /** The sheet's parts that a new part for an instrument of the catalogue would repeat. */

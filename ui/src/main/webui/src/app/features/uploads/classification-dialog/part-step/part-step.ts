@@ -9,11 +9,12 @@ import { SelectButton } from '@openng/optimus-ui/selectbutton';
 
 import { InstrumentOption } from '../../../../core/instrument-options.service';
 import { TranslationService } from '../../../../core/translation.service';
-import { InstrumentMatch, Instrumentation } from '../../../../model/datamodels';
+import { ClassifiedField, InstrumentMatch, Instrumentation } from '../../../../model/datamodels';
 import { ATTACHMENT_TYPES, CLEFS, NOTATION_TYPES } from '../../../../shared/constants';
 import { BestMatchFirst } from '../../../../shared/directives/best-match-first';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { partLabel } from '../../../../shared/utils/format.utils';
+import { CheckHint } from '../check-hint/check-hint';
 import { PartChoice, PartMode, repeatedParts } from '../classification-form';
 
 /**
@@ -22,7 +23,7 @@ import { PartChoice, PartMode, repeatedParts } from '../classification-form';
  */
 @Component({
   selector: 'app-classification-part-step',
-  imports: [BestMatchFirst, Button, FormsModule, Divider, FloatLabel, InputText, Select, SelectButton, TranslatePipe],
+  imports: [BestMatchFirst, Button, CheckHint, FormsModule, Divider, FloatLabel, InputText, Select, SelectButton, TranslatePipe],
   templateUrl: './part-step.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Its fields sit in the dialog's form column, spaced like the others
@@ -38,6 +39,8 @@ export class PartStep {
   readonly instrumentCandidates = input<InstrumentMatch[]>([]);
   /** The parts of the existing sheet; empty for a new one. */
   readonly sheetParts = input<Instrumentation[]>([]);
+  /** The fields the AI was unsure about. */
+  readonly toCheck = input<ReadonlySet<ClassifiedField>>(new Set());
 
   protected readonly partOptions = computed(() =>
     this.sheetParts().map((part) => ({ label: partLabel(part), value: part.id!, aliases: part.instrument.aliases })),

@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { MessageService } from '@openng/optimus-ui/api';
 import { vi } from 'vitest';
 import { LoginExpiryService } from './auth/login-expiry.service';
-import { SKIP_ERROR_TOAST, errorInterceptor, serverMessage } from './error.interceptor';
+import { CONFLICT_SUMMARY, SKIP_ERROR_TOAST, errorInterceptor, serverMessage } from './error.interceptor';
 import { TranslationService } from './translation.service';
 
 describe('errorInterceptor', () => {
@@ -47,6 +47,15 @@ describe('errorInterceptor', () => {
   it('shows a toast for other errors', () => {
     expect(fail('/api/sheets', 403).expired()).toBe(false);
     expect(toast).toHaveBeenCalledOnce();
+  });
+
+  it('says what a conflict means where the request names it, but only for a conflict', () => {
+    const context = () => new HttpContext().set(CONFLICT_SUMMARY, 'sheets.messages.duplicate');
+    fail('/api/sheets', 409, context());
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ summary: 'sheets.messages.duplicate' }));
+    TestBed.resetTestingModule();
+    fail('/api/sheets', 500, context());
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ summary: 'errors.requestFailed' }));
   });
 });
 

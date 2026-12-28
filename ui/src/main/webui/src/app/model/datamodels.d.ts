@@ -104,6 +104,7 @@ export interface SheetClassification {
     suggested?: ClassificationApplyRequest;
     title?: string;
     transposition?: string;
+    uncertainFields?: ClassifiedField[];
     yearOfComposition?: number;
 }
 
@@ -777,6 +778,8 @@ export interface JsonbAdapter<Original, Adapted> {
 }
 
 export type ClassificationStatus = "PENDING" | "CLASSIFIED" | "REJECTED";
+
+export type ClassifiedField = 'TITLE' | 'SUBTITLE' | 'PUBLISHER' | 'COMPOSER' | 'ARRANGER' | 'GENRE' | 'YEAR_OF_COMPOSITION' | 'EDITION' | 'INSTRUMENT' | 'PART_LABEL';
 
 export type CollectionItemType = "SHEET" | "TEXT";
 

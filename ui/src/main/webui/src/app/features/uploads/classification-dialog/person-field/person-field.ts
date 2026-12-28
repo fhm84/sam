@@ -8,12 +8,13 @@ import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { TranslationService } from '../../../../core/translation.service';
 import { PersonPicker } from '../../../../shared/components/person-picker/person-picker';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { CheckHint } from '../check-hint/check-hint';
 import { PersonChoice, PersonMode } from '../classification-form';
 
 /** Classification step for a person of a new sheet, the composer or the arranger: none, an existing one, or a new name. */
 @Component({
   selector: 'app-classification-person-field',
-  imports: [FormsModule, Divider, FloatLabel, InputText, SelectButton, PersonPicker, TranslatePipe],
+  imports: [CheckHint, FormsModule, Divider, FloatLabel, InputText, SelectButton, PersonPicker, TranslatePipe],
   templateUrl: './person-field.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Its fields sit in the dialog's form column, spaced like the others
@@ -25,6 +26,8 @@ export class PersonField {
   /** Which person: its texts are `classification.<role>.title` and `classification.<role>.name`. */
   readonly role = input.required<'composer' | 'arranger'>();
   readonly value = model.required<PersonChoice>();
+  /** The AI was unsure about this person. */
+  readonly toCheck = input(false);
 
   protected readonly modeOptions = computed(() => [
     { label: this.t.t('classification.person.none'), value: 'none' as PersonMode },

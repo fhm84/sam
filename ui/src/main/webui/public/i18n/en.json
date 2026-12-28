@@ -189,6 +189,7 @@
     },
     "messages": {
       "created": "Piece created successfully",
+      "duplicate": "This piece already exists",
       "updated": "Piece updated successfully",
       "deleted": "Piece deleted successfully",
       "error": "An error occurred"
@@ -1480,6 +1481,8 @@
     "matched": "matched",
     "apply": "Apply",
     "retry": "Retry",
+    "analyzeAgain": "Analyse again",
+    "check": "Please check: the AI wasn't sure here.",
     "sheet": {
       "title": "Piece",
       "existingMode": "Use existing",

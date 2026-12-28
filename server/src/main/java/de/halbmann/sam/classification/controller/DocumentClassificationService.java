@@ -4,6 +4,7 @@ import de.halbmann.sam.EnvConsts;
 import de.halbmann.sam.api.entity.classification.ClassificationApplyRequest;
 import de.halbmann.sam.api.entity.classification.ClassificationApplyResult;
 import de.halbmann.sam.api.entity.classification.ClassificationStatus;
+import de.halbmann.sam.api.entity.classification.ClassifiedField;
 import de.halbmann.sam.api.entity.classification.SheetClassification;
 import de.halbmann.sam.api.entity.documents.*;
 import de.halbmann.sam.api.entity.instruments.InstrumentMatch;
@@ -20,6 +21,7 @@ import de.halbmann.sam.business.persons.entity.PersonEntity;
 import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
+import de.halbmann.sam.business.sheets.controller.SheetService;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.classification.boundary.ClassificationAgent;
@@ -33,10 +35,14 @@ import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.Normalizer;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
@@ -84,6 +90,9 @@ public class DocumentClassificationService {
 
     @Inject
     SheetRepository sheetRepository;
+
+    @Inject
+    SheetService sheetService;
 
     @Inject
     AttachmentRepository attachmentRepository;
@@ -185,7 +194,45 @@ public class DocumentClassificationService {
                 matchedArrangerId,
                 sheets.candidates(),
                 instrumentCandidates,
+                uncertainFields(result),
                 suggested);
+    }
+
+    /** The fields the model named as unsure, without unknown names and fields it left empty. */
+    static List<ClassifiedField> uncertainFields(SheetAnalyzerResult result) {
+        if (result.uncertainFields() == null) {
+            return List.of();
+        }
+        Set<String> named = result.uncertainFields().stream()
+                .filter(Objects::nonNull)
+                .map(name -> name.strip().toUpperCase(Locale.ROOT))
+                .collect(Collectors.toSet());
+        return Arrays.stream(ClassifiedField.values())
+                .filter(field -> named.contains(field.name()) && detected(result, field))
+                .toList();
+    }
+
+    private static boolean detected(SheetAnalyzerResult result, ClassifiedField field) {
+        SheetAnalyzerResult.InstrumentationAnalyzerResult instr = result.instrumentation();
+        String value =
+                switch (field) {
+                    case TITLE -> result.title();
+                    case SUBTITLE -> result.subtitle();
+                    case PUBLISHER -> result.publisher();
+                    case COMPOSER -> result.composer();
+                    case ARRANGER -> result.arranger();
+                    case GENRE -> result.genre();
+                    case YEAR_OF_COMPOSITION -> Objects.toString(result.yearOfComposition(), null);
+                    case EDITION -> result.edition();
+                    case INSTRUMENT -> instr != null ? instr.instrumentName() : null;
+                    case PART_LABEL -> instr != null ? partLabel(instr) : null;
+                };
+        return value != null && !value.isBlank();
+    }
+
+    /** The part label, or the part number if there is none. */
+    private static String partLabel(SheetAnalyzerResult.InstrumentationAnalyzerResult instr) {
+        return instr.partLabel() != null && !instr.partLabel().isBlank() ? instr.partLabel() : instr.partNumber();
     }
 
     /**
@@ -270,6 +317,14 @@ public class DocumentClassificationService {
         req.setEdition(result.edition());
         req.setIswc(result.iswc());
 
+        if (result.documentType() != null) {
+            req.setAttachmentType(
+                    switch (result.documentType()) {
+                        case PART -> AttachmentType.PART;
+                        case SCORE -> AttachmentType.FULL_SCORE;
+                    });
+        }
+
         // Genre — map string to enum best-effort
         if (result.genre() != null) {
             try {
@@ -298,8 +353,7 @@ public class DocumentClassificationService {
         // transposition picks none, suggest neither an instrument nor a new one: the user chooses
         SheetAnalyzerResult.InstrumentationAnalyzerResult instr = result.instrumentation();
         if (instr != null) {
-            req.setPartLabel(
-                    instr.partLabel() != null && !instr.partLabel().isBlank() ? instr.partLabel() : instr.partNumber());
+            req.setPartLabel(partLabel(instr));
             req.setClef(instr.clef());
             req.setNotationType(instr.notationType());
 
@@ -354,6 +408,8 @@ public class DocumentClassificationService {
         // Tags and notes are the user's own words, not something to read from the scan
         resolved.setTags(null);
         resolved.setNotes(null);
+        // The analyzer saw the scan, the agent only what it found there
+        resolved.setAttachmentType(fallback.getAttachmentType());
         if (resolved.getSheetId() != null
                 && sheetRepository.findByIdOptional(resolved.getSheetId()).isEmpty()) {
             warnUnknownId("sheet", resolved.getSheetId());
@@ -444,6 +500,7 @@ public class DocumentClassificationService {
     /**
      * The chosen sheet, or a new one. Composer and arranger are resolved, and created if new, only
      * for a new sheet: an existing sheet keeps its own, so a person created for it would stay unused.
+     * A new sheet the archive already has is refused (409).
      */
     private SheetMusicEntity resolveSheet(ClassificationApplyRequest request) {
         if (request.getSheetId() != null) {
@@ -462,7 +519,7 @@ public class DocumentClassificationService {
         sheet.setEdition(request.getEdition());
         sheet.setIswc(request.getIswc());
         sheet.setGenre(request.getGenre());
-        sheetRepository.persistAndFlush(sheet);
+        sheetService.persistNew(sheet);
         return sheet;
     }
 

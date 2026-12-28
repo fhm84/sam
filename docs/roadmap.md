@@ -45,7 +45,7 @@ unprioritised backlog.
    - ~~Contents page and date in "my parts as one PDF"~~ — done (2026-12) · [#548](https://github.com/fhm84/sam/issues/548)
      (first step of the [personal concert folder](#personal-concert-folder--idea))
    - ~~Running order with times~~ — [done](#running-order-with-times--done) (2026-12) · [#549](https://github.com/fhm84/sam/issues/549)
-2. [Classification form enhancements](#classification-form-enhancements--planned) → [plan](plans/classification-enhancements.md) · [#172](https://github.com/fhm84/sam/issues/172)
+2. ~~Classification form enhancements~~ — [done](#classification-form-enhancements--done) (2026-12) · [#172](https://github.com/fhm84/sam/issues/172)
 3. [Automatic coverage snapshot invalidation](#automatic-coverage-snapshot-invalidation--planned)
    → [plan](plans/coverage-snapshot-invalidation.md) · [#137](https://github.com/fhm84/sam/issues/137)
    (needs open question #5: [#138](https://github.com/fhm84/sam/issues/138)); moved from Now
@@ -979,18 +979,19 @@ plan file). This is a large standalone feature.
 
 ---
 
-### Classification form enhancements — `planned`
+### Classification form enhancements — `done`
 
-Enrich the existing 2-step classify/apply workflow with richer AI output and a more
-complete apply request. Task breakdown: [plan](plans/classification-enhancements.md).
+Richer AI output and a more complete apply request for the 2-step classify/apply workflow
+([AI classification](features/ai-classification.md)):
 
-- **Tags + notes** in `ClassificationApplyRequest` — both shown in the form but absent from the DTO
-- **Document type** (Part / Score / Solo) returned by AI analysis
-- **Field-level confidence scores** — per-field (title, composer, instrument, etc.)
-- **Multiple ranked alternatives** for sheet match and instrument match
-- **Sanity check validation** — pre-apply warnings (duplicate instrumentation, missing
-  archive location, instrument mismatch)
-- **Re-analyse endpoint** — re-run AI on an already-classified document
+- **Tags + notes** for the piece in the form
+- **Document type** — the AI tells a part from a score
+- **Fields to check** — those the AI was unsure about are marked, instead of percentages
+- **Ranked alternatives** for the piece and the instrument, aliases included
+- **Warnings** — a part the piece already has is pointed out, also in the assign and upload target
+  dialogs; a piece the archive already has is refused. Left out: missing archive location and
+  instrument mismatch, which would show up on many normal scans
+- **Analyse again** in the dialog, without an endpoint of its own
 
 **Stakeholders:** S1 (music librarian)
 **Effort:** Medium
@@ -1641,7 +1642,7 @@ task, the plan decides the scope.
 |---|---|
 | Musician's phone · All my parts; Musician's tablet · Take it with me | small steps [#547](https://github.com/fhm84/sam/issues/547), [#548](https://github.com/fhm84/sam/issues/548) |
 | Setlists · Builder; Conductor's tablet · Running order | [running order with times](#running-order-with-times--done) |
-| Classify, all fields | [classification form](plans/classification-enhancements.md) |
+| Classify, all fields | [classification form](#classification-form-enhancements--done) |
 | Start · Inbox; Musician's phone · My concert | [home dashboard](plans/home-dashboard.md) |
 | Sheets · Coverage breakdown | [coverage breakdown](plans/coverage-breakdown.md) |
 | Sheets · List | [sheets overview](plans/sheets-overview.md) |

@@ -10,6 +10,9 @@ import { ErrorResponse } from '../model/datamodels';
 /** Set on a request whose errors the caller shows itself (e.g. an expected 404), so no toast appears. */
 export const SKIP_ERROR_TOAST = new HttpContextToken<boolean>(() => false);
 
+/** Set on a request where a 409 has one meaning: the translation key of the toast's headline for it. */
+export const CONFLICT_SUMMARY = new HttpContextToken<string | null>(() => null);
+
 /**
  * The server's own explanation of a refused request (400 validation, 409 conflict such as "still
  * credited on 2 sheets"), from its `ErrorResponse` body. Other errors have no message meant for users.
@@ -44,9 +47,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       if (req.context.get(SKIP_ERROR_TOAST)) {
         return throwError(() => error);
       }
+      const conflict = error.status === 409 ? req.context.get(CONFLICT_SUMMARY) : null;
       messageService.add({
         severity: 'error',
-        summary: t.t('errors.requestFailed'),
+        summary: t.t(conflict ?? 'errors.requestFailed'),
         detail: serverMessage(error),
         life: 5000,
       });

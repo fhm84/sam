@@ -196,6 +196,34 @@ describe('ClassificationDialog instrument options', () => {
     expect(component.canApply()).toBe(false);
   });
 
+  it('takes the document type the AI detected', async () => {
+    classify.mockReturnValue(of({ instrumentCandidates: [], suggested: { title: 'March', attachmentType: 'FULL_SCORE' } }));
+    const component = await open();
+    component.apply();
+    expect(apply.mock.calls[0][1].attachmentType).toBe('FULL_SCORE');
+  });
+
+  it('fills the form anew when asked again, but keeps the tags and notes', async () => {
+    classify.mockReturnValueOnce(of({ instrumentCandidates: [], suggested: { title: 'Marhc' } }));
+    classify.mockReturnValueOnce(of({ instrumentCandidates: [], suggested: { title: 'March' } }));
+    const component = await open();
+    component.notes.set({ tags: ['opener'], notes: 'Page 2 torn' });
+    component.sheet.update((s: any) => ({ ...s, publisher: 'Typed' }));
+
+    component.analyzeAgain();
+    expect(classify).toHaveBeenCalledTimes(2);
+    expect(component.sheet()).toMatchObject({ title: 'March', publisher: '' });
+    expect(component.notes()).toEqual({ tags: ['opener'], notes: 'Page 2 torn' });
+
+    // Another document starts without them
+    fixture.componentRef.setInput('visible', false);
+    fixture.detectChanges();
+    fixture.componentRef.setInput('doc', { id: 'doc-2' });
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    expect(component.notes()).toEqual({ tags: [], notes: '' });
+  });
+
   describe('for a piece that has parts', () => {
     const part = (id: string, instrument: string, partLabel?: string) => ({
       id,
