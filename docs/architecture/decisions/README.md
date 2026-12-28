@@ -29,6 +29,7 @@ previously recorded in the roadmap's open-questions table and plan notes.
 | [0019](adr-0019-cli-import-additive-sync.md) | `cli` import compares with the target: adds missing records and child records, reports differing fields (`--update` writes them), never deletes; dry run reads the target | accepted |
 | [0020](adr-0020-eupl-license.md) | SAM is licensed under the EUPL-1.2 (network copyleft, official in all EU languages) | accepted |
 | [0021](adr-0021-access-model.md) | Login provider roles only for administration; access to the music from ensemble seats in the database; collections are the only release unit | accepted |
+| [0022](adr-0022-parts-export-formats.md) | Export formats for "my parts" are classes behind one interface, given already filtered plain values; added at build time, no runtime plugins | accepted |
 
 New decisions: add the next number, keep it short (context, decision,
 consequences — a screen or less), and link it from this table.
