@@ -3,11 +3,11 @@ package de.halbmann.sam.api.boundary;
 import de.halbmann.sam.api.entity.assistant.SetlistSuggestions;
 import de.halbmann.sam.api.entity.assistant.SuggestSetlistItemsRequest;
 import de.halbmann.sam.api.entity.collections.CollectionInstrument;
+import de.halbmann.sam.api.entity.collections.PartsFormat;
 import de.halbmann.sam.api.entity.collections.RunningOrder;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.collections.SheetCollectionFilterRequest;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
-import de.halbmann.sam.api.entity.sheets.DownloadFormat;
 import de.halbmann.sam.api.entity.sheets.ExportFormat;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
@@ -141,7 +141,8 @@ public interface SheetCollectionsResource {
      * @param collectionId the collection ID; 404 when the caller can't see it
      * @param standIn      whether to include the stand-in parts (alternate and fallback instruments
      *                     of the caller's voices); defaults to {@code false}
-     * @param format       {@code ZIP} (default) or {@code MERGED_PDF} (PDFs only)
+     * @param format       the id of one of the {@link #partsFormats() formats}, {@code ZIP} by default;
+     *                     400 for an unknown one. Parts that don't fit the format come as the ZIP
      * @return the download, or 204 when none of the caller's parts has a file
      */
     @GET
@@ -150,7 +151,17 @@ public interface SheetCollectionsResource {
     Response downloadMyParts(
             @PathParam("collectionId") String collectionId,
             @QueryParam("standIn") @DefaultValue("false") boolean standIn,
-            @QueryParam("format") @DefaultValue("ZIP") DownloadFormat format);
+            @QueryParam("format") @DefaultValue("ZIP") String format);
+
+    /**
+     * The formats {@link #downloadMyParts} offers, the same for every collection: ZIP and merged PDF
+     * first, then those for sheet music apps by name.
+     *
+     * @return the formats
+     */
+    @GET
+    @Path("parts-formats")
+    List<PartsFormat> partsFormats();
 
     /**
      * The instruments with parts in the collection's pieces, by label, each with the number of pieces

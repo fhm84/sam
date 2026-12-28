@@ -31,6 +31,11 @@ public class MergedPdfPartsExporter implements PartsExporter {
     }
 
     @Override
+    public String label() {
+        return "PDF";
+    }
+
+    @Override
     public Optional<ExportResult> export(final PartsExport parts, final Locale locale) {
         List<PartsExport.PartFile> files = parts.files();
         if (files.size() > PdfMerger.MAX_FILES || !files.stream().allMatch(PartsExport.PartFile::isPdf)) {

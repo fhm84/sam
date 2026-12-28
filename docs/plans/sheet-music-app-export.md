@@ -27,10 +27,10 @@ public interface PartsExporter {
     /** Stable, used in the URL: "ZIP", "MERGED_PDF", "FORSCORE". */
     String id();
 
-    /** Shown when the UI has no translation for the id; for an app, its name (task 3). */
+    /** Shown when the UI has no translation for the id; for an app, its name. */
     String label();
 
-    /** Not confirmed on a device yet; the UI says so (task 3). */
+    /** Not confirmed on a device yet; the UI says so. */
     default boolean experimental() {
         return false;
     }
@@ -75,7 +75,7 @@ public record PartsExport(String name, LocalDate date, String baseName, List<Pie
 |---|------|--------|
 | 1 | `PartsExporter`, `PartsExport` and a registry (lookup by id, two beans with the same id fail a test); `MyCollectionPartsService` builds `PartsExport`. ArchUnit rule: `business/downloads/exporter/` uses no entities, repositories, `security` or JAX-RS. | done |
 | 2 | Move ZIP and merged PDF behind the interface. The merger takes plain files instead of `AttachmentEntity`, shared with the batch download. No visible change: `OwnPartsTest` passes unchanged. | done |
-| 3 | `label()` and `experimental()` on the interface, string `format` and `GET /sheet-collections/parts-formats`, with tests for the unknown id and the list. | pending |
+| 3 | `label()` and `experimental()` on the interface, string `format` and `GET /sheet-collections/parts-formats`, with tests for the unknown id and the list. | done |
 | 4 | UI: the "Download my parts" menu is built from the list, with translations for the known ids and an "experimental" note; file extension and the "ZIP instead" message no longer tied to `MERGED_PDF`. | pending |
 | 5 | forScore exporter (below), experimental. | pending |
 | 6 | MobileSheets exporter (below), experimental. | pending |

@@ -16,6 +16,14 @@ public interface PartsExporter {
     /** Names the format in the URL ({@code format=ZIP}); must not change once released. */
     String id();
 
+    /** What to call the format when the UI has no translation for the id; for an app, its name. */
+    String label();
+
+    /** Whether nobody has confirmed the format on a device yet; the UI says so. */
+    default boolean experimental() {
+        return false;
+    }
+
     /**
      * The download, or empty when these parts don't fit the format (e.g. not all of them are PDFs):
      * the caller gets the ZIP instead, so that no part goes missing. Called only when there is at

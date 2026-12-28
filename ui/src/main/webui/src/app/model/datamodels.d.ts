@@ -163,6 +163,12 @@ export interface MyCollection {
     trial?: boolean;
 }
 
+export interface PartsFormat {
+    experimental?: boolean;
+    id: string;
+    label: string;
+}
+
 export interface RunningOrder {
     changeovers?: long;
     endsAt?: string;

@@ -20,6 +20,11 @@ public class ZipPartsExporter implements PartsExporter {
     }
 
     @Override
+    public String label() {
+        return "ZIP";
+    }
+
+    @Override
     public Optional<ExportResult> export(final PartsExport parts, final Locale locale) {
         return Optional.of(new ExportResult(zip(parts), parts.baseName() + ".zip", "application/zip"));
     }
