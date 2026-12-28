@@ -2,13 +2,19 @@
 
 Roadmap: [Home dashboard](../roadmap.md#home-dashboard--planned)
 · Tracking issue: [#193](https://github.com/fhm84/sam/issues/193) (milestone [Everyday use](https://github.com/fhm84/sam/milestone/2))
+· Design: prototype boards "Start · Inbox", "Musician's phone · My concert" and "Musician's tablet · My concerts"
 
-**Why:** after login the app lands on an empty screen. The design (`Hi-Fi Shell`) shows
-an Inbox tab (KPIs, activity feed) and an Ensemble dashboard tab (coverage KPIs, gap cards,
-next concert).
+**Why:** the start page shows members their collections, the pieces to try out and their
+parts, but not what comes next: the coming concert with its programme. For the music librarian
+it is only a page of links. The design shows an Inbox tab (KPIs, activity feed) and an Ensemble
+dashboard tab (coverage KPIs, gap cards, next concert) for them.
 
 ## Decisions
 
+- **One start page, by role** (2026-12-28): the existing start page (`features/home/`) is
+  extended, not replaced. Members see the next concert and its programme first, on phone and
+  tablet too; the librarian gets the tabs. Tasks 6 and 10 serve both. The concert a member sees
+  follows the [read rules](../architecture/concepts/access-control.md), like every collection.
 - **Collection venue**: a plain nullable `venue` string on `SheetCollectionEntity`.
 
 ## Open questions
@@ -39,7 +45,7 @@ next concert).
 
 | # | Task | Status |
 |---|------|--------|
-| 10 | `/home` route as the default landing page, with Inbox and Ensemble dashboard tabs. | [#202](https://github.com/fhm84/sam/issues/202) |
+| 10 | Extend the start page: the next concert with its programme for members, Inbox and Ensemble dashboard tabs for the librarian. | [#202](https://github.com/fhm84/sam/issues/202) |
 | 11 | Inbox tab: KPI row, activity feed, right rail (quick upload, gap card, next concert). | [#203](https://github.com/fhm84/sam/issues/203) |
 | 12 | Ensemble tab: KPI row, most-missing voices, one-voice-away list. | [#204](https://github.com/fhm84/sam/issues/204) |
 | 13 | Venue field in the collection form. | [#205](https://github.com/fhm84/sam/issues/205) |
@@ -50,4 +56,4 @@ next concert).
 - `server/src/main/java/de/halbmann/sam/business/collections/entity/SheetCollectionEntity.java`
 - `api/src/main/java/de/halbmann/sam/api/entity/eventlog/EventType.java`
 - `server/src/main/java/de/halbmann/sam/business/ensembles/controller/` (`EnsembleMembershipService`, `CoverageSnapshotService`)
-- `ui/src/main/webui/src/app/app.routes.ts`, new `features/home/`
+- `ui/src/main/webui/src/app/app.routes.ts`, `features/home/`

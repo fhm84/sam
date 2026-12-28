@@ -3,6 +3,7 @@
 Roadmap: [Sheets overview filter & bulk actions](../roadmap.md#sheets-overview-filter--bulk-actions--planned)
 · Tracking issue: [#182](https://github.com/fhm84/sam/issues/182) (milestone [Everyday use](https://github.com/fhm84/sam/milestone/2))
 · Feature: [Search & discovery](../features/search-discovery.md)
+· Design: prototype board "Sheets · List" (filters with chips, bulk action bar)
 
 **Why:** the design's filter toolbar and bulk actions go beyond what `SheetFilterRequest`
 and the API support today. Related: the [part count filter](../features/search-discovery.md#part-count-filter)
