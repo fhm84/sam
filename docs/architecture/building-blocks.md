@@ -47,11 +47,12 @@ for Panache repositories, `controller/` for services and MapStruct mappers, and 
 for the Hibernate entities. Three areas only build on the others: `business/myparts/` (one
 service), `business/partsuggestions/` (one service: parts a sheet can take over) and
 `business/downloads/` (part bundles, merged PDFs, download names, "my parts of a
-collection"). `business/shared/` holds what every area uses and knows none of them
+collection"; its formats are the `PartsExporter` beans in `exporter/`,
+[ADR-0022](decisions/adr-0022-parts-export-formats.md)). `business/shared/` holds what every area uses and knows none of them
 (`ArchitectureTest.sharedKnowsNoArea`): the `EntityRepository` / `UuidRepository` base
 interfaces (`require(id)` = find or 404, `findInOrder`, paging via `Paging`,
 `PaginatedEntities`), the base entities, the domain exceptions, `ExportResult` /
-`StreamWriter`, `FilenameUtils` and the delete events. The REST layer and the cross-cutting
+`StreamWriter` / `FileContent`, `FilenameUtils` and the delete events. The REST layer and the cross-cutting
 packages sit around it:
 
 ```mermaid

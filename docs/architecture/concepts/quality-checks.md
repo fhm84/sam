@@ -35,6 +35,7 @@ checks plus code-scanning results; it also forbids force-pushes and deleting `ma
 | `noLocalFileAccessToStoredFiles` | stored files only through the storage streams (local, S3, encrypted) |
 | `queriesOnlyInRepositories` | every query in a named repository method, where the access readers apply |
 | `sharedKnowsNoArea`, `downloadsSitOnTop` | `business.shared` is the base of every area and knows none; downloads build on documents, sheets and collections, which don't call back |
+| `exportersGetPlainValues` | a format of "download my parts" gets the parts already filtered and can look nothing up itself ([ADR-0022](../decisions/adr-0022-parts-export-formats.md)) |
 | `resourcesDoNotUseRepositories` | resources (`api.impl`) call services, which apply the access rules and name the files |
 | `sheetsGoOutThroughForCaller` | sheets handed out marked and limited in one step (`SheetService.forCaller`) |
 | `onlyThePoliciesReadEverything` | `SheetReader.WHOLE_ARCHIVE` / `MemberReader.ALL` only in the access policies |

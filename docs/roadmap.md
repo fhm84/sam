@@ -71,7 +71,7 @@ unprioritised backlog.
 - [In-app encryption of stored documents](#encryption-of-stored-documents--planned) (opt-in, phase B)
   → [plan](plans/storage-encryption.md)
 - [Classification queue](#classification-queue--planned) → [plan](plans/classification-queue.md)
-- [Sheet music app export](#sheet-music-app-export--planned): setlists for forScore, MobileSheets and others
+- [Sheet music app export](#sheet-music-app-export--in-progress): setlists for forScore, MobileSheets and others
   → [plan](plans/sheet-music-app-export.md)
 - [Tailwind CSS v4 upgrade](#tailwind-css-v4-upgrade--planned) (maintenance, replaces Dependabot PR #120)
   → [plan](plans/tailwind-v4.md)
@@ -555,7 +555,7 @@ no merged PDF yet, only single files and ZIPs.
 
 The tablet version is also how SAM connects to sheet music apps (forScore, MobileSheets
 and similar): every app can import a PDF, so a plain download is the base. The apps' own setlist
-formats come on top, see [sheet music app export](#sheet-music-app-export--planned). Two details
+formats come on top, see [sheet music app export](#sheet-music-app-export--in-progress). Two details
 make the PDF work there:
 
 - **One PDF outline entry (bookmark) per piece**, so the app shows the setlist as a list
@@ -575,14 +575,14 @@ own format.
 
 ---
 
-### Sheet music app export — `planned`
+### Sheet music app export — `in progress`
 
 "Download my parts" in the format of a sheet music app, so that a concert arrives there as a
 setlist with one score per piece instead of one long PDF. Which app matters differs from band to
 band: each format is one class behind a common interface, so that somebody who uses an app can
 contribute it ([ADR-0022](architecture/decisions/adr-0022-parts-export-formats.md)).
 
-The ZIP and the merged PDF move behind the interface first. forScore and MobileSheets
+The ZIP and the merged PDF are behind the interface (2026-12). forScore and MobileSheets
 follow, as both document an open format; they are marked experimental
 until somebody confirms them on a device.
 
