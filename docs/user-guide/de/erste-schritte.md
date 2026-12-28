@@ -105,6 +105,7 @@ zeigt sie nur an.
 Am schnellsten geht es im Menü (☰ oben links) über **„Meine Stimmen“**: Ein Tipp auf die
 Stimme neben dem Stück lädt ihre Datei herunter. Mit dem **Auge** daneben schaust du sie an, ohne
 sie herunterzuladen. Zeigt dein Handy sie dort nicht richtig, hilft **„In neuem Tab öffnen“**.
+Unter der Stimme steht, wo die gedruckten Noten im Archiv liegen, wenn das eingetragen ist.
 
 Oder über das Stück:
 

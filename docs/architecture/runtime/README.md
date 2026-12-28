@@ -120,9 +120,9 @@ sequenceDiagram
 ```
 
 Outside a collection, the *My Parts* page (`GET /api/me/parts`) lists every readable piece with a
-part for their instruments. Members with full archive access, and everyone while released-only
-reading is off, also search the whole archive (`GET /api/sheets?q=`) and see archive locations
-on a sheet's parts.
+part for their instruments, and where the printed copy of each part is. Members with full
+archive access, and everyone while released-only reading is off, also search the whole archive
+(`GET /api/sheets?q=`).
 
 ## Flow 4: Share creation and guest access
 

@@ -418,11 +418,12 @@ create and edit their ensemble's collections and share them, see
 **Precondition:** Part location has been recorded by Music librarian
 
 **Main flow**
-1. Searches for the piece by title.
-2. Opens the sheet detail → *Instrumentations* tab.
-3. Finds the row for their instrument.
-4. Reads the *Archive Location* value.
-5. Retrieves the part from the given location.
+1. Opens *My Parts*, on the phone at the cabinet too.
+2. Finds the piece in the list.
+3. Reads the archive location below their part, or that the printed part is lost.
+4. Retrieves the part from the given location.
+
+The piece's own page shows the location with each part as well.
 
 ---
 
@@ -695,8 +696,8 @@ With released-only reading on: opens the home page, which lists the collections 
 their ensemble (*Zum Anspielen* among them), opens one, sees the programme with their own
 parts highlighted (stand-in parts muted), and opens a single part or downloads all their
 parts at once (ZIP, with stand-in parts, or one merged PDF). *My Parts* lists every piece they
-read with a part for their instruments. Members with full archive access also search the
-whole archive and see archive locations and condition.
+read with a part for their instruments, and where the printed copy of their part is. Members
+with full archive access also search the whole archive.
 
 → [sequence diagram](architecture/runtime/README.md#flow-3-musician-gets-their-parts)
 

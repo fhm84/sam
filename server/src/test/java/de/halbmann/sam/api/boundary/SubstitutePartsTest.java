@@ -200,6 +200,7 @@ class SubstitutePartsTest {
         part.setInstrumentId(instrumentId);
         part.setNotationType(de.halbmann.sam.api.entity.sheets.NotationType.STANDARD);
         part.setClef(de.halbmann.sam.api.entity.instruments.Clef.TREBLE);
+        part.setPhysicalLocation("Cabinet " + instrumentId);
         return instrumentationService.addInstrumentation(sheetId, part).getId().toString();
     }
 
@@ -260,6 +261,10 @@ class SubstitutePartsTest {
                 .statusCode(200)
                 .body("data.find { it.id == '" + sheetId + "' }.instrumentations.id", contains(trumpetPart))
                 .body("data.find { it.id == '" + sheetId + "' }.myInstrumentations.id", contains(trumpetPart))
+                // Where the printed copy of their part is, also without access to the whole archive
+                .body(
+                        "data.find { it.id == '" + sheetId + "' }.myInstrumentations.physicalLocation",
+                        contains("Cabinet " + TRUMPET))
                 // Not the full score filed under their part, not even its name
                 .body(
                         "data.find { it.id == '" + sheetId + "' }.myInstrumentations[0].attachments.id",

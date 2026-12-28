@@ -96,6 +96,7 @@ parts are yours. Tapping one of them downloads just that part; the **eye** next 
 The quickest way is **"My parts"** in the menu (☰ at the top left): tapping the part next to a
 piece downloads its file. The **eye** next to it shows the part without downloading it. If your phone
 doesn't show it properly there, tap **"Open in a new tab"**.
+Below the part you see where the printed music is in the archive, if that has been entered.
 
 Or from the piece:
 
