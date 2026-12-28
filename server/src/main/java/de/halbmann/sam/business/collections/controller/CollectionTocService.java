@@ -16,6 +16,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import org.openpdf.text.pdf.BaseFont;
 import org.xhtmlrenderer.pdf.ITextOutputDevice;
 import org.xhtmlrenderer.pdf.ITextRenderer;
 import org.xhtmlrenderer.pdf.ITextUserAgent;
@@ -24,6 +25,12 @@ import org.xhtmlrenderer.util.Configuration;
 
 @ApplicationScoped
 public class CollectionTocService {
+
+    /**
+     * "Liberation Sans" for templates that ask for it, from PDFBox's jar. The PDF's built-in Helvetica
+     * only has Western European letters and drops others: "Dvořák" would print as "Dvoák".
+     */
+    private static final String LIBERATION_SANS = "org/apache/pdfbox/resources/ttf/LiberationSans-Regular.ttf";
 
     @Inject
     SheetCollectionService collectionService;
@@ -69,10 +76,11 @@ public class CollectionTocService {
      * Renders XHTML to PDF without loading anything from outside: the template brings all it needs
      * (the band's logo comes as a data URI, which the renderer decodes without fetching).
      */
-    static byte[] render(final String html) throws IOException {
+    public static byte[] render(final String html) throws IOException {
         ITextOutputDevice device = new ITextOutputDevice(ITextRenderer.DEFAULT_DOTS_PER_POINT);
         ITextRenderer renderer =
                 new ITextRenderer(device, new NoExternalResources(device, ITextRenderer.DEFAULT_DOTS_PER_PIXEL));
+        renderer.getFontResolver().addFont(LIBERATION_SANS, BaseFont.IDENTITY_H, BaseFont.EMBEDDED);
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             renderer.setDocumentFromString(html);
             renderer.layout();

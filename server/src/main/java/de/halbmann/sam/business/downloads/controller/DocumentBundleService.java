@@ -2,6 +2,7 @@ package de.halbmann.sam.business.downloads.controller;
 
 import de.halbmann.sam.api.entity.documents.AttachmentType;
 import de.halbmann.sam.api.entity.sheets.DownloadFormat;
+import de.halbmann.sam.api.entity.sheets.PhysicalCondition;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
 import de.halbmann.sam.business.collections.entity.CollectionItemEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
@@ -43,6 +44,7 @@ import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.io.IOUtils;
 import org.apache.pdfbox.multipdf.PDFMergerUtility;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageFitDestination;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDocumentOutline;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem;
@@ -232,18 +234,59 @@ public class DocumentBundleService {
         return zipOf(files);
     }
 
+    /** The files of a collection's parts for {@link #buildMergedPdf}, and what its contents page lists. */
+    public record CollectionPartsPdf(List<MergedPdfEntry> entries, PartsContents contents) {}
+
     /**
      * The files of the collection's parts that {@code included} accepts, as far as {@code
-     * document} accepts them, for {@link #buildMergedPdf}: in setlist order, each bookmarked with
-     * the piece and the part.
+     * document} accepts them: in setlist order, each bookmarked with the piece and the part. The
+     * contents also list the pieces and parts without a file, as far as {@code listed} accepts the
+     * piece. Empty when the collection doesn't exist.
      */
-    public List<MergedPdfEntry> buildMergeEntriesForCollectionInstrumentations(
-            String collectionId, Predicate<InstrumentationEntity> included, Predicate<AttachmentEntity> document) {
-        return collectionPartFiles(collectionId, included, document).stream()
-                .map(file -> new MergedPdfEntry(
-                        file.attachment(),
-                        file.sheet().getTitle() + " – " + file.part().label()))
-                .toList();
+    public Optional<CollectionPartsPdf> buildCollectionPartsPdf(
+            String collectionId,
+            Predicate<SheetMusicEntity> listed,
+            Predicate<InstrumentationEntity> included,
+            Predicate<AttachmentEntity> document) {
+        return sheetCollectionRepository
+                .findByIdOptional(UUID.fromString(collectionId))
+                .map(collection -> collectionPartsPdf(collection, listed, included, document));
+    }
+
+    private static CollectionPartsPdf collectionPartsPdf(
+            SheetCollectionEntity collection,
+            Predicate<SheetMusicEntity> listed,
+            Predicate<InstrumentationEntity> included,
+            Predicate<AttachmentEntity> document) {
+        List<MergedPdfEntry> entries = new ArrayList<>();
+        List<PartsContents.Piece> pieces = new ArrayList<>();
+        for (CollectionPiece piece : collectionPieces(collection)) {
+            SheetMusicEntity sheet = piece.sheet();
+            if (!listed.test(sheet)) {
+                continue;
+            }
+            // A document filed under several parts is merged once; each of them names its page
+            Map<UUID, Integer> entryByDocument = new HashMap<>();
+            List<PartsContents.Part> parts = new ArrayList<>();
+            sheet.getInstrumentations().stream()
+                    .filter(included)
+                    .sorted(InstrumentationEntity.ORDER)
+                    .forEach(part -> {
+                        Integer firstEntry = null;
+                        for (AttachmentEntity file : files(part, document)) {
+                            int entry = entryByDocument.computeIfAbsent(
+                                    file.getDocument().getId(), id -> {
+                                        entries.add(new MergedPdfEntry(file, sheet.getTitle() + " – " + part.label()));
+                                        return entries.size() - 1;
+                                    });
+                            firstEntry = firstEntry == null ? entry : Math.min(firstEntry, entry);
+                        }
+                        parts.add(new PartsContents.Part(
+                                part.label(), firstEntry, part.getPhysicalCondition() == PhysicalCondition.LOST));
+                    });
+            pieces.add(new PartsContents.Piece(piece.position(), sheet.getTitle(), sheet.composerName(), parts));
+        }
+        return new CollectionPartsPdf(entries, new PartsContents(collection.getName(), collection.getDate(), pieces));
     }
 
     /** A part's stored file, with the piece's position in the setlist (its identifier, or its number). */
@@ -262,28 +305,44 @@ public class DocumentBundleService {
             return List.of();
         }
         List<CollectionPartFile> files = new ArrayList<>();
+        for (CollectionPiece piece : collectionPieces(collection)) {
+            Set<UUID> documents = new HashSet<>();
+            piece.sheet().getInstrumentations().stream()
+                    .filter(included)
+                    .sorted(InstrumentationEntity.ORDER)
+                    .forEach(part -> files(part, document).stream()
+                            .filter(a -> documents.add(a.getDocument().getId()))
+                            .forEach(a -> files.add(new CollectionPartFile(piece.position(), piece.sheet(), part, a))));
+        }
+        return files;
+    }
+
+    /** The part's stored files that {@code document} accepts. */
+    private static List<AttachmentEntity> files(InstrumentationEntity part, Predicate<AttachmentEntity> document) {
+        return part.getAttachments().stream()
+                .filter(document)
+                .filter(a -> a.getDocument() != null)
+                .toList();
+    }
+
+    /** A piece with its position in the setlist: the item's identifier, or its number among the pieces. */
+    private record CollectionPiece(String position, SheetMusicEntity sheet) {}
+
+    private static List<CollectionPiece> collectionPieces(SheetCollectionEntity collection) {
+        List<CollectionPiece> pieces = new ArrayList<>();
         int number = 0;
         for (CollectionItemEntity item : collection.getItems()) {
             if (!(item instanceof SheetCollectionItemEntity sheetItem) || sheetItem.getSheet() == null) {
                 continue;
             }
             number++;
-            SheetMusicEntity sheet = sheetItem.getSheet();
             String position = sheetItem.getIdentifier() != null
                             && !sheetItem.getIdentifier().isBlank()
                     ? sheetItem.getIdentifier()
                     : String.format("%02d", number);
-            Set<UUID> documents = new HashSet<>();
-            sheet.getInstrumentations().stream()
-                    .filter(included)
-                    .sorted(InstrumentationEntity.ORDER)
-                    .forEach(part -> part.getAttachments().stream()
-                            .filter(document)
-                            .filter(a -> a.getDocument() != null)
-                            .filter(a -> documents.add(a.getDocument().getId()))
-                            .forEach(a -> files.add(new CollectionPartFile(position, sheet, part, a))));
+            pieces.add(new CollectionPiece(position, sheetItem.getSheet()));
         }
-        return files;
+        return pieces;
     }
 
     /**
@@ -303,14 +362,34 @@ public class DocumentBundleService {
         return new ExportResult(buildZip(attachments, locale), baseName + ".zip", "application/zip");
     }
 
+    /** Renders the pages that go in front of a merged PDF. */
+    @FunctionalInterface
+    public interface FrontPages {
+
+        /**
+         * The pages as a PDF. Called twice, as they shift the entries behind them: their number must
+         * not depend on {@code startPages}.
+         *
+         * @param startPages the page each merged entry starts on, counted from 1
+         */
+        byte[] render(List<Integer> startPages) throws IOException;
+    }
+
     public StreamWriter buildMergedPdf(List<MergedPdfEntry> entries) {
-        return doMerge(entries, path -> {
-            try {
-                return filesystem.openForRead(path);
-            } catch (IOException e) {
-                throw new StorageException("Failed to open PDF for merge: " + path, e);
-            }
-        });
+        return doMerge(entries, this::open);
+    }
+
+    /** As {@link #buildMergedPdf(List)}, with {@code front} before the entries, bookmarked {@code frontLabel}. */
+    public StreamWriter buildMergedPdf(List<MergedPdfEntry> entries, String frontLabel, FrontPages front) {
+        return doMerge(entries, this::open, MERGE_SLOTS, MERGE_WAIT, frontLabel, front);
+    }
+
+    private InputStream open(String path) {
+        try {
+            return filesystem.openForRead(path);
+        } catch (IOException e) {
+            throw new StorageException("Failed to open PDF for merge: " + path, e);
+        }
     }
 
     /**
@@ -327,6 +406,16 @@ public class DocumentBundleService {
     /** As {@link #doMerge(List, Function)}, waiting at most {@code wait} for one of {@code slots}. */
     static StreamWriter doMerge(
             List<MergedPdfEntry> entries, Function<String, InputStream> pathReader, Semaphore slots, Duration wait) {
+        return doMerge(entries, pathReader, slots, wait, null, null);
+    }
+
+    static StreamWriter doMerge(
+            List<MergedPdfEntry> entries,
+            Function<String, InputStream> pathReader,
+            Semaphore slots,
+            Duration wait,
+            String frontLabel,
+            FrontPages front) {
         List<MergedPdfEntry> pdfEntries = entries.stream()
                 .filter(e -> e.attachment().getDocument() != null)
                 .filter(e ->
@@ -341,7 +430,7 @@ public class DocumentBundleService {
                 throw new ConflictException("Too many merged PDFs are being built right now; try again in a minute");
             }
             try {
-                writeMerged(pdfEntries, pathReader, outputStream);
+                writeMerged(pdfEntries, pathReader, frontLabel, front, outputStream);
             } finally {
                 slots.release();
             }
@@ -360,7 +449,11 @@ public class DocumentBundleService {
     }
 
     private static void writeMerged(
-            List<MergedPdfEntry> pdfEntries, Function<String, InputStream> pathReader, OutputStream outputStream)
+            List<MergedPdfEntry> pdfEntries,
+            Function<String, InputStream> pathReader,
+            String frontLabel,
+            FrontPages front,
+            OutputStream outputStream)
             throws IOException {
         PDFMergerUtility merger = new PDFMergerUtility();
         // On disk, not in the heap: a set of scanned parts easily adds up to more than the JVM has,
@@ -370,21 +463,58 @@ public class DocumentBundleService {
             target.getDocumentCatalog().setDocumentOutline(outline);
 
             int pageOffset = 0;
+            List<Integer> offsets = new ArrayList<>();
             for (MergedPdfEntry entry : pdfEntries) {
                 int srcPageCount = appendCopy(target, merger, pathReader, entry);
-
-                PDPageFitDestination dest = new PDPageFitDestination();
-                dest.setPage(target.getPage(pageOffset));
-
-                PDOutlineItem item = new PDOutlineItem();
-                item.setTitle(entry.bookmarkLabel() != null ? entry.bookmarkLabel() : "");
-                item.setDestination(dest);
-                outline.addLast(item);
-
+                outline.addLast(bookmark(entry.bookmarkLabel(), target.getPage(pageOffset)));
+                offsets.add(pageOffset);
                 pageOffset += srcPageCount;
+            }
+            if (front != null) {
+                insertFront(target, merger, front, offsets);
+                outline.addFirst(bookmark(frontLabel, target.getPage(0)));
             }
             target.save(outputStream);
         }
+    }
+
+    private static PDOutlineItem bookmark(String label, PDPage page) {
+        PDPageFitDestination dest = new PDPageFitDestination();
+        dest.setPage(page);
+        PDOutlineItem item = new PDOutlineItem();
+        item.setTitle(label != null ? label : "");
+        item.setDestination(dest);
+        return item;
+    }
+
+    /**
+     * Puts the front pages before the merged entries. Bookmarks point to page objects, not numbers,
+     * so those set before stay right.
+     */
+    private static void insertFront(PDDocument target, PDFMergerUtility merger, FrontPages front, List<Integer> offsets)
+            throws IOException {
+        // Once to see how many pages they take, once with the page numbers that follow from it
+        int frontPages;
+        try (PDDocument draft = Loader.loadPDF(front.render(startPages(offsets, 1)))) {
+            frontPages = draft.getNumberOfPages();
+        }
+        int entryPages = target.getNumberOfPages();
+        try (PDDocument pages = Loader.loadPDF(front.render(startPages(offsets, frontPages)))) {
+            if (pages.getNumberOfPages() != frontPages) {
+                throw new IllegalStateException("The front pages' number changed with the page numbers in them");
+            }
+            merger.appendDocument(target, pages);
+        }
+        PDPage firstEntryPage = target.getPage(0);
+        for (int i = 0; i < frontPages; i++) {
+            PDPage page = target.getPage(entryPages + i);
+            target.getPages().remove(page);
+            target.getPages().insertBefore(page, firstEntryPage);
+        }
+    }
+
+    private static List<Integer> startPages(List<Integer> offsets, int frontPages) {
+        return offsets.stream().map(offset -> frontPages + offset + 1).toList();
     }
 
     /**

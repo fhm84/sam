@@ -513,7 +513,8 @@ shows a distinct empty state with a hint to contact the Music librarian.
 2. Opens the concert's collection: each piece shows their own parts (and, muted, the parts
    that can stand in for theirs).
 3. Clicks *Meine Stimmen herunterladen*: their parts of the whole setlist as a ZIP numbered
-   in setlist order, with stand-in parts, or as one PDF.
+   in setlist order, with stand-in parts, or as one PDF that starts with a contents page and
+   the date it was made.
 
 **Note:** a collection with a visibility window appears only within it (e.g. from four weeks
 before the concert). See [Collections](features/collections.md#releasing).
