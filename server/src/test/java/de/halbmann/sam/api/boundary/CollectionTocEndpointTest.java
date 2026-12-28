@@ -56,7 +56,7 @@ class CollectionTocEndpointTest {
 
     private final String suffix = UUID.randomUUID().toString().substring(0, 8);
     private final String collectionName = "Frühjahrskonzert & Märsche " + suffix;
-    private final String firstTitle = "Böhmische Liebe " + suffix;
+    private final String firstTitle = "Slovanský tanec, Dvořák " + suffix;
     private final String secondTitle = "Walzer & Polka " + suffix;
     private final List<String> sheetIds = new ArrayList<>();
     private String collectionId;
