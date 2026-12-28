@@ -7,6 +7,7 @@ import de.halbmann.sam.api.entity.collections.CollectionType;
 import de.halbmann.sam.api.entity.ensembles.CoverageStatus;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.api.entity.sheets.Genre;
+import de.halbmann.sam.api.entity.sheets.SheetMatch;
 import de.halbmann.sam.api.entity.sheets.TagCount;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
@@ -244,25 +245,26 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
         return count("id = :sheetId" + and(readable), params) > 0;
     }
 
-    public Optional<SheetMusicEntity> findByTitle(String title) {
-        return find("lower(title) = lower(:title)", Map.of("title", title)).firstResultOptional();
-    }
-
     /**
-     * Returns up to {@code limit} sheets whose title is similar to {@code title},
-     * ordered by trigram similarity. Requires the {@code pg_trgm} extension.
+     * Up to {@code limit} sheets whose title is similar to {@code title}, best match first, by
+     * trigram similarity. Requires the {@code pg_trgm} extension.
      */
-    public List<SheetMusicEntity> findCandidatesByTitle(String title, double threshold, int limit) {
+    public List<SheetMatch> findMatches(final String title, final double threshold, final int limit) {
         return getEntityManager()
                 .createQuery("""
-                        SELECT s FROM SheetMusicEntity s
+                        SELECT s.id, s.title, c.name, a.name,
+                               FUNCTION('similarity', LOWER(s.title), LOWER(:title))
+                        FROM SheetMusicEntity s LEFT JOIN s.composer c LEFT JOIN s.arranger a
                         WHERE FUNCTION('similarity', LOWER(s.title), LOWER(:title)) >= :threshold
-                        ORDER BY FUNCTION('similarity', LOWER(s.title), LOWER(:title)) DESC
-                        """, SheetMusicEntity.class)
+                        ORDER BY FUNCTION('similarity', LOWER(s.title), LOWER(:title)) DESC, s.id
+                        """, Object[].class)
                 .setParameter("title", title)
                 .setParameter("threshold", threshold)
                 .setMaxResults(limit)
-                .getResultList();
+                .getResultStream()
+                .map(r -> new SheetMatch(
+                        (UUID) r[0], (String) r[1], (String) r[2], (String) r[3], ((Number) r[4]).doubleValue()))
+                .toList();
     }
 
     public List<String> listAvailableFirstLetters(final Genre genre, final SheetReader reader) {

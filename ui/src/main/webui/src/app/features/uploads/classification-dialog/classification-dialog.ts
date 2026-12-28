@@ -35,6 +35,7 @@ import {
   chosenSheet,
   emptyChoices,
   leaveSheetPart,
+  NotesChoice,
   PartChoice,
   PersonChoice,
   preferSheetPart,
@@ -42,6 +43,7 @@ import {
 } from './classification-form';
 import { SheetStep } from './sheet-step/sheet-step';
 import { PersonField } from './person-field/person-field';
+import { NotesStep } from './notes-step/notes-step';
 import { PartStep } from './part-step/part-step';
 import { ExistingPartsPicker } from './existing-parts-picker/existing-parts-picker';
 
@@ -52,13 +54,14 @@ export interface ClassificationAppliedEvent {
 
 /**
  * Lets the AI analyse a document, then shows what it found as a form to check: the sheet
- * (existing or new), for a new one its composer and arranger, the part and the document type. If the
+ * (existing or new), for a new one its composer and arranger, the part, the document type, and tags
+ * and notes for the sheet. Pieces with a similar title are offered, so none is created twice. If the
  * existing sheet has the part already, that one is suggested instead of a new one.
  * Apply creates what's missing and links the document.
  */
 @Component({
   selector: 'app-classification-dialog',
-  imports: [Dialog, EscapeWhenClosable, Button, TranslatePipe, DocumentSplitView, SheetStep, PersonField, PartStep, ExistingPartsPicker],
+  imports: [Dialog, EscapeWhenClosable, Button, TranslatePipe, DocumentSplitView, SheetStep, PersonField, PartStep, NotesStep, ExistingPartsPicker],
   templateUrl: './classification-dialog.html',
   styleUrl: './classification-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -92,6 +95,7 @@ export class ClassificationDialog {
   protected readonly composer = signal<PersonChoice>(emptyChoices().composer);
   protected readonly arranger = signal<PersonChoice>(emptyChoices().arranger);
   protected readonly part = signal<PartChoice>(emptyChoices().part);
+  protected readonly notes = signal<NotesChoice>(emptyChoices().notes);
   /** The parts of the existing sheet, to link the document to. */
   protected readonly sheetParts = signal<Instrumentation[]>([]);
   protected readonly sheetPartsLoading = signal(false);
@@ -108,12 +112,14 @@ export class ClassificationDialog {
     composer: this.composer(),
     arranger: this.arranger(),
     part: this.part(),
+    notes: this.notes(),
   }));
   protected readonly existingSheetId = computed(() => chosenSheet(this.sheet())?.id ?? null);
   /** Waits for the sheet's parts: applying before could add a part it has. */
   protected readonly canApply = computed(
     () => this.phase() === 'review' && !this.sheetPartsLoading() && choicesComplete(this.choices()),
   );
+  protected readonly sheetCandidates = computed(() => this.classification()?.sheetCandidates ?? []);
   protected readonly instrumentCandidates = computed(() => this.classification()?.instrumentCandidates ?? []);
 
   /** The AI's matches first (with their score), then the rest of the instrument catalogue. */
@@ -191,6 +197,7 @@ export class ClassificationDialog {
     this.composer.set(choices.composer);
     this.arranger.set(choices.arranger);
     this.part.set(choices.part);
+    this.notes.set(choices.notes);
     this.extraPartIds.set(new Set());
   }
 

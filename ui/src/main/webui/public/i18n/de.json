@@ -1484,6 +1484,8 @@
       "title": "Stück",
       "existingMode": "Vorhandenes verwenden",
       "newMode": "Neues erstellen",
+      "candidates": "Schon im Archiv, mit gleichem oder ähnlichem Titel:",
+      "arrangedBy": "Arr. {name}",
       "searchPlaceholder": "Stücke suchen…",
       "titleField": "Titel",
       "subtitle": "Untertitel",
@@ -1511,6 +1513,10 @@
       "repeated": "Das Stück hat diese Instrumentierung schon: {part}",
       "usePart": "Verwenden",
       "name": "Instrumentname"
+    },
+    "notes": {
+      "title": "Tags und Anmerkungen",
+      "added": "Kommt zu den Tags und Anmerkungen dazu, die das Stück schon hat."
     },
     "attachmentType": "Dokumenttyp",
     "person": {

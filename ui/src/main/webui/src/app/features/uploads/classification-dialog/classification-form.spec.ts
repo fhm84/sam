@@ -57,6 +57,28 @@ describe('classification form', () => {
     expect(applyDetail(c, () => '')).toBe('March');
   });
 
+  it('offers several pieces of the same title for choosing, and a similar one only besides a new piece', () => {
+    const twins = [{ id: 's1', title: 'March', score: 1 }, { id: 's2', title: 'march', score: 1 }];
+    const several = choicesFrom({ sheetCandidates: twins, suggested: { title: 'March ' } } as never);
+    expect(several.sheet.mode).toBe('existing');
+    expect(choicesComplete(several)).toBe(false);
+
+    const similar = choicesFrom({ sheetCandidates: [{ id: 's3', title: 'Marches', score: 0.6 }], suggested: { title: 'March' } } as never);
+    expect(similar.sheet.mode).toBe('new');
+
+    // The agent may suggest another piece than the title match
+    const agent = choicesFrom({ matchedSheetTitle: 'March', sheetCandidates: [...twins, { id: 's3', title: 'Marches' }], suggested: { sheetId: 's3' } } as never);
+    expect(applyDetail(agent, () => '')).toBe('Marches');
+  });
+
+  it('sends tags and notes, also for an existing sheet, and nothing when empty', () => {
+    const c = choicesFrom({ matchedSheetTitle: 'March', suggested: { sheetId: 's1' } } as never);
+    c.notes = { tags: ['opener'], notes: ' Page 2 torn ' };
+    expect(applyRequest(c)).toEqual({ sheetId: 's1', attachmentType: 'UNSPECIFIED', tags: ['opener'], notes: 'Page 2 torn' });
+    c.notes = { tags: [], notes: ' ' };
+    expect(applyRequest(c)).toEqual({ sheetId: 's1', attachmentType: 'UNSPECIFIED' });
+  });
+
   it("sends only the part's id for a part the sheet has, and needs one to be chosen", () => {
     const c = choicesFrom({
       matchedSheetTitle: 'March',

@@ -1,6 +1,9 @@
 package de.halbmann.sam.classification;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,9 +23,11 @@ import io.quarkus.test.junit.QuarkusMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import io.restassured.http.ContentType;
+import io.restassured.response.ValidatableResponse;
 import jakarta.inject.Inject;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -57,6 +62,8 @@ class ClassificationSuggestionTest {
     @Inject
     PersonRepository personRepository;
 
+    private String title;
+    private String composer;
     private InstrumentationAnalyzerResult detected;
     private final List<String> sheetIds = new ArrayList<>();
     private final List<String> personNames = new ArrayList<>();
@@ -69,8 +76,8 @@ class ClassificationSuggestionTest {
 
         ClassificationService llm = mock(ClassificationService.class);
         when(llm.analyzePdf(any()))
-                .thenAnswer(
-                        inv -> new SheetAnalyzerResult(null, null, null, null, null, null, null, null, null, detected));
+                .thenAnswer(inv ->
+                        new SheetAnalyzerResult(title, null, null, composer, null, null, null, null, null, detected));
         QuarkusMock.installMockForType(llm, ClassificationService.class);
     }
 
@@ -123,6 +130,104 @@ class ClassificationSuggestionTest {
         for (Number score : scores.subList(0, 3)) {
             assertEquals(1.0 / 3, score.doubleValue(), 0.01);
         }
+    }
+
+    @Test
+    void anAlias_findsItsInstrument() {
+        String alias = "Zweitnamenbass";
+        String id = testInstruments.ensure(
+                "CLASSIFICATION_ALIAS", "Quietschkommode", i -> i.setAliases(List.of("Drittname", alias)));
+        detected = new InstrumentationAnalyzerResult(alias, null, null, null, null, null);
+
+        given().post("/api/documents/{id}/classify", upload())
+                .then()
+                .statusCode(200)
+                .body("instrumentCandidates[0].id", is(id))
+                .body("suggested.instrumentId", is(id));
+    }
+
+    @Test
+    void piecesWithTheSameOrASimilarTitle_areOffered_andTheComposerPicksTheMatch() {
+        title = "Zwillingspolka " + UUID.randomUUID();
+        composer = person("Later Composer");
+        String other = classified(title, person("Other Composer"));
+        String similar = classified(title + " Nr. 2", null);
+
+        // One piece of the title: the match, whoever wrote it
+        sheetCandidates().body("matchedSheetId", is(other)).body("sheetCandidates.id", contains(other, similar));
+
+        String matching = classified(title, composer);
+        sheetCandidates()
+                .body("matchedSheetId", is(matching))
+                .body("suggested.sheetId", is(matching))
+                .body("sheetCandidates.id", contains(matching, other, similar))
+                .body("sheetCandidates[0].composer", is(composer))
+                .body("sheetCandidates[0].score", is(1.0f));
+
+        composer = null;
+        sheetCandidates().body("suggested.sheetId", nullValue()).body("sheetCandidates", hasSize(3));
+    }
+
+    @Test
+    void tagsAndNotes_areAddedToWhatTheSheetHas() {
+        String sheet = given().contentType(ContentType.JSON)
+                .body(Map.of(
+                        "title",
+                        "Tagged " + UUID.randomUUID(),
+                        "tags",
+                        List.of("Open Air", " "),
+                        "notes",
+                        " Page 2 torn "))
+                .post("/api/documents/{id}/apply", upload())
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("sheetId");
+        sheetIds.add(sheet);
+        given().get("/api/sheets/{id}", sheet)
+                .then()
+                .body("tags", contains("open air"))
+                .body("additionalNotes", is("Page 2 torn"));
+
+        given().contentType(ContentType.JSON)
+                .body(Map.of("sheetId", sheet, "tags", List.of("open air", "Opener"), "notes", "Handwritten"))
+                .post("/api/documents/{id}/apply", upload())
+                .then()
+                .statusCode(200);
+        given().get("/api/sheets/{id}", sheet)
+                .then()
+                .body("tags", containsInAnyOrder("open air", "opener"))
+                .body("additionalNotes", is("Page 2 torn\nHandwritten"));
+
+        given().contentType(ContentType.JSON)
+                .body(Map.of("sheetId", sheet))
+                .post("/api/documents/{id}/apply", upload())
+                .then()
+                .statusCode(200);
+        given().get("/api/sheets/{id}", sheet)
+                .then()
+                .body("tags", hasSize(2))
+                .body("additionalNotes", is("Page 2 torn\nHandwritten"));
+    }
+
+    private ValidatableResponse sheetCandidates() {
+        return given().post("/api/documents/{id}/classify", upload()).then().statusCode(200);
+    }
+
+    /** A new piece as applying a classification creates it. */
+    private String classified(String title, String composer) {
+        Map<String, String> request = new HashMap<>();
+        request.put("title", title);
+        request.put("composerName", composer);
+        String id = given().contentType(ContentType.JSON)
+                .body(request)
+                .post("/api/documents/{id}/apply", upload())
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("sheetId");
+        sheetIds.add(id);
+        return id;
     }
 
     @Test

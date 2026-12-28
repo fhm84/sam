@@ -65,10 +65,12 @@ export interface ClassificationApplyRequest {
     instrumentationId?: string;
     iswc?: string;
     notationType?: NotationType;
+    notes?: string;
     partLabel?: string;
     publisher?: string;
     sheetId?: string;
     subtitle?: string;
+    tags?: string[];
     title?: string;
     yearOfComposition?: number;
 }
@@ -96,6 +98,7 @@ export interface SheetClassification {
     notationType?: NotationType;
     partLabel?: string;
     publisher?: string;
+    sheetCandidates?: SheetMatch[];
     status?: ClassificationStatus;
     subtitle?: string;
     suggested?: ClassificationApplyRequest;
@@ -739,6 +742,14 @@ export interface SheetMusic {
     title: string;
     tonality?: Tonality;
     yearOfComposition?: number;
+}
+
+export interface SheetMatch {
+    arranger?: string;
+    composer?: string;
+    id?: string;
+    score?: number;
+    title?: string;
 }
 
 export interface SheetMusicSearchResult extends SheetMusic {

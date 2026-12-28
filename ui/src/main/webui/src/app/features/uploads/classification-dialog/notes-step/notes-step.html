@@ -1,0 +1,38 @@
+<p-divider align="left">
+  <span class="text-[0.7rem] font-semibold uppercase tracking-[0.06em] text-[var(--p-text-muted-color)]">{{ 'classification.notes.title' | translate }}</span>
+</p-divider>
+
+<p-floatlabel variant="on">
+  <p-autocomplete
+    appEnterAddsEntry
+    inputId="classify-tags"
+    data-testid="input-classify-tags"
+    [ngModel]="value().tags"
+    (ngModelChange)="patch({ tags: $event ?? [] })"
+    [multiple]="true"
+    [typeahead]="false"
+    [addOnBlur]="true"
+    [addOnTab]="true"
+    separator=","
+    styleClass="w-full"
+    inputStyleClass="w-full"
+  />
+  <label for="classify-tags">{{ 'sheets.form.tags' | translate }}</label>
+</p-floatlabel>
+
+<p-floatlabel variant="on">
+  <textarea
+    pTextarea
+    id="classify-notes"
+    data-testid="input-classify-notes"
+    class="w-full"
+    [rows]="2"
+    [autoResize]="true"
+    [ngModel]="value().notes"
+    (ngModelChange)="patch({ notes: $event })"
+  ></textarea>
+  <label for="classify-notes">{{ 'sheets.form.additionalNotes' | translate }}</label>
+</p-floatlabel>
+@if (existingSheet()) {
+  <p class="m-0 -mt-2 text-xs text-[var(--p-text-muted-color)]">{{ 'classification.notes.added' | translate }}</p>
+}

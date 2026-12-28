@@ -93,7 +93,7 @@ class DocumentClassificationAgentFallbackTest {
         when(personRepository.findByName(anyString())).thenReturn(Optional.empty());
         when(instrumentRepository.findCandidates(anyString(), anyDouble(), anyInt()))
                 .thenReturn(List.of());
-        when(sheetRepository.findByTitle(anyString())).thenReturn(Optional.empty());
+        when(sheetRepository.findMatches(anyString(), anyDouble(), anyInt())).thenReturn(List.of());
 
         agent = mock(ClassificationAgent.class);
         service.classificationAgent = agent;
@@ -107,6 +107,8 @@ class DocumentClassificationAgentFallbackTest {
         fromAgent.setComposerId(UUID.randomUUID());
         fromAgent.setInstrumentId("invented-instrument");
         fromAgent.setInstrumentationId(UUID.randomUUID());
+        fromAgent.setTags(List.of("invented"));
+        fromAgent.setNotes("Invented");
         when(agent.resolve(anyString())).thenReturn(fromAgent);
         when(sheetRepository.findByIdOptional(any())).thenReturn(Optional.empty());
         when(personRepository.findByIdOptional(any())).thenReturn(Optional.empty());
@@ -120,6 +122,8 @@ class DocumentClassificationAgentFallbackTest {
         assertNull(suggested.getInstrumentId());
         assertNull(suggested.getInstrumentationId(), "the agent can't know a sheet's parts");
         assertEquals("Flugelhorn", suggested.getInstrumentName(), "instrument name from the pre-fill kept");
+        assertNull(suggested.getTags(), "tags are the user's");
+        assertNull(suggested.getNotes(), "notes are the user's");
     }
 
     @Test

@@ -1,7 +1,7 @@
 package de.halbmann.sam.classification.controller;
 
+import de.halbmann.sam.api.entity.sheets.SheetMatch;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
-import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import dev.langchain4j.agent.tool.Tool;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -22,14 +22,14 @@ public class SheetSearchTool {
             so a new sheet will be created.
             """)
     public String searchSheets(String title) {
-        List<SheetMusicEntity> results = sheetRepository.findCandidatesByTitle(title, 0.3, 3);
+        List<SheetMatch> results = sheetRepository.findMatches(title, 0.3, 3);
         if (results.isEmpty()) {
             return "No matching sheets found.";
         }
         return results.stream()
                 .map(s -> String.format(
                         "id=%s, title=%s, composer=%s",
-                        s.getId(), s.getTitle(), Objects.requireNonNullElse(s.composerName(), "unknown")))
+                        s.id(), s.title(), Objects.requireNonNullElse(s.composer(), "unknown")))
                 .collect(Collectors.joining("\n"));
     }
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, model, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, model, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { AutoComplete, AutoCompleteCompleteEvent } from '@openng/optimus-ui/autocomplete';
@@ -11,10 +11,10 @@ import { SelectButton } from '@openng/optimus-ui/selectbutton';
 
 import { SheetsApiService } from '../../../../core/api/sheets-api.service';
 import { TranslationService } from '../../../../core/translation.service';
-import { SheetMusicSearchResult } from '../../../../model/datamodels';
+import { SheetMatch, SheetMusicSearchResult } from '../../../../model/datamodels';
 import { GENRES } from '../../../../shared/constants';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { SheetChoice, SheetMode } from '../classification-form';
+import { chosenSheet, SheetChoice, SheetMode } from '../classification-form';
 
 /** Classification step 1: an existing sheet, found by search, or the fields of a new one. */
 @Component({
@@ -31,6 +31,20 @@ export class SheetStep {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly value = model.required<SheetChoice>();
+  /** Pieces of the archive with the same or a similar title as the scan, best match first. */
+  readonly candidates = input<SheetMatch[]>([]);
+
+  protected readonly candidateRows = computed(() => {
+    const chosen = chosenSheet(this.value())?.id;
+    return this.candidates().map((match) => ({
+      match,
+      chosen: match.id === chosen,
+      percent: Math.round((match.score ?? 0) * 100),
+      people: [match.composer, match.arranger && this.t.t('classification.sheet.arrangedBy', { name: match.arranger })]
+        .filter(Boolean)
+        .join(' · '),
+    }));
+  });
 
   protected readonly suggestions = signal<SheetMusicSearchResult[]>([]);
   private searchRequest = 0;
@@ -45,6 +59,10 @@ export class SheetStep {
 
   protected patch(change: Partial<SheetChoice>): void {
     this.value.update((v) => ({ ...v, ...change }));
+  }
+
+  protected choose(match: SheetMatch): void {
+    this.patch({ mode: 'existing', existing: { id: match.id, title: match.title } as SheetMusicSearchResult });
   }
 
   protected onSearch(event: AutoCompleteCompleteEvent): void {

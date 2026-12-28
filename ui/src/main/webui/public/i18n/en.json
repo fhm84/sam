@@ -1484,6 +1484,8 @@
       "title": "Piece",
       "existingMode": "Use existing",
       "newMode": "Create new",
+      "candidates": "Already in the archive, with the same or a similar title:",
+      "arrangedBy": "arr. {name}",
       "searchPlaceholder": "Search pieces…",
       "titleField": "Title",
       "subtitle": "Subtitle",
@@ -1511,6 +1513,10 @@
       "repeated": "The piece has this instrumentation already: {part}",
       "usePart": "Use it",
       "name": "Instrument name"
+    },
+    "notes": {
+      "title": "Tags and notes",
+      "added": "Added to the tags and notes the piece already has."
     },
     "attachmentType": "Document type",
     "person": {

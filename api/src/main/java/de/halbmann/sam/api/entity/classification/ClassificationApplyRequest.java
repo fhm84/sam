@@ -4,6 +4,7 @@ import de.halbmann.sam.api.entity.documents.AttachmentType;
 import de.halbmann.sam.api.entity.instruments.Clef;
 import de.halbmann.sam.api.entity.sheets.Genre;
 import de.halbmann.sam.api.entity.sheets.NotationType;
+import java.util.List;
 import java.util.UUID;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -46,6 +47,12 @@ public class ClassificationApplyRequest {
     String partLabel;
     Clef clef;
     NotationType notationType;
+
+    /** Added to the tags of the sheet, new or existing. */
+    List<String> tags;
+
+    /** Added to the notes of the sheet, new or existing, as a line of its own. */
+    String notes;
 
     // Attachment metadata
     AttachmentType attachmentType;
