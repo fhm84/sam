@@ -26,3 +26,6 @@
     <label [for]="role() + '-name'">{{ 'classification.' + role() + '.name' | translate }} *</label>
   </p-floatlabel>
 }
+@if (toCheck()) {
+  <app-classification-check-hint class="-mt-3" />
+}

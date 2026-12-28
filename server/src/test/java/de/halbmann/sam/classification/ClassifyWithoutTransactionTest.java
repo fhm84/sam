@@ -46,7 +46,8 @@ class ClassifyWithoutTransactionTest {
         ClassificationService llm = mock(ClassificationService.class);
         when(llm.analyzeImage(any())).thenAnswer(inv -> {
             transactionActiveDuringLlmCall.set(QuarkusTransaction.getStatus() != Status.STATUS_NO_TRANSACTION);
-            return new SheetAnalyzerResult("Fake Title", null, null, null, null, null, null, null, null, null);
+            return new SheetAnalyzerResult(
+                    "Fake Title", null, null, null, null, null, null, null, null, null, null, null);
         });
         QuarkusMock.installMockForType(llm, ClassificationService.class);
     }

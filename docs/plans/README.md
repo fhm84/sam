@@ -40,7 +40,6 @@ for musicians and conductors that have an issue each and no plan page:
 
 | Plan | Roadmap item | Issue |
 |---|---|---|
-| [Classification form enhancements](classification-enhancements.md) | Classification form enhancements | [#172](https://github.com/fhm84/sam/issues/172) |
 | [Coverage snapshot invalidation](coverage-snapshot-invalidation.md) | Automatic coverage snapshot invalidation | [#137](https://github.com/fhm84/sam/issues/137) |
 | [Home dashboard](home-dashboard.md) | Home dashboard | [#193](https://github.com/fhm84/sam/issues/193) |
 | [Coverage breakdown enhancements](coverage-breakdown.md) | Coverage breakdown enhancements | [#166](https://github.com/fhm84/sam/issues/166) |

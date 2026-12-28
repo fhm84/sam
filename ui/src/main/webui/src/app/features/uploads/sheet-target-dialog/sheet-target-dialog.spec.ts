@@ -103,6 +103,31 @@ describe('SheetTargetDialog', () => {
     expect(dialog.instrs()).toEqual([TUBA_PART]);
   });
 
+  for (const mode of ['assign', 'upload'] as const) {
+    it(`points out that the sheet has the new part already and offers it (${mode})`, () => {
+      instrumentationsApi.list.mockReturnValue(of([FLUTE_PART, TUBA_PART]));
+      const { fixture, host, dialog } = open(mode);
+      const notice = () => document.querySelector('[data-testid="new-part-repeated"]');
+      const enter = (part: object) => {
+        dialog.updateNewPart(part);
+        fixture.detectChanges();
+      };
+      dialog.openNewPart();
+      enter({ instrumentId: 'tuba', partLabel: '2.' });
+      expect(notice()).toBeNull();
+      enter({ partLabel: '1' });
+      expect(notice()).not.toBeNull();
+
+      notice()!.querySelector('button')!.click();
+      fixture.detectChanges();
+      expect(notice()).toBeNull();
+      dialog.confirm();
+      expect(instrumentationsApi.create).not.toHaveBeenCalled();
+      if (mode === 'upload') expect(host.chosen[0].instr).toBe(TUBA_PART);
+      else expect([...addLinks.mock.calls[0][2]]).toEqual(['part-2']);
+    });
+  }
+
   describe('linking a document', () => {
     it('links to the selected existing part without creating one', () => {
       const { host, dialog } = open();

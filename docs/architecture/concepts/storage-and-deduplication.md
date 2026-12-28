@@ -47,7 +47,7 @@ The storage layer uses an SPI (`FileSystemProvider` / `FileSystemWrapper`) so ba
 
 ## Fingerprinting & Deduplication (sheets)
 
-Each sheet music entry gets a deterministic fingerprint computed from its metadata (title, composer, etc.) at persist time via `@PrePersist`. A unique constraint on the fingerprint column prevents duplicate entries.
+Each sheet music entry gets a deterministic fingerprint computed from its metadata (title, composer, etc.) at persist time via `@PrePersist`. `SheetService.persistNew` refuses a sheet whose fingerprint exists with a 409 that names the piece; a unique constraint on the column backs it up. The fingerprint stays as it was when the sheet was created: a later change of title or composer doesn't update it.
 
 Key classes: `FingerprintService` / `FingerprintFactory`.
 

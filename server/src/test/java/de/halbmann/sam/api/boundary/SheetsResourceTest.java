@@ -15,6 +15,7 @@ import io.quarkus.test.security.TestSecurity;
 import io.restassured.http.ContentType;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 @QuarkusTest
@@ -93,6 +94,33 @@ class SheetsResourceTest {
                 .body("size", greaterThanOrEqualTo(1))
                 .body("totalCount", greaterThanOrEqualTo(1))
                 .body("data.title", hasItem("Kuschelpolka"));
+    }
+
+    @Test
+    void aPieceTheArchiveHas_isRefusedAsAConflict() {
+        final String title = "Created twice " + UUID.randomUUID();
+        final String body = """
+                {"title": "%s", "genre": "POLKA", "publisher": "%s"}
+                """;
+
+        given().contentType(ContentType.JSON)
+                .body(body.formatted(title, "Musikverlag Test"))
+                .post("/api/sheets")
+                .then()
+                .statusCode(200);
+        given().contentType(ContentType.JSON)
+                .body(body.formatted(title, "Musikverlag Test"))
+                .post("/api/sheets")
+                .then()
+                .statusCode(409)
+                .body("message", containsString(title));
+
+        // Another publisher's edition is a piece of its own
+        given().contentType(ContentType.JSON)
+                .body(body.formatted(title, "Another Publisher"))
+                .post("/api/sheets")
+                .then()
+                .statusCode(200);
     }
 
     @Test

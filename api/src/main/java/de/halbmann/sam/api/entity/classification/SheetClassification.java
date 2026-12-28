@@ -40,5 +40,7 @@ public record SheetClassification(
         List<SheetMatch> sheetCandidates,
         // Instrument candidates ordered by trigram similarity (best match first)
         List<InstrumentMatch> instrumentCandidates,
+        // Detected fields the AI was unsure about, for the user to check
+        List<ClassifiedField> uncertainFields,
         // Pre-filled apply request for the user to review and confirm
         ClassificationApplyRequest suggested) {}

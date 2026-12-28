@@ -189,6 +189,7 @@
     },
     "messages": {
       "created": "Stück erfolgreich erstellt",
+      "duplicate": "Dieses Stück gibt es schon",
       "updated": "Stück erfolgreich aktualisiert",
       "deleted": "Stück erfolgreich gelöscht",
       "error": "Ein Fehler ist aufgetreten"
@@ -1480,6 +1481,8 @@
     "matched": "gefunden",
     "apply": "Anwenden",
     "retry": "Wiederholen",
+    "analyzeAgain": "Neu analysieren",
+    "check": "Bitte prüfen: Hier war sich die KI nicht sicher.",
     "sheet": {
       "title": "Stück",
       "existingMode": "Vorhandenes verwenden",

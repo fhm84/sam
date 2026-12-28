@@ -33,12 +33,12 @@
       <!-- Review form -->
       @if (phase() === 'review' && classification()) {
         <div class="flex flex-col gap-4" data-testid="classification-form">
-          <app-classification-sheet-step [(value)]="sheet" [candidates]="sheetCandidates()" />
+          <app-classification-sheet-step [(value)]="sheet" [candidates]="sheetCandidates()" [toCheck]="toCheck()" />
 
           <!-- An existing piece keeps its composer and arranger: only a new one gets them -->
           @if (sheet().mode === 'new') {
-            <app-classification-person-field role="composer" [(value)]="composer" />
-            <app-classification-person-field role="arranger" [(value)]="arranger" />
+            <app-classification-person-field role="composer" [(value)]="composer" [toCheck]="toCheck().has('COMPOSER')" />
+            <app-classification-person-field role="arranger" [(value)]="arranger" [toCheck]="toCheck().has('ARRANGER')" />
           }
 
           <app-classification-part-step
@@ -47,6 +47,7 @@
             [instrumentsLoading]="instrumentsLoading()"
             [instrumentCandidates]="instrumentCandidates()"
             [sheetParts]="sheetParts()"
+            [toCheck]="toCheck()"
           />
 
           @if (existingSheetId()) {
@@ -64,7 +65,21 @@
         [label]="'classification.retry' | translate"
         icon="pi pi-refresh"
         severity="secondary"
-        (onClick)="retry()"
+        (onClick)="analyzeAgain()"
+      />
+    }
+    @if (phase() === 'review') {
+      <p-button
+        class="mr-auto"
+        styleClass="max-sm:[&_.p-button-label]:hidden"
+        [label]="'classification.analyzeAgain' | translate"
+        [ariaLabel]="'classification.analyzeAgain' | translate"
+        icon="pi pi-refresh"
+        severity="secondary"
+        [text]="true"
+        [disabled]="applying()"
+        data-testid="btn-analyze-again"
+        (onClick)="analyzeAgain()"
       />
     }
     <p-button

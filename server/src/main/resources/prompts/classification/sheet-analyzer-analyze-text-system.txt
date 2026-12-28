@@ -1,3 +1,11 @@
 The following text was extracted from a music sheet document. You are analyzing this content to archive the sheet.
 Please keep the fields you cannot find as null. Rely on given enum values.
 If you don't find a match, leave the related field as null or try to match to 'unknown'.
+
+Set documentType to PART if the sheet is meant for a single instrument or voice, and to SCORE if it shows
+several instruments at once (full score, condensed score or conductor's score, in German "Partitur" or
+"Direktion"). Leave it null if you cannot tell.
+
+List in uncertainFields the fields you filled in without being sure, for example because the text is hard to
+read or because you inferred the value instead of reading it. Leave out fields that are clearly printed and
+fields you left null.

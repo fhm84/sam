@@ -1,4 +1,4 @@
-import { applyDetail, applyRequest, choicesComplete, choicesFrom, emptyChoices } from './classification-form';
+import { applyDetail, applyRequest, choicesComplete, choicesFrom, emptyChoices, fieldsToCheck } from './classification-form';
 import { Instrumentation } from '../../../model/datamodels';
 
 describe('classification form', () => {
@@ -49,6 +49,33 @@ describe('classification form', () => {
       attachmentType: 'PART',
     });
     expect(applyDetail(c, () => '')).toBe('March — Brahms · Tuba · 1.');
+  });
+
+  it('marks what the AI was unsure about until the user changes it', () => {
+    const analysis = {
+      composer: 'Brahms',
+      uncertainFields: ['TITLE', 'COMPOSER', 'YEAR_OF_COMPOSITION', 'INSTRUMENT', 'PART_LABEL'],
+      suggested: { title: 'March', composerId: 'p1', yearOfComposition: 1890, instrumentName: 'Tuba', partLabel: '1.' },
+    } as never;
+    const c = choicesFrom(analysis);
+    expect([...fieldsToCheck(analysis, c)]).toEqual(['TITLE', 'COMPOSER', 'YEAR_OF_COMPOSITION', 'INSTRUMENT', 'PART_LABEL']);
+
+    c.sheet = { ...c.sheet, title: 'Marsch', year: null };
+    c.composer = { mode: 'existing', picked: { id: 'p2', name: 'Bach' }, name: '' };
+    c.part = { ...c.part, mode: 'none' };
+    expect([...fieldsToCheck(analysis, c)]).toEqual(['PART_LABEL']);
+  });
+
+  it('marks the title of an existing piece until another one is chosen', () => {
+    const analysis = { uncertainFields: ['TITLE'], suggested: { sheetId: 's1', title: 'March' } } as never;
+    const c = choicesFrom(analysis);
+    expect(fieldsToCheck(analysis, c).has('TITLE')).toBe(true);
+    c.sheet = { ...c.sheet, existing: { id: 's2', title: 'Marsch' } as never };
+    expect(fieldsToCheck(analysis, c).size).toBe(0);
+  });
+
+  it('marks nothing when the analysis names nothing', () => {
+    expect(fieldsToCheck({ suggested: { title: 'March' } } as never, emptyChoices()).size).toBe(0);
   });
 
   it('sends only the sheet id for an existing sheet', () => {

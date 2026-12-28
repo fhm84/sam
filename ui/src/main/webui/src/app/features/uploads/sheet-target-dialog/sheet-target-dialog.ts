@@ -30,7 +30,7 @@ import { InstrumentationsApiService } from '../../../core/api/instrumentations-a
 import { InstrumentSelect } from '../../../shared/components/instrument-select/instrument-select';
 import { ATTACHMENT_TYPES, CLEFS, NOTATION_TYPES } from '../../../shared/constants';
 import { partLabel } from '../../../shared/utils/format.utils';
-import { partDocumentType } from '../../../shared/utils/part.utils';
+import { partDocumentType, repeatsPart } from '../../../shared/utils/part.utils';
 import {
   AttachmentType,
   CreateInstrumentation,
@@ -109,6 +109,16 @@ export class SheetTargetDialog {
 
   /** A part the sheet doesn't have yet, created when the dialog is confirmed. */
   protected readonly newPart = signal<CreateInstrumentation | null>(null);
+  /** The part of the sheet the new one would repeat. */
+  protected readonly repeated = computed(() => {
+    const part = this.newPart();
+    if (!part?.instrumentId) return null;
+    const name = { ...part, label: part.partLabel };
+    return (
+      this.instrs().find((i) => repeatsPart(name, { instrumentId: i.instrument.id, label: i.partLabel, clef: i.clef })) ??
+      null
+    );
+  });
   protected readonly clefOptions = computed(() =>
     CLEFS.map((c) => ({ label: this.t.t(`instruments.clef.${c}`), value: c })),
   );
@@ -187,6 +197,13 @@ export class SheetTargetDialog {
 
   protected updateNewPart(changes: Partial<CreateInstrumentation>): void {
     this.newPart.update((part) => part && { ...part, ...changes });
+  }
+
+  /** Takes the part the sheet has instead of a new one. */
+  protected takeExisting(part: Instrumentation): void {
+    if (this.mode() === 'upload') this.selectedInstr.set(part);
+    else this.selectedInstrIds.update((ids) => new Set(ids).add(part.id!));
+    this.newPart.set(null);
   }
 
   protected chooseType(type: AttachmentType | null): void {

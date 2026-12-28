@@ -12,7 +12,7 @@ A canonical instrument catalogue used across instrumentations and ensemble voice
 | Transposition | Enum | Concert pitch key: `C` · `Bb` · `Eb` · `F` · `Ab` · `D` · `A` · `G` |
 | Family | Enum | `BRASS` · `WOODWIND` · `STRING` · `PERCUSSION` · `KEYBOARD` · `VOICE` · `OTHER` |
 | Default clef | Enum | Instrument-level default (`Clef`). Instrumentations can still override it |
-| Aliases | List of strings | Alternative spellings / abbreviations (e.g. "Flh.", "Flügelhorn"). Ordered and audited. Instrument pickers find an instrument by them too. Not yet used by classification matching (see [plan](../plans/classification-enhancements.md)) |
+| Aliases | List of strings | Alternative spellings / abbreviations (e.g. "Flh.", "Flügelhorn"). Ordered and audited. Instrument pickers and the [AI classification](ai-classification.md) find an instrument by them too |
 | Catalogue section / position | String / Integer | Section: free text, e.g. "Brass · High". Position: the place within the family in [score order](#score-order), smallest first |
 
 ## Actions

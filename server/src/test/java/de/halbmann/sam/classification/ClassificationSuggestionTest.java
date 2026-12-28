@@ -3,6 +3,7 @@ package de.halbmann.sam.classification;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
@@ -17,6 +18,7 @@ import de.halbmann.sam.business.persons.boundary.PersonRepository;
 import de.halbmann.sam.business.sheets.controller.SheetService;
 import de.halbmann.sam.classification.boundary.ClassificationService;
 import de.halbmann.sam.classification.entity.SheetAnalyzerResult;
+import de.halbmann.sam.classification.entity.SheetAnalyzerResult.DocumentType;
 import de.halbmann.sam.classification.entity.SheetAnalyzerResult.InstrumentationAnalyzerResult;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusMock;
@@ -27,8 +29,10 @@ import io.restassured.response.ValidatableResponse;
 import jakarta.inject.Inject;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -65,6 +69,8 @@ class ClassificationSuggestionTest {
     private String title;
     private String composer;
     private InstrumentationAnalyzerResult detected;
+    private DocumentType documentType;
+    private List<String> uncertain;
     private final List<String> sheetIds = new ArrayList<>();
     private final List<String> personNames = new ArrayList<>();
 
@@ -76,8 +82,8 @@ class ClassificationSuggestionTest {
 
         ClassificationService llm = mock(ClassificationService.class);
         when(llm.analyzePdf(any()))
-                .thenAnswer(inv ->
-                        new SheetAnalyzerResult(title, null, null, composer, null, null, null, null, null, detected));
+                .thenAnswer(inv -> new SheetAnalyzerResult(
+                        title, null, null, composer, null, null, null, null, null, detected, documentType, uncertain));
         QuarkusMock.installMockForType(llm, ClassificationService.class);
     }
 
@@ -144,6 +150,58 @@ class ClassificationSuggestionTest {
                 .statusCode(200)
                 .body("instrumentCandidates[0].id", is(id))
                 .body("suggested.instrumentId", is(id));
+    }
+
+    @Test
+    void theDocumentType_becomesTheAttachmentType() {
+        documentType = DocumentType.SCORE;
+        given().post("/api/documents/{id}/classify", upload())
+                .then()
+                .statusCode(200)
+                .body("suggested.attachmentType", is("FULL_SCORE"));
+
+        documentType = DocumentType.PART;
+        given().post("/api/documents/{id}/classify", upload()).then().body("suggested.attachmentType", is("PART"));
+
+        documentType = null;
+        given().post("/api/documents/{id}/classify", upload()).then().body("suggested.attachmentType", nullValue());
+    }
+
+    @Test
+    void uncertainFields_areNamed_ifTheyHaveAValue() {
+        title = "Unsure March " + UUID.randomUUID();
+        detected = new InstrumentationAnalyzerResult(HORN, null, "2", null, null, null);
+        uncertain = Arrays.asList("part_label", " TITLE", "COMPOSER", "no such field", null);
+
+        given().post("/api/documents/{id}/classify", upload())
+                .then()
+                .statusCode(200)
+                .body("uncertainFields", contains("TITLE", "PART_LABEL"));
+
+        uncertain = null;
+        given().post("/api/documents/{id}/classify", upload()).then().body("uncertainFields", hasSize(0));
+    }
+
+    @Test
+    void aNewSheetTheArchiveHas_isRefused_andNothingIsCreated() {
+        String twice = "Classified twice " + UUID.randomUUID();
+        String composer = person("Twice Composer");
+        String sheet = classified(twice, composer);
+        String document = upload();
+
+        given().contentType(ContentType.JSON)
+                .body(Map.of("title", twice.toUpperCase(Locale.ROOT), "composerName", composer))
+                .post("/api/documents/{id}/apply", document)
+                .then()
+                .statusCode(409)
+                .body("message", containsString(twice));
+
+        // The document is still free for the piece it belongs to
+        given().contentType(ContentType.JSON)
+                .body(Map.of("sheetId", sheet))
+                .post("/api/documents/{id}/apply", document)
+                .then()
+                .statusCode(200);
     }
 
     @Test

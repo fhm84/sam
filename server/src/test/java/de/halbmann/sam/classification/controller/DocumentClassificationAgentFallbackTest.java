@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 
 import de.halbmann.sam.api.entity.classification.ClassificationApplyRequest;
 import de.halbmann.sam.api.entity.classification.SheetClassification;
+import de.halbmann.sam.api.entity.documents.AttachmentType;
 import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
 import de.halbmann.sam.business.documents.boundary.DocumentRepository;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
@@ -82,7 +83,9 @@ class DocumentClassificationAgentFallbackTest {
                         null,
                         null,
                         new SheetAnalyzerResult.InstrumentationAnalyzerResult(
-                                "Flugelhorn", "1", null, null, null, null)));
+                                "Flugelhorn", "1", null, null, null, null),
+                        SheetAnalyzerResult.DocumentType.PART,
+                        null));
 
         personRepository = mock(PersonRepository.class);
         instrumentRepository = mock(InstrumentRepository.class);
@@ -109,6 +112,7 @@ class DocumentClassificationAgentFallbackTest {
         fromAgent.setInstrumentationId(UUID.randomUUID());
         fromAgent.setTags(List.of("invented"));
         fromAgent.setNotes("Invented");
+        fromAgent.setAttachmentType(AttachmentType.COVER);
         when(agent.resolve(anyString())).thenReturn(fromAgent);
         when(sheetRepository.findByIdOptional(any())).thenReturn(Optional.empty());
         when(personRepository.findByIdOptional(any())).thenReturn(Optional.empty());
@@ -124,6 +128,7 @@ class DocumentClassificationAgentFallbackTest {
         assertEquals("Flugelhorn", suggested.getInstrumentName(), "instrument name from the pre-fill kept");
         assertNull(suggested.getTags(), "tags are the user's");
         assertNull(suggested.getNotes(), "notes are the user's");
+        assertEquals(AttachmentType.PART, suggested.getAttachmentType(), "the analyzer saw the scan, not the agent");
     }
 
     @Test

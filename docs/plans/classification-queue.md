@@ -1,7 +1,7 @@
 # Plan: Classification Queue (Batch Inbox)
 
 Roadmap: [Classification queue](../roadmap.md#classification-queue--planned)
-· Depends on: [classification form enhancements](classification-enhancements.md)
+· Builds on: [AI classification](../features/ai-classification.md)
 · Design: prototype boards "Add and classify · Classify, one card at a time", "… all fields" (with the queue) and "… in conversation"
 
 **Status:** placeholder. The scope must be settled (open questions below) before any task
@@ -26,7 +26,7 @@ large standalone feature with its own data model and UX.
 2. Can skipped items be re-processed later, or are they discarded?
 3. Is the Chat layout in scope, or only Split/Stack?
 4. Is queue state per user or per ensemble?
-5. Only unclassified uploads, or can classified documents be re-queued (see re-classify in the enhancements plan)?
+5. Only unclassified uploads, or can classified documents be re-queued (the dialog can already analyse a document again)?
 
 ## Likely affected areas
 

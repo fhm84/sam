@@ -21,6 +21,7 @@ import de.halbmann.sam.business.persons.controller.PersonService;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
 import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
+import de.halbmann.sam.business.shared.exception.ConflictException;
 import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
@@ -395,7 +396,7 @@ public class SheetService {
         final SheetMusicEntity entity = sheetMusicMapper.fromDto(sheetMusic);
         entity.setComposer(resolveOrCreatePerson(sheetMusic.getComposer()));
         entity.setArranger(resolveOrCreatePerson(sheetMusic.getArranger()));
-        sheetRepository.persistAndFlush(entity);
+        persistNew(entity);
         if (sheetMusic.getCollectionId() != null) {
             final CreateCollectionItem item = new CreateCollectionItem();
             item.setType(CollectionItemType.SHEET);
@@ -403,6 +404,19 @@ public class SheetService {
             sheetCollectionService.addItem(sheetMusic.getCollectionId().toString(), item);
         }
         return sheetMusicMapper.toDto(entity);
+    }
+
+    /**
+     * Saves a new sheet. One the archive already has (same title, publisher, composer and arranger) is
+     * refused as a conflict, before the unique constraint on the fingerprint would fail.
+     */
+    public void persistNew(final SheetMusicEntity sheet) {
+        final String fingerprint = FingerprintFactory.forSheet(sheet).getHashValue();
+        sheetRepository.findByFingerprint(fingerprint).ifPresent(present -> {
+            throw new ConflictException("The archive already has the piece '" + present.getTitle()
+                    + "' with this publisher, composer and arranger");
+        });
+        sheetRepository.persistAndFlush(sheet);
     }
 
     public void updateSheet(final String sheetId, final SheetMusic sheetMusic) {
