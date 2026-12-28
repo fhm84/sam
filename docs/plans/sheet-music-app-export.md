@@ -78,7 +78,7 @@ public record PartsExport(String name, LocalDate date, String baseName, List<Pie
 | 2 | Move ZIP and merged PDF behind the interface. The merger takes plain files instead of `AttachmentEntity`, shared with the batch download. No visible change: `OwnPartsTest` passes unchanged. | done |
 | 3 | `label()` and `experimental()` on the interface, string `format` and `GET /sheet-collections/parts-formats`, with tests for the unknown id and the list. | done |
 | 4 | UI: the "Download my parts" menu is built from the list, with translations for the known ids and an "experimental" note; file extension and the "ZIP instead" message no longer tied to `MERGED_PDF`. | done |
-| 5 | forScore exporter (below), experimental. | pending |
+| 5 | forScore exporter (below), experimental. | done |
 | 6 | MobileSheets exporter (below), experimental. | pending |
 | 7 | "Add your app" page for contributors: the interface, a test to copy, how to confirm a format on a device. Link it from `CONTRIBUTING.md` and `docs/features/collections.md`; an issue template or issue per app asking for a tester. | pending |
 
@@ -97,7 +97,7 @@ since forScore 12.
 ```xml
 <?xml version="1.0" encoding="UTF-8" ?>
 <forScore kind="setlist" version="1.0" title="Spring Concert">
-  <score title="First Piece" path="First Piece - Trumpet 1.pdf" data="(Base64 PDF)" />
+  <score title="First Piece – Trumpet 1" path="First Piece – Trumpet 1.pdf" data="(Base64 PDF)" />
   <placeholder title="Second Piece" />
 </forScore>
 ```
@@ -130,6 +130,10 @@ First Piece;2-3;A. Composer;Spring Concert
 
 - **forScore:** the page says a 4SS file "cannot contain PDF files" and documents `data` further
   down. Only a device shows whether the import works as described.
+- **Large scans in forScore:** each PDF is one XML attribute, and some XML parsers limit its
+  length: libxml2 with its defaults refuses a PDF of more than about 7.5 MB (measured
+  2026-12-28). Whether forScore has such a limit is unknown; a test on a device needs one scan
+  of 10 MB or more.
 - **Downloading again:** forScore renames a file whose name exists, so a second download
   probably leaves duplicates in the library. Is a second variant without `data`, which only
   refers to scores already there, worth it?
