@@ -53,6 +53,7 @@ for musicians and conductors that have an issue each and no plan page:
 |---|---|
 | [Attachment metadata](attachment-metadata.md) | Sheet metadata enrichment (attachment part) |
 | [Classification queue](classification-queue.md) | Classification queue |
+| [Sheet music app export](sheet-music-app-export.md) | Sheet music app export |
 | [Storage encryption](storage-encryption.md), phase B | Encryption of stored documents (in-app, opt-in) |
 | [Tailwind CSS v4 upgrade](tailwind-v4.md) | Tailwind CSS v4 upgrade |
 | [Quarkus 4 migration](quarkus-4.md) | Quarkus 4 migration ([#434](https://github.com/fhm84/sam/issues/434)) |

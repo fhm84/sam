@@ -71,6 +71,8 @@ unprioritised backlog.
 - [In-app encryption of stored documents](#encryption-of-stored-documents--planned) (opt-in, phase B)
   → [plan](plans/storage-encryption.md)
 - [Classification queue](#classification-queue--planned) → [plan](plans/classification-queue.md)
+- [Sheet music app export](#sheet-music-app-export--planned): setlists for forScore, MobileSheets and others
+  → [plan](plans/sheet-music-app-export.md)
 - [Tailwind CSS v4 upgrade](#tailwind-css-v4-upgrade--planned) (maintenance, replaces Dependabot PR #120)
   → [plan](plans/tailwind-v4.md)
 - [Quarkus 4 migration](#quarkus-4-migration--planned) (maintenance, after go-live, on the 4.2 LTS;
@@ -552,8 +554,9 @@ page numbers, pieces without a file, and the date it was made
 no merged PDF yet, only single files and ZIPs.
 
 The tablet version is also how SAM connects to sheet music apps (forScore, MobileSheets
-and similar): every app can import a PDF, so a plain download is enough. Two details make
-it work there:
+and similar): every app can import a PDF, so a plain download is the base. The apps' own setlist
+formats come on top, see [sheet music app export](#sheet-music-app-export--planned). Two details
+make the PDF work there:
 
 - **One PDF outline entry (bookmark) per piece**, so the app shows the setlist as a list
   of pieces instead of one long document.
@@ -568,6 +571,24 @@ credentials. Two-way sync of annotations is out of scope, as each app stores the
 own format.
 
 **Stakeholders:** S1 (music librarian), S3 (Musiker), S3b (Guest musician)
+**Effort:** Medium
+
+---
+
+### Sheet music app export — `planned`
+
+"Download my parts" in the format of a sheet music app, so that a concert arrives there as a
+setlist with one score per piece instead of one long PDF. Which app matters differs from band to
+band: each format is one class behind a common interface, so that somebody who uses an app can
+contribute it ([ADR-0022](architecture/decisions/adr-0022-parts-export-formats.md)).
+
+The ZIP and the merged PDF move behind the interface first. forScore and MobileSheets
+follow, as both document an open format; they are marked experimental
+until somebody confirms them on a device.
+
+Tasks: [implementation plan](plans/sheet-music-app-export.md)
+
+**Stakeholders:** S3 (Musiker), S2 (Dirigent)
 **Effort:** Medium
 
 ---
