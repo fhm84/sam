@@ -1,10 +1,14 @@
 package de.halbmann.sam.api.boundary;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.blankOrNullString;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItems;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -446,6 +450,39 @@ class OwnPartsTest {
         stripper.setSortByPosition(true);
         stripper.setEndPage(1);
         return stripper.getText(pdf);
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
+    void everyListedFormat_canBeDownloaded() {
+        List<String> formats = given().get("/api/sheet-collections/parts-formats")
+                .then()
+                .statusCode(200)
+                .body("id", hasItems("ZIP", "MERGED_PDF"))
+                .body("label", everyItem(not(blankOrNullString())))
+                .extract()
+                .path("id");
+        for (String format : formats) {
+            given().queryParam("format", format)
+                    .get("/api/sheet-collections/" + collectionId + "/my-parts")
+                    .then()
+                    .statusCode(200);
+        }
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
+    void unknownFormat_isABadRequest() {
+        given().queryParam("format", "NOPE")
+                .get("/api/sheet-collections/" + collectionId + "/my-parts")
+                .then()
+                .statusCode(400);
     }
 
     @Test

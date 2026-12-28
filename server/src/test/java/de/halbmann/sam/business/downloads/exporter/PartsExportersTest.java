@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.halbmann.sam.api.entity.collections.PartsFormat;
 import de.halbmann.sam.business.shared.controller.ExportResult;
 import de.halbmann.sam.business.shared.controller.FileContent;
 import de.halbmann.sam.business.shared.exception.ValidationException;
@@ -81,6 +82,44 @@ class PartsExportersTest {
     void refusesTwoFormatsWithTheSameId() {
         List<PartsExporter> twice = List.of(new ZipPartsExporter(), new ZipPartsExporter());
         assertThrows(IllegalStateException.class, () -> PartsExporters.byId(twice));
+    }
+
+    private static PartsExporter app(String id, String label) {
+        return new PartsExporter() {
+            @Override
+            public String id() {
+                return id;
+            }
+
+            @Override
+            public String label() {
+                return label;
+            }
+
+            @Override
+            public boolean experimental() {
+                return true;
+            }
+
+            @Override
+            public Optional<ExportResult> export(PartsExport parts, Locale locale) {
+                return Optional.empty();
+            }
+        };
+    }
+
+    @Test
+    void listsTheGeneralFormatsFirst_thenTheAppsByName() {
+        List<PartsFormat> formats = PartsExporters.formats(List.of(
+                app("A", "newApp"), new MergedPdfPartsExporter(), app("B", "Another App"), new ZipPartsExporter()));
+
+        assertEquals(
+                List.of("ZIP", "MERGED_PDF", "B", "A"),
+                formats.stream().map(PartsFormat::getId).toList());
+        assertEquals("Another App", formats.get(2).getLabel());
+        assertEquals(
+                List.of(false, false, true, true),
+                formats.stream().map(PartsFormat::isExperimental).toList());
     }
 
     @Test

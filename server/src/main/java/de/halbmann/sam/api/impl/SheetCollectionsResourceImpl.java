@@ -5,12 +5,12 @@ import de.halbmann.sam.api.boundary.SheetCollectionsResource;
 import de.halbmann.sam.api.entity.assistant.SetlistSuggestions;
 import de.halbmann.sam.api.entity.assistant.SuggestSetlistItemsRequest;
 import de.halbmann.sam.api.entity.collections.CollectionInstrument;
+import de.halbmann.sam.api.entity.collections.PartsFormat;
 import de.halbmann.sam.api.entity.collections.RunningOrder;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.collections.SheetCollectionFilterRequest;
 import de.halbmann.sam.api.entity.eventlog.EventType;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
-import de.halbmann.sam.api.entity.sheets.DownloadFormat;
 import de.halbmann.sam.api.entity.sheets.ExportFormat;
 import de.halbmann.sam.assistant.controller.SetlistAssistantService;
 import de.halbmann.sam.assistant.controller.TokenUsages;
@@ -20,6 +20,7 @@ import de.halbmann.sam.business.collections.controller.GemaSetlistService;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
 import de.halbmann.sam.business.downloads.controller.DownloadNames;
 import de.halbmann.sam.business.downloads.controller.MyCollectionPartsService;
+import de.halbmann.sam.business.downloads.exporter.PartsExporters;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.business.shared.controller.ExportResult;
 import de.halbmann.sam.business.shared.exception.ValidationException;
@@ -64,6 +65,9 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
 
     @Inject
     MyCollectionPartsService myCollectionPartsService;
+
+    @Inject
+    PartsExporters partsExporters;
 
     @Context
     HttpHeaders headers;
@@ -160,10 +164,10 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
     }
 
     @Override
-    public Response downloadMyParts(final String collectionId, final boolean standIn, final DownloadFormat format) {
+    public Response downloadMyParts(final String collectionId, final boolean standIn, final String format) {
         service.requireVisible(collectionId);
         Optional<ExportResult> result = myCollectionPartsService.download(
-                collectionId, standIn, format.name(), DownloadNames.locale(headers.getAcceptableLanguages()));
+                collectionId, standIn, format, DownloadNames.locale(headers.getAcceptableLanguages()));
         if (result.isEmpty()) {
             return Response.noContent().build();
         }
@@ -171,8 +175,13 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
                 EventType.DOCUMENT_BATCH_DOWNLOAD,
                 "collection",
                 UUID.fromString(collectionId),
-                Map.of("format", format.name(), "myParts", true, "standIn", standIn));
+                Map.of("format", format, "myParts", true, "standIn", standIn));
         return Downloads.attachment(result.get());
+    }
+
+    @Override
+    public List<PartsFormat> partsFormats() {
+        return partsExporters.formats();
     }
 
     @Override
