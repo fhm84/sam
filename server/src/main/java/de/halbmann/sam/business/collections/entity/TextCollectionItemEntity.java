@@ -7,6 +7,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import java.time.Duration;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,6 +20,9 @@ public class TextCollectionItemEntity extends CollectionItemEntity {
 
     @Column(columnDefinition = "text")
     String textContent;
+
+    /** How long it takes in the running order; {@code null}: no time of its own. */
+    Duration duration;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "attachment_id")

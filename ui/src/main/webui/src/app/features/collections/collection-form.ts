@@ -1,16 +1,18 @@
 import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy, input } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
+import { InputNumber } from '@openng/optimus-ui/inputnumber';
 import { InputText } from '@openng/optimus-ui/inputtext';
 import { Textarea } from '@openng/optimus-ui/textarea';
 import { Select } from '@openng/optimus-ui/select';
 import { DatePicker } from '@openng/optimus-ui/datepicker';
-import { fromLocalDateString, toLocalDateString } from '../../shared/utils/date.utils';
+import { fromLocalDateString, fromLocalTimeString, toLocalDateString, toLocalTimeString } from '../../shared/utils/date.utils';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { CollectionsApiService, EnsemblesApiService } from '../../core/api';
 import { convertEmptyStringsToNull } from '../../shared/utils/object.utils';
+import { durationSeconds } from '../../shared/utils/format.utils';
 import { CollectionType, CollectionVisibility, Ensemble, SheetCollection } from '../../model/datamodels';
 import { map, Observable } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -36,7 +38,7 @@ export const COVER_COLORS = [
 
 @Component({
   selector: 'app-collection-form',
-  imports: [ReactiveFormsModule, FloatLabel, InputText, Textarea, Select, DatePicker, Button, Tooltip, TranslatePipe],
+  imports: [ReactiveFormsModule, FloatLabel, InputNumber, InputText, Textarea, Select, DatePicker, Button, Tooltip, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './collection-form.html',
 })
@@ -58,6 +60,8 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
   readonly collection = input<SheetCollection | null>(null);
 
   protected readonly coverColors = COVER_COLORS;
+  /** Where the empty time picker opens, rather than at the current time, so its steps hit round times. */
+  protected readonly usualStart = fromLocalTimeString('19:00');
 
   protected readonly typeOptions = computed<{ label: string; value: CollectionType }[]>(() => {
     void this.i18n.version();
@@ -81,6 +85,8 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
     description: new FormControl('', { nonNullable: true }),
     type: new FormControl<CollectionType | null>(null),
     date: new FormControl<Date | null>(null),
+    startTime: new FormControl<Date | null>(null),
+    changeoverSeconds: new FormControl<number | null>(null),
     visibility: new FormControl<CollectionVisibility>('ADMINS_ONLY', { nonNullable: true }),
     coverColor: new FormControl<string | null>(null),
     ensembleId: new FormControl<string | null>(null),
@@ -106,6 +112,8 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
       .subscribe((type) => {
         if (type !== 'SETLIST') {
           this.form.controls.date.setValue(null);
+          this.form.controls.startTime.setValue(null);
+          this.form.controls.changeoverSeconds.setValue(null);
         }
       });
   }
@@ -118,6 +126,8 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
       description: c.description ?? '',
       type: c.type ?? null,
       date: fromLocalDateString(c.date),
+      startTime: fromLocalTimeString(c.startTime),
+      changeoverSeconds: durationSeconds(c.changeover),
       visibility: c.visibility ?? 'ADMINS_ONLY',
       coverColor: c.coverColor ?? null,
       ensembleId: c.ensembleId ?? null,
@@ -147,6 +157,8 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
       description: raw.description,
       type: raw.type ?? undefined,
       date: raw.date ? toLocalDateString(raw.date) : undefined,
+      startTime: raw.startTime ? toLocalTimeString(raw.startTime) : undefined,
+      changeover: raw.changeoverSeconds ? `PT${raw.changeoverSeconds}S` : undefined,
       visibility: raw.visibility,
       coverColor: raw.coverColor ?? undefined,
       ensembleId: raw.ensembleId ?? undefined,

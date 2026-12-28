@@ -60,11 +60,16 @@
       @if (col.description) {
         <p class="m-0 text-[var(--sam-text-secondary)] text-[0.95rem]">{{ col.description }}</p>
       }
-      @if (col.date || ensembleName()) {
+      @if (col.date || col.startTime || ensembleName()) {
         <div class="flex items-center gap-4 flex-wrap text-[0.85rem] text-[var(--sam-text-secondary)]">
           @if (col.date) {
             <span class="flex items-center gap-1.5">
               <i class="pi pi-calendar text-[0.8rem]"></i> {{ formatDate(col.date) }}
+            </span>
+          }
+          @if (col.startTime) {
+            <span class="flex items-center gap-1.5" data-testid="collection-start-time">
+              <i class="pi pi-clock text-[0.8rem]"></i> {{ formatTime(col.startTime) }}
             </span>
           }
           @if (ensembleName(); as ensemble) {
@@ -161,7 +166,14 @@
       }
     </div>
 
-    <app-collection-sheets [collectionId]="collectionId()" [ensembleId]="col.ensembleId" [editable]="canEdit()" />
+    <app-collection-sheets
+      [collectionId]="collectionId()"
+      [ensembleId]="col.ensembleId"
+      [editable]="canEdit()"
+      [setlist]="col.type === 'SETLIST'"
+      [startTime]="col.startTime"
+      [changeover]="col.changeover"
+    />
   } @else if (notFound()) {
     <p class="m-0 p-8 text-center text-[var(--sam-text-muted)]" data-testid="collection-not-found">
       {{ 'collections.detail.notFound' | translate }}

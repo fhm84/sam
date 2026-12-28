@@ -30,6 +30,8 @@ describe('CollectionSheets', () => {
     updateItem: ReturnType<typeof vi.fn>;
     removeItem: ReturnType<typeof vi.fn>;
     draftText?: ReturnType<typeof vi.fn>;
+    reorderItems: ReturnType<typeof vi.fn>;
+    runningOrder: ReturnType<typeof vi.fn>;
   };
   let sheetsApi: { find: ReturnType<typeof vi.fn>; load: ReturnType<typeof vi.fn> };
   let documentsApi: { download: ReturnType<typeof vi.fn>; forTopLevel: () => string };
@@ -41,6 +43,16 @@ describe('CollectionSheets', () => {
       addItem: vi.fn().mockReturnValue(of(undefined)),
       updateItem: vi.fn().mockReturnValue(of(undefined)),
       removeItem: vi.fn().mockReturnValue(of(undefined)),
+      reorderItems: vi.fn().mockReturnValue(of(undefined)),
+      runningOrder: vi.fn().mockReturnValue(
+        of({
+          startTime: '19:30:00',
+          entries: [
+            { itemId: 'i1', startsAt: '19:30:00', estimated: false },
+            { itemId: 'i2', startsAt: '19:33:00', estimated: true },
+          ],
+        }),
+      ),
     };
     sheetsApi = {
       find: vi.fn().mockReturnValue(paginatedOf([])),
@@ -138,6 +150,43 @@ describe('CollectionSheets', () => {
       expect.any(Object),
       expect.any(Boolean),
     );
+  });
+
+  describe('running order', () => {
+    const piece = (id: string, duration?: string) =>
+      ({ ...makeCollectionItem(id, 's1'), duration }) as unknown as CollectionItem;
+
+    it('is not loaded for a folder', () => {
+      expect(collectionsApi.runningOrder).not.toHaveBeenCalled();
+      expect((component as any).timesOf(piece('i1'))).toBe('');
+    });
+
+    it('gives the items of a setlist their time and length', () => {
+      fixture.componentRef.setInput('setlist', true);
+      fixture.detectChanges();
+      const c = component as any;
+      expect(c.timesOf(piece('i1', 'PT3M20S'))).toBe('19:30 · 3:20');
+      expect(c.timesOf(piece('i2'))).toBe('~19:33');
+      // A length of zero is none
+      expect(c.lengthOf(piece('i2', 'PT0S'))).toBe('');
+    });
+
+    it('is loaded again once a new order is saved', () => {
+      fixture.componentRef.setInput('setlist', true);
+      fixture.detectChanges();
+      collectionsApi.runningOrder.mockClear();
+      (component as any).onRowReorder({});
+      expect(collectionsApi.reorderItems).toHaveBeenCalled();
+      expect(collectionsApi.runningOrder).toHaveBeenCalledTimes(1);
+    });
+
+    it('offers an interval, and a plain text block after it', () => {
+      const c = component as any;
+      c.openIntervalDialog();
+      expect([c.itemDialogOpen(), c.addingInterval()]).toEqual([true, true]);
+      c.openItemDialog(null);
+      expect(c.addingInterval()).toBe(false);
+    });
   });
 
   describe('the attachment of a TEXT item', () => {

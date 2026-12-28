@@ -85,7 +85,8 @@ public class PublicShareResourceImpl implements PublicShareResource {
         }
         shareService.logAccess(share.getId(), "collection", share.getResourceId());
 
-        byte[] pdf = collectionTocService.generateToc(share.getResourceId().toString(), true);
+        byte[] pdf =
+                collectionTocService.generateTocForGuests(share.getResourceId().toString());
         return Downloads.attachment(new ExportResult(out -> out.write(pdf), "collection-toc.pdf", "application/pdf"));
     }
 

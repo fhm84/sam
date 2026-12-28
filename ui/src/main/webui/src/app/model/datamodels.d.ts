@@ -140,6 +140,7 @@ export interface CollectionSheet {
 }
 
 export interface CreateCollectionItem {
+    duration?: long;
     identifier?: string;
     sheetId?: string;
     textContent?: string;
@@ -159,7 +160,24 @@ export interface MyCollection {
     trial?: boolean;
 }
 
+export interface RunningOrder {
+    changeovers?: long;
+    endsAt?: string;
+    entries?: RunningOrderEntry[];
+    music?: long;
+    piecesWithoutDuration?: number;
+    startTime?: string;
+    texts?: long;
+}
+
+export interface RunningOrderEntry {
+    estimated?: boolean;
+    itemId?: string;
+    startsAt?: string;
+}
+
 export interface SheetCollection {
+    changeover?: long;
     coverColor?: string;
     coverImageId?: string;
     date?: Date;
@@ -168,6 +186,7 @@ export interface SheetCollection {
     id?: string;
     items?: CollectionItem[];
     name: string;
+    startTime?: string;
     type?: CollectionType;
     visibility?: CollectionVisibility;
     visibleFrom?: Date;

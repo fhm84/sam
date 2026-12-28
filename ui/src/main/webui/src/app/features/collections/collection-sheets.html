@@ -1,8 +1,8 @@
 <!-- ── Collection items table ─────────────────────────────── -->
 <div class="flex flex-col gap-3" data-testid="collection-items">
-  <div class="flex items-center justify-between">
+  <div class="flex flex-wrap items-center justify-between gap-2">
     <h2 class="m-0 text-xl font-semibold text-[var(--sam-text)]">{{ 'collections.items.title' | translate }}</h2>
-    <div class="flex gap-2">
+    <div class="flex flex-wrap gap-2">
       @if (hasOwnParts()) {
         <p-button
           data-testid="btn-my-parts-filter"
@@ -32,6 +32,16 @@
           severity="secondary"
           (onClick)="openItemDialog(null)"
         />
+        @if (setlist()) {
+          <p-button
+            data-testid="btn-add-interval"
+            icon="pi pi-pause"
+            [label]="t.t('collections.items.addInterval')"
+            size="small"
+            severity="secondary"
+            (onClick)="openIntervalDialog()"
+          />
+        }
         <p-button
           data-testid="btn-ai-assistant"
           icon="pi pi-sparkles"
@@ -48,6 +58,42 @@
     </div>
   </div>
 
+  @if (runningOrder(); as order) {
+    @if (order.entries?.length) {
+      <div
+        class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.85rem] text-[var(--sam-text-secondary)] tabular-nums"
+        data-testid="running-order"
+      >
+        @if (order.startTime) {
+          <span class="flex items-center gap-1.5 font-medium text-[var(--sam-text)]">
+            <i class="pi pi-clock text-[0.8rem]"></i>
+            {{ t.t('collections.items.runningOrder.span', { start: formatLocalTime(order.startTime), end: formatLocalTime(order.endsAt) }) }}
+          </span>
+        }
+        <span>{{ t.t('collections.items.runningOrder.music', { length: formatDuration(order.music) }) }}</span>
+        @if (formatDuration(order.texts) !== '0:00') {
+          <span>{{ t.t('collections.items.runningOrder.texts', { length: formatDuration(order.texts) }) }}</span>
+        }
+        @if (formatDuration(order.changeovers) !== '0:00') {
+          <span>{{ t.t('collections.items.runningOrder.changeovers', { length: formatDuration(order.changeovers) }) }}</span>
+        }
+        @if (order.piecesWithoutDuration) {
+          <span class="text-[var(--p-orange-600)] dark:text-[var(--p-orange-400)]" data-testid="running-order-incomplete">
+            {{ t.t('collections.items.runningOrder.withoutLength', { count: order.piecesWithoutDuration }) }}
+            @if (order.startTime) {
+              {{ 'collections.items.runningOrder.estimates' | translate }}
+            }
+          </span>
+        }
+        @if (!order.startTime && editable()) {
+          <span class="text-[var(--sam-text-muted)]" data-testid="running-order-no-start">
+            {{ 'collections.items.runningOrder.noStart' | translate }}
+          </span>
+        }
+      </div>
+    }
+  }
+
   <p-table
     data-testid="collection-items-table"
     [value]="items()"
@@ -61,6 +107,10 @@
           <th class="w-8"></th>
         }
         <th class="w-12 xs:!px-1 text-right tabular-nums">{{ 'collections.items.columns.nr' | translate }}</th>
+        @if (setlist()) {
+          <!-- On a phone the times are a line under the title -->
+          <th class="w-24 xs:hidden">{{ 'collections.items.columns.time' | translate }}</th>
+        }
         <th class="xs:!pl-2 xs:!pr-1">{{ 'collections.items.columns.title' | translate }}</th>
         @if (hasOwnParts()) {
           <th class="w-56 xs:!px-2">{{ 'collections.items.columns.myParts' | translate }}</th>
@@ -82,7 +132,22 @@
           </td>
         }
         <td class="xs:!px-1 text-right font-semibold text-[var(--sam-text-secondary)] tabular-nums">{{ i + 1 }}</td>
+        @if (setlist()) {
+          <td class="xs:hidden tabular-nums" [attr.data-testid]="'time-' + item.id">
+            @if (startOf(item); as start) {
+              <span class="block font-medium text-[var(--sam-text)]">{{ start }}</span>
+            }
+            @if (lengthOf(item); as length) {
+              <span class="block text-[0.75rem] text-[var(--sam-text-muted)]">{{ length }}</span>
+            } @else if (item.type === 'SHEET') {
+              <span class="block whitespace-nowrap text-[0.75rem] text-[var(--p-orange-600)] dark:text-[var(--p-orange-400)]">{{ 'collections.items.noLength' | translate }}</span>
+            }
+          </td>
+        }
         <td class="xs:!pl-2 xs:!pr-1">
+          @if (setlist() && timesOf(item); as times) {
+            <span class="hidden xs:block text-[0.75rem] tabular-nums text-[var(--sam-text-muted)]">{{ times }}</span>
+          }
           @if (item.type === 'SHEET') {
             <a class="text-[var(--p-primary-color)] no-underline font-medium hover:underline" [routerLink]="['/sheets', item.sheetId]">{{ item.title }}</a>
             @if (item.recentlyAdded) {
@@ -253,7 +318,7 @@
 
     <ng-template #emptymessage>
       <tr>
-        <td [attr.colspan]="hasOwnParts() ? 7 : 6" class="text-center text-[var(--sam-text-muted)] !p-8">{{ 'collections.items.empty' | translate }}</td>
+        <td [attr.colspan]="6 + (hasOwnParts() ? 1 : 0) + (setlist() ? 1 : 0)" class="text-center text-[var(--sam-text-muted)] !p-8">{{ 'collections.items.empty' | translate }}</td>
       </tr>
     </ng-template>
   </p-table>
@@ -275,6 +340,8 @@
   [collectionId]="collectionId()"
   [item]="editingItem()"
   [draftText]="draftText()"
+  [interval]="addingInterval()"
+  [timed]="setlist()"
   [(visible)]="itemDialogOpen"
   (saved)="loadItems()"
 />

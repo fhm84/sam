@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { instrumentLabel, formatSize, partLabel, withPartLabel } from './format.utils';
+import { instrumentLabel, formatSize, partLabel, withPartLabel, durationMinutes, durationSeconds } from './format.utils';
 
 describe('instrumentLabel', () => {
   it('returns name when no displayName or transposition', () => {
@@ -65,5 +65,27 @@ describe('formatSize', () => {
 
   it('formats gigabytes with one decimal', () => {
     expect(formatSize(1024 * 1024 * 1024)).toBe('1.0 GB');
+  });
+});
+
+describe('durationMinutes', () => {
+  it('counts whole minutes, hours included', () => {
+    expect(durationMinutes('PT20M')).toBe(20);
+    expect(durationMinutes('PT1H20M')).toBe(80);
+    expect(durationMinutes('PT2H')).toBe(120);
+  });
+
+  it('is null for none', () => {
+    expect(durationMinutes(undefined)).toBeNull();
+    expect(durationMinutes('')).toBeNull();
+  });
+});
+
+describe('durationSeconds', () => {
+  it('counts seconds, minutes and hours included', () => {
+    expect(durationSeconds('PT45S')).toBe(45);
+    expect(durationSeconds('PT1M30S')).toBe(90);
+    expect(durationSeconds('PT1H')).toBe(3600);
+    expect(durationSeconds(undefined)).toBeNull();
   });
 });

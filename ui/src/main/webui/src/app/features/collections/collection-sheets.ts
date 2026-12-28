@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, inject, OnChanges, signal, ViewChild, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, computed, DestroyRef, ElementRef, inject, OnChanges, signal, ViewChild, ChangeDetectionStrategy, input } from '@angular/core';
 import { PAGE_SIZE_LIMIT } from '../../shared/constants';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -12,8 +12,10 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { CollectionsApiService, DocumentsApiService } from '../../core/api';
 import { asDocument, canPreview } from '../../shared/utils/document.utils';
+import { formatLocalTime } from '../../shared/utils/date.utils';
 import { saveDownload } from '../../shared/utils/download.utils';
-import { CollectionItem, DocumentDownload } from '../../model/datamodels';
+import { formatDuration } from '../../shared/utils/format.utils';
+import { CollectionItem, DocumentDownload, RunningOrder } from '../../model/datamodels';
 import { DocumentPreviewDialog } from '../../shared/components/document-preview-dialog/document-preview-dialog';
 import { PartDownload } from '../../shared/components/part-download/part-download';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
@@ -59,12 +61,60 @@ export class CollectionSheets implements OnChanges {
   readonly ensembleId = input<string>();
   /** Whether the user may change this collection's items (the detail page decides, ADR-0021). */
   readonly editable = input(false);
+  /** Whether the items are a programme with a running order, not just a folder of pieces. */
+  readonly setlist = input(false);
+  /** The setlist's start time: when it changes, the clock times are loaded again. */
+  readonly startTime = input<string>();
+  /** The setlist's time between two pieces: likewise. */
+  readonly changeover = input<unknown>();
 
   // ── Items table ────────────────────────────────────────
   protected readonly items = signal<CollectionItem[]>([]);
   protected readonly totalRecords = signal(0);
   protected readonly loading = signal(false);
   protected readonly myPartsOnly = signal(false);
+
+  // ── Running order ──────────────────────────────────────
+  /** Computed by the server over all items, so the times stay right while the table is filtered. */
+  protected readonly runningOrder = signal<RunningOrder | null>(null);
+  private readonly entriesByItem = computed(
+    () => new Map((this.runningOrder()?.entries ?? []).map((entry) => [entry.itemId, entry])),
+  );
+  protected readonly formatLocalTime = formatLocalTime;
+  protected readonly formatDuration = formatDuration;
+
+  /** When the item comes up, e.g. "19:45", or "~19:45" after a piece without a length; empty without a start time. */
+  protected startOf(item: CollectionItem): string {
+    const entry = this.entriesByItem().get(item.id);
+    if (!entry?.startsAt) return '';
+    return (entry.estimated ? '~' : '') + formatLocalTime(entry.startsAt);
+  }
+
+  /** How long the item takes, e.g. "3:20"; empty when unknown. */
+  protected lengthOf(item: CollectionItem): string {
+    const length = formatDuration(item.duration);
+    return length === '0:00' ? '' : length;
+  }
+
+  /** Start and length in one line, for a phone. */
+  protected timesOf(item: CollectionItem): string {
+    return [this.startOf(item), this.lengthOf(item)].filter(Boolean).join(' · ');
+  }
+
+  private loadRunningOrder(): void {
+    if (!this.setlist()) {
+      this.runningOrder.set(null);
+      return;
+    }
+    this.collectionsApi
+      .runningOrder(this.collectionId())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (order) => this.runningOrder.set(order),
+        error: () => this.runningOrder.set(null),
+      });
+  }
+
   /** TEXT items shown in full instead of clamped to two lines (a signal: the table is OnPush). */
   private readonly expandedTexts = signal<ReadonlySet<string>>(new Set());
 
@@ -108,6 +158,8 @@ export class CollectionSheets implements OnChanges {
   protected readonly itemDialogOpen = signal(false);
   /** The item the item dialog edits; none for a new text block. */
   protected readonly editingItem = signal<CollectionItem | null>(null);
+  /** Whether the item dialog adds an interval. */
+  protected readonly addingInterval = signal(false);
   /** An AI draft for the edited text block's text. */
   protected readonly draftText = signal<string | null>(null);
 
@@ -134,7 +186,14 @@ export class CollectionSheets implements OnChanges {
   protected openItemDialog(item: CollectionItem | null, draftText: string | null = null): void {
     this.editingItem.set(item);
     this.draftText.set(draftText);
+    this.addingInterval.set(false);
     this.itemDialogOpen.set(true);
+  }
+
+  /** Opens the item dialog for an interval: a text block with its text and minutes filled in. */
+  protected openIntervalDialog(): void {
+    this.openItemDialog(null);
+    this.addingInterval.set(true);
   }
 
   // ── Remove ────────────────────────────────────────────
@@ -283,6 +342,7 @@ export class CollectionSheets implements OnChanges {
     this.collectionsApi.reorderItems(this.collectionId(), orderedIds)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
+        next: () => this.loadRunningOrder(),
         error: () => {
           this.loadItems();
           this.messageService.add({
@@ -301,6 +361,7 @@ export class CollectionSheets implements OnChanges {
 
   protected loadItems(): void {
     this.loading.set(true);
+    this.loadRunningOrder();
     this.collectionsApi
       .listItems(this.collectionId(), { page: this.currentPage, size: this.rows }, this.myPartsOnly())
       .pipe(takeUntilDestroyed(this.destroyRef))

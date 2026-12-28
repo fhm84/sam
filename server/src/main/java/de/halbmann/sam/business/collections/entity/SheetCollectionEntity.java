@@ -4,7 +4,9 @@ import de.halbmann.sam.api.entity.collections.CollectionType;
 import de.halbmann.sam.api.entity.collections.CollectionVisibility;
 import de.halbmann.sam.business.shared.entity.AbstractEntity;
 import jakarta.persistence.*;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -30,6 +32,12 @@ public class SheetCollectionEntity extends AbstractEntity {
     CollectionType type;
 
     LocalDate date;
+
+    /** When the performance starts; the running order counts from it. */
+    LocalTime startTime;
+
+    /** The time between two pieces (applause, changing sheets); {@code null} for none. */
+    Duration changeover;
 
     /** Not released until the librarian releases it to the ensemble (ADR-0021). */
     @Enumerated(EnumType.STRING)

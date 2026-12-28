@@ -1,7 +1,7 @@
 @let editing = item();
 <p-dialog
   [attr.data-testid]="editing ? 'dialog-edit-item' : 'dialog-add-text-block'"
-  [header]="t.t(!editing ? 'collections.items.addTextBlock' : editing.type === 'SHEET' ? 'collections.items.editSheet' : 'collections.items.editTextBlock')"
+  [header]="t.t(!editing ? (interval() ? 'collections.items.addInterval' : 'collections.items.addTextBlock') : editing.type === 'SHEET' ? 'collections.items.editSheet' : 'collections.items.editTextBlock')"
   [(visible)]="visible"
   [modal]="true"
   [style]="{ width: '36rem' }"
@@ -30,6 +30,7 @@
       </form>
     } @else {
       <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-5 pt-2">
+        <div class="flex flex-wrap gap-4">
         <p-floatlabel variant="on" class="w-48 block">
           <input
             pInputText
@@ -41,6 +42,24 @@
           />
           <label for="text-identifier">{{ 'collections.items.form.identifier' | translate }}</label>
         </p-floatlabel>
+        @if (timed()) {
+          <p-floatlabel variant="on" class="w-48 block">
+            <p-inputnumber
+              inputId="text-minutes"
+              data-testid="input-minutes"
+              formControlName="minutes"
+              [min]="0"
+              [max]="1439"
+              [useGrouping]="false"
+              styleClass="w-full"
+              inputStyleClass="w-full"
+              [pTooltip]="t.t('collections.items.form.minutesTooltip')"
+              tooltipPosition="right"
+            />
+            <label for="text-minutes">{{ 'collections.items.form.minutes' | translate }}</label>
+          </p-floatlabel>
+        }
+        </div>
         <p-floatlabel variant="on" class="block">
           <textarea
             pTextarea

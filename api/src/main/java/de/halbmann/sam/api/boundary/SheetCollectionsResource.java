@@ -3,6 +3,7 @@ package de.halbmann.sam.api.boundary;
 import de.halbmann.sam.api.entity.assistant.SetlistSuggestions;
 import de.halbmann.sam.api.entity.assistant.SuggestSetlistItemsRequest;
 import de.halbmann.sam.api.entity.collections.CollectionInstrument;
+import de.halbmann.sam.api.entity.collections.RunningOrder;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.collections.SheetCollectionFilterRequest;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
@@ -70,6 +71,17 @@ public interface SheetCollectionsResource {
     @DELETE
     @Path("{collectionId}")
     void delete(@PathParam("collectionId") String collectionId);
+
+    /**
+     * When each item of the collection comes up and when it ends, from its start time, the pieces'
+     * lengths and the text items' minutes. Always over all items, in their order.
+     *
+     * @param collectionId the collection ID; 404 when the caller can't see it
+     * @return the running order; without a start time only the total lengths
+     */
+    @GET
+    @Path("{collectionId}/running-order")
+    RunningOrder runningOrder(@PathParam("collectionId") String collectionId);
 
     /**
      * Generates a PDF table-of-contents document for the given collection.

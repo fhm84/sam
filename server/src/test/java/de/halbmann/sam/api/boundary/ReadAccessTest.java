@@ -98,6 +98,7 @@ class ReadAccessTest {
             Map.entry("GET /sheet-collections", Access.ANY),
             Map.entry("GET " + COLLECTION, Access.ANY),
             Map.entry("GET " + COLLECTION + "/items", Access.ANY),
+            Map.entry("GET " + COLLECTION + "/running-order", Access.ANY),
             Map.entry("GET " + COLLECTION + "/toc", Access.ANY),
             Map.entry("GET " + COLLECTION + "/export", Access.ANY),
             Map.entry("GET " + COLLECTION + "/my-parts", Access.ANY),

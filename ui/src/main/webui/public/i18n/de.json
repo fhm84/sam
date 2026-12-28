@@ -583,6 +583,9 @@
       "type": "Typ",
       "typePlaceholder": "Typ auswählen",
       "date": "Datum",
+      "startTime": "Beginn",
+      "changeover": "Zeit zwischen zwei Stücken (Sekunden)",
+      "changeoverTooltip": "Für Applaus und Notenwechsel, z. B. 60. Zählt im Programm zwischen zwei Stücken mit, aber nicht vor oder nach einer Pause oder einem Text mit Minuten.",
       "visibility": "Sichtbarkeit",
       "visibilityTooltip": "Wer diese Sammlung sieht. Nicht freigegeben: Notenwart, Admin und die Dirigenten des Ensembles. Entwurf: nur du (und der Admin). Für die Mitglieder freigeben: „Freigeben“ auf der Seite der Sammlung.",
       "coverColor": "Deckfarbe",
@@ -645,11 +648,24 @@
       "title": "Programm",
       "addSheet": "Stück hinzufügen",
       "addTextBlock": "Textblock hinzufügen",
+      "addInterval": "Pause hinzufügen",
+      "interval": "Pause",
+      "noLength": "ohne Länge",
+      "runningOrder": {
+        "span": "{start} bis ca. {end}",
+        "music": "Musik {length}",
+        "texts": "Texte und Pausen {length}",
+        "changeovers": "Zwischen den Stücken {length}",
+        "withoutLength": "Stücke ohne Länge: {count}.",
+        "estimates": "Zeiten mit ~ sind geschätzt.",
+        "noStart": "Mit einem Beginn (unter „Bearbeiten“) steht hier, wann jedes Stück dran ist."
+      },
       "editSheet": "Eintrag bearbeiten",
       "editTextBlock": "Textblock bearbeiten",
       "columns": {
         "nr": "Nr.",
         "identifier": "Nr.",
+        "time": "Zeit",
         "title": "Titel / Text",
         "type": "Typ",
         "genre": "Genre",
@@ -667,7 +683,9 @@
         "identifierTooltip": "Positionsnummer oder Bezeichner innerhalb der Sammlung, z.B. 1, A1 oder Intro.",
         "noResults": "Keine Stücke gefunden",
         "textContent": "Text",
-        "textContentPlaceholder": "Text für diesen Programmeintrag eingeben…"
+        "textContentPlaceholder": "Text für diesen Programmeintrag eingeben…",
+        "minutes": "Dauer (Minuten)",
+        "minutesTooltip": "Wie lange dieser Punkt dauert, z.B. eine Ansage oder die Pause. Leer: Er zählt im Zeitplan nicht mit."
       },
       "delete": {
         "confirm": "\"{title}\" aus dieser Sammlung entfernen?",
