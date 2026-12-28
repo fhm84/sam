@@ -1,6 +1,7 @@
 package de.halbmann.sam.business.downloads.controller;
 
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
+import de.halbmann.sam.business.downloads.exporter.PartsExport;
 import de.halbmann.sam.business.downloads.exporter.PartsExporter;
 import de.halbmann.sam.business.downloads.exporter.PartsExporters;
 import de.halbmann.sam.business.downloads.exporter.ZipPartsExporter;
@@ -52,12 +53,15 @@ public class MyCollectionPartsService {
     @Inject
     SheetService sheetService;
 
+    /** The download and the id of its format: the one asked for, or {@code ZIP} when the parts don't fit it. */
+    public record PartsDownload(String format, ExportResult result) {}
+
     /**
      * The download in a format of {@link PartsExporters}, or empty when none of the caller's parts in
      * the collection has a file. When the parts don't fit the format, it is the ZIP, so no part goes
      * missing. The caller checks that they may see the collection.
      */
-    public Optional<ExportResult> download(
+    public Optional<PartsDownload> download(
             final String collectionId, final boolean standIn, final String format, final Locale locale) {
         PartsExporter exporter = exporters.require(format);
         Set<String> instrumentIds = new HashSet<>(access.ownInstrumentIds());
@@ -80,6 +84,11 @@ public class MyCollectionPartsService {
                 .filter(parts -> !parts.files().isEmpty())
                 .map(parts -> parts.withBaseName(parts.baseName() + " – "
                         + (Locale.GERMAN.getLanguage().equals(locale.getLanguage()) ? "Meine Stimmen" : "My parts")))
-                .flatMap(parts -> exporter.export(parts, locale).or(() -> zipPartsExporter.export(parts, locale)));
+                .flatMap(parts -> export(exporter, parts, locale).or(() -> export(zipPartsExporter, parts, locale)));
+    }
+
+    private static Optional<PartsDownload> export(
+            final PartsExporter exporter, final PartsExport parts, final Locale locale) {
+        return exporter.export(parts, locale).map(result -> new PartsDownload(exporter.id(), result));
     }
 }

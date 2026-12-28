@@ -10,6 +10,7 @@ import {
   MyCollection,
   PaginatedResponse,
   PaginationRequest,
+  PartsFormat,
   RunningOrder,
   SetlistSuggestions,
   SheetCollection,
@@ -131,11 +132,19 @@ export class CollectionsApiService {
   }
 
   // ── My parts ──────────────────────────────────────────
-  /** The caller's parts across the collection, optionally with stand-ins; 204 (no body) when none has a file. */
+  /** The formats {@link downloadMyParts} offers, the same for every collection. */
+  partsFormats(): Observable<PartsFormat[]> {
+    return this.http.get<PartsFormat[]>(`${this.baseUrl}/parts-formats`);
+  }
+
+  /**
+   * The caller's parts across the collection, optionally with stand-ins; 204 (no body) when none has a
+   * file. The `Parts-Format` header names the format sent: the ZIP when the parts don't fit `format`.
+   */
   downloadMyParts(
     id: string,
     standIn = false,
-    format: 'ZIP' | 'MERGED_PDF' = 'ZIP',
+    format = 'ZIP',
   ): Observable<HttpResponse<Blob>> {
     const params = new HttpParams().set('standIn', standIn).set('format', format);
     return this.http.get(`${this.baseUrl}/${id}/my-parts`, {

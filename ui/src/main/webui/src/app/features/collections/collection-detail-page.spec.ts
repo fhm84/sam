@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
+import { HttpHeaders, HttpResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 
-import { Confirmation, ConfirmationService, MessageService } from '@openng/optimus-ui/api';
+import { Confirmation, ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
 
 import { CollectionDetailPage } from './collection-detail-page';
 import { CollectionsApiService, EnsemblesApiService } from '../../core/api';
@@ -24,6 +25,8 @@ describe('CollectionDetailPage', () => {
     downloadGemaSetlist: ReturnType<typeof vi.fn>;
     export: ReturnType<typeof vi.fn>;
     update: ReturnType<typeof vi.fn>;
+    partsFormats: ReturnType<typeof vi.fn>;
+    downloadMyParts: ReturnType<typeof vi.fn>;
   };
   let confirmationService: ConfirmationService;
   let messageService: MessageService;
@@ -37,6 +40,15 @@ describe('CollectionDetailPage', () => {
       downloadGemaSetlist: vi.fn().mockReturnValue(of(fakeBlobResponse)),
       export: vi.fn().mockReturnValue(of(fakeBlobResponse)),
       update: vi.fn().mockReturnValue(of(undefined)),
+      partsFormats: vi.fn().mockReturnValue(
+        of([
+          { id: 'ZIP', label: 'ZIP', experimental: false },
+          { id: 'MERGED_PDF', label: 'PDF', experimental: false },
+          { id: 'APP_A', label: 'App A', experimental: false },
+          { id: 'APP_B', label: 'App B', experimental: true },
+        ]),
+      ),
+      downloadMyParts: vi.fn(),
     };
 
     await create();
@@ -63,7 +75,7 @@ describe('CollectionDetailPage', () => {
           { provide: EnsemblesApiService, useValue: { load: () => of({ name: 'Concert Band' }) } },
           {
             provide: TranslationService,
-            useValue: { t: (k: string) => k, version: { subscribe: () => {} } },
+            useValue: { t: (k: string, p?: { app?: string }) => (p?.app ? `${k}:${p.app}` : k), version: { subscribe: () => {} } },
           },
         ],
       })
@@ -100,6 +112,80 @@ describe('CollectionDetailPage', () => {
       await create([]);
       TestBed.inject(MyAccessService).access.set({ ownInstrumentIds: [], standInInstrumentIds: [] });
       expect((component as any).showsFullExport()).toBe(true);
+    });
+  });
+
+  // ── download my parts ──────────────────────────────────
+
+  describe('download my parts', () => {
+    const plays = (standInInstrumentIds: string[] = []) => {
+      TestBed.inject(MyAccessService).access.set({ ownInstrumentIds: ['TRUMPET'], standInInstrumentIds });
+      TestBed.tick();
+    };
+    const menu = (): MenuItem[] => (component as any).myPartsMenuItems();
+    const labels = () => menu().map((item) => item.label);
+
+    /** A download the server sends in `format`, always with a ZIP's content type. */
+    const sentAs = (format: string) =>
+      new HttpResponse({
+        body: new Blob(['x']),
+        headers: new HttpHeaders({ 'Parts-Format': format, 'Content-Type': 'application/zip' }),
+      });
+
+    beforeEach(() => {
+      URL.createObjectURL = vi.fn().mockReturnValue('blob:x');
+      URL.revokeObjectURL = vi.fn();
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    });
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('offers the formats of the server, without the ZIP of the button itself', () => {
+      plays();
+      expect(labels()).toEqual([
+        'collections.myParts.asPdf',
+        'collections.myParts.forApp:App A',
+        'collections.myParts.forAppExperimental:App B',
+      ]);
+    });
+
+    it('starts with the stand-in parts for those who have some', () => {
+      plays(['CORNET']);
+      expect(labels()[0]).toBe('collections.myParts.withStandIns');
+      expect(labels()).toHaveLength(4);
+    });
+
+    it('asks for the formats only when the user plays an instrument', () => {
+      TestBed.tick();
+      expect(collectionsApi.partsFormats).not.toHaveBeenCalled();
+      plays();
+      expect(collectionsApi.partsFormats).toHaveBeenCalledOnce();
+    });
+
+    it('keeps the one PDF when the list cannot be loaded', () => {
+      collectionsApi.partsFormats.mockReturnValue(throwError(() => new Error('offline')));
+      plays();
+      expect(labels()).toEqual(['collections.myParts.asPdf']);
+    });
+
+    it('downloads in the format of the menu item', () => {
+      collectionsApi.downloadMyParts.mockReturnValue(of(sentAs('APP_A')));
+      const add = vi.spyOn(messageService, 'add');
+      plays();
+      menu()[1].command!({});
+      expect(collectionsApi.downloadMyParts).toHaveBeenCalledWith('col-1', false, 'APP_A');
+      // An app's format may be a ZIP itself: no "you get the ZIP instead"
+      expect(add).not.toHaveBeenCalled();
+    });
+
+    it('says so when the ZIP comes instead', () => {
+      collectionsApi.downloadMyParts.mockReturnValue(of(sentAs('ZIP')));
+      const add = vi.spyOn(messageService, 'add');
+      (component as any).downloadMyParts(false, 'MERGED_PDF');
+      expect(add).toHaveBeenCalledWith({ severity: 'info', summary: 'collections.myParts.zipInstead' });
+      add.mockClear();
+      (component as any).downloadMyParts(false, 'ZIP');
+      expect(add).not.toHaveBeenCalled();
     });
   });
 

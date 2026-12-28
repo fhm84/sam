@@ -469,7 +469,8 @@ class OwnPartsTest {
             given().queryParam("format", format)
                     .get("/api/sheet-collections/" + collectionId + "/my-parts")
                     .then()
-                    .statusCode(200);
+                    .statusCode(200)
+                    .header("Parts-Format", format);
         }
     }
 
@@ -535,6 +536,11 @@ class OwnPartsTest {
                 .body("standInInstrumentIds", containsInAnyOrder(CLARINET, FLUGELHORN));
 
         // Tuba parts are text files: no merged PDF, the ZIP instead, with every part
+        given().queryParam("format", "MERGED_PDF")
+                .get("/api/sheet-collections/" + collectionId + "/my-parts")
+                .then()
+                .statusCode(200)
+                .header("Parts-Format", "ZIP");
         List<String> own = myPartsZip("MERGED_PDF");
         assertEquals(4, own.size(), own.toString());
         assertTrue(own.stream().anyMatch(e -> e.startsWith("02 - ") && e.contains("Tuba")), own.toString());

@@ -750,9 +750,11 @@
       "download": "Download my parts",
       "withStandIns": "With stand-in parts (ZIP)",
       "asPdf": "As one PDF",
+      "forApp": "For {app}",
+      "forAppExperimental": "For {app} (experimental)",
       "none": "None of your parts in this collection has a file yet.",
       "error": "Your parts could not be downloaded.",
-      "zipInstead": "Not all parts are PDFs (or there are too many for one PDF): you get them as a ZIP."
+      "zipInstead": "Your parts don't fit this format (not all are PDFs, or there are too many): you get them as a ZIP."
     }
   },
   "uploads": {

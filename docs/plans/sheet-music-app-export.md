@@ -59,8 +59,9 @@ public record PartsExport(String name, LocalDate date, String baseName, List<Pie
 - **The service checks for "nothing to export" before it calls an exporter:** that stays a 204
   for every format.
 - **Fallback to the ZIP** stays as it is for the merged PDF (a file that isn't a PDF, or more
-  than 200 files) and holds for every format, so no part goes missing silently. The UI
-  tells the user, as it does today.
+  than 200 files) and holds for every format, so no part goes missing silently. The
+  `Parts-Format` header names the format sent (an app's format may be a ZIP too), so the UI can
+  tell the user, as it does today.
 - **Memory:** exporters stream. A format that has to load PDFs uses the merger with its
   temp-file cache and its limit on parallel merges, never the heap.
 - **API:** `format` on `/my-parts` becomes a string. `ZIP` (default) and `MERGED_PDF` keep
@@ -76,7 +77,7 @@ public record PartsExport(String name, LocalDate date, String baseName, List<Pie
 | 1 | `PartsExporter`, `PartsExport` and a registry (lookup by id, two beans with the same id fail a test); `MyCollectionPartsService` builds `PartsExport`. ArchUnit rule: `business/downloads/exporter/` uses no entities, repositories, `security` or JAX-RS. | done |
 | 2 | Move ZIP and merged PDF behind the interface. The merger takes plain files instead of `AttachmentEntity`, shared with the batch download. No visible change: `OwnPartsTest` passes unchanged. | done |
 | 3 | `label()` and `experimental()` on the interface, string `format` and `GET /sheet-collections/parts-formats`, with tests for the unknown id and the list. | done |
-| 4 | UI: the "Download my parts" menu is built from the list, with translations for the known ids and an "experimental" note; file extension and the "ZIP instead" message no longer tied to `MERGED_PDF`. | pending |
+| 4 | UI: the "Download my parts" menu is built from the list, with translations for the known ids and an "experimental" note; file extension and the "ZIP instead" message no longer tied to `MERGED_PDF`. | done |
 | 5 | forScore exporter (below), experimental. | pending |
 | 6 | MobileSheets exporter (below), experimental. | pending |
 | 7 | "Add your app" page for contributors: the interface, a test to copy, how to confirm a format on a device. Link it from `CONTRIBUTING.md` and `docs/features/collections.md`; an issue template or issue per app asking for a tester. | pending |

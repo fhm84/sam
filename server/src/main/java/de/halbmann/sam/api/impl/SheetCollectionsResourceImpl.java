@@ -166,9 +166,9 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
     @Override
     public Response downloadMyParts(final String collectionId, final boolean standIn, final String format) {
         service.requireVisible(collectionId);
-        Optional<ExportResult> result = myCollectionPartsService.download(
+        Optional<MyCollectionPartsService.PartsDownload> download = myCollectionPartsService.download(
                 collectionId, standIn, format, DownloadNames.locale(headers.getAcceptableLanguages()));
-        if (result.isEmpty()) {
+        if (download.isEmpty()) {
             return Response.noContent().build();
         }
         eventLogService.log(
@@ -176,7 +176,9 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
                 "collection",
                 UUID.fromString(collectionId),
                 Map.of("format", format, "myParts", true, "standIn", standIn));
-        return Downloads.attachment(result.get());
+        return Response.fromResponse(Downloads.attachment(download.get().result()))
+                .header("Parts-Format", download.get().format())
+                .build();
     }
 
     @Override
