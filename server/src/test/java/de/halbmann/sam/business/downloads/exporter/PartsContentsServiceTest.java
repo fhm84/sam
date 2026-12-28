@@ -1,4 +1,4 @@
-package de.halbmann.sam.business.downloads.controller;
+package de.halbmann.sam.business.downloads.exporter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

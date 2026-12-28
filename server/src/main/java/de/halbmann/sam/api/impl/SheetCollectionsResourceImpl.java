@@ -163,7 +163,7 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
     public Response downloadMyParts(final String collectionId, final boolean standIn, final DownloadFormat format) {
         service.requireVisible(collectionId);
         Optional<ExportResult> result = myCollectionPartsService.download(
-                collectionId, standIn, format, DownloadNames.locale(headers.getAcceptableLanguages()));
+                collectionId, standIn, format.name(), DownloadNames.locale(headers.getAcceptableLanguages()));
         if (result.isEmpty()) {
             return Response.noContent().build();
         }

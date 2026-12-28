@@ -1,4 +1,4 @@
-package de.halbmann.sam.business.downloads.controller;
+package de.halbmann.sam.business.downloads.exporter;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -6,8 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import de.halbmann.sam.business.documents.entity.AttachmentEntity;
-import de.halbmann.sam.business.documents.entity.DocumentEntity;
 import de.halbmann.sam.business.shared.controller.StreamWriter;
 import de.halbmann.sam.business.shared.exception.ConflictException;
 import java.awt.Color;
@@ -21,7 +19,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.Semaphore;
 import java.util.stream.Stream;
 import org.apache.pdfbox.Loader;
@@ -41,7 +38,7 @@ import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlin
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.Test;
 
-class MergedPdfBookmarksTest {
+class PdfMergerTest {
 
     // ── helpers ──────────────────────────────────────────────────────────────
 
@@ -54,23 +51,14 @@ class MergedPdfBookmarksTest {
         }
     }
 
-    private static MergedPdfEntry pdfEntry(String path, String label, byte[] content) {
-        DocumentEntity doc = new DocumentEntity();
-        doc.setPath(path);
-        doc.setMimeType("application/pdf");
-        AttachmentEntity att = new AttachmentEntity();
-        att.setDocument(doc);
-        att.setDisplayName(path);
-        return new MergedPdfEntry(att, label);
+    private static PdfMerger.Source pdf(String label, byte[] content) {
+        return new PdfMerger.Source(label, "application/pdf", () -> new ByteArrayInputStream(content));
     }
 
-    private static MergedPdfEntry nonPdfEntry(String label) {
-        DocumentEntity doc = new DocumentEntity();
-        doc.setPath("image.png");
-        doc.setMimeType("image/png");
-        AttachmentEntity att = new AttachmentEntity();
-        att.setDocument(doc);
-        return new MergedPdfEntry(att, label);
+    private static PdfMerger.Source image(String label) {
+        return new PdfMerger.Source(label, "image/png", () -> {
+            throw new AssertionError("a file that isn't a PDF must not be opened");
+        });
     }
 
     private static List<String> bookmarkTitles(PDDocument doc) {
@@ -85,9 +73,8 @@ class MergedPdfBookmarksTest {
         return titles;
     }
 
-    private static byte[] merge(List<MergedPdfEntry> entries, Map<String, byte[]> content) throws IOException {
-        StreamWriter writer =
-                DocumentBundleService.doMerge(entries, path -> new ByteArrayInputStream(content.get(path)));
+    private static byte[] merge(List<PdfMerger.Source> sources) throws IOException {
+        StreamWriter writer = PdfMerger.merge(sources);
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         writer.write(baos);
         return baos.toByteArray();
@@ -100,10 +87,9 @@ class MergedPdfBookmarksTest {
         byte[] p1 = pdfWithPages(1);
         byte[] p2 = pdfWithPages(2);
 
-        List<MergedPdfEntry> entries =
-                List.of(pdfEntry("p1.pdf", "Trumpet 2", p1), pdfEntry("p2.pdf", "Trombone 1", p2));
+        List<PdfMerger.Source> entries = List.of(pdf("Trumpet 2", p1), pdf("Trombone 1", p2));
 
-        try (PDDocument result = Loader.loadPDF(merge(entries, Map.of("p1.pdf", p1, "p2.pdf", p2)))) {
+        try (PDDocument result = Loader.loadPDF(merge(entries))) {
             assertThat(bookmarkTitles(result), contains("Trumpet 2", "Trombone 1"));
         }
     }
@@ -114,13 +100,9 @@ class MergedPdfBookmarksTest {
         byte[] p2 = pdfWithPages(1);
         byte[] p3 = pdfWithPages(1);
 
-        List<MergedPdfEntry> entries = List.of(
-                pdfEntry("a.pdf", "Flöte 1", p1),
-                pdfEntry("b.pdf", "Flöte 2", p2),
-                pdfEntry("c.pdf", "Klarinette", p3));
+        List<PdfMerger.Source> entries = List.of(pdf("Flöte 1", p1), pdf("Flöte 2", p2), pdf("Klarinette", p3));
 
-        Map<String, byte[]> content = Map.of("a.pdf", p1, "b.pdf", p2, "c.pdf", p3);
-        try (PDDocument result = Loader.loadPDF(merge(entries, content))) {
+        try (PDDocument result = Loader.loadPDF(merge(entries))) {
             assertThat(bookmarkTitles(result), contains("Flöte 1", "Flöte 2", "Klarinette"));
         }
     }
@@ -129,9 +111,9 @@ class MergedPdfBookmarksTest {
     void nonPdfEntriesAreSkipped() throws IOException {
         byte[] p1 = pdfWithPages(1);
 
-        List<MergedPdfEntry> entries = List.of(pdfEntry("doc.pdf", "Score", p1), nonPdfEntry("Cover Image"));
+        List<PdfMerger.Source> entries = List.of(pdf("Score", p1), image("Cover Image"));
 
-        try (PDDocument result = Loader.loadPDF(merge(entries, Map.of("doc.pdf", p1)))) {
+        try (PDDocument result = Loader.loadPDF(merge(entries))) {
             assertThat(result.getNumberOfPages(), is(1));
             assertThat(bookmarkTitles(result), contains("Score"));
         }
@@ -139,9 +121,9 @@ class MergedPdfBookmarksTest {
 
     @Test
     void returnsNullWhenNoPdfEntriesPresent() {
-        List<MergedPdfEntry> entries = List.of(nonPdfEntry("Cover"), nonPdfEntry("Notes"));
-        StreamWriter writer = DocumentBundleService.doMerge(entries, path -> null);
-        assertNull(writer, "doMerge should return null when no PDF entries are present");
+        List<PdfMerger.Source> entries = List.of(image("Cover"), image("Notes"));
+        StreamWriter writer = PdfMerger.merge(entries);
+        assertNull(writer, "merge should return null when no PDF entries are present");
     }
 
     @Test
@@ -149,9 +131,9 @@ class MergedPdfBookmarksTest {
         byte[] p1 = pdfWithPages(3);
         byte[] p2 = pdfWithPages(2);
 
-        List<MergedPdfEntry> entries = List.of(pdfEntry("p1.pdf", "Part A", p1), pdfEntry("p2.pdf", "Part B", p2));
+        List<PdfMerger.Source> entries = List.of(pdf("Part A", p1), pdf("Part B", p2));
 
-        try (PDDocument result = Loader.loadPDF(merge(entries, Map.of("p1.pdf", p1, "p2.pdf", p2)))) {
+        try (PDDocument result = Loader.loadPDF(merge(entries))) {
             assertThat(result.getNumberOfPages(), is(5));
         }
     }
@@ -161,9 +143,9 @@ class MergedPdfBookmarksTest {
         byte[] p1 = pdfWithPages(2); // pages 0-1
         byte[] p2 = pdfWithPages(1); // page 2
 
-        List<MergedPdfEntry> entries = List.of(pdfEntry("p1.pdf", "First", p1), pdfEntry("p2.pdf", "Second", p2));
+        List<PdfMerger.Source> entries = List.of(pdf("First", p1), pdf("Second", p2));
 
-        try (PDDocument result = Loader.loadPDF(merge(entries, Map.of("p1.pdf", p1, "p2.pdf", p2)))) {
+        try (PDDocument result = Loader.loadPDF(merge(entries))) {
             PDDocumentOutline outline = result.getDocumentCatalog().getDocumentOutline();
             assertNotNull(outline);
 
@@ -183,9 +165,9 @@ class MergedPdfBookmarksTest {
     @Test
     void singleEntryStillGetsOutlineWithOneItem() throws IOException {
         byte[] p1 = pdfWithPages(1);
-        List<MergedPdfEntry> entries = List.of(pdfEntry("solo.pdf", "Solo Part", p1));
+        List<PdfMerger.Source> entries = List.of(pdf("Solo Part", p1));
 
-        try (PDDocument result = Loader.loadPDF(merge(entries, Map.of("solo.pdf", p1)))) {
+        try (PDDocument result = Loader.loadPDF(merge(entries))) {
             assertThat(bookmarkTitles(result), contains("Solo Part"));
         }
     }
@@ -193,9 +175,9 @@ class MergedPdfBookmarksTest {
     @Test
     void theSameFileCanBeMergedTwice() throws IOException {
         byte[] p1 = pdfWithPages(1);
-        List<MergedPdfEntry> entries = List.of(pdfEntry("a.pdf", "One", p1), pdfEntry("a.pdf", "Two", p1));
+        List<PdfMerger.Source> entries = List.of(pdf("One", p1), pdf("Two", p1));
 
-        try (PDDocument result = Loader.loadPDF(merge(entries, Map.of("a.pdf", p1)))) {
+        try (PDDocument result = Loader.loadPDF(merge(entries))) {
             assertThat(result.getNumberOfPages(), is(2));
         }
     }
@@ -209,9 +191,7 @@ class MergedPdfBookmarksTest {
         byte[] first = pdfWithTextAndImage("Erste Stimme", Color.RED);
         byte[] second = pdfWithTextAndImage("Zweite Stimme", Color.BLUE);
 
-        byte[] merged = merge(
-                List.of(pdfEntry("a.pdf", "A", first), pdfEntry("b.pdf", "B", second)),
-                Map.of("a.pdf", first, "b.pdf", second));
+        byte[] merged = merge(List.of(pdf("A", first), pdf("B", second)));
 
         try (PDDocument result = Loader.loadPDF(merged)) {
             assertThat(result.getNumberOfPages(), is(2));
@@ -264,7 +244,7 @@ class MergedPdfBookmarksTest {
         byte[] p2 = pdfWithPages(1);
         List<List<Integer>> asked = new ArrayList<>();
         // Two front pages of another size, to tell them apart
-        DocumentBundleService.FrontPages front = startPages -> {
+        PdfMerger.FrontPages front = startPages -> {
             asked.add(startPages);
             try (PDDocument doc = new PDDocument();
                     ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -274,13 +254,8 @@ class MergedPdfBookmarksTest {
                 return out.toByteArray();
             }
         };
-        StreamWriter writer = DocumentBundleService.doMerge(
-                List.of(pdfEntry("a.pdf", "A", p1), pdfEntry("b.pdf", "B", p2)),
-                path -> new ByteArrayInputStream("a.pdf".equals(path) ? p1 : p2),
-                new Semaphore(1),
-                Duration.ofMillis(50),
-                "Contents",
-                front);
+        StreamWriter writer = PdfMerger.merge(
+                List.of(pdf("A", p1), pdf("B", p2)), new Semaphore(1), Duration.ofMillis(50), "Contents", front);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         writer.write(out);
 
@@ -304,11 +279,7 @@ class MergedPdfBookmarksTest {
         byte[] p1 = pdfWithPages(1);
         Semaphore noFreeSlot = new Semaphore(0);
 
-        StreamWriter writer = DocumentBundleService.doMerge(
-                List.of(pdfEntry("a.pdf", "A", p1)),
-                path -> new ByteArrayInputStream(p1),
-                noFreeSlot,
-                Duration.ofMillis(50));
+        StreamWriter writer = PdfMerger.merge(List.of(pdf("A", p1)), noFreeSlot, Duration.ofMillis(50), null, null);
 
         assertThrows(ConflictException.class, () -> writer.write(new ByteArrayOutputStream()));
         assertThat("a refused merge must not take a slot", noFreeSlot.availablePermits(), is(0));
@@ -319,11 +290,7 @@ class MergedPdfBookmarksTest {
         byte[] broken = "not a pdf".getBytes(StandardCharsets.UTF_8);
         Semaphore slots = new Semaphore(1);
 
-        StreamWriter writer = DocumentBundleService.doMerge(
-                List.of(pdfEntry("bad.pdf", "Bad", broken)),
-                path -> new ByteArrayInputStream(broken),
-                slots,
-                Duration.ofMillis(50));
+        StreamWriter writer = PdfMerger.merge(List.of(pdf("Bad", broken)), slots, Duration.ofMillis(50), null, null);
 
         assertThrows(IOException.class, () -> writer.write(new ByteArrayOutputStream()));
         assertThat(slots.availablePermits(), is(1));
@@ -334,7 +301,7 @@ class MergedPdfBookmarksTest {
         byte[] p1 = pdfWithPages(1);
         List<String> before = temporaryCopies();
 
-        merge(List.of(pdfEntry("a.pdf", "A", p1), pdfEntry("b.pdf", "B", p1)), Map.of("a.pdf", p1, "b.pdf", p1));
+        merge(List.of(pdf("A", p1), pdf("B", p1)));
 
         assertThat(temporaryCopies(), is(before));
     }
@@ -345,11 +312,7 @@ class MergedPdfBookmarksTest {
         byte[] broken = "not a pdf".getBytes(StandardCharsets.UTF_8);
         List<String> before = temporaryCopies();
 
-        assertThrows(
-                IOException.class,
-                () -> merge(
-                        List.of(pdfEntry("good.pdf", "Good", good), pdfEntry("bad.pdf", "Bad", broken)),
-                        Map.of("good.pdf", good, "bad.pdf", broken)));
+        assertThrows(IOException.class, () -> merge(List.of(pdf("Good", good), pdf("Bad", broken))));
 
         assertThat(temporaryCopies(), is(before));
     }

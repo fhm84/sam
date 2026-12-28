@@ -167,6 +167,25 @@ class ArchitectureTest {
             .resideInAPackage("de.halbmann.sam.business.downloads..")
             .because("downloads build on documents, sheets and collections, not the other way round");
 
+    /**
+     * The export formats of "download my parts" get the parts as plain values, already limited to what
+     * the caller reads (ADR-0022). A new format can't widen that when it has no way to look anything up.
+     */
+    @ArchTest
+    static final ArchRule exportersGetPlainValues = noClasses()
+            .that()
+            .resideInAPackage("de.halbmann.sam.business.downloads.exporter..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(
+                    "de.halbmann.sam.business..boundary..",
+                    "de.halbmann.sam.business..entity..",
+                    "de.halbmann.sam.business.downloads.controller..",
+                    "de.halbmann.sam.security..",
+                    "de.halbmann.storage..",
+                    "jakarta.persistence..")
+            .because("the service decides which parts the caller gets; a format only writes them");
+
     // ── Access model (ADR-0021, docs/architecture/concepts/access-control.md) ──────────────
 
     /**

@@ -1,4 +1,4 @@
-package de.halbmann.sam.business.downloads.controller;
+package de.halbmann.sam.business.downloads.exporter;
 
 import java.time.LocalDate;
 import java.util.List;

@@ -1,6 +1,6 @@
 # Plan: Sheet Music App Export
 
-Roadmap: [Sheet music app export](../roadmap.md#sheet-music-app-export--planned)
+Roadmap: [Sheet music app export](../roadmap.md#sheet-music-app-export--in-progress)
 · Decision: [ADR-0022](../architecture/decisions/adr-0022-parts-export-formats.md)
 
 **Why:** "my parts as one PDF" reaches every sheet music app, but as one long document per
@@ -27,10 +27,10 @@ public interface PartsExporter {
     /** Stable, used in the URL: "ZIP", "MERGED_PDF", "FORSCORE". */
     String id();
 
-    /** Shown when the UI has no translation for the id; for an app, its name. */
+    /** Shown when the UI has no translation for the id; for an app, its name (task 3). */
     String label();
 
-    /** Not confirmed on a device yet; the UI says so. */
+    /** Not confirmed on a device yet; the UI says so (task 3). */
     default boolean experimental() {
         return false;
     }
@@ -47,12 +47,7 @@ public record PartsExport(String name, LocalDate date, String baseName, List<Pie
     public record Part(String label, boolean lost, List<PartFile> files) {}
 
     /** The same documentId under two parts of a piece is one file (a "Trumpet 1+2" scan). */
-    public record PartFile(UUID documentId, String fileName, String mimeType, Content content) {}
-
-    @FunctionalInterface
-    public interface Content {
-        InputStream open() throws IOException;
-    }
+    public record PartFile(UUID documentId, String fileName, String mimeType, FileContent content) {}
 }
 ```
 
@@ -78,9 +73,9 @@ public record PartsExport(String name, LocalDate date, String baseName, List<Pie
 
 | # | Task | Status |
 |---|------|--------|
-| 1 | `PartsExporter`, `PartsExport` and a registry (lookup by id, two beans with the same id fail a test); `MyCollectionPartsService` builds `PartsExport`. ArchUnit rule: `business/downloads/exporter/` uses no entities, repositories, `security` or JAX-RS. | pending |
-| 2 | Move ZIP and merged PDF behind the interface. The merger takes plain files instead of `AttachmentEntity`, shared with the batch download. No visible change: `OwnPartsTest` passes unchanged. | pending |
-| 3 | String `format` and `GET /sheet-collections/parts-formats`, with tests for the unknown id and the list. | pending |
+| 1 | `PartsExporter`, `PartsExport` and a registry (lookup by id, two beans with the same id fail a test); `MyCollectionPartsService` builds `PartsExport`. ArchUnit rule: `business/downloads/exporter/` uses no entities, repositories, `security` or JAX-RS. | done |
+| 2 | Move ZIP and merged PDF behind the interface. The merger takes plain files instead of `AttachmentEntity`, shared with the batch download. No visible change: `OwnPartsTest` passes unchanged. | done |
+| 3 | `label()` and `experimental()` on the interface, string `format` and `GET /sheet-collections/parts-formats`, with tests for the unknown id and the list. | pending |
 | 4 | UI: the "Download my parts" menu is built from the list, with translations for the known ids and an "experimental" note; file extension and the "ZIP instead" message no longer tied to `MERGED_PDF`. | pending |
 | 5 | forScore exporter (below), experimental. | pending |
 | 6 | MobileSheets exporter (below), experimental. | pending |
@@ -144,7 +139,7 @@ First Piece;2-3;A. Composer;Spring Concert
 
 ## Key files
 
-- `server/src/main/java/de/halbmann/sam/business/downloads/controller/` (`MyCollectionPartsService`, `DocumentBundleService`, `PartsContents`, `PartsContentsService`, `MergedPdfEntry`)
+- `server/src/main/java/de/halbmann/sam/business/downloads/controller/` (`MyCollectionPartsService`, `DocumentBundleService`), `exporter/`
 - `server/src/main/java/de/halbmann/sam/business/shared/controller/ExportResult.java`
 - `api/src/main/java/de/halbmann/sam/api/boundary/SheetCollectionsResource.java`
 - `server/src/main/java/de/halbmann/sam/api/impl/SheetCollectionsResourceImpl.java`

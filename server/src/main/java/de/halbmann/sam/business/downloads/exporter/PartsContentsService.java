@@ -1,4 +1,4 @@
-package de.halbmann.sam.business.downloads.controller;
+package de.halbmann.sam.business.downloads.exporter;
 
 import de.halbmann.sam.branding.BrandingService;
 import de.halbmann.sam.business.collections.controller.CollectionTocService;
