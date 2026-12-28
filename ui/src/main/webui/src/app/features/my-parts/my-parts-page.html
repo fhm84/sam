@@ -53,9 +53,27 @@
           }
         </td>
         <td>
-          <div class="flex flex-wrap gap-1">
+          <div class="flex flex-wrap gap-x-3 gap-y-2">
             @for (instr of sheet.myInstrumentations; track instr.id) {
-              <app-part-download [sheetId]="sheet.id" [part]="instr" (preview)="previewDoc.set($event)" />
+              <div class="flex flex-col items-start gap-1">
+                <app-part-download [sheetId]="sheet.id" [part]="instr" (preview)="previewDoc.set($event)" />
+                <!-- Where the printed copy is; a lost one is not worth the walk to the archive -->
+                @if (instr.physicalCondition === 'LOST') {
+                  <span class="flex gap-1 text-xs text-[var(--p-red-500)]" [attr.data-testid]="'part-lost-' + instr.id">
+                    <i class="pi pi-exclamation-circle !text-xs mt-0.5" aria-hidden="true"></i>
+                    {{ 'myParts.printedCopyLost' | translate }}
+                  </span>
+                } @else if (instr.physicalLocation) {
+                  <span
+                    class="flex gap-1 text-xs text-[var(--sam-text-secondary)] [overflow-wrap:anywhere]"
+                    [attr.data-testid]="'part-location-' + instr.id"
+                  >
+                    <i class="pi pi-map-marker !text-xs mt-0.5" aria-hidden="true"></i>
+                    <span class="sr-only">{{ 'sheets.instrumentations.form.physicalLocation' | translate }}:</span>
+                    {{ instr.physicalLocation }}
+                  </span>
+                }
+              </div>
             }
           </div>
         </td>

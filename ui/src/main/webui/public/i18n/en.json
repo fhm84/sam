@@ -1579,7 +1579,8 @@
   },
   "myParts": {
     "title": "My parts",
-    "subtitle": "Pieces with parts for your instruments across your ensembles. Tap a part to download its file; the eye only shows it.",
+    "subtitle": "Pieces with parts for your instruments across your ensembles. Tap a part to download its file; the eye only shows it. Below it you see where the printed part is in the archive.",
+    "printedCopyLost": "Printed part lost",
     "empty": "No pieces found for your instruments. Make sure your musician account is linked in the ensemble roster.",
     "columns": {
       "title": "Piece",

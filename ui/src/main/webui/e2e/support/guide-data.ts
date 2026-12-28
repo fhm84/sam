@@ -12,6 +12,8 @@ export const ENSEMBLE = 'Musikverein Musterstadt';
 export const MEMBER = 'Max Muster';
 export const SETLIST = 'Frühjahrskonzert';
 export const TRIAL = 'Neue Stücke zum Anspielen';
+/** Where the printed Tenorhorn parts are. */
+export const LOCATION = 'Schrank A / Fach 3';
 const MUSICIAN_LOGIN = 'musician1';
 const INSTRUMENT = 'TENORHORN_BB';
 
@@ -122,7 +124,7 @@ async function sheet(api: SamApi, piece: Piece): Promise<string> {
     style: 'TRADITIONAL',
   });
   await api.post(`sheets/${created.id}/instrumentations/bulk`, [
-    ...piece.tenorhorn.map((partLabel) => ({ instrumentId: INSTRUMENT, partLabel, clef: 'TREBLE' })),
+    ...piece.tenorhorn.map((partLabel) => ({ instrumentId: INSTRUMENT, partLabel, clef: 'TREBLE', physicalLocation: LOCATION })),
     ...['1.', '2.'].map((partLabel) => ({ instrumentId: 'KLARINETTE_BB', partLabel, clef: 'TREBLE' })),
   ]);
   const parts = await api.get<{ id: string; partLabel?: string; instrument?: { id: string } }[]>(

@@ -1579,7 +1579,8 @@
   },
   "myParts": {
     "title": "Meine Stimmen",
-    "subtitle": "Stücke mit Stimmen für deine Instrumente in deinen Ensembles. Ein Tipp auf eine Stimme lädt ihre Datei herunter, das Auge zeigt sie nur an.",
+    "subtitle": "Stücke mit Stimmen für deine Instrumente in deinen Ensembles. Ein Tipp auf eine Stimme lädt ihre Datei herunter, das Auge zeigt sie nur an. Darunter steht, wo die gedruckte Stimme im Archiv liegt.",
+    "printedCopyLost": "Gedruckte Stimme verloren",
     "empty": "Keine Stücke für deine Instrumente gefunden. Stelle sicher, dass dein Musikerkonto im Ensemble-Besetzungsplan verknüpft ist.",
     "columns": {
       "title": "Stück",

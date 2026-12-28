@@ -6,7 +6,7 @@ import { Download, Page, expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { forgetPocketIdLocale, loginCodeButton, loginLink, staySignedIn, submitLoginCode } from './support/dev-stack';
-import { SETLIST } from './support/guide-data';
+import { LOCATION, SETLIST } from './support/guide-data';
 
 const lang = process.env['GUIDE_LANG'] ?? 'de';
 const images = path.resolve(__dirname, '../../../../../docs/user-guide', lang, 'images');
@@ -126,6 +126,8 @@ test('Erste Schritte: a musician signs in, finds their parts and downloads them'
     const row = page.locator('tbody tr').filter({ hasText: PIECE });
     await expect(row).toBeVisible();
     await expect(row.getByRole('button').filter({ hasText: 'Tenorhorn' })).toHaveText([/1\.$/, /2\.$/, /3\.$/]);
+    // Where to find the printed parts
+    await expect(row.locator('[data-testid^="part-location-"]')).toContainText([LOCATION, LOCATION, LOCATION]);
   });
 
   await test.step('the user menu: own data, activity, settings, signing out', async () => {
