@@ -511,7 +511,7 @@ at the archive cabinet:
 Accessible via the QR code on the physical folder or via direct search. No metadata
 panels, no coverage, no batch actions — just the essentials readable at arm's length.
 
-First step (`planned`): the archive location of their own parts in My Parts
+First step (`done`, 2026-12): the archive location of their own parts in My Parts
 ([#547](https://github.com/fhm84/sam/issues/547)).
 
 **Stakeholders:** S3 (Musiker)
