@@ -7,20 +7,19 @@ import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.shared.controller.ExportResult;
 import de.halbmann.sam.business.shared.controller.FilenameUtils;
 import de.halbmann.sam.business.shared.controller.StreamWriter;
+import de.halbmann.sam.business.shared.controller.Zips;
 import de.halbmann.storage.api.FileSystemWrapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.json.bind.Jsonb;
 import jakarta.transaction.Transactional;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
-import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 @ApplicationScoped
@@ -71,14 +70,10 @@ public class SheetExportService {
     // ── ZIP builders ─────────────────────────────────────────────────────────
 
     private StreamWriter buildSheetZip(String metadataJson, List<AttachmentEntity> attachments) {
-        return outputStream -> {
-            try (ZipOutputStream zip = new ZipOutputStream(outputStream, StandardCharsets.UTF_8)) {
-                zip.putNextEntry(new ZipEntry("sheet.json"));
-                zip.write(metadataJson.getBytes(StandardCharsets.UTF_8));
-                zip.closeEntry();
-                writeAttachmentsToZip(zip, "documents/", attachments);
-            }
-        };
+        return Zips.of(zip -> {
+            Zips.add(zip, "sheet.json", metadataJson);
+            writeAttachmentsToZip(zip, "documents/", attachments);
+        });
     }
 
     /** Writes the files into {@code prefix} in the ZIP, numbering names that repeat. */
@@ -90,11 +85,8 @@ public class SheetExportService {
                 continue;
             }
             String entryName = prefix + FilenameUtils.uniqueZipName(att.getDisplayName(), usedNames);
-            zip.putNextEntry(new ZipEntry(entryName));
-            try (InputStream in = filesystem.openForRead(att.getDocument().getPath())) {
-                in.transferTo(zip);
-            }
-            zip.closeEntry();
+            String path = att.getDocument().getPath();
+            Zips.add(zip, entryName, () -> filesystem.openForRead(path));
         }
     }
 
