@@ -70,7 +70,8 @@ public interface PersonsResource {
      * Merges a duplicate into the person to keep: the duplicate's credits move to the kept person
      * and the duplicate is deleted. If only the duplicate has a member profile, its record is the
      * one that stays and takes over the kept person's name, years and IPI, so the profile, its
-     * seats and login stay intact. Two members can't be merged (409).
+     * seats and login stay intact. Two members can't be merged (409), nor can persons when two of
+     * their sheets would become the same piece by it (409, naming them).
      *
      * @param personId the duplicate
      * @param targetId the person to keep

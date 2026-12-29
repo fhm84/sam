@@ -58,7 +58,9 @@ export class SheetsApiService {
   }
 
   update(id: string, data: SheetMusic): Observable<void> {
-    return this.http.put<void>(`${this.baseUrl}/${id}`, data);
+    return this.http.put<void>(`${this.baseUrl}/${id}`, data, {
+      context: new HttpContext().set(CONFLICT_SUMMARY, 'sheets.messages.duplicate'),
+    });
   }
 
   delete(id: string): Observable<void> {
