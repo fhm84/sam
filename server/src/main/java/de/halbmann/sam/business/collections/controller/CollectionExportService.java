@@ -10,6 +10,7 @@ import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.shared.controller.ExportResult;
 import de.halbmann.sam.business.shared.controller.FilenameUtils;
 import de.halbmann.sam.business.shared.controller.StreamWriter;
+import de.halbmann.sam.business.shared.controller.Zips;
 import de.halbmann.sam.business.sheets.controller.SheetExportService;
 import de.halbmann.sam.business.sheets.controller.SheetService;
 import de.halbmann.storage.api.FileSystemWrapper;
@@ -17,7 +18,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.json.bind.Jsonb;
 import jakarta.transaction.Transactional;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -26,8 +26,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 /**
  * Exports a collection as JSON, CSV or a ZIP with a folder per piece; the pieces are written as
@@ -131,41 +129,31 @@ public class CollectionExportService {
             index++;
         }
 
-        return outputStream -> {
-            try (ZipOutputStream zip = new ZipOutputStream(outputStream, StandardCharsets.UTF_8)) {
-                zip.putNextEntry(new ZipEntry("collection.json"));
-                zip.write(collectionJson.getBytes(StandardCharsets.UTF_8));
-                zip.closeEntry();
+        return Zips.of(zip -> {
+            Zips.add(zip, "collection.json", collectionJson);
 
-                Set<String> usedFolders = new LinkedHashSet<>();
-                for (SheetExport se : exports) {
-                    String folder = FilenameUtils.uniqueZipName(se.folder(), usedFolders) + "/";
-                    zip.putNextEntry(new ZipEntry(folder + "sheet.json"));
-                    zip.write(se.metadataJson().getBytes(StandardCharsets.UTF_8));
-                    zip.closeEntry();
-                    sheetExportService.writeAttachmentsToZip(zip, folder + "documents/", se.attachments());
-                }
+            Set<String> usedFolders = new LinkedHashSet<>();
+            for (SheetExport se : exports) {
+                String folder = FilenameUtils.uniqueZipName(se.folder(), usedFolders) + "/";
+                Zips.add(zip, folder + "sheet.json", se.metadataJson());
+                sheetExportService.writeAttachmentsToZip(zip, folder + "documents/", se.attachments());
+            }
 
-                if (!textAttachments.isEmpty()) {
-                    Set<String> usedNames = new LinkedHashSet<>();
-                    for (TextItemAttachment ta : textAttachments) {
-                        if (ta.attachment().getDocument() == null) {
-                            continue;
-                        }
-                        String prefix =
-                                ta.identifier().isBlank() ? "" : FilenameUtils.safeName(ta.identifier(), "_") + " - ";
-                        String entryName = "Programmnotizen/"
-                                + FilenameUtils.uniqueZipName(
-                                        prefix + ta.attachment().getDisplayName(), usedNames);
-                        zip.putNextEntry(new ZipEntry(entryName));
-                        try (InputStream in = filesystem.openForRead(
-                                ta.attachment().getDocument().getPath())) {
-                            in.transferTo(zip);
-                        }
-                        zip.closeEntry();
+            if (!textAttachments.isEmpty()) {
+                Set<String> usedNames = new LinkedHashSet<>();
+                for (TextItemAttachment ta : textAttachments) {
+                    if (ta.attachment().getDocument() == null) {
+                        continue;
                     }
+                    String prefix =
+                            ta.identifier().isBlank() ? "" : FilenameUtils.safeName(ta.identifier(), "_") + " - ";
+                    String entryName = "Programmnotizen/"
+                            + FilenameUtils.uniqueZipName(
+                                    prefix + ta.attachment().getDisplayName(), usedNames);
+                    String path = ta.attachment().getDocument().getPath();
+                    Zips.add(zip, entryName, () -> filesystem.openForRead(path));
                 }
             }
-        };
+        });
     }
 }
