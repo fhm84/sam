@@ -209,6 +209,40 @@ class NextConcertTest {
 
     @Test
     @TestSecurity(
+            user = "conductor1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = CONDUCTOR))
+    void conductor_getsNoneOutsideItsVisibilityWindow() {
+        assertWindowIsKept();
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
+    void memberWithFullArchiveAccess_getsNoneOutsideItsVisibilityWindow() {
+        String memberId = memberIds.getFirst();
+        Member member = memberService.getMember(memberId);
+        member.setFullArchiveAccess(true);
+        memberService.updateMember(memberId, member);
+
+        assertWindowIsKept();
+    }
+
+    /** Reading the whole archive doesn't make a hidden concert the next one. */
+    private void assertWindowIsKept() {
+        // The one of tomorrow is visible from tomorrow on
+        nextConcert().statusCode(204);
+
+        setlist(own, today.plusDays(2), null, c -> c.setVisibleUntil(today.minusDays(1)));
+        String visible = setlist(own, today.plusDays(30), null, c -> {});
+
+        nextConcert().statusCode(200).body("collection.id", equalTo(visible));
+    }
+
+    @Test
+    @TestSecurity(
             user = "librarian1",
             roles = {"music_librarian"})
     @OidcSecurity(claims = @Claim(key = "sub", value = "sub-next-concert-no-seat"))

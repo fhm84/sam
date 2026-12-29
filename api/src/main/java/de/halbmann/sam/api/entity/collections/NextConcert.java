@@ -33,7 +33,7 @@ public class NextConcert {
 
     /**
      * The pieces with a required voice missing. Only for those who manage the ensemble's collections,
-     * and only when its coverage is known; {@code null} otherwise.
+     * and only when the coverage of every piece is known; {@code null} otherwise.
      */
     Integer incompletePieces;
 }
