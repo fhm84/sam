@@ -379,6 +379,24 @@ piece and section to decide what to rehearse next.
 
 ---
 
+### Archive past setlists — `idea`
+
+After a few seasons the collection list mixes last year's concerts with the coming ones; it
+filters only by name and type. Keep past setlists out of the way without deleting them, since
+they are the record of what was played.
+
+- **First step:** an "upcoming / past" filter on the setlist's date, no new field. Folders and
+  setlists without a date always stay in the list.
+- **If that isn't enough:** an "archived" flag set by hand, which also covers folders.
+
+This is not the [visibility window](features/collections.md#releasing): `visibleUntil` ends the
+members' access, while the librarian and conductors keep seeing the setlist in the list.
+
+**Stakeholders:** S1 (music librarian), S2 (Dirigent)
+**Effort:** Low
+
+---
+
 ### AI setlist assistant — `done`
 
 A tool-grounded AI assistant that helps build a setlist and draft the spoken text between
@@ -774,8 +792,8 @@ active seat see only their own data, favourites are personal, own parts are high
 home page gathers a member's collections. Decided in
 [ADR-0021](architecture/decisions/adr-0021-access-model.md) ([#341](https://github.com/fhm84/sam/issues/341));
 the read restriction goes live with `SAM_ACCESS_RELEASED_ONLY` at go-live.
-Also open, not part of that plan: a shared frontend ensemble context (today "ensemble" is
-only a filter in the sheets list), which a use-case-tailored UI would build on.
+Also open, not part of that plan: a [shared ensemble context](#shared-ensemble-context--idea)
+in the UI.
 
 **Stakeholders:** All
 **Effort:** High
@@ -1656,6 +1674,33 @@ notifications, and an inventory of the band's instruments.
 
 **Stakeholders:** All (UI-wide)
 **Effort:** Spread over the features above
+
+---
+
+### Consistent edit buttons on detail pages — `idea`
+
+The button that edits the open record looks different from page to page: a small icon with a
+tooltip on a sheet's page, an icon with a label on a collection's and an ensemble's page. Use
+one form on all of them, preferably the labelled one, which is easier to find. Row actions in
+tables stay icons.
+
+**Stakeholders:** S1 (music librarian), S2 (Dirigent)
+**Effort:** Low
+
+---
+
+### Shared ensemble context — `idea`
+
+Someone who works with one ensemble chooses it again on every page: the sheets list and
+Explore each have their own ensemble choice. Choose it once, e.g. in the top bar, and let these
+pages start with it; each can still change it. With a single ensemble there is nothing to
+choose. A UI tailored to the use case (librarian, conductor, musician) would build on it.
+
+It only presets filters. Who may read what is still decided by the server
+([ADR-0021](architecture/decisions/adr-0021-access-model.md)).
+
+**Stakeholders:** S1 (music librarian), S2 (Dirigent)
+**Effort:** Medium
 
 ---
 
