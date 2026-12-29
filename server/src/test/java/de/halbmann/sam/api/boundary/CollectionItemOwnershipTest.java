@@ -170,4 +170,38 @@ class CollectionItemOwnershipTest {
                                 .getItems()
                                 .size()));
     }
+
+    /** Otherwise it would belong to both, and deleting the item would delete the sheet's file. */
+    @Test
+    void theFileOfATextItem_cantBeMovedToASheet() {
+        String sheet = given().contentType(ContentType.JSON)
+                .body("{\"title\":\"Item file " + UUID.randomUUID() + "\"}")
+                .post("/api/sheets")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("id");
+        String target = "{\"sheetId\":\"" + sheet + "\"";
+
+        given().contentType(ContentType.JSON)
+                .body(target + "}")
+                .post("/api/documents/{id}/link", draftAttachment)
+                .then()
+                .statusCode(400);
+
+        // A link of its own instead: it stays when the item goes
+        given().contentType(ContentType.JSON)
+                .body(target + ",\"sheetLevel\":true}")
+                .post("/api/documents/{id}/links", draftAttachment)
+                .then()
+                .statusCode(200);
+        collectionService.removeItem(draft, draftItem);
+        String file = given().get("/api/sheets/{id}/documents", sheet)
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("data[0].id");
+        given().get("/api/sheets/{id}/documents/{file}", sheet, file).then().statusCode(200);
+        given().delete("/api/sheets/{id}", sheet).then().statusCode(204);
+    }
 }

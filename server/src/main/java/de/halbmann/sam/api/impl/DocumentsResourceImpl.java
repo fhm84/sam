@@ -17,6 +17,7 @@ import de.halbmann.sam.business.downloads.controller.DocumentBundleService;
 import de.halbmann.sam.business.downloads.controller.DownloadNames;
 import de.halbmann.sam.business.downloads.controller.MergedPdfEntry;
 import de.halbmann.sam.business.eventlog.controller.EventLogService;
+import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.controller.InstrumentationService;
 import de.halbmann.sam.business.sheets.controller.SheetService;
 import de.halbmann.sam.classification.controller.DocumentClassificationService;
@@ -300,7 +301,14 @@ public class DocumentsResourceImpl implements DocumentsResource {
     @Override
     @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
     public Attachment linkDocument(String docIdentifier, DocumentLinkRequest documentLink) {
-        return attachmentLinkService.linkDocument(UUID.fromString(docIdentifier), documentLink);
+        UUID id = UUID.fromString(docIdentifier);
+        // Moved, it would belong to the text item as well, and go with it when that is deleted
+        if (collectionService.isTextItemAttachment(id)) {
+            throw new ValidationException(
+                    "The file belongs to a text item of a collection and can't be moved from there;"
+                            + " POST /documents/{id}/links links it to further places");
+        }
+        return attachmentLinkService.linkDocument(id, documentLink);
     }
 
     @Override

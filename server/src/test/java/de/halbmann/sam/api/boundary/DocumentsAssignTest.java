@@ -190,6 +190,11 @@ class DocumentsAssignTest {
     void needsASheetAndDocuments() {
         assign().statusCode(400);
         given().contentType(ContentType.JSON)
+                .body("{\"sheetId\":\"" + sheet + "\",\"documents\":[null]}")
+                .post("/api/documents/assign")
+                .then()
+                .statusCode(400);
+        given().contentType(ContentType.JSON)
                 .body(Map.of("documents", List.of(Map.of("documentId", first, "sheetLevel", true))))
                 .post("/api/documents/assign")
                 .then()

@@ -11,6 +11,7 @@ import de.halbmann.sam.api.entity.instruments.InstrumentMatch;
 import de.halbmann.sam.api.entity.sheets.Genre;
 import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
 import de.halbmann.sam.business.documents.boundary.DocumentRepository;
+import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
 import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
@@ -238,7 +239,8 @@ public class DocumentClassificationService {
     /**
      * Resolves or creates entities based on the reviewed classification request and links the
      * document as an attachment to the resulting sheet or instrumentation. A part of another sheet
-     * than the one given is not found (404), and nothing is created.
+     * than the one given is not found (404), one that has the document already is refused (409), and
+     * nothing is created.
      */
     @Transactional
     public ClassificationApplyResult apply(UUID documentId, ClassificationApplyRequest request) {
@@ -248,6 +250,11 @@ public class DocumentClassificationService {
         InstrumentationEntity instrumentation = resolveInstrumentation(request, sheet);
         addTags(sheet, request.getTags());
         addNotes(sheet, request.getNotes());
+        Set<AttachmentEntity> present =
+                instrumentation != null ? instrumentation.getAttachments() : sheet.getAttachments();
+        if (present != null) {
+            AttachmentLinkService.requireNotAmong(present, document);
+        }
 
         AttachmentEntity attachment = new AttachmentEntity();
         attachment.setType(

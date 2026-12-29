@@ -226,7 +226,8 @@ public class AttachmentLinkService {
     }
 
     /**
-     * Moves an attachment to the target, or links a document that isn't one yet. Without a target,
+     * Moves an attachment to the target, or links a document that isn't one yet; refused as a
+     * conflict when the target has the document already. Without a target,
      * an attachment's link goes and its document returns to the uploads (unless it is linked
      * elsewhere, too): then there is no attachment to return, {@code null}.
      */
@@ -256,6 +257,9 @@ public class AttachmentLinkService {
         DocumentEntity document = documentRepository.require(docIdentifier);
         if (!hasTarget) {
             throw new ValidationException("A document needs a sheet or an instrumentation to be linked to");
+        }
+        if (documentLink.getAttachmentType() != AttachmentType.EXTERNAL_LINK) {
+            requireNotAmong(attachmentsOfTarget(documentLink), document);
         }
 
         AttachmentEntity attachment = new AttachmentEntity();
@@ -293,6 +297,9 @@ public class AttachmentLinkService {
         List<InstrumentationEntity> instrumentations = new ArrayList<>();
         for (UUID id : new LinkedHashSet<>(
                 Optional.ofNullable(request.getInstrumentationIds()).orElse(List.of()))) {
+            if (id == null) {
+                throw new ValidationException("An instrumentation to link to has no ID");
+            }
             InstrumentationEntity instrumentation = instrumentationRepository.require(id);
             if (!sheet.getId().equals(instrumentation.getSheet().getId())) {
                 throw new EntityNotFoundException("Instrumentation", id);
@@ -362,17 +369,31 @@ public class AttachmentLinkService {
         unlinkAttachments(List.of(attachment));
     }
 
-    /** Moving a document to a place that has it already would list the same file there twice. */
     private void requireNotThereYet(AttachmentEntity attachment, DocumentLinkRequest request) {
-        Collection<AttachmentEntity> there = request.getInstrumentationId() != null
+        Collection<AttachmentEntity> there = attachmentsOfTarget(request);
+        boolean staysThere = there.stream().anyMatch(a -> a.getId().equals(attachment.getId()));
+        if (!staysThere && attachment.getDocument() != null) {
+            requireNotAmong(there, attachment.getDocument());
+        }
+    }
+
+    private Collection<AttachmentEntity> attachmentsOfTarget(DocumentLinkRequest request) {
+        return request.getInstrumentationId() != null
                 ? instrumentationRepository
                         .require(request.getInstrumentationId())
                         .getAttachments()
                 : sheetRepository.require(request.getSheetId()).getAttachments();
-        boolean staysThere = there.stream().anyMatch(a -> a.getId().equals(attachment.getId()));
-        if (!staysThere && attachment.getDocument() != null && hasDocument(there, attachment.getDocument())) {
-            throw new ConflictException("The target already has the document '" + attachment.getDisplayName() + "'");
-        }
+    }
+
+    /** Linking a document to a place that has it already would list the same file there twice. */
+    public static void requireNotAmong(Collection<AttachmentEntity> attachments, DocumentEntity document) {
+        attachments.stream()
+                .filter(a -> a.getDocument() != null
+                        && document.getId().equals(a.getDocument().getId()))
+                .findFirst()
+                .ifPresent(a -> {
+                    throw new ConflictException("The target already has the document '" + a.getDisplayName() + "'");
+                });
     }
 
     private void linkToTarget(AttachmentEntity attachment, DocumentLinkRequest request) {
