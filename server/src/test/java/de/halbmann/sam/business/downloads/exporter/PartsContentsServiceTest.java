@@ -2,6 +2,7 @@ package de.halbmann.sam.business.downloads.exporter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.quarkus.test.junit.QuarkusTest;
@@ -87,6 +88,15 @@ class PartsContentsServiceTest {
         String text = text(CONCERT, List.of(2, 5), Locale.GERMAN);
         assertTrue(text.contains("Dvořák"), text);
         assertTrue(text.contains("Škoda lásky"), text);
+    }
+
+    /** The merged PDF has its own bookmark for the contents, and would take this one over as well. */
+    @Test
+    void page_bringsNoBookmark() throws IOException {
+        byte[] pdf = service.render(CONCERT, List.of(2, 5), MADE_ON, Locale.GERMAN);
+        try (PDDocument document = Loader.loadPDF(pdf)) {
+            assertNull(document.getDocumentCatalog().getDocumentOutline());
+        }
     }
 
     @Test

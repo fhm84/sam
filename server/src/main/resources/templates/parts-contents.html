@@ -52,8 +52,9 @@
             margin: 0 0 4px 0;
         }
 
-        h1 {
+        .name {
             font-size: 22pt;
+            font-weight: bold;
             color: #2c3e50;
             margin: 0 0 6px 0;
             padding: 0;
@@ -134,7 +135,8 @@
     {#if brandName}
     <p class="brand-name">{brandName}</p>
     {/if}
-    <h1>{contents.collectionName}</h1>
+    {! No h1: the renderer makes a bookmark of it, beside those of the merged PDF !}
+    <p class="name">{contents.collectionName}</p>
     <p class="meta">{labels.heading}{#if collectionDate} &#183; {collectionDate}{/if}</p>
     <p class="meta">{madeOn}</p>
     <div class="clear"></div>
