@@ -1,4 +1,4 @@
-import { formatLocalTime, fromLocalDateString, fromLocalTimeString, toLocalDateString, toLocalTimeString } from './date.utils';
+import { daysUntil, formatEventDay, formatLocalTime, fromLocalDateString, fromLocalTimeString, toLocalDateString, toLocalTimeString } from './date.utils';
 
 describe('date.utils', () => {
   it('turns a picked date into a LocalDate string', () => {
@@ -25,6 +25,17 @@ describe('date.utils', () => {
   it('shows a LocalTime without its seconds', () => {
     expect(formatLocalTime('19:30:00')).toBe('19:30');
     expect(formatLocalTime(undefined)).toBe('');
+  });
+
+  it('says how far away a day is, and names the day', () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 29, 23, 50) });
+    const until = (y: number, m: number, d: number) => daysUntil(toLocalDateString(new Date(y, m, d)), 'de');
+    expect([until(2026, 11, 29), until(2026, 11, 30), until(2027, 0, 9), until(2027, 1, 9), until(2027, 2, 29)]).toEqual([
+      'heute', 'morgen', 'in 11 Tagen', 'in 6 Wochen', 'in 3 Monaten',
+    ]);
+    expect(formatEventDay('2026-12-31', 'de')).toBe('Do., 31. Dezember');
+    expect(formatEventDay('2027-03-13', 'de')).toBe('Sa., 13. März 2027');
+    vi.useRealTimers();
   });
 
   it('keeps empty values empty', () => {

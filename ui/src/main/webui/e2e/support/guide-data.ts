@@ -33,6 +33,7 @@ const SETLIST_PIECES: Piece[] = [
   { title: 'Musterstädter Marsch', composer: 'Hans Beispiel', genre: 'MARCH', tenorhorn: ['1.', '2.', '3.'] },
   { title: 'Sonnenschein-Polka', composer: 'Karl Probe', genre: 'POLKA', tenorhorn: ['1.', '2.'] },
 ];
+const INTERVAL_AFTER = 'Festlicher Einzug';
 const TRIAL_PIECES: Piece[] = [
   { title: 'Lindenblüten-Walzer', composer: 'Maria Muster', genre: 'WALTZ', tenorhorn: ['1.', '2.'] },
   { title: 'Kirchweih-Polka', composer: 'Hans Beispiel', genre: 'POLKA', tenorhorn: ['1.', '2.', '3.'] },
@@ -85,7 +86,9 @@ export async function createGuideData(api: SamApi): Promise<void> {
 
   await collection(api, ensemble.id, SETLIST, 'SETLIST', SETLIST_PIECES, {
     date: nextSpringConcert(),
-    description: 'Konzert in der Stadthalle',
+    startTime: '19:30',
+    venue: 'Stadthalle Musterstadt',
+    changeover: 'PT1M',
   });
   const trial = await collection(api, ensemble.id, TRIAL, 'FOLDER', TRIAL_PIECES);
 
@@ -100,7 +103,7 @@ async function collection(
   name: string,
   type: 'SETLIST' | 'FOLDER',
   pieces: Piece[],
-  extra: { date?: string; description?: string } = {},
+  extra: { date?: string; startTime?: string; venue?: string; changeover?: string } = {},
 ): Promise<string> {
   const created = await api.post<Named>('sheet-collections', {
     name,
@@ -112,6 +115,9 @@ async function collection(
   for (const piece of pieces) {
     const sheetId = await sheet(api, piece);
     await api.post(`sheet-collections/${created.id}/items`, { type: 'SHEET', sheetId });
+    if (piece.title === INTERVAL_AFTER) {
+      await api.post(`sheet-collections/${created.id}/items`, { type: 'TEXT', textContent: 'Pause', duration: 'PT20M' });
+    }
   }
   return created.id;
 }
@@ -122,6 +128,7 @@ async function sheet(api: SamApi, piece: Piece): Promise<string> {
     composer: { name: piece.composer },
     genre: piece.genre,
     style: 'TRADITIONAL',
+    duration: 'PT4M30S',
   });
   await api.post(`sheets/${created.id}/instrumentations/bulk`, [
     ...piece.tenorhorn.map((partLabel) => ({ instrumentId: INSTRUMENT, partLabel, clef: 'TREBLE', physicalLocation: LOCATION })),

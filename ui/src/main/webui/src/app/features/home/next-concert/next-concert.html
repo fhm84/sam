@@ -1,0 +1,92 @@
+@let c = setlist();
+<section class="next-concert" data-testid="home-next-concert" aria-labelledby="next-concert-name">
+  <header class="next-concert-head">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <span class="next-concert-eyebrow">{{ 'home.nextConcert.eyebrow' | translate }}</span>
+      <span class="next-concert-soon" data-testid="next-concert-soon">{{ soon() }}</span>
+    </div>
+    <h2 id="next-concert-name" class="next-concert-name">
+      <a [routerLink]="['/collections', c.id]">{{ c.name }}</a>
+    </h2>
+    <p class="next-concert-facts" data-testid="next-concert-facts">
+      <span><i class="pi pi-calendar" aria-hidden="true"></i> {{ day() }}</span>
+      @if (time()) {
+        <span><i class="pi pi-clock" aria-hidden="true"></i> {{ time() }}</span>
+      }
+      @if (c.venue) {
+        <span><i class="pi pi-map-marker" aria-hidden="true"></i> {{ c.venue }}</span>
+      }
+    </p>
+    <p class="next-concert-facts next-concert-facts--muted">
+      @if (concert().ensembleName) {
+        <span>{{ concert().ensembleName }}</span>
+      }
+      <span>{{ concert().pieceCount }} {{ (concert().pieceCount === 1 ? 'home.forYou.piece' : 'home.forYou.pieces') | translate }}</span>
+      @if (c.visibility === 'ADMINS_ONLY') {
+        <p-tag severity="warn" [value]="t.t('home.nextConcert.notReleased')" data-testid="next-concert-not-released" />
+      }
+    </p>
+    @if (concert().pieceCount && concert().incompletePieces !== undefined && concert().incompletePieces !== null) {
+      <p class="next-concert-facts" [class.next-concert-gap]="concert().incompletePieces" data-testid="next-concert-coverage">
+        <span>
+          <i class="pi" [class]="concert().incompletePieces ? 'pi-exclamation-circle' : 'pi-check-circle'" aria-hidden="true"></i>
+          {{
+            concert().incompletePieces
+              ? t.t('home.nextConcert.incomplete', { count: concert().incompletePieces!, total: concert().pieceCount! })
+              : t.t('home.nextConcert.complete')
+          }}
+        </span>
+      </p>
+    }
+  </header>
+
+  @if (itemCount()) {
+    <ol class="next-concert-programme" [attr.aria-label]="'home.nextConcert.programme' | translate" data-testid="next-concert-programme">
+      @for (item of shownItems(); track item.id; let i = $index) {
+        <li>
+          <span class="next-concert-number">{{ i + 1 }}</span>
+          @if (item.type === 'SHEET') {
+            <span class="next-concert-piece">
+              <span class="next-concert-name-cell">
+                <a class="next-concert-title" [routerLink]="['/sheets', item.sheetId]">{{ item.title }}</a>
+                @if (item.recentlyAdded) {
+                  <span class="next-concert-new">{{ 'home.forYou.new' | translate }}</span>
+                }
+                @if (item.subtitle) {
+                  <span class="next-concert-subtitle">{{ item.subtitle }}</span>
+                }
+              </span>
+              @if (hasOwnParts()) {
+                <span class="next-concert-parts">
+                  @for (part of item.myInstrumentations; track part.id) {
+                    <app-part-download [sheetId]="item.sheetId!" [part]="part" (preview)="previewDoc.set($event)" />
+                  } @empty {
+                    @for (part of item.standInInstrumentations; track part.id) {
+                      <app-part-download [sheetId]="item.sheetId!" [part]="part" [standIn]="true" (preview)="previewDoc.set($event)" />
+                    } @empty {
+                      <span class="next-concert-no-part">{{ 'home.nextConcert.noPart' | translate }}</span>
+                    }
+                  }
+                </span>
+              }
+            </span>
+          } @else {
+            <span class="next-concert-text">{{ item.textContent }}</span>
+          }
+        </li>
+      }
+    </ol>
+  }
+  <footer class="next-concert-foot">
+    @if (hasMore()) {
+      <button type="button" class="link-button next-concert-more" data-testid="next-concert-show-all" (click)="showAll()">
+        {{ t.t('home.nextConcert.showAll', { count: itemCount() }) }}
+      </button>
+    }
+    <a class="next-concert-more ml-auto" [routerLink]="['/collections', c.id]" data-testid="next-concert-open">
+      {{ 'home.nextConcert.open' | translate }} <i class="pi pi-arrow-right text-[0.6875rem]" aria-hidden="true"></i>
+    </a>
+  </footer>
+</section>
+
+<app-document-preview-dialog [(doc)]="previewDoc" />

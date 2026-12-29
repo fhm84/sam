@@ -33,6 +33,9 @@ public class SheetCollectionEntity extends AbstractEntity {
 
     LocalDate date;
 
+    /** Where the performance takes place, as the band calls it. */
+    String venue;
+
     /** When the performance starts; the running order counts from it. */
     LocalTime startTime;
 

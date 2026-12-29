@@ -1,14 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { EMPTY, switchMap } from 'rxjs';
+import { catchError, forkJoin, of, switchMap } from 'rxjs';
 import { CollectionsApiService } from '../../core/api/collections-api.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { AREA_ROLES } from '../../core/auth/roles';
 import { MyAccessService } from '../../core/auth/my-access.service';
-import { MyCollection } from '../../model/datamodels';
+import { MyCollection, NextConcert as Concert } from '../../model/datamodels';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { formatLocalDate } from '../../shared/utils/date.utils';
+import { NextConcert } from './next-concert/next-concert';
 
 type Area = keyof typeof AREA_ROLES;
 
@@ -17,7 +18,7 @@ const SHOWN_COLLECTIONS = 6;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, NextConcert],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,7 +43,11 @@ export class Home {
   private readonly myCollections = signal<MyCollection[] | null>(null);
   protected readonly collectionsLoaded = computed(() => this.myCollections() !== null);
   protected readonly trialCollections = computed(() => (this.myCollections() ?? []).filter((c) => c.trial));
-  private readonly releasedCollections = computed(() => (this.myCollections() ?? []).filter((c) => !c.trial));
+  /** The coming concert stands on top on its own, so it isn't listed again. */
+  protected readonly nextConcert = signal<Concert | null>(null);
+  private readonly releasedCollections = computed(() =>
+    (this.myCollections() ?? []).filter((c) => !c.trial && c.collection?.id !== this.nextConcert()?.collection?.id),
+  );
   protected readonly shownCollections = computed(() => this.releasedCollections().slice(0, SHOWN_COLLECTIONS));
   protected readonly moreCollections = computed(() => this.releasedCollections().length > SHOWN_COLLECTIONS);
 
@@ -50,10 +55,19 @@ export class Home {
     this.myAccess
       .load()
       .pipe(
-        switchMap((access) => (access?.activeSeat ? this.collectionsApi.myCollections() : EMPTY)),
+        // Together, so the list doesn't jump when the concert arrives
+        switchMap((access) =>
+          forkJoin({
+            list: access?.activeSeat ? this.collectionsApi.myCollections().pipe(catchError(() => of([]))) : of([]),
+            concert: this.collectionsApi.nextConcert().pipe(catchError(() => of(null))),
+          }),
+        ),
         takeUntilDestroyed(),
       )
-      .subscribe({ next: (list) => this.myCollections.set(list), error: () => this.myCollections.set([]) });
+      .subscribe(({ list, concert }) => {
+        this.nextConcert.set(concert);
+        this.myCollections.set(list);
+      });
   }
 
   protected mayOpen(area: Area): boolean {

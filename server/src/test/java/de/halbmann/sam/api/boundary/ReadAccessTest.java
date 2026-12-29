@@ -129,6 +129,7 @@ class ReadAccessTest {
             Map.entry("GET /me/member", Access.ANY),
             Map.entry("GET /me/access", Access.ANY),
             Map.entry("GET /me/collections", Access.ANY),
+            Map.entry("GET /me/collections/next-concert", Access.ANY),
             Map.entry("GET /me/event-logs", Access.ANY),
             Map.entry("GET /shares", Access.ANY),
             // Administration

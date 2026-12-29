@@ -86,6 +86,7 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
     type: new FormControl<CollectionType | null>(null),
     date: new FormControl<Date | null>(null),
     startTime: new FormControl<Date | null>(null),
+    venue: new FormControl('', { nonNullable: true }),
     changeoverSeconds: new FormControl<number | null>(null),
     visibility: new FormControl<CollectionVisibility>('ADMINS_ONLY', { nonNullable: true }),
     coverColor: new FormControl<string | null>(null),
@@ -113,6 +114,7 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
         if (type !== 'SETLIST') {
           this.form.controls.date.setValue(null);
           this.form.controls.startTime.setValue(null);
+          this.form.controls.venue.setValue('');
           this.form.controls.changeoverSeconds.setValue(null);
         }
       });
@@ -127,6 +129,7 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
       type: c.type ?? null,
       date: fromLocalDateString(c.date),
       startTime: fromLocalTimeString(c.startTime),
+      venue: c.venue ?? '',
       changeoverSeconds: durationSeconds(c.changeover),
       visibility: c.visibility ?? 'ADMINS_ONLY',
       coverColor: c.coverColor ?? null,
@@ -158,6 +161,7 @@ export class CollectionForm extends BaseForm<SheetCollection> implements OnInit 
       type: raw.type ?? undefined,
       date: raw.date ? toLocalDateString(raw.date) : undefined,
       startTime: raw.startTime ? toLocalTimeString(raw.startTime) : undefined,
+      venue: raw.venue.trim(),
       changeover: raw.changeoverSeconds ? `PT${raw.changeoverSeconds}S` : undefined,
       visibility: raw.visibility,
       coverColor: raw.coverColor ?? undefined,

@@ -31,6 +31,9 @@ public class SheetCollection {
 
     LocalDate date;
 
+    /** Where the performance takes place, as the band calls it (e.g. "Town hall"). */
+    String venue;
+
     /** When the performance starts; the items' clock times ({@link RunningOrder}) count from it. */
     LocalTime startTime;
 

@@ -48,3 +48,22 @@ export function formatLocalTime(value: string | null | undefined): string {
 export function todayLocalDateString(): string {
   return toLocalDateString(new Date());
 }
+
+/** A day as in a programme: "Sa., 14. März", with the year when it isn't this one; empty for none. */
+export function formatEventDay(value: Date | string | null | undefined, locale: string): string {
+  const day = fromLocalDateString(value);
+  if (!day) return '';
+  const year = day.getFullYear() === new Date().getFullYear() ? undefined : 'numeric';
+  return day.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'long', year });
+}
+
+/** How far away a coming day is, e.g. "morgen", "in 11 Tagen", "in 6 Wochen", "in 3 Monaten". */
+export function daysUntil(value: Date | string, locale: string): string {
+  const words = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  const today = fromLocalDateString(todayLocalDateString())!;
+  // Rounded: a change of the clocks in between makes a day shorter or longer
+  const days = Math.round((fromLocalDateString(value)!.getTime() - today.getTime()) / 86_400_000);
+  if (days < 28) return words.format(days, 'day');
+  if (days < 60) return words.format(Math.round(days / 7), 'week');
+  return words.format(Math.round(days / 30.4), 'month');
+}

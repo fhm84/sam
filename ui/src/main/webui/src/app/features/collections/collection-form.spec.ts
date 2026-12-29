@@ -68,14 +68,15 @@ describe('CollectionForm', () => {
 
   // ── start time ─────────────────────────────────────────
 
-  it('saves the start time and changeover of a setlist, and drops them for another type', () => {
-    fixture.componentRef.setInput('collection', makeCollection({ type: 'SETLIST', startTime: '19:30:00', changeover: 'PT1M30S' as never }));
+  it('saves the start time, venue and changeover of a setlist, and drops them for another type', () => {
+    fixture.componentRef.setInput('collection', makeCollection({ type: 'SETLIST', startTime: '19:30:00', venue: 'Town hall', changeover: 'PT1M30S' as never }));
     fixture.detectChanges();
     component.buildSaveRequest();
-    expect(collectionsApi.update).toHaveBeenLastCalledWith('1', expect.objectContaining({ startTime: '19:30', changeover: 'PT90S' }));
+    expect(collectionsApi.update).toHaveBeenLastCalledWith('1', expect.objectContaining({ startTime: '19:30', venue: 'Town hall', changeover: 'PT90S' }));
 
     component.form.controls.type.setValue('FOLDER');
     expect(component.form.controls.startTime.value).toBeNull();
+    expect(component.form.controls.venue.value).toBe('');
     expect(component.form.controls.changeoverSeconds.value).toBeNull();
   });
 

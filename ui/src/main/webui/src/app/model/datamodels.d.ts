@@ -186,6 +186,16 @@ export interface RunningOrderEntry {
     startsAt?: string;
 }
 
+export interface NextConcert {
+    collection?: SheetCollection;
+    duration?: long;
+    endsAt?: string;
+    ensembleName?: string;
+    incompletePieces?: number;
+    pieceCount?: number;
+    piecesWithoutDuration?: number;
+}
+
 export interface SheetCollection {
     changeover?: long;
     coverColor?: string;
@@ -198,6 +208,7 @@ export interface SheetCollection {
     name: string;
     startTime?: string;
     type?: CollectionType;
+    venue?: string;
     visibility?: CollectionVisibility;
     visibleFrom?: Date;
     visibleUntil?: Date;

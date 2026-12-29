@@ -12,6 +12,10 @@
       <p class="text-[0.9375rem] text-[var(--sam-text-secondary)] m-0 max-w-[34rem] leading-[1.6]">{{ 'home.subtitle' | translate }}</p>
     </header>
 
+    @if (nextConcert(); as concert) {
+      <app-next-concert [concert]="concert" [showProgramme]="hasSeat()" />
+    }
+
     @if (hasSeat()) {
       <!-- For members: their collections, the pieces to try out, their parts -->
       <section class="flex flex-col gap-4 w-full" data-testid="home-for-you">
@@ -38,6 +42,8 @@
           </a>
         </div>
 
+        <!-- With the next concert above as the only one released, there is nothing to list -->
+        @if (shownCollections().length || !nextConcert()) {
         <div class="flex items-baseline justify-between gap-4">
           <h3 class="home-subsection-title">{{ 'home.forYou.myCollections' | translate }}</h3>
           <a class="home-more-link" routerLink="/collections">{{ 'home.forYou.allCollections' | translate }} <i class="pi pi-arrow-right text-[0.6875rem]"></i></a>
@@ -65,6 +71,7 @@
           @if (moreCollections()) {
             <a class="home-more-link self-end" routerLink="/collections">{{ 'home.forYou.allCollections' | translate }} <i class="pi pi-arrow-right text-[0.6875rem]"></i></a>
           }
+        }
         }
       </section>
     }

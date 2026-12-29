@@ -56,13 +56,17 @@ your phone. *(Still to be checked on real devices.)*
 
 <img src="images/home.png" alt="Start page" width="260" align="right">
 
-Under **"For you"** you find:
+At the top is the **next concert**: when and where it is, and the programme with your parts.
+Tapping a part downloads it, the **eye** next to it only shows it. **"Show all 7"** opens the
+whole programme.
+
+Below, under **"For you"**, you find:
 
 - **To try out:** new pieces we want to try. "3 new pieces" means three were added in the last
   two weeks.
 - **My parts:** every piece that has a part for your instrument.
-- **My collections:** for example the programme for the next concert, with its date and number of
-  pieces. "new" marks what was added in the last two weeks.
+- **My collections:** what else is released, for example other concerts, with the date and number
+  of pieces. "new" marks what was added in the last two weeks.
 
 You only see what is **released** to your ensemble, not the whole archive. If a piece is missing,
 tell `<music librarian>`. If it says "No sheet music released to you yet", your login isn't
@@ -76,7 +80,8 @@ This is the most common case, and one tap gets every piece at once:
 
 <img src="images/collection-download.png" alt="Collection with Download my parts" width="260" align="right">
 
-1. On the start page, tap the collection, e.g. "Frühjahrskonzert" (the spring concert).
+1. On the start page, tap **"Open programme"** at the next concert (or another collection under
+   "My collections").
 2. Tap **"Download my parts"**: you get a ZIP file with one PDF per part.
 3. Or tap the **arrow next to it** and **"As one PDF"**: all your parts one after the other in a
    single file, in the order of the programme. On a phone and for printing, this is usually the
