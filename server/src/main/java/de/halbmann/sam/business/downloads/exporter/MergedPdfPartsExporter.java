@@ -37,8 +37,7 @@ public class MergedPdfPartsExporter implements PartsExporter {
 
     @Override
     public Optional<ExportResult> export(final PartsExport parts, final Locale locale) {
-        List<PartsExport.PartFile> files = parts.files();
-        if (files.size() > PdfMerger.MAX_FILES || !files.stream().allMatch(PartsExport.PartFile::isPdf)) {
+        if (!fitsOnePdf(parts)) {
             return Optional.empty();
         }
         List<PdfMerger.Source> sources = new ArrayList<>();
@@ -53,6 +52,12 @@ public class MergedPdfPartsExporter implements PartsExporter {
                 PartsContentsService.Labels.of(locale).contents(),
                 startPages -> partsContentsService.render(contents, startPages, today, locale));
         return Optional.of(new ExportResult(pdf, parts.baseName() + ".pdf", PdfMerger.PDF));
+    }
+
+    /** Whether every file is a PDF, and there are not too many to merge. */
+    static boolean fitsOnePdf(final PartsExport parts) {
+        List<PartsExport.PartFile> files = parts.files();
+        return files.size() <= PdfMerger.MAX_FILES && files.stream().allMatch(PartsExport.PartFile::isPdf);
     }
 
     /** Adds the piece's files to {@code sources}, each once, and returns its lines for the contents. */

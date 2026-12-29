@@ -62,9 +62,25 @@ public final class PdfMerger {
         byte[] render(List<Integer> startPages) throws IOException;
     }
 
+    /** A file's pages in the merged PDF, counted from 1, the pages in front included. */
+    public record PageRange(int first, int last) {}
+
+    /** Told where the files ended up, before the first byte of the merged PDF is written. */
+    @FunctionalInterface
+    public interface MergeListener {
+
+        /** @param pages the pages of each PDF, in the order of the sources */
+        void merged(List<PageRange> pages) throws IOException;
+    }
+
     /** The merged PDF, built while it is written; {@code null} when no source is a PDF. */
     public static StreamWriter merge(List<Source> sources) {
         return merge(sources, null, null);
+    }
+
+    /** As {@link #merge(List)}; {@code listener} learns the pages of each file. */
+    public static StreamWriter merge(List<Source> sources, MergeListener listener) {
+        return merge(sources, MERGE_SLOTS, MERGE_WAIT, null, null, listener);
     }
 
     /** As {@link #merge(List)}, with {@code front} before the files, bookmarked {@code frontLabel}. */
@@ -75,6 +91,16 @@ public final class PdfMerger {
     /** Waits at most {@code wait} for one of {@code slots}. */
     static StreamWriter merge(
             List<Source> sources, Semaphore slots, Duration wait, String frontLabel, FrontPages front) {
+        return merge(sources, slots, wait, frontLabel, front, pages -> {});
+    }
+
+    static StreamWriter merge(
+            List<Source> sources,
+            Semaphore slots,
+            Duration wait,
+            String frontLabel,
+            FrontPages front,
+            MergeListener listener) {
         List<Source> pdfs =
                 sources.stream().filter(source -> PDF.equals(source.mimeType())).toList();
         if (pdfs.isEmpty()) {
@@ -86,7 +112,7 @@ public final class PdfMerger {
                 throw new ConflictException("Too many merged PDFs are being built right now; try again in a minute");
             }
             try {
-                writeMerged(pdfs, frontLabel, front, outputStream);
+                writeMerged(pdfs, frontLabel, front, listener, outputStream);
             } finally {
                 slots.release();
             }
@@ -113,7 +139,12 @@ public final class PdfMerger {
     }
 
     private static void writeMerged(
-            List<Source> sources, String frontLabel, FrontPages front, OutputStream outputStream) throws IOException {
+            List<Source> sources,
+            String frontLabel,
+            FrontPages front,
+            MergeListener listener,
+            OutputStream outputStream)
+            throws IOException {
         PDFMergerUtility merger = new PDFMergerUtility();
         // On disk, not in the heap: a set of scanned parts easily adds up to more than the JVM has,
         // and running out of memory stops the whole server (-XX:+ExitOnOutOfMemoryError)
@@ -133,6 +164,7 @@ public final class PdfMerger {
                 insertFront(target, merger, front, offsets);
                 outline.addFirst(bookmark(frontLabel, target.getPage(0)));
             }
+            listener.merged(pageRanges(offsets, target.getNumberOfPages() - pageOffset, target.getNumberOfPages()));
             target.save(outputStream);
         }
     }
@@ -170,6 +202,16 @@ public final class PdfMerger {
             target.getPages().remove(page);
             target.getPages().insertBefore(page, firstEntryPage);
         }
+    }
+
+    private static List<PageRange> pageRanges(List<Integer> offsets, int frontPages, int pageCount) {
+        List<Integer> starts = startPages(offsets, frontPages);
+        List<PageRange> ranges = new ArrayList<>();
+        for (int i = 0; i < starts.size(); i++) {
+            int next = i + 1 < starts.size() ? starts.get(i + 1) : pageCount + 1;
+            ranges.add(new PageRange(starts.get(i), next - 1));
+        }
+        return ranges;
     }
 
     private static List<Integer> startPages(List<Integer> offsets, int frontPages) {

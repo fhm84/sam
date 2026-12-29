@@ -79,7 +79,7 @@ public record PartsExport(String name, LocalDate date, String baseName, List<Pie
 | 3 | `label()` and `experimental()` on the interface, string `format` and `GET /sheet-collections/parts-formats`, with tests for the unknown id and the list. | done |
 | 4 | UI: the "Download my parts" menu is built from the list, with translations for the known ids and an "experimental" note; file extension and the "ZIP instead" message no longer tied to `MERGED_PDF`. | done |
 | 5 | forScore exporter (below), experimental. | done |
-| 6 | MobileSheets exporter (below), experimental. | pending |
+| 6 | MobileSheets exporter (below), experimental. | done |
 | 7 | "Add your app" page for contributors: the interface, a test to copy, how to confirm a format on a device. Link it from `CONTRIBUTING.md` and `docs/features/collections.md`; an issue template or issue per app asking for a tester. | pending |
 
 Tasks 1 to 4 are useful alone; 5 and 6 don't depend on each other. Tasks 1 and 2 go into one
@@ -87,7 +87,8 @@ pull request, so the interface never exists without a user.
 
 ## The formats
 
-Read from the documentation on 2026-12-28; not tried on a device.
+Read from the documentation on 2026-12-28; not tried on a device. Tester wanted for forScore:
+[#562](https://github.com/fhm84/sam/issues/562).
 
 ### forScore
 
@@ -121,7 +122,8 @@ First Piece;2-3;A. Composer;Spring Concert
 
 - A ZIP with the merged PDF and the CSV; the musician unpacks it first. One row per piece, with
   the pages of all its parts. A piece without a file has no pages and is left out.
-- Needs the page ranges from the merger, counted with the contents pages in front.
+- The two files have the same name: the app finds the PDF by it.
+- No contents page in front: its page numbers mean nothing once the PDF is split into songs.
 - `|` separates several values, `;` the columns. How to escape them isn't documented, so they
   are replaced in titles and names.
 - The merged PDF alone can already be split by its bookmarks there, without the setlist.
@@ -134,6 +136,8 @@ First Piece;2-3;A. Composer;Spring Concert
   length: libxml2 with its defaults refuses a PDF of more than about 7.5 MB (measured
   2026-12-28). Whether forScore has such a limit is unknown; a test on a device needs one scan
   of 10 MB or more.
+- **MobileSheets:** the manual doesn't name the CSV's encoding; SAM writes UTF-8 without a byte
+  order mark. Umlauts in titles show whether that is right.
 - **Downloading again:** forScore renames a file whose name exists, so a second download
   probably leaves duplicates in the library. Is a second variant without `data`, which only
   refers to scores already there, worth it?
