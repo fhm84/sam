@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -214,6 +215,19 @@ describe('BulkAssignDialog', () => {
       expect(notes()).toEqual(['uploads.bulk.suggested', 'uploads.bulk.suggestedByAi', 'uploads.bulk.notRead']);
       // The one that failed can be tried again
       expect(el('bulk-unread')!.textContent).toContain('{"count":1}');
+    });
+
+    it('says why the server refused to have a document read, but not what went wrong inside', () => {
+      const refused = (status: number, message: string) =>
+        throwError(() => new HttpErrorResponse({ status, error: { status, message } }));
+      classify
+        .mockReturnValueOnce(refused(400, 'The scan is too large to analyse'))
+        .mockReturnValueOnce(refused(500, 'Physical file missing: ab/cd'));
+      const { fixture, dialog, chooseMarch } = open();
+      chooseMarch();
+      dialog.readDocuments();
+      fixture.detectChanges();
+      expect(notes()).toEqual(['uploads.bulk.notRead: The scan is too large to analyse', 'uploads.bulk.notRead']);
     });
 
     it('skips a row filled in meanwhile, and stops when the dialog closes', () => {

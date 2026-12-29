@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -24,6 +25,7 @@ import { Select } from '@openng/optimus-ui/select';
 
 import { DocumentsApiService } from '../../../core/api/documents-api.service';
 import { InstrumentationsApiService } from '../../../core/api/instrumentations-api.service';
+import { serverMessage } from '../../../core/error.interceptor';
 import { InstrumentOptionsService } from '../../../core/instrument-options.service';
 import { TranslationService } from '../../../core/translation.service';
 import {
@@ -117,6 +119,8 @@ export class BulkAssignDialog {
   // ── Documents read by the AI, one after the other ──
   /** Results by document ID, also for the next sheet; `null` for a document that couldn't be read. */
   private readonly readings = signal<ReadonlyMap<string, SheetClassification | null>>(new Map());
+  /** Why the server refused to have a document read (e.g. a scan that is too large), by document ID. */
+  private readonly refusals = signal<ReadonlyMap<string, string>>(new Map());
   /** The run under way: the document being read, and how many of how many that is. */
   protected readonly reading = signal<{ id: string; position: number; total: number } | null>(null);
   private readingRun: Subscription | null = null;
@@ -218,8 +222,11 @@ export class BulkAssignDialog {
             if (!this.unread().some((row) => row.doc.id === id)) return EMPTY;
             this.reading.set({ id, position: i + 1, total: ids.length });
             return this.documentsApi.classify(id, true).pipe(
-              catchError(() => {
+              catchError((error: HttpErrorResponse) => {
                 failed++;
+                // Any other failure has no reason meant for users, and may be over the next time
+                const reason = error.status === 400 ? serverMessage(error) : undefined;
+                if (reason) this.refusals.update((refusals) => new Map(refusals).set(id, reason));
                 return of(null);
               }),
               map((result) => ({ id, result })),
@@ -259,8 +266,9 @@ export class BulkAssignDialog {
       return { text: this.t.t(`uploads.bulk.${key}`), check: !suggestion.sure };
     }
     if (suggestion || !isOpen(row) || !this.readings().has(row.doc.id!)) return null;
-    const read = this.readings().get(row.doc.id!);
-    return { text: this.t.t(read ? 'uploads.bulk.nothingFound' : 'uploads.bulk.notRead'), check: false };
+    if (this.readings().get(row.doc.id!)) return { text: this.t.t('uploads.bulk.nothingFound'), check: false };
+    const reason = this.refusals().get(row.doc.id!);
+    return { text: this.t.t('uploads.bulk.notRead') + (reason ? `: ${reason}` : ''), check: false };
   }
 
   protected readonly nameOf = partLabel;
@@ -327,6 +335,7 @@ export class BulkAssignDialog {
     this.rows.set(rowsFor(this.docs()));
     this.activeId.set(null);
     this.readings.set(new Map());
+    this.refusals.set(new Map());
     this.chooseSheet(this.forSheet());
   }
 }
