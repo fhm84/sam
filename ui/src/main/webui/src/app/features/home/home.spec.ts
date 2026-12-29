@@ -7,7 +7,7 @@ import { MyAccessService } from '../../core/auth/my-access.service';
 import { provideAuthStub } from '../../core/auth/auth.testing';
 import { Roles } from '../../core/auth/roles';
 import { TranslationService } from '../../core/translation.service';
-import { MyAccess, MyCollection } from '../../model/datamodels';
+import { MyAccess, MyCollection, NextConcert } from '../../model/datamodels';
 import { Home } from './home';
 
 const collection = (id: string, trial = false, newPieceCount = 0): MyCollection => ({
@@ -19,11 +19,13 @@ const collection = (id: string, trial = false, newPieceCount = 0): MyCollection 
 });
 
 describe('Home (rendered per role)', () => {
+  const listItems = vi.fn(() => of({ data: [] }));
   function render(
     roles: string[],
     access: Partial<MyAccess> | null = { wholeArchive: true, activeSeat: false },
     myCollections: MyCollection[] = [],
     conductor = false,
+    nextConcert: NextConcert | null = null,
   ): HTMLElement {
     const accessSignal = signal(access as MyAccess | null);
     TestBed.configureTestingModule({
@@ -38,12 +40,13 @@ describe('Home (rendered per role)', () => {
             noMusic: signal(access !== null && !access.wholeArchive && !access.activeSeat),
             isConductor: signal(conductor),
             managesCollections: signal(conductor || roles.some((role) => role === Roles.MUSIC_LIBRARIAN || role === Roles.ADMIN)),
+            hasOwnParts: signal(false),
             showsArchive: signal(access?.wholeArchive ?? true),
             load: () => of(access),
           },
         },
-        { provide: CollectionsApiService, useValue: { myCollections: () => of(myCollections) } },
-        { provide: TranslationService, useValue: { t: (k: string) => k } },
+        { provide: CollectionsApiService, useValue: { myCollections: () => of(myCollections), nextConcert: () => of(nextConcert), listItems } },
+        { provide: TranslationService, useValue: { t: (k: string) => k, locale: signal('de') } },
       ],
     });
     const fixture = TestBed.createComponent(Home);
@@ -121,5 +124,32 @@ describe('Home (rendered per role)', () => {
     const element = render([Roles.MUSIC_LIBRARIAN]);
 
     expect(element.querySelector('[data-testid="home-for-you"]')).toBeNull();
+  });
+
+  const concert = (id: string) => ({ collection: { id, name: id, date: '2030-03-14' as any }, pieceCount: 3 }) as NextConcert;
+
+  it('puts the next concert with its programme on top for a member, and lists it only there', () => {
+    const element = render(
+      [], { wholeArchive: false, activeSeat: true }, [collection('concert'), collection('repertoire')], false, concert('concert'),
+    );
+
+    expect(element.querySelector('[data-testid="home-next-concert"]')).not.toBeNull();
+    expect(listItems).toHaveBeenCalledWith('concert');
+    const mine = Array.from(element.querySelectorAll('[data-testid="home-collection"]'), (a) => a.getAttribute('href'));
+    expect(mine).toEqual(['/collections/repertoire']);
+  });
+
+  it('says nothing about missing collections when the next concert is the only one', () => {
+    const element = render([], { wholeArchive: false, activeSeat: true }, [collection('concert')], false, concert('concert'));
+
+    expect(element.querySelector('[data-testid="home-no-collections"]')).toBeNull();
+  });
+
+  it('shows the librarian without a seat the next concert, but not its programme', () => {
+    listItems.mockClear();
+    const element = render([Roles.MUSIC_LIBRARIAN], undefined, [], false, concert('concert'));
+
+    expect(element.querySelector('[data-testid="home-next-concert"]')).not.toBeNull();
+    expect(listItems).not.toHaveBeenCalled();
   });
 });

@@ -37,6 +37,8 @@ from this page; a new term gets a row here first.
 | Sammlung | collection | `SheetCollectionEntity` | Pieces (and text blocks) in a given order, of type folder or setlist |
 | Ordner | folder | `CollectionType.FOLDER` | A collection without a date, e.g. the repertoire |
 | Setliste | setlist | `CollectionType.SETLIST` | The programme of a concert or event, with a date |
+| nächstes Konzert | next concert | `NextConcert` | The soonest setlist dated today or later, on the start page |
+| Ort | venue | `SheetCollectionEntity.venue` | Where a setlist's concert or event takes place |
 | Programm | programme | items of a collection | The pieces of a collection, in order |
 | Pause | interval | `TextCollectionItemEntity` with a `duration` | A text block that takes minutes |
 | Zeit zwischen zwei Stücken | time between two pieces | `SheetCollectionEntity.changeover` | For applause and changing sheets; counted in the setlist's clock times |

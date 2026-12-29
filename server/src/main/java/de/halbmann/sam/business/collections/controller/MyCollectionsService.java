@@ -1,10 +1,16 @@
 package de.halbmann.sam.business.collections.controller;
 
 import de.halbmann.sam.api.entity.collections.MyCollection;
+import de.halbmann.sam.api.entity.collections.NextConcert;
+import de.halbmann.sam.api.entity.collections.RunningOrder;
+import de.halbmann.sam.api.entity.ensembles.CoverageSnapshotSummary;
+import de.halbmann.sam.api.entity.ensembles.CoverageStatus;
+import de.halbmann.sam.business.collections.boundary.CollectionReader;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionItemEntity;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
+import de.halbmann.sam.business.ensembles.controller.CoverageSnapshotService;
 import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.security.AccessContext;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -15,9 +21,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The collections released to the caller's ensembles, for their home page (access model task 17):
@@ -40,6 +48,9 @@ public class MyCollectionsService {
     @Inject
     SheetCollectionMapper mapper;
 
+    @Inject
+    CoverageSnapshotService coverageSnapshotService;
+
     /** Upcoming dates first (soonest first), then the rest by name. */
     public List<MyCollection> list() {
         LocalDate today = access.today();
@@ -51,6 +62,66 @@ public class MyCollectionsService {
                 .toList();
     }
 
+    /** The soonest concert of the caller's ensembles; for those who write everything, else of any. */
+    public Optional<NextConcert> nextConcert() {
+        // As with released-only reading on: a concert outside its visibility window isn't a member's
+        // next one, even where every login could open it
+        CollectionReader reader = new CollectionReader(
+                access.isAdmin(),
+                access.isLibrarian(),
+                access.userId(),
+                true,
+                access.readsWholeArchive(),
+                access.ensembleIds(),
+                access.conductorOf(),
+                access.today());
+        return repository
+                .findNextConcert(reader, true)
+                .or(() -> access.writesEverything() ? repository.findNextConcert(reader, false) : Optional.empty())
+                .map(this::toNextConcert);
+    }
+
+    private NextConcert toNextConcert(final SheetCollectionEntity collection) {
+        List<UUID> sheetIds =
+                pieces(collection).map(piece -> piece.getSheet().getId()).toList();
+        UUID ensembleId = collection.getEnsembleId();
+        RunningOrder order = RunningOrders.of(mapper.toDto(collection));
+        NextConcert dto = new NextConcert();
+        dto.setCollection(mapper.toDtoWithoutItems(collection));
+        dto.setPieceCount(sheetIds.size());
+        dto.setDuration(order.getMusic().plus(order.getTexts()).plus(order.getChangeovers()));
+        dto.setEndsAt(order.getEndsAt());
+        dto.setPiecesWithoutDuration(order.getPiecesWithoutDuration());
+        if (ensembleId != null) {
+            dto.setEnsembleName(ensembleRepository
+                    .findByIdOptional(ensembleId)
+                    .map(EnsembleEntity::getName)
+                    .orElse(null));
+            if (access.managesEnsemble(ensembleId)) {
+                dto.setIncompletePieces(incompletePieces(ensembleId, sheetIds));
+            }
+        }
+        return dto;
+    }
+
+    /** {@code null} when the ensemble has no coverage: it has no voices yet. */
+    private Integer incompletePieces(final UUID ensembleId, final List<UUID> sheetIds) {
+        Map<UUID, CoverageSnapshotSummary> coverage = coverageSnapshotService.findSummaries(ensembleId, sheetIds);
+        if (coverage.isEmpty()) {
+            return null;
+        }
+        return (int) sheetIds.stream()
+                .map(coverage::get)
+                .filter(summary -> summary != null && summary.getStatus() == CoverageStatus.INCOMPLETE)
+                .count();
+    }
+
+    private static Stream<SheetCollectionItemEntity> pieces(final SheetCollectionEntity collection) {
+        return collection.getItems().stream()
+                .filter(SheetCollectionItemEntity.class::isInstance)
+                .map(SheetCollectionItemEntity.class::cast);
+    }
+
     private static Comparator<SheetCollectionEntity> upcomingFirst(final LocalDate today) {
         Function<SheetCollectionEntity, Boolean> upcoming = collection ->
                 collection.getDate() != null && !collection.getDate().isBefore(today);
@@ -60,10 +131,7 @@ public class MyCollectionsService {
     }
 
     private MyCollection toDto(final SheetCollectionEntity collection, final EnsembleEntity ensemble) {
-        List<SheetCollectionItemEntity> pieces = collection.getItems().stream()
-                .filter(SheetCollectionItemEntity.class::isInstance)
-                .map(SheetCollectionItemEntity.class::cast)
-                .toList();
+        List<SheetCollectionItemEntity> pieces = pieces(collection).toList();
         MyCollection dto = new MyCollection();
         // The home page needs no items: the counts below say enough
         dto.setCollection(mapper.toDtoWithoutItems(collection));

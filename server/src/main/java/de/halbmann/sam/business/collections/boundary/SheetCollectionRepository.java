@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -119,6 +120,31 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
         }
         Map<String, Object> params = new HashMap<>();
         return list(CollectionReader.releasedWithin("", ensembleIds, today, params, "released"), params);
+    }
+
+    /**
+     * The soonest setlist from {@code reader}'s today on that they may see, drafts left out; with
+     * {@code ownOnly} only of the ensembles they have a seat in.
+     */
+    public Optional<SheetCollectionEntity> findNextConcert(final CollectionReader reader, final boolean ownOnly) {
+        if (ownOnly && reader.ensembleIds().isEmpty()) {
+            return Optional.empty();
+        }
+        Map<String, Object> params = new HashMap<>();
+        params.put("setlist", CollectionType.SETLIST);
+        params.put("draft", CollectionVisibility.PRIVATE);
+        params.put("from", reader.today());
+        String own = null;
+        if (ownOnly) {
+            own = "ensembleId in :own";
+            params.put("own", reader.ensembleIds());
+        }
+        return find(
+                        "type = :setlist and visibility <> :draft and date >= :from" + and(own)
+                                + and(reader.condition("", params))
+                                + " order by date, startTime nulls last, name, id",
+                        params)
+                .firstResultOptional();
     }
 
     /** An instrument with parts in a collection and the number of its pieces it has parts in. */

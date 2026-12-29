@@ -1,6 +1,7 @@
 package de.halbmann.sam.api.boundary;
 
 import de.halbmann.sam.api.entity.collections.MyCollection;
+import de.halbmann.sam.api.entity.collections.NextConcert;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -21,4 +22,16 @@ public interface MyCollectionsResource {
      */
     @GET
     List<MyCollection> list();
+
+    /**
+     * Returns the soonest setlist dated today or later. Of the caller's own ensembles first: for
+     * members one that is released to them, for the music librarian and conductors also one that
+     * isn't yet. The music librarian and the admin get another ensemble's when their own have none.
+     * Drafts don't count.
+     *
+     * @return the next concert, or 204 when there is none
+     */
+    @GET
+    @Path("next-concert")
+    NextConcert nextConcert();
 }

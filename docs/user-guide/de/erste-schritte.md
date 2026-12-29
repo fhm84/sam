@@ -62,13 +62,17 @@ Passkey auf dem Handy anmelden. *(Wird noch auf echten Geräten geprüft.)*
 
 <img src="images/home.png" alt="Startseite" width="260" align="right">
 
-Unter **„Für dich“** findest du:
+Ganz oben steht das **nächste Konzert**: wann und wo es ist und das Programm mit deinen
+Stimmen. Ein Tipp auf eine Stimme lädt sie herunter, das **Auge** daneben zeigt sie nur an.
+Mit **„Alle 7 anzeigen“** siehst du das ganze Programm.
+
+Darunter, unter **„Für dich“**, findest du:
 
 - **Zum Anspielen:** neue Stücke, die wir ausprobieren wollen. „3 neue Stücke“ heißt: In
   den letzten zwei Wochen sind drei dazugekommen.
 - **Meine Stimmen:** alle Stücke, in denen es eine Stimme für dein Instrument gibt.
-- **Meine Sammlungen:** zum Beispiel das Programm fürs nächste Konzert, mit Datum und der
-  Zahl der Stücke. „neu“ markiert, was in den letzten zwei Wochen dazugekommen ist.
+- **Meine Sammlungen:** was sonst noch freigegeben ist, zum Beispiel weitere Konzerte, mit
+  Datum und der Zahl der Stücke. „neu“ markiert, was in den letzten zwei Wochen dazugekommen ist.
 
 Du siehst nur, was für dein Ensemble **freigegeben** ist, nicht das ganze Archiv. Fehlt dir
 ein Stück, gib `<Notenwart>` Bescheid. Steht da „Noch keine Noten freigegeben“, ist dein
@@ -82,7 +86,8 @@ Das ist der häufigste Fall, und er geht mit einem Tipp für alle Stücke auf ei
 
 <img src="images/collection-download.png" alt="Sammlung mit Meine Stimmen herunterladen" width="260" align="right">
 
-1. Auf der Startseite die Sammlung antippen, z. B. „Frühjahrskonzert“.
+1. Auf der Startseite beim nächsten Konzert **„Zum Programm“** antippen (oder unter „Meine
+   Sammlungen“ eine andere Sammlung).
 2. **„Meine Stimmen herunterladen“** antippen: Du bekommst eine ZIP-Datei mit einer PDF je
    Stimme.
 3. Oder auf den **Pfeil daneben** und **„Als ein PDF“**: alle deine Stimmen hintereinander

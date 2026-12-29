@@ -132,7 +132,7 @@ There are two sub-variants with different access expectations:
 - Uncertainty whether a digital version even exists
 
 **SAM features most relevant**
-- Home page with their collections, "Zum Anspielen" and My Parts (UC-M6)
+- Home page with the next concert and their parts for it, their collections, "Zum Anspielen" and My Parts (UC-M6)
 - Collections released to their ensemble, own and stand-in parts highlighted, "download my
   parts" for a whole setlist
 - My Parts (UC-M5) — personalised, instrument-scoped view for linked accounts
@@ -508,9 +508,9 @@ shows a distinct empty state with a hint to contact the Music librarian.
 **Goal:** Get their parts for the next concert's setlist in one go
 
 **Main flow**
-1. Logs in; the home page shows *Für Sie*: the ensemble's "Zum Anspielen" collection with
-   its new pieces, My Parts, and the collections released to their ensemble, the next
-   concert first.
+1. Logs in; the home page shows the next concert released to their ensemble on top: when,
+   where, and the programme with their own parts, each to download or preview. Below, *Für
+   Sie*: "Zum Anspielen" with its new pieces, My Parts, and the other released collections.
 2. Opens the concert's collection: each piece shows their own parts (and, muted, the parts
    that can stand in for theirs).
 3. Clicks *Meine Stimmen herunterladen*: their parts of the whole setlist as a ZIP numbered

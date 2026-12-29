@@ -98,6 +98,7 @@ public class CollectionExportService {
         copy.setDescription(collection.getDescription());
         copy.setType(collection.getType());
         copy.setDate(collection.getDate());
+        copy.setVenue(collection.getVenue());
         copy.setStartTime(collection.getStartTime());
         copy.setChangeover(collection.getChangeover());
         copy.setItems(collection.getItems().stream()

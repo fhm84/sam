@@ -29,7 +29,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | Event log | `/api/event-logs` | Read-only; `admin` only |
 | My parts | `/api/me/parts` | Authenticated; paginated sheets for the calling user's instruments |
 | My activity | `/api/me/event-logs` | Authenticated; paginated, the caller's own event-log entries (never share-link or other users' entries) |
-| My collections | `/api/me/collections` | Authenticated; the collections released to the ensembles of the caller's active seats, inside their visibility window, for the home page ([UI & Personalisation](ui-personalisation.md#home-page)) |
+| My collections | `/api/me/collections`, `/next-concert` | Authenticated; the collections released to the ensembles of the caller's active seats, inside their visibility window, for the home page ([UI & Personalisation](ui-personalisation.md#home-page)). `/next-concert`: the soonest dated setlist with its length and, for those who manage it, its coverage; `204` without one ([Next concert](ui-personalisation.md#next-concert)) |
 | My access | `/api/me/access` | Authenticated; whether the caller reads the whole archive and has an active seat ([ADR-0021](../architecture/decisions/adr-0021-access-model.md)), for the UI's empty states, plus their own and stand-in instrument IDs for highlighting parts |
 | My member data | `/api/me/member` | Authenticated; the caller's own member profile with personal data and seats (404 without a linked member) |
 | App info | `/q/info` | Unauthenticated; management port (`:9000`), not `/api`. Git branch/commit, build timestamp, Quarkus/Java/OS versions |
@@ -92,6 +92,7 @@ Endpoints not listed (writes) keep their `@RolesAllowed` as today, except the pe
 | `/me/member` | own | own | |
 | `/me/access` | own | own | |
 | `/me/collections` | own | own | done |
+| `/me/collections/next-concert` | own ensembles, else any for librarian + admin | own ensembles, else any for librarian + admin; not released ones only for those who see them; never a private draft | done |
 | `/me/event-logs` | own | own | done |
 | `/event-logs` | admin | admin | done |
 | `/admin/users` | admin | admin | |

@@ -47,7 +47,7 @@ unprioritised backlog.
    - ~~Running order with times~~ — [done](#running-order-with-times--done) (2026-12) · [#549](https://github.com/fhm84/sam/issues/549)
 2. ~~Classification form enhancements~~ — [done](#classification-form-enhancements--done) (2026-12) · [#172](https://github.com/fhm84/sam/issues/172)
 3. ~~Automatic coverage snapshot invalidation~~ — [done](#automatic-coverage-snapshot-invalidation--done) (2026-12) · [#137](https://github.com/fhm84/sam/issues/137)
-4. [Home dashboard](#home-dashboard--planned) → [plan](plans/home-dashboard.md) · [#193](https://github.com/fhm84/sam/issues/193),
+4. [Home dashboard](#home-dashboard--in-progress) → [plan](plans/home-dashboard.md) · [#193](https://github.com/fhm84/sam/issues/193),
    including the gap report from [coverage breakdown enhancements](#coverage-breakdown-enhancements--planned) → [plan](plans/coverage-breakdown.md) · [#166](https://github.com/fhm84/sam/issues/166)
 5. [Sheets overview filter & bulk actions](#sheets-overview-filter--bulk-actions--planned) → [plan](plans/sheets-overview.md) · [#182](https://github.com/fhm84/sam/issues/182);
    after the dashboard since 2026-12-28, as the start page helps more people
@@ -339,7 +339,7 @@ With a start time, minutes for texts and intervals, and a time between two piece
 changing sheets), each entry of a setlist gets a clock time, and the conductor sees when the
 concert ends; the times follow when the order changes, and are in the programme PDF. See
 [Collections & Setlists](features/collections.md#running-order);
-[#549](https://github.com/fhm84/sam/issues/549). The venue is part of the [home dashboard](#home-dashboard--planned).
+[#549](https://github.com/fhm84/sam/issues/549). The venue came with the [home dashboard](#home-dashboard--in-progress).
 
 **Stakeholders:** S2 (Dirigent), S1 (music librarian)
 **Effort:** Low–Medium (migration for the new fields)
@@ -640,19 +640,19 @@ share link containing only the parts they would play.
 
 ## 4. Statistics & Reporting
 
-### Home dashboard — `planned`
+### Home dashboard — `in progress`
 
 One start page whose content depends on the role. Members already see their collections, the
-pieces to try out and their parts there; next they get the coming concert with its programme.
-For the music librarian, whose start page is still only links, two tabs replace them.
+pieces to try out and their parts there, and since 2026-12 on top the
+[next concert](features/ui-personalisation.md#next-concert) with its venue, programme and their
+own parts. The music librarian sees it too, with how well its pieces are covered; two tabs are
+to replace the links below it.
 Task breakdown: [plan](plans/home-dashboard.md).
 
 **Inbox tab:**
-- KPI row: to-classify count, instrumentations missing archive location, stale coverage
-  ensembles (≥7 days), new sheets this week
+- KPI row: to-classify count, instrumentations missing archive location, new sheets this week
 - Activity feed (recent event log entries with display labels)
 - Right rail: quick-upload widget, "1 voice from playable" gap card, next concert card
-  (requires new `venue` field on `SheetCollection`)
 
 **Ensemble dashboard tab:**
 - Coverage KPI row (complete / playable / incomplete counts + total repertoire)
@@ -662,9 +662,7 @@ Task breakdown: [plan](plans/home-dashboard.md).
   Explore page (`/explore`, [search & discovery](features/search-discovery.md#explore-view))
 
 **New data model fields required:**
-- `venue` (String) on `SheetCollection`
 - `MEMBER_JOINED` / `MEMBER_LEFT` added to `EventType` enum
-- Coverage staleness threshold config (`sam.coverage.stale-threshold-days`)
 
 **Stakeholders:** S1 (music librarian), S2 (Dirigent), S3 (Musiker), S4 (Administrator)
 **Effort:** High

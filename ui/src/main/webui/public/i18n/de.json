@@ -82,6 +82,16 @@
       "text": "Dein Login ist noch keinem Ensemble zugeordnet, deshalb siehst du hier noch keine Noten. Bitte wende dich an den Notenwart: Sobald du einen Platz in einem Ensemble hast, siehst du die Noten, die für dein Ensemble freigegeben sind.",
       "myData": "Meine Daten ansehen"
     },
+    "nextConcert": {
+      "eyebrow": "Nächstes Konzert",
+      "programme": "Programm",
+      "open": "Zum Programm",
+      "showAll": "Alle {count} anzeigen",
+      "noPart": "keine Stimme für dich",
+      "notReleased": "Noch nicht freigegeben",
+      "complete": "Für alle Stücke ist jede Pflichtstimme da.",
+      "incomplete": "{count} von {total} Stücken fehlt eine Pflichtstimme."
+    },
     "forYou": {
       "title": "Für dich",
       "trial": "Zum Anspielen",
@@ -584,6 +594,7 @@
       "typePlaceholder": "Typ auswählen",
       "date": "Datum",
       "startTime": "Beginn",
+      "venue": "Ort, z. B. Stadthalle",
       "changeover": "Zeit zwischen zwei Stücken (Sekunden)",
       "changeoverTooltip": "Für Applaus und Notenwechsel, z. B. 60. Zählt im Programm zwischen zwei Stücken mit, aber nicht vor oder nach einer Pause oder einem Text mit Minuten.",
       "visibility": "Sichtbarkeit",

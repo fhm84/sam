@@ -20,6 +20,7 @@ The two-value enum is a deliberate decision — see [ADR-0006](../architecture/d
 | Type | `FOLDER` or `SETLIST` | |
 | Date | Date | For setlists (performance date) |
 | Start time | Time | For setlists; the [running order](#running-order) counts from it |
+| Venue | Text (max. 255) | For setlists: where it takes place. On the collection's page, the [start page](ui-personalisation.md#next-concert) and the table of contents PDF |
 | Time between two pieces | Seconds | For setlists: applause and changing sheets, counted in the running order (`changeover`, ISO 8601 on the wire) |
 | Visibility | `WHOLE_ENSEMBLE` (released) / `ADMINS_ONLY` (not released) / `PRIVATE` (draft), required | Who sees the collection ([ADR-0021](../architecture/decisions/adr-0021-access-model.md)). Released: the members of its ensemble (with `SAM_ACCESS_RELEASED_ONLY` off: every login), plus librarian, admin, conductors and members with full archive access; it needs an ensemble (400 otherwise). Not released: `music_librarian`, `admin` and the conductors of its ensemble; the default for new collections. Draft: its creator and `admin` (librarians too while no creator is recorded, i.e. collections from before `createdBy`). Hidden collections are left out of lists (also a sheet's collections) and answer 404, for reads and writes. A share link still opens the collection it names |
 | Cover color | Hex string | Cover background in the collections overview |

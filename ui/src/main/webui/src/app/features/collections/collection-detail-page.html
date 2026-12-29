@@ -60,7 +60,7 @@
       @if (col.description) {
         <p class="m-0 text-[var(--sam-text-secondary)] text-[0.95rem]">{{ col.description }}</p>
       }
-      @if (col.date || col.startTime || ensembleName()) {
+      @if (col.date || col.startTime || col.venue || ensembleName()) {
         <div class="flex items-center gap-4 flex-wrap text-[0.85rem] text-[var(--sam-text-secondary)]">
           @if (col.date) {
             <span class="flex items-center gap-1.5">
@@ -70,6 +70,11 @@
           @if (col.startTime) {
             <span class="flex items-center gap-1.5" data-testid="collection-start-time">
               <i class="pi pi-clock text-[0.8rem]"></i> {{ formatTime(col.startTime) }}
+            </span>
+          }
+          @if (col.venue) {
+            <span class="flex items-center gap-1.5" data-testid="collection-venue">
+              <i class="pi pi-map-marker text-[0.8rem]"></i> {{ col.venue }}
             </span>
           }
           @if (ensembleName(); as ensemble) {

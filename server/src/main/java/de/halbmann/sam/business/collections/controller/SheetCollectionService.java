@@ -62,6 +62,8 @@ import java.util.stream.Collectors;
 @Transactional
 public class SheetCollectionService {
 
+    private static final int MAX_VENUE_LENGTH = 255;
+
     @Inject
     InstrumentMapper instrumentMapper;
 
@@ -231,6 +233,7 @@ public class SheetCollectionService {
         }
         checkVisibility(entity);
         checkDuration("A changeover", entity.getChangeover());
+        checkVenue(entity.getVenue());
         entity.setCreatedBy(currentUserService.getUserId());
         repository.persistAndFlush(entity);
         return mapper.toDto(entity);
@@ -269,6 +272,7 @@ public class SheetCollectionService {
         }
         checkVisibility(entity);
         checkDuration("A changeover", entity.getChangeover());
+        checkVenue(entity.getVenue());
     }
 
     /** Whether the collection exists and belongs to the ensemble. */
@@ -387,6 +391,12 @@ public class SheetCollectionService {
         } else if (itemEntity instanceof TextCollectionItemEntity textItem) {
             checkDuration("A text item", dto.getDuration());
             collectionItemMapper.updateTextItem(textItem, dto);
+        }
+    }
+
+    private static void checkVenue(final String venue) {
+        if (venue != null && venue.length() > MAX_VENUE_LENGTH) {
+            throw new ValidationException("A venue has at most " + MAX_VENUE_LENGTH + " characters");
         }
     }
 

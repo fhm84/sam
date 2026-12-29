@@ -69,6 +69,7 @@ class CollectionTocEndpointTest {
         collection.setDescription("Programm für den Frühling");
         collection.setType(CollectionType.SETLIST);
         collection.setDate(LocalDate.of(2026, 4, 18));
+        collection.setVenue("Schloss & Park");
         collectionId = collectionService.add(collection).getId().toString();
 
         addSheet(firstTitle, "Für Blasorchester", Duration.ofSeconds(200));
@@ -138,6 +139,7 @@ class CollectionTocEndpointTest {
     void toc_rendersTheCollectionsContent() throws IOException {
         Pdf pdf = parsePdf(given().get("/api/sheet-collections/{id}/toc", collectionId));
 
+        assertContains(pdf, "Schloss & Park");
         assertEquals(1, pdf.pages());
         assertContains(pdf, collectionName);
         assertContains(pdf, "Programm für den Frühling");

@@ -94,7 +94,11 @@ sequenceDiagram
     UI->>Server: GET /api/me/collections
     Server->>Server: collections released to the<br/>caller's ensembles, window holds today
     Server-->>UI: upcoming first, then by name
-    UI-->>Mus: their collections,<br/>"Zum Anspielen", My Parts
+    UI->>Server: GET /api/me/collections/next-concert
+    Server-->>UI: soonest dated setlist (204: none)
+    UI->>Server: GET /api/sheet-collections/{id}/items
+    Server-->>UI: its programme with the own parts
+    UI-->>Mus: next concert, their collections,<br/>"Zum Anspielen", My Parts
 
     Mus->>UI: opens a collection
     UI->>Server: GET /api/sheet-collections/{id}

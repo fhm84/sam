@@ -8,6 +8,7 @@ import {
   CreateCollectionItem,
   DraftTextResult,
   MyCollection,
+  NextConcert,
   PaginatedResponse,
   PaginationRequest,
   PartsFormat,
@@ -66,6 +67,11 @@ export class CollectionsApiService {
   /** The collections released to the caller's ensembles, for their home page; empty without a seat. */
   myCollections(): Observable<MyCollection[]> {
     return this.http.get<MyCollection[]>('/api/me/collections');
+  }
+
+  /** The caller's soonest dated setlist, for the start page; `null` when there is none. */
+  nextConcert(): Observable<NextConcert | null> {
+    return this.http.get<NextConcert | null>('/api/me/collections/next-concert');
   }
 
   // ── Collection Items ──────────────────────────────────

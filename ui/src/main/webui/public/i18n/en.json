@@ -82,6 +82,16 @@
       "text": "Your login isn’t assigned to an ensemble yet, so there is no sheet music for you here. Please contact the music librarian: once you have a seat in an ensemble, you’ll see the sheet music released to it.",
       "myData": "View my data"
     },
+    "nextConcert": {
+      "eyebrow": "Next concert",
+      "programme": "Programme",
+      "open": "Open programme",
+      "showAll": "Show all {count}",
+      "noPart": "no part for you",
+      "notReleased": "Not released yet",
+      "complete": "Every piece has all its required voices.",
+      "incomplete": "{count} of {total} pieces lack a required voice."
+    },
     "forYou": {
       "title": "For you",
       "trial": "To try out",
@@ -584,6 +594,7 @@
       "typePlaceholder": "Select type",
       "date": "Date",
       "startTime": "Start time",
+      "venue": "Venue, e.g. Town hall",
       "changeover": "Time between two pieces (seconds)",
       "changeoverTooltip": "For applause and changing sheets, e.g. 60. The programme counts it between two pieces, but not before or after an interval or a text with minutes.",
       "visibility": "Visibility",

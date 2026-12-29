@@ -73,6 +73,11 @@
   </div>
 
   @if (isSetlist) {
+    <p-floatlabel variant="on" class="block">
+      <input pInputText id="collection-venue" data-testid="input-venue" formControlName="venue" maxlength="255" class="w-full" />
+      <label for="collection-venue">{{ 'collections.form.venue' | translate }}</label>
+    </p-floatlabel>
+
     <!-- Time between two pieces, for the running order -->
     <div class="grid items-center gap-2 [grid-template-columns:1fr_2rem]">
       <p-floatlabel variant="on" class="block">

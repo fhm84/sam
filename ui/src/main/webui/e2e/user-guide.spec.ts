@@ -63,7 +63,7 @@ test('Erste Schritte: a musician signs in, finds their parts and downloads them'
     }
   });
 
-  await test.step('start page: "for you", with the pieces to try out and the released collections', async () => {
+  await test.step('start page: the next concert with one\'s own parts, then "for you" with the pieces to try out', async () => {
     const access = page.waitForResponse((res) => res.url().endsWith('/api/me/access'));
     await page.goto('/');
     expect(
@@ -71,12 +71,22 @@ test('Erste Schritte: a musician signs in, finds their parts and downloads them'
       'musician1 reads only what is released: start the server with SAM_ACCESS_RELEASED_ONLY=true',
     ).toBe(false);
     await expect(page.getByTestId('home-for-you')).toBeVisible();
-    await expect(page.getByTestId('home-collection').filter({ hasText: SETLIST })).toBeVisible();
+    const concert = page.getByTestId('home-next-concert');
+    await expect(concert).toContainText(SETLIST);
+    await expect(concert).toContainText('Stadthalle Musterstadt');
+    const programme = concert.getByTestId('next-concert-programme').getByRole('listitem');
+    // The first five of seven entries; the rest on a tap
+    await expect(programme).toHaveCount(5);
+    await expect(programme.filter({ hasText: PIECE }).getByRole('button').filter({ hasText: 'Tenorhorn' })).toHaveCount(3);
+    // The concert is on top, so it isn't listed again
+    await expect(page.getByTestId('home-collection')).toHaveCount(0);
     await shot(page, 'home');
+    await concert.getByTestId('next-concert-show-all').click();
+    await expect(programme).toHaveCount(7);
   });
 
   await test.step('a collection: own parts as a ZIP, or as one PDF', async () => {
-    await page.getByTestId('home-collection').filter({ hasText: SETLIST }).click();
+    await page.getByTestId('next-concert-open').click();
     const myParts = page.getByTestId('btn-download-my-parts');
     await expect(myParts).toBeVisible();
     // A musician gets their own parts only, not the export of every part
