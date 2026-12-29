@@ -56,6 +56,18 @@ class ClassificationServiceTest {
     }
 
     @Test
+    void preparesAsManyPagesAtOnce_asTheHeapAndTheProcessorsAllow() {
+        long gigabyte = 1L << 30;
+
+        assertThat(ClassificationService.pagesAtOnce(gigabyte, 8), is(1));
+        assertThat("a small heap still analyses", ClassificationService.pagesAtOnce(gigabyte / 4, 8), is(1));
+        assertThat(
+                "some collectors report a little less", ClassificationService.pagesAtOnce(2 * gigabyte - 1, 8), is(2));
+        assertThat(ClassificationService.pagesAtOnce(16 * gigabyte, 4), is(4));
+        assertThat("without a limit", ClassificationService.pagesAtOnce(Long.MAX_VALUE, 4), is(4));
+    }
+
+    @Test
     void shouldRejectUndecodableImageWithoutCallingAnalyzer() {
         byte[] heicLike = "not decodable by ImageIO".getBytes();
 

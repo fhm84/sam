@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Base64;
+import java.util.concurrent.Semaphore;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
@@ -30,6 +31,10 @@ public class ClassificationService {
     private final MeterRegistry registry;
     private final boolean debug;
 
+    /** Limits how many pages are decoded at once; the calls to the model that follow aren't limited. */
+    private final Semaphore imagePreparation = new Semaphore(
+            pagesAtOnce(Runtime.getRuntime().maxMemory(), Runtime.getRuntime().availableProcessors()), true);
+
     @Inject
     public ClassificationService(
             SheetAnalyzer analyzer,
@@ -38,6 +43,15 @@ public class ClassificationService {
         this.analyzer = analyzer;
         this.registry = registry;
         this.debug = debug;
+    }
+
+    /**
+     * One page per GB of heap: a large scan takes up to about 300 MB, and the rest of the server needs
+     * its share. No more than there are processors, as decoding keeps one busy.
+     */
+    static int pagesAtOnce(long maxHeapBytes, int processors) {
+        long gigabytes = Math.round(maxHeapBytes / (double) (1L << 30));
+        return (int) Math.max(1, Math.min(gigabytes, processors));
     }
 
     public SheetAnalyzerResult analyzePdf(InputStream fileInputStream) {
@@ -56,7 +70,12 @@ public class ClassificationService {
             // Scanned / image-only PDF: fall back to vision
             log.debug("PDF text extraction insufficient, falling back to vision path");
             try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-                DocumentUtils.pdfToImage(pdf, baos);
+                imagePreparation.acquireUninterruptibly();
+                try {
+                    DocumentUtils.pdfToImage(pdf, baos);
+                } finally {
+                    imagePreparation.release();
+                }
                 if (debug) {
                     Files.write(Files.createTempFile("sam-sheet-upload", ".png"), baos.toByteArray());
                 }
@@ -91,10 +110,13 @@ public class ClassificationService {
     public SheetAnalyzerResult analyzeImage(InputStream fileInputStream) {
         // Crop like the PDF vision path so the full page never leaves the server
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        imagePreparation.acquireUninterruptibly();
         try {
             DocumentUtils.imageToCroppedPng(fileInputStream, baos);
         } catch (IOException e) {
             throw new ValidationException("Cannot classify document: " + e.getMessage(), e);
+        } finally {
+            imagePreparation.release();
         }
         return time("vision", () -> analyzeImageInternal(new ByteArrayInputStream(baos.toByteArray())));
     }
