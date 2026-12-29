@@ -12,14 +12,19 @@ import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.exception.ConflictException;
 import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
+import de.halbmann.sam.business.sheets.controller.FingerprintFactory;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.security.SheetAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -65,8 +70,33 @@ public class PersonService {
 
     public void updatePerson(final String personId, final Person person) {
         final PersonEntity entity = find(personId);
+        final String formerName = entity.getName();
         personMapper.update(entity, person);
         entity.setName(requireName(person));
+        if (!entity.getName().equals(formerName)) {
+            refreshFingerprints(entity);
+        }
+    }
+
+    /**
+     * The person's name is part of their sheets' fingerprints. Refused as a conflict when sheets
+     * become the same by it: the archive would have them twice, so one has to go first.
+     */
+    private void refreshFingerprints(final PersonEntity person) {
+        final Map<String, SheetMusicEntity> outdated = new HashMap<>();
+        final Set<String> duplicates = new TreeSet<>();
+        for (SheetMusicEntity sheet : sheetRepository.findCrediting(person)) {
+            if (sheet.isFingerprintOutdated()
+                    && outdated.put(FingerprintFactory.forSheet(sheet).getHashValue(), sheet) != null) {
+                duplicates.add(sheet.getTitle());
+            }
+        }
+        sheetRepository.findByFingerprints(outdated.keySet()).forEach(sheet -> duplicates.add(sheet.getTitle()));
+        if (!duplicates.isEmpty()) {
+            throw new ConflictException("The archive would then have these pieces twice; delete or change one of each"
+                    + " first: '" + String.join("', '", duplicates) + "'");
+        }
+        outdated.values().forEach(SheetMusicEntity::refreshFingerprint);
     }
 
     public void deletePerson(final String personId) {
@@ -139,6 +169,7 @@ public class PersonService {
                 sheet.setArranger(survivor);
             }
         });
+        refreshFingerprints(survivor);
         personRepository.delete(removed);
         return personMapper.toDto(survivor);
     }

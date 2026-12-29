@@ -13,8 +13,11 @@ import de.halbmann.sam.api.entity.sheets.Style;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import io.restassured.http.ContentType;
+import io.restassured.response.ValidatableResponse;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
+import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -94,6 +97,48 @@ class SheetsResourceTest {
                 .body("size", greaterThanOrEqualTo(1))
                 .body("totalCount", greaterThanOrEqualTo(1))
                 .body("data.title", hasItem("Kuschelpolka"));
+    }
+
+    private static ValidatableResponse create(String title, String publisher) {
+        return given().contentType(ContentType.JSON)
+                .body(Map.of("title", title, "publisher", publisher))
+                .post("/api/sheets")
+                .then();
+    }
+
+    private static ValidatableResponse update(String id, String title, String publisher, int tempo) {
+        return given().contentType(ContentType.JSON)
+                .body(Map.of("title", title, "publisher", publisher, "tempo", tempo))
+                .put("/api/sheets/{id}", id)
+                .then();
+    }
+
+    @Test
+    void afterACorrection_theNewTitleIsTakenAndTheOldOneIsFree() {
+        final String typo = "Tpyo " + UUID.randomUUID();
+        final String corrected = "Typo " + UUID.randomUUID();
+        final String id = create(typo, "Test").statusCode(200).extract().path("id");
+
+        update(id, corrected, "Test", 100).statusCode(204);
+
+        create(corrected, "Test").statusCode(409).body("message", containsString(corrected));
+        create(typo, "Test").statusCode(200);
+    }
+
+    @Test
+    void anEditThatMakesAPieceOneTheArchiveHas_isRefusedAndChangesNothing() {
+        final String title = "Edited into " + UUID.randomUUID();
+        create(title, "Test").statusCode(200);
+        final String id = create(title, "Another").statusCode(200).extract().path("id");
+
+        update(id, title, "Test", 100).statusCode(409).body("message", containsString(title));
+
+        given().get("/api/sheets/{id}", id)
+                .then()
+                .body("publisher", equalTo("Another"))
+                .body("tempo", nullValue());
+        // Its other data can be edited, and spelling that doesn't count changed
+        update(id, title.toUpperCase(Locale.ROOT), "Another", 100).statusCode(204);
     }
 
     @Test

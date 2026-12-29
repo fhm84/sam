@@ -198,6 +198,10 @@ public class SheetMusicEntity extends AbstractEntity {
     @OneToMany(fetch = FetchType.LAZY)
     Set<AttachmentEntity> attachments;
 
+    /**
+     * Stands for title, publisher, composer and arranger. Whoever changes one of them, or a credited
+     * person's name, calls {@link #refreshFingerprint()}.
+     */
     @Embedded
     FingerprintEntity fingerprint;
 
@@ -211,8 +215,14 @@ public class SheetMusicEntity extends AbstractEntity {
         return arranger != null ? arranger.getName() : null;
     }
 
+    /** Whether title, publisher, composer or arranger no longer fit the fingerprint. */
+    public boolean isFingerprintOutdated() {
+        return !FingerprintFactory.forSheet(this).getHashValue().equals(fingerprint.getHashValue());
+    }
+
+    /** Fails on the next flush when another sheet has the fingerprint: check that first. */
     @PrePersist
-    void onSheetCreate() {
+    public void refreshFingerprint() {
         this.fingerprint = FingerprintFactory.forSheet(this);
     }
 }

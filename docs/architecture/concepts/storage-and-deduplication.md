@@ -47,7 +47,11 @@ The storage layer uses an SPI (`FileSystemProvider` / `FileSystemWrapper`) so ba
 
 ## Fingerprinting & Deduplication (sheets)
 
-Each sheet music entry gets a deterministic fingerprint computed from its metadata (title, composer, etc.) at persist time via `@PrePersist`. `SheetService.persistNew` refuses a sheet whose fingerprint exists with a 409 that names the piece; a unique constraint on the column backs it up. The fingerprint stays as it was when the sheet was created: a later change of title or composer doesn't update it.
+Each sheet music entry has a deterministic fingerprint computed from its title, publisher, composer and arranger. It follows every change: `SheetMusicEntity.refreshFingerprint` is called when a sheet is edited and when a credited person is renamed or merged.
+
+Whatever would give the archive the same sheet twice is refused with a 409 that names the piece: a new sheet, an edit, and renaming or merging a person when two of their sheets become equal by it (one of them has to be deleted or changed first). A unique constraint on the column backs this up.
+
+`V1.1.21` recomputed all fingerprints once. If the archive has duplicates by then, it stops with their titles and IDs and changes nothing.
 
 Key classes: `FingerprintService` / `FingerprintFactory`.
 

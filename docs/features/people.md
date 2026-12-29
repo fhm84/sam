@@ -30,6 +30,9 @@ A band member is a person with a [member profile](members.md) under the same ID.
   (`POST /api/persons/{id}/merge-into/{targetId}`). If only the duplicate has a member
   profile, its record stays (seats and login hang on its ID) and takes over the kept person's
   name, years and IPI. Two members can't be merged (409).
+- Renaming or merging a person is refused (409) when the archive would then have a piece twice
+  (see [deduplication](../architecture/concepts/storage-and-deduplication.md#fingerprinting--deduplication-sheets));
+  the message names the pieces, one of each has to be deleted or changed first.
 
 ## Related
 

@@ -250,6 +250,11 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
         return find("fingerprint.hashValue", hashValue).firstResultOptional();
     }
 
+    /** The sheets saved with one of these fingerprints. */
+    public List<SheetMusicEntity> findByFingerprints(final Collection<String> hashValues) {
+        return hashValues.isEmpty() ? List.of() : list("fingerprint.hashValue in ?1", hashValues);
+    }
+
     /**
      * Up to {@code limit} sheets whose title is similar to {@code title}, best match first, by
      * trigram similarity. Requires the {@code pg_trgm} extension.

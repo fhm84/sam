@@ -411,19 +411,28 @@ public class SheetService {
      * refused as a conflict, before the unique constraint on the fingerprint would fail.
      */
     public void persistNew(final SheetMusicEntity sheet) {
+        requireUnique(sheet);
+        sheetRepository.persistAndFlush(sheet);
+    }
+
+    private void requireUnique(final SheetMusicEntity sheet) {
         final String fingerprint = FingerprintFactory.forSheet(sheet).getHashValue();
         sheetRepository.findByFingerprint(fingerprint).ifPresent(present -> {
             throw new ConflictException("The archive already has the piece '" + present.getTitle()
                     + "' with this publisher, composer and arranger");
         });
-        sheetRepository.persistAndFlush(sheet);
     }
 
+    /** Refused as a conflict when the change makes the sheet one the archive already has. */
     public void updateSheet(final String sheetId, final SheetMusic sheetMusic) {
         final SheetMusicEntity entity = sheetRepository.require(sheetId);
         sheetMusicMapper.update(entity, sheetMusic);
         entity.setComposer(resolveOrCreatePerson(sheetMusic.getComposer()));
         entity.setArranger(resolveOrCreatePerson(sheetMusic.getArranger()));
+        if (entity.isFingerprintOutdated()) {
+            requireUnique(entity);
+            entity.refreshFingerprint();
+        }
     }
 
     private PersonEntity resolveOrCreatePerson(final Person dto) {
