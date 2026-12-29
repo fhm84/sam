@@ -1,16 +1,35 @@
 package de.halbmann.sam.classification.controller;
 
-import java.awt.*;
+import de.halbmann.sam.business.shared.exception.ValidationException;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReadParam;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import lombok.experimental.UtilityClass;
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSBase;
+import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.io.IOUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDResources;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.graphics.PDXObject;
+import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -24,6 +43,10 @@ import org.apache.pdfbox.tools.imageio.ImageIOUtil;
  * it to an output stream. It also includes a commented-out section for converting all pages of a
  * PDF document to images.
  *
+ * <p>A scan may be as large as an upload (an A3 page at 600 dpi in colour takes hundreds of MB once
+ * decoded), and running out of memory stops the whole server (-XX:+ExitOnOutOfMemoryError). So large
+ * images are read at a reduced size, and refused beyond {@link #MAX_SCAN_PIXELS}.
+ *
  * <p>The {@code cropImage} methods are used to crop a specified percentage of the top and bottom
  * parts of an image and combine them into a new image.
  */
@@ -34,6 +57,18 @@ public class DocumentUtils {
 
     // Upper bound for uploaded images (photos/scans) — roughly what the PDF path produces for A4 at 90 dpi
     static final int MAX_IMAGE_WIDTH = 1024;
+
+    /** The rendered page's longest side in pixels; only pages with a wrong size (one point per pixel) have more. */
+    static final int MAX_PAGE_SIDE = 2000;
+
+    /** More than a real scan has: 70 million are A3 at 600 dpi. */
+    static final int MAX_SCAN_PIXELS = 100_000_000;
+
+    /** Up to about A4 at 300 dpi, an image in a PDF is decoded in full, which keeps small print clearest. */
+    private static final int FULL_SIZE_PIXELS = 10_000_000;
+
+    /** For images in a PDF that can only be decoded in full; A3 at 600 dpi in colour has 209 million. */
+    private static final long MAX_DECODED_BYTES = 250_000_000;
 
     /** From the file, not the heap: a scan may be as large as an upload. */
     private static PDDocument load(Path pdf) throws IOException {
@@ -56,15 +91,78 @@ public class DocumentUtils {
     public static void pdfToImage(Path pdf, OutputStream outputStream) throws IOException {
         // Load the PDF document (incl. auto-close)
         try (PDDocument document = load(pdf)) {
-            PDFRenderer pdfRenderer = new PDFRenderer(document);
             // in general, we only need the first page to get the sheets metadata like title, publisher,
             // arranger, composer, ...
-            BufferedImage bim = pdfRenderer.renderImageWithDPI(0, dpi, ImageType.BINARY);
-
-            BufferedImage combined = cropImage(bim);
+            BufferedImage combined = cropImage(renderFirstPage(document));
 
             ImageIOUtil.writeImage(combined, "png", outputStream, dpi);
         }
+    }
+
+    private static BufferedImage renderFirstPage(PDDocument document) throws IOException {
+        PDPage page = document.getPage(0);
+        PDRectangle size = page.getCropBox();
+        float scale = Math.min(dpi / 72f, MAX_PAGE_SIDE / Math.max(1, Math.max(size.getWidth(), size.getHeight())));
+        PDFRenderer renderer = new PDFRenderer(document);
+        if (largestImage(page.getResources(), new HashSet<>()) <= FULL_SIZE_PIXELS) {
+            return renderer.renderImage(0, scale, ImageType.BINARY);
+        }
+        // Reduced decoding leaves out pixels; at twice the size and then halved, small print stays legible
+        renderer.setSubsamplingAllowed(true);
+        BufferedImage twice = renderer.renderImage(0, 2 * scale, ImageType.GRAY);
+        return downscale(twice, Math.max(1, twice.getWidth() / 2));
+    }
+
+    /**
+     * The pixels of the largest image that {@code resources} name, also within forms.
+     *
+     * @throws ValidationException if one is too large to decode
+     */
+    private static long largestImage(PDResources resources, Set<COSBase> visited) throws IOException {
+        long largest = 0;
+        if (resources == null || !visited.add(resources.getCOSObject())) {
+            return largest;
+        }
+        for (COSName name : resources.getXObjectNames()) {
+            PDXObject object = resources.getXObject(name);
+            if (object instanceof PDImageXObject image) {
+                // A mask may be larger than its image (compact scans), which is enlarged to its size
+                for (PDImageXObject part : Arrays.asList(image, image.getSoftMask(), image.getMask())) {
+                    if (part != null) {
+                        checkSize(part);
+                        largest = Math.max(largest, (long) part.getWidth() * part.getHeight());
+                    }
+                }
+            } else if (object instanceof PDFormXObject form) {
+                largest = Math.max(largest, largestImage(form.getResources(), visited));
+            }
+        }
+        return largest;
+    }
+
+    private static void checkSize(PDImageXObject image) throws IOException {
+        checkSize(image.getWidth(), image.getHeight());
+        List<COSName> filters = image.getStream().getFilters();
+        if (filters != null && filters.contains(COSName.DCT_DECODE)) {
+            return; // a JPEG, which is decoded at the reduced size
+        }
+        int bits = image.isStencil()
+                ? 1
+                : image.getBitsPerComponent() * image.getColorSpace().getNumberOfComponents();
+        if ((long) image.getWidth() * image.getHeight() * bits / 8 > MAX_DECODED_BYTES) {
+            throw tooLarge(image.getWidth(), image.getHeight());
+        }
+    }
+
+    private static void checkSize(int width, int height) {
+        if ((long) width * height > MAX_SCAN_PIXELS) {
+            throw tooLarge(width, height);
+        }
+    }
+
+    private static ValidationException tooLarge(int width, int height) {
+        return new ValidationException(
+                "The scan is too large to analyse (" + width + " × " + height + " pixels); 300 dpi is enough");
     }
 
     /**
@@ -73,16 +171,35 @@ public class DocumentUtils {
      * top and bottom strips, so the full page is never sent to the LLM.
      *
      * @throws IOException if the image format cannot be decoded
+     * @throws ValidationException if the image is too large to decode
      */
     public static void imageToCroppedPng(InputStream imageStream, OutputStream outputStream) throws IOException {
-        BufferedImage image = ImageIO.read(imageStream);
-        if (image == null) {
-            throw new IOException("Unsupported image format");
-        }
-
-        BufferedImage combined = cropImage(downscale(image, MAX_IMAGE_WIDTH));
+        BufferedImage combined = cropImage(downscale(readReduced(imageStream), MAX_IMAGE_WIDTH));
 
         ImageIOUtil.writeImage(combined, "png", outputStream, dpi);
+    }
+
+    /** Reads only every n-th pixel of a large image, but at least twice {@link #MAX_IMAGE_WIDTH} in a row. */
+    private static BufferedImage readReduced(InputStream imageStream) throws IOException {
+        // Buffers in a temporary file
+        try (ImageInputStream in = ImageIO.createImageInputStream(imageStream)) {
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(in);
+            if (!readers.hasNext()) {
+                throw new IOException("Unsupported image format");
+            }
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(in, true, true);
+                int width = reader.getWidth(0);
+                checkSize(width, reader.getHeight(0));
+                int step = Math.max(1, width / (2 * MAX_IMAGE_WIDTH));
+                ImageReadParam param = reader.getDefaultReadParam();
+                param.setSourceSubsampling(step, step, 0, 0);
+                return reader.read(0, param);
+            } finally {
+                reader.dispose();
+            }
+        }
     }
 
     static BufferedImage downscale(BufferedImage image, int maxWidth) {
@@ -105,12 +222,12 @@ public class DocumentUtils {
     static BufferedImage cropImage(BufferedImage bim, int imageType) {
         int percentageTop = 20;
         // calculate the height for the top part of the image
-        int topHeight = (int) (bim.getHeight() / 100.0 * percentageTop);
+        int topHeight = Math.max(1, (int) (bim.getHeight() / 100.0 * percentageTop));
         BufferedImage topBim = bim.getSubimage(0, 0, bim.getWidth(), topHeight);
 
         int percentageBottom = 15;
         // calculate the height for the bottom part of the image
-        int bottomHeight = (int) (bim.getHeight() / 100.0 * percentageBottom);
+        int bottomHeight = Math.max(1, (int) (bim.getHeight() / 100.0 * percentageBottom));
         BufferedImage bottomBim = bim.getSubimage(0, bim.getHeight() - bottomHeight, bim.getWidth(), bottomHeight);
 
         // determine the width and height for the combined image
