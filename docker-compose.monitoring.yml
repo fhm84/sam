@@ -17,7 +17,7 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:13.4.0
+    image: grafana/grafana:13.4.1
     container_name: sam-grafana
     ports:
       - "3000:3000"
