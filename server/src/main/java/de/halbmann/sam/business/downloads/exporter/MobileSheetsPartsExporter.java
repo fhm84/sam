@@ -1,16 +1,14 @@
 package de.halbmann.sam.business.downloads.exporter;
 
 import de.halbmann.sam.business.shared.controller.ExportResult;
+import de.halbmann.sam.business.shared.controller.StreamWriter;
+import de.halbmann.sam.business.shared.controller.Zips;
 import jakarta.enterprise.context.ApplicationScoped;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 /**
  * For MobileSheets' "CSV or PDF Bookmarks" import
@@ -61,27 +59,22 @@ public class MobileSheetsPartsExporter implements PartsExporter {
         }
         // Not the name of the plain ZIP, which the musician may have as well
         String filename = parts.baseName() + " (MobileSheets).zip";
-        return Optional.of(new ExportResult(out -> write(parts, sources, songs, out), filename, "application/zip"));
+        return Optional.of(new ExportResult(zip(parts, sources, songs, locale), filename, "application/zip"));
     }
 
-    private static void write(
+    private static StreamWriter zip(
             final PartsExport parts,
             final List<PdfMerger.Source> sources,
             final List<Song> songs,
-            final OutputStream out)
-            throws IOException {
-        // Finished only when all went well, not closed in any case: a refused merge has to leave the
-        // response empty, so that it can still become an error
-        ZipOutputStream zip = new ZipOutputStream(out);
-        PdfMerger.merge(sources, pages -> {
-                    zip.putNextEntry(new ZipEntry(parts.baseName() + ".csv"));
-                    zip.write(csv(parts.name(), songs, pages).getBytes(StandardCharsets.UTF_8));
-                    zip.closeEntry();
-                    zip.putNextEntry(new ZipEntry(parts.baseName() + ".pdf"));
-                })
-                .write(new UnclosedOutputStream(zip));
-        zip.closeEntry();
-        zip.close();
+            final Locale locale) {
+        return Zips.of(zip -> {
+            PdfMerger.merge(sources, locale, pages -> {
+                        Zips.add(zip, parts.baseName() + ".csv", csv(parts.name(), songs, pages));
+                        zip.putNextEntry(new ZipEntry(parts.baseName() + ".pdf"));
+                    })
+                    .write(new UnclosedOutputStream(zip));
+            zip.closeEntry();
+        });
     }
 
     private static String csv(final String setlist, final List<Song> songs, final List<PdfMerger.PageRange> pages) {

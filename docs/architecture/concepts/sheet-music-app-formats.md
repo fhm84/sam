@@ -38,14 +38,12 @@ package de.halbmann.sam.business.downloads.exporter;
 import de.halbmann.sam.business.shared.controller.ExportResult;
 import de.halbmann.sam.business.shared.controller.FilenameUtils;
 import de.halbmann.sam.business.shared.controller.StreamWriter;
+import de.halbmann.sam.business.shared.controller.Zips;
 import jakarta.enterprise.context.ApplicationScoped;
-import java.io.InputStream;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 @ApplicationScoped
 public class ExampleAppPartsExporter implements PartsExporter {
@@ -70,18 +68,12 @@ public class ExampleAppPartsExporter implements PartsExporter {
         if (!parts.files().stream().allMatch(PartsExport.PartFile::isPdf)) {
             return Optional.empty();
         }
-        StreamWriter body = out -> {
+        StreamWriter body = Zips.of(zip -> {
             Set<String> names = new HashSet<>();
-            ZipOutputStream zip = new ZipOutputStream(out);
             for (PartsExport.PartFile file : parts.files()) {
-                zip.putNextEntry(new ZipEntry(FilenameUtils.uniqueZipName(file.fileName(), names)));
-                try (InputStream pdf = file.content().open()) {
-                    pdf.transferTo(zip);
-                }
-                zip.closeEntry();
+                Zips.add(zip, FilenameUtils.uniqueZipName(file.fileName(), names), file.content());
             }
-            zip.finish();
-        };
+        });
         return Optional.of(new ExportResult(body, parts.baseName() + " (Example App).zip", "application/zip"));
     }
 }
@@ -94,7 +86,11 @@ Two real ones to read: `ForScorePartsExporter` (one XML file with the PDFs in it
 
 - **Don't load the files into memory.** Open them while you write, one after the other, as
   above: a concert of scans can be larger than the server's memory. A format that needs one PDF
-  uses `PdfMerger`, which merges on disk and limits how many merges run at once.
+  uses `PdfMerger`, which merges on disk and limits how many merges run at once. A PDF it can't
+  merge (password, damaged) becomes a page that names it.
+- **Don't end a file that isn't complete.** When a stored file can't be read, let the exception
+  through and close nothing: the download then fails, instead of arriving without a part. `Zips`
+  does that for a ZIP.
 - **A piece may have no file.** `PartsExport` holds every piece the musician reads, in setlist
   order, also one without a part for them (`parts` is empty) or with a part on paper only
   (`files` is empty). Show it as a placeholder if the format has one.

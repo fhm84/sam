@@ -246,13 +246,15 @@ public class DocumentBundleService {
      */
     public ExportResult bundle(List<MergedPdfEntry> entries, DownloadFormat format, String baseName, Locale locale) {
         if (format == DownloadFormat.MERGED_PDF) {
-            StreamWriter pdf = PdfMerger.merge(entries.stream()
-                    .filter(entry -> entry.attachment().getDocument() != null)
-                    .map(entry -> new PdfMerger.Source(
-                            entry.bookmarkLabel(),
-                            entry.attachment().getDocument().getMimeType(),
-                            content(entry.attachment())))
-                    .toList());
+            StreamWriter pdf = PdfMerger.merge(
+                    entries.stream()
+                            .filter(entry -> entry.attachment().getDocument() != null)
+                            .map(entry -> new PdfMerger.Source(
+                                    entry.bookmarkLabel(),
+                                    entry.attachment().getDocument().getMimeType(),
+                                    content(entry.attachment())))
+                            .toList(),
+                    locale);
             if (pdf != null) {
                 return new ExportResult(pdf, baseName + ".pdf", PdfMerger.PDF);
             }

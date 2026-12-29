@@ -49,6 +49,7 @@ public class MergedPdfPartsExporter implements PartsExporter {
         LocalDate today = LocalDate.now();
         StreamWriter pdf = PdfMerger.merge(
                 sources,
+                locale,
                 PartsContentsService.Labels.of(locale).contents(),
                 startPages -> partsContentsService.render(contents, startPages, today, locale));
         return Optional.of(new ExportResult(pdf, parts.baseName() + ".pdf", PdfMerger.PDF));

@@ -14,6 +14,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +27,10 @@ import org.apache.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPa
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDocumentOutline;
 import org.apache.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem;
 
-/** Merges PDFs into one, with a bookmark per file and, if asked for, pages in front. */
+/**
+ * Merges PDFs into one, with a bookmark per file and, if asked for, pages in front. For a file that
+ * can't be merged there is a page that says so ({@link UnreadablePdf}).
+ */
 @Slf4j
 public final class PdfMerger {
 
@@ -74,28 +78,29 @@ public final class PdfMerger {
     }
 
     /** The merged PDF, built while it is written; {@code null} when no source is a PDF. */
-    public static StreamWriter merge(List<Source> sources) {
-        return merge(sources, null, null);
+    public static StreamWriter merge(List<Source> sources, Locale locale) {
+        return merge(sources, locale, null, null);
     }
 
-    /** As {@link #merge(List)}; {@code listener} learns the pages of each file. */
-    public static StreamWriter merge(List<Source> sources, MergeListener listener) {
-        return merge(sources, MERGE_SLOTS, MERGE_WAIT, null, null, listener);
+    /** As {@link #merge(List, Locale)}; {@code listener} learns the pages of each file. */
+    public static StreamWriter merge(List<Source> sources, Locale locale, MergeListener listener) {
+        return merge(sources, locale, MERGE_SLOTS, MERGE_WAIT, null, null, listener);
     }
 
-    /** As {@link #merge(List)}, with {@code front} before the files, bookmarked {@code frontLabel}. */
-    public static StreamWriter merge(List<Source> sources, String frontLabel, FrontPages front) {
-        return merge(sources, MERGE_SLOTS, MERGE_WAIT, frontLabel, front);
+    /** As {@link #merge(List, Locale)}, with {@code front} before the files, bookmarked {@code frontLabel}. */
+    public static StreamWriter merge(List<Source> sources, Locale locale, String frontLabel, FrontPages front) {
+        return merge(sources, locale, MERGE_SLOTS, MERGE_WAIT, frontLabel, front);
     }
 
     /** Waits at most {@code wait} for one of {@code slots}. */
     static StreamWriter merge(
-            List<Source> sources, Semaphore slots, Duration wait, String frontLabel, FrontPages front) {
-        return merge(sources, slots, wait, frontLabel, front, pages -> {});
+            List<Source> sources, Locale locale, Semaphore slots, Duration wait, String frontLabel, FrontPages front) {
+        return merge(sources, locale, slots, wait, frontLabel, front, pages -> {});
     }
 
     static StreamWriter merge(
             List<Source> sources,
+            Locale locale,
             Semaphore slots,
             Duration wait,
             String frontLabel,
@@ -112,7 +117,7 @@ public final class PdfMerger {
                 throw new ConflictException("Too many merged PDFs are being built right now; try again in a minute");
             }
             try {
-                writeMerged(pdfs, frontLabel, front, listener, outputStream);
+                writeMerged(pdfs, locale, frontLabel, front, listener, outputStream);
             } finally {
                 slots.release();
             }
@@ -140,6 +145,7 @@ public final class PdfMerger {
 
     private static void writeMerged(
             List<Source> sources,
+            Locale locale,
             String frontLabel,
             FrontPages front,
             MergeListener listener,
@@ -155,7 +161,7 @@ public final class PdfMerger {
             int pageOffset = 0;
             List<Integer> offsets = new ArrayList<>();
             for (Source source : sources) {
-                int srcPageCount = appendCopy(target, merger, source);
+                int srcPageCount = appendCopy(target, merger, source, locale);
                 outline.addLast(bookmark(source.label(), target.getPage(pageOffset)));
                 offsets.add(pageOffset);
                 pageOffset += srcPageCount;
@@ -221,25 +227,47 @@ public final class PdfMerger {
     /**
      * Copies an entry's pages into {@code target} and returns how many there were. The source is closed
      * right away: appending copies its content, and each open source keeps a read cache in the heap,
-     * which added up to hundreds of MB per merge.
+     * which added up to hundreds of MB per merge. A file that can't be merged is replaced by a page.
      */
-    private static int appendCopy(PDDocument target, PDFMergerUtility merger, Source source) throws IOException {
+    private static int appendCopy(PDDocument target, PDFMergerUtility merger, Source source, Locale locale)
+            throws IOException {
         Path copy = Files.createTempFile("sam-merge-", ".pdf");
         try {
             try (InputStream in = open(source)) {
                 Files.copy(in, copy, StandardCopyOption.REPLACE_EXISTING);
             }
-            try (PDDocument src = Loader.loadPDF(copy.toFile(), IOUtils.createTempFileOnlyStreamCache())) {
-                int pages = src.getNumberOfPages();
-                merger.appendDocument(target, src);
-                return pages;
+            int before = target.getNumberOfPages();
+            try {
+                return append(target, merger, copy);
+            } catch (IOException | RuntimeException e) {
+                // PDFBox also throws unchecked ones for damaged files, and maybe after some pages
+                log.atWarn().setCause(e).log(() -> "Could not merge the PDF " + source.label());
+                while (target.getNumberOfPages() > before) {
+                    target.removePage(target.getNumberOfPages() - 1);
+                }
             }
+            Files.write(copy, UnreadablePdf.page(source.label(), locale));
+            return append(target, merger, copy);
         } finally {
             try {
                 Files.deleteIfExists(copy);
             } catch (IOException e) {
                 log.atWarn().setCause(e).log(() -> "Could not delete the temporary file " + copy);
             }
+        }
+    }
+
+    /** Returns how many pages were added; an exception when not all of the file's pages were. */
+    private static int append(PDDocument target, PDFMergerUtility merger, Path pdf) throws IOException {
+        try (PDDocument src = Loader.loadPDF(pdf.toFile(), IOUtils.createTempFileOnlyStreamCache())) {
+            int before = target.getNumberOfPages();
+            merger.appendDocument(target, src);
+            // Counted, not taken from the file: a damaged one may name more pages than it has
+            int added = target.getNumberOfPages() - before;
+            if (added == 0 || added < src.getNumberOfPages()) {
+                throw new IOException("Only " + added + " of " + src.getNumberOfPages() + " pages are readable");
+            }
+            return added;
         }
     }
 }

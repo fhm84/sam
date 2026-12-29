@@ -4,10 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import de.halbmann.sam.business.shared.controller.ExportResult;
+import de.halbmann.sam.business.shared.exception.StorageException;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.NoSuchFileException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -128,11 +130,14 @@ class MobileSheetsPartsExporterTest {
 
     @Test
     void writesNothingWhenTheMergeFails_soTheResponseCanStillBeAnError() {
-        PartsExport broken = concert(piece("Eins", null, part(file("no pdf".getBytes(StandardCharsets.UTF_8)))));
+        PartsExport.PartFile gone = new PartsExport.PartFile(UUID.randomUUID(), "x", "application/pdf", () -> {
+            throw new NoSuchFileException("ab/cd/abcd");
+        });
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        ExportResult result = exporter.export(broken, Locale.GERMAN).orElseThrow();
+        ExportResult result = exporter.export(concert(piece("Eins", null, part(gone))), Locale.GERMAN)
+                .orElseThrow();
 
-        assertThrows(IOException.class, () -> result.body().write(out));
+        assertThrows(StorageException.class, () -> result.body().write(out));
         assertEquals(0, out.size());
     }
 }
