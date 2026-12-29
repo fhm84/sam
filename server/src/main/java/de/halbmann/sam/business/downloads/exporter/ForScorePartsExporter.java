@@ -4,7 +4,6 @@ import de.halbmann.sam.business.shared.controller.ExportResult;
 import de.halbmann.sam.business.shared.controller.FilenameUtils;
 import de.halbmann.sam.business.shared.controller.StreamWriter;
 import jakarta.enterprise.context.ApplicationScoped;
-import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -91,7 +90,7 @@ public class ForScorePartsExporter implements PartsExporter {
                     out,
                     "  <score title=\"" + escape(entry.title()) + "\" path=\"" + escape(entry.path()) + "\" data=\"");
             try (InputStream pdf = entry.file().content().open();
-                    OutputStream base64 = Base64.getEncoder().wrap(new Unclosed(out))) {
+                    OutputStream base64 = Base64.getEncoder().wrap(new UnclosedOutputStream(out))) {
                 pdf.transferTo(base64);
             }
             print(out, "\" />\n");
@@ -110,23 +109,5 @@ public class ForScorePartsExporter implements PartsExporter {
                 .replace("<", "&lt;")
                 .replace(">", "&gt;")
                 .replace("\"", "&quot;");
-    }
-
-    /** Lets the Base64 encoder write its last characters on close without closing the download. */
-    private static final class Unclosed extends FilterOutputStream {
-
-        Unclosed(final OutputStream out) {
-            super(out);
-        }
-
-        @Override
-        public void write(final byte[] bytes, final int offset, final int length) throws IOException {
-            out.write(bytes, offset, length);
-        }
-
-        @Override
-        public void close() throws IOException {
-            flush();
-        }
     }
 }

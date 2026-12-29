@@ -582,9 +582,9 @@ setlist with one score per piece instead of one long PDF. Which app matters diff
 band: each format is one class behind a common interface, so that somebody who uses an app can
 contribute it ([ADR-0022](architecture/decisions/adr-0022-parts-export-formats.md)).
 
-The ZIP and the merged PDF are behind the interface, and forScore is the first app (2026-12);
-MobileSheets follows. Both document an open format; they are marked experimental until somebody
-confirms them on a device.
+The ZIP and the merged PDF are behind the interface, and forScore and MobileSheets are the first
+apps (2026-12). Both document an open format; they are marked experimental until somebody confirms
+them on a device (forScore: [#562](https://github.com/fhm84/sam/issues/562)).
 
 Tasks: [implementation plan](plans/sheet-music-app-export.md)
 

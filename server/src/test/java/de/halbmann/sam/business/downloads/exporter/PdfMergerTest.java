@@ -275,6 +275,23 @@ class PdfMergerTest {
     }
 
     @Test
+    void tellsThePagesOfEachFile_afterThoseInFront() throws IOException {
+        List<PdfMerger.PageRange> pages = new ArrayList<>();
+        byte[] twoInFront = pdfWithPages(2);
+
+        PdfMerger.merge(
+                        List.of(pdf("A", pdfWithPages(3)), image("Cover"), pdf("B", pdfWithPages(1))),
+                        new Semaphore(1),
+                        Duration.ofMillis(50),
+                        "Contents",
+                        startPages -> twoInFront,
+                        pages::addAll)
+                .write(new ByteArrayOutputStream());
+
+        assertThat(pages, contains(new PdfMerger.PageRange(3, 5), new PdfMerger.PageRange(6, 6)));
+    }
+
+    @Test
     void waitsForAFreeSlotAndGivesUpWhenNoneFreesUp() throws IOException {
         byte[] p1 = pdfWithPages(1);
         Semaphore noFreeSlot = new Semaphore(0);
