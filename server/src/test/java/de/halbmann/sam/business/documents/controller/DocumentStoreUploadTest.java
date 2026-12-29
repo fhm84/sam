@@ -13,6 +13,7 @@ import jakarta.enterprise.inject.Instance;
 import jakarta.transaction.Status;
 import jakarta.transaction.TransactionSynchronizationRegistry;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -22,9 +23,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Uploads against a real {@link LocalFileSystemWrapper}: each file goes straight to its own random
@@ -150,6 +155,38 @@ class DocumentStoreUploadTest {
         DocumentEntity doc = upload("part.pdf", "%PDF-1.4\n% part\n%%EOF\n");
 
         assertEquals("application/pdf", doc.getMimeType());
+    }
+
+    /** The allow-list names these types (sam.files.allowed-types), so a Tika update must keep them. */
+    @ParameterizedTest
+    @CsvSource({
+        "score.mxl, score.xml, application/vnd.recordare.musicxml",
+        "score.mscz, score.mscx, application/x-musescore",
+        "text.docx, word/document.xml, application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "files.zip, page.html, application/zip",
+        "renamed.pdf, page.html, application/zip"
+    })
+    void mimeType_ofZipBasedFiles(String filename, String entry, String expected) throws Exception {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
+            zip.putNextEntry(new ZipEntry(entry));
+            zip.write("content".getBytes(StandardCharsets.UTF_8));
+        }
+
+        DocumentEntity doc = documentStore.save(filename, new ByteArrayInputStream(bytes.toByteArray()));
+
+        assertEquals(expected, doc.getMimeType());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "page.pdf, '<!DOCTYPE html><html><body></body></html>', text/html",
+        "drawing.png, '<svg xmlns=\"http://www.w3.org/2000/svg\"/>', image/svg+xml",
+        "score.musicxml, '<?xml version=\"1.0\"?><score-partwise/>', application/vnd.recordare.musicxml+xml",
+        "song.mid, MThd, audio/midi"
+    })
+    void mimeType_comesFromTheSignature(String filename, String content, String expected) throws Exception {
+        assertEquals(expected, upload(filename, content).getMimeType());
     }
 
     @Test
