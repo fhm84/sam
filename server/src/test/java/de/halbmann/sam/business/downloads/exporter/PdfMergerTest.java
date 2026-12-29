@@ -15,6 +15,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -332,6 +333,48 @@ class PdfMergerTest {
 
         assertThrows(StorageException.class, () -> writer.write(new ByteArrayOutputStream()));
         assertThat(slots.availablePermits(), is(1));
+    }
+
+    /** On a slow connection, sending takes much longer than merging. */
+    @Test
+    void sendingTheResultTakesNoSlot() throws IOException {
+        Semaphore slots = new Semaphore(1);
+        List<Integer> freeWhileSending = new ArrayList<>();
+        OutputStream slowConnection = new OutputStream() {
+            @Override
+            public void write(int b) {
+                freeWhileSending.add(slots.availablePermits());
+            }
+        };
+
+        PdfMerger.merge(
+                        List.of(pdf("A", pdfWithPages(1))),
+                        Locale.ENGLISH,
+                        slots,
+                        Duration.ofMillis(50),
+                        null,
+                        null,
+                        pages -> freeWhileSending.add(slots.availablePermits()))
+                .write(slowConnection);
+
+        assertThat(freeWhileSending.isEmpty(), is(false));
+        assertThat(freeWhileSending, everyItem(is(1)));
+    }
+
+    @Test
+    void leavesNoTemporaryFilesBehindWhenTheConnectionBreaks() throws IOException {
+        List<String> before = temporaryCopies();
+        OutputStream broken = new OutputStream() {
+            @Override
+            public void write(int b) throws IOException {
+                throw new IOException("connection reset");
+            }
+        };
+        StreamWriter writer = PdfMerger.merge(List.of(pdf("A", pdfWithPages(1))), Locale.ENGLISH);
+
+        assertThrows(IOException.class, () -> writer.write(broken));
+
+        assertThat(temporaryCopies(), is(before));
     }
 
     /** Needs a password, no PDF at all, no pages, a page tree that breaks off after its first page. */
