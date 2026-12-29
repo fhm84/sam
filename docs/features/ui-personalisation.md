@@ -48,8 +48,11 @@ the collection. What it offers depends on the reader:
 - **Conductors** also see a concert of their ensemble that isn't released yet, marked as such.
 - **The librarian and the admin** get another ensemble's when their own have none.
 - Those who manage the ensemble's collections see how many pieces lack a required voice
-  ([coverage](../architecture/concepts/coverage.md)), once the ensemble has voices.
+  ([coverage](../architecture/concepts/coverage.md)), once the ensemble has voices and every
+  piece has been evaluated.
 
+A released concert outside its visibility window is only the librarian's and the admin's next
+one, not that of conductors or members with full archive access, who can still open it.
 A private draft is nobody's next concert, not even its creator's.
 
 Areas the user can't use are left out, on the home page and in the menu: the "Noten" archive

@@ -64,14 +64,14 @@ public class MyCollectionsService {
 
     /** The soonest concert of the caller's ensembles; for those who write everything, else of any. */
     public Optional<NextConcert> nextConcert() {
-        // As with released-only reading on: a concert outside its visibility window isn't a member's
-        // next one, even where every login could open it
+        // As with released-only reading on, and for conductors and full archive access too: a concert
+        // outside its visibility window isn't a member's next one, even where they could open it
         CollectionReader reader = new CollectionReader(
                 access.isAdmin(),
                 access.isLibrarian(),
                 access.userId(),
                 true,
-                access.readsWholeArchive(),
+                false,
                 access.ensembleIds(),
                 access.conductorOf(),
                 access.today());
@@ -98,21 +98,24 @@ public class MyCollectionsService {
                     .map(EnsembleEntity::getName)
                     .orElse(null));
             if (access.managesEnsemble(ensembleId)) {
-                dto.setIncompletePieces(incompletePieces(ensembleId, sheetIds));
+                dto.setIncompletePieces(
+                        incompletePieces(sheetIds, coverageSnapshotService.findSummaries(ensembleId, sheetIds)));
             }
         }
         return dto;
     }
 
-    /** {@code null} when the ensemble has no coverage: it has no voices yet. */
-    private Integer incompletePieces(final UUID ensembleId, final List<UUID> sheetIds) {
-        Map<UUID, CoverageSnapshotSummary> coverage = coverageSnapshotService.findSummaries(ensembleId, sheetIds);
-        if (coverage.isEmpty()) {
+    /**
+     * {@code null} unless the coverage of every piece is known: the ensemble may have no voices yet,
+     * or a piece may not have been evaluated.
+     */
+    static Integer incompletePieces(final List<UUID> sheetIds, final Map<UUID, CoverageSnapshotSummary> coverage) {
+        if (sheetIds.isEmpty() || !coverage.keySet().containsAll(sheetIds)) {
             return null;
         }
         return (int) sheetIds.stream()
                 .map(coverage::get)
-                .filter(summary -> summary != null && summary.getStatus() == CoverageStatus.INCOMPLETE)
+                .filter(summary -> summary.getStatus() == CoverageStatus.INCOMPLETE)
                 .count();
     }
 
