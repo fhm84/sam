@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
@@ -425,7 +426,7 @@ export class Sheets implements OnInit {
   private loadCoverageStatus(ensembleId: string): void {
     this.ensemblesApi.getCoverageStatus(ensembleId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (status) => this.coverageStatus.set(status),
-      error: () => this.coverageStatus.set({}),
+      error: (error: HttpErrorResponse) => this.coverageStatus.set(error.status === 404 ? {} : null),
     });
   }
 

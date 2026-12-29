@@ -50,7 +50,16 @@ Coverage is always computed from the current data; stored snapshots (below) are 
   | `COMPLETE` | All required voices covered; `coverageScore ≥ 0.85` |
 
 - **Coverage snapshots**
-  Live evaluation is triggered on demand. Results are stored as `CoverageSnapshot` records (one per ensemble × sheet pair, upserted) so the sheets list can display coverage badges without per-request evaluation. Snapshots must be manually recomputed via `POST /api/ensembles/{id}/coverage/compute` — there is no automatic invalidation.
+  The results are stored as `CoverageSnapshot` records (one per ensemble × sheet pair, upserted), so lists, filters and the setlist assistant don't evaluate on every request. They follow every change by themselves ([ADR-0023](../decisions/adr-0023-automatic-coverage.md)):
+
+  | Change | Evaluated again | When |
+  |--------|-----------------|------|
+  | New sheet; part added, changed or deleted | that sheet for all ensembles | right after the commit, before the request is answered |
+  | Voice or voice option added, changed or deleted | all sheets for that ensemble | in the background |
+  | Instrument changed (its transposition counts in the matching) | all sheets for the ensembles with a voice for it | in the background |
+  | Server start | everything | in the background; makes up for an update that failed, and applies a changed `sam.coverage.base-score` |
+
+  The changing service only fires an event (`SheetPartsChanged`, `InstrumentChanged`, `EnsembleVoicesChanged`); `CoverageUpdates` observes them. An update that fails is logged and doesn't undo the change. An ensemble without voices has no snapshots. `POST /api/ensembles/{id}/coverage/compute` rebuilds one ensemble by hand; normal use doesn't need it.
 
 - **Coverage details**
   Evaluation results include a per-voice breakdown with effective part count, normalised score, and a human-readable explanation of which instrumentations were matched and via which option.
@@ -59,4 +68,4 @@ Coverage is always computed from the current data; stored snapshots (below) are 
 
 - [Data Model](../data-model.md) — ensemble/voice/option entities
 - [Ensembles & Coverage feature](../../features/ensembles-coverage.md) — user-facing behaviour
-- [Roadmap](../../roadmap.md) — automatic snapshot invalidation is planned
+- [ADR-0023](../decisions/adr-0023-automatic-coverage.md) — why snapshots are recomputed after each change

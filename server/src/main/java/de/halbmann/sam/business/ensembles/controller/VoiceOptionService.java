@@ -10,6 +10,7 @@ import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.shared.event.InstrumentUses;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -32,6 +33,9 @@ public class VoiceOptionService {
     @Inject
     InstrumentRepository instrumentRepository;
 
+    @Inject
+    Event<EnsembleVoicesChanged> voicesChanged;
+
     public List<VoiceOption> getOptions(final String voiceId) {
         return voiceOptionRepository.findByVoice(UUID.fromString(voiceId)).stream()
                 .map(voiceOptionMapper::toDto)
@@ -45,6 +49,7 @@ public class VoiceOptionService {
         entity.setVoice(voice);
         entity.setInstrument(instrument);
         voiceOptionRepository.persistAndFlush(entity);
+        voicesChanged.fire(new EnsembleVoicesChanged(voice.getEnsemble().getId()));
         return voiceOptionMapper.toDto(entity);
     }
 
@@ -55,10 +60,14 @@ public class VoiceOptionService {
             final InstrumentEntity instrument = instrumentRepository.require(option.getInstrumentId());
             entity.setInstrument(instrument);
         }
+        voicesChanged.fire(
+                new EnsembleVoicesChanged(entity.getVoice().getEnsemble().getId()));
     }
 
     public void deleteOption(final String optionId) {
         final VoiceOptionEntity entity = voiceOptionRepository.require(optionId);
+        voicesChanged.fire(
+                new EnsembleVoicesChanged(entity.getVoice().getEnsemble().getId()));
         voiceOptionRepository.delete(entity);
     }
 

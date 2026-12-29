@@ -71,19 +71,11 @@
     }
   </app-page-header>
 
-  @if (selectedEnsemble()) {
-    @if (!coverageStatus()?.computedAt) {
-      <div class="coverage-notice">
+  @if (selectedEnsemble() && coverageStatus()) {
+    @if (!coverageStatus()!.computedAt) {
+      <div class="coverage-notice" data-testid="coverage-none">
         <i class="pi pi-info-circle"></i>
-        <span>{{ t.t('sheets.coverage.notComputed', { name: selectedEnsemble()!.name }) }}</span>
-        @if (auth.canWrite()) {
-          <p-button
-            [label]="t.t('sheets.coverage.computeNow')"
-            size="small"
-            [loading]="coverageComputing()"
-            (onClick)="computeCoverage()"
-          />
-        }
+        <span>{{ t.t('sheets.coverage.none', { name: selectedEnsemble()!.name }) }}</span>
       </div>
     } @else {
       <div class="coverage-notice coverage-notice--computed">

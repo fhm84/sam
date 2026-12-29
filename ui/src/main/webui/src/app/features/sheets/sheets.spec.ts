@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -359,6 +360,19 @@ describe('Sheets', () => {
       expect((component as any).searchText()).toBe('');
       expect((component as any).detailDrawerVisible()).toBe(false);
       expect(lastRequest().query).toBeUndefined();
+    });
+
+    it('takes only a 404 for "no coverage"', async () => {
+      ensemblesApi.find.mockReturnValue(paginatedOf([{ id: 'e1', name: 'Band' }]));
+      const statusAfter = async (code: number) => {
+        ensemblesApi.getCoverageStatus.mockReturnValue(throwError(() => new HttpErrorResponse({ status: code })));
+        await router.navigateByUrl('/?ensemble=e1');
+        const fixture = TestBed.createComponent(Sheets);
+        fixture.detectChanges();
+        return (fixture.componentInstance as any).coverageStatus();
+      };
+      expect(await statusAfter(404)).toEqual({});
+      expect(await statusAfter(500)).toBeNull();
     });
 
     it('drops an ensemble that no longer exists', async () => {

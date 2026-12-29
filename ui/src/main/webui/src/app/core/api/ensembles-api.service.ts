@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   CreateEnsemble,
@@ -14,6 +14,7 @@ import {
   PaginatedResponse,
   VoiceOption,
 } from '../../model/datamodels';
+import { SKIP_ERROR_TOAST } from '../error.interceptor';
 
 @Injectable({ providedIn: 'root' })
 export class EnsemblesApiService {
@@ -54,9 +55,11 @@ export class EnsemblesApiService {
     );
   }
 
+  /** 404 when the ensemble has no coverage (no voices): the caller says so, no message for it. */
   getCoverageStatus(ensembleId: string): Observable<EnsembleCoverageStatus> {
     return this.http.get<EnsembleCoverageStatus>(
       `${this.baseUrl}/${ensembleId}/coverage/status`,
+      { context: new HttpContext().set(SKIP_ERROR_TOAST, true) },
     );
   }
 
