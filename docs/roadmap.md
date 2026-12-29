@@ -584,7 +584,9 @@ contribute it ([ADR-0022](architecture/decisions/adr-0022-parts-export-formats.m
 
 The ZIP and the merged PDF are behind the interface, and forScore and MobileSheets are the first
 apps (2026-12). Both document an open format; they are marked experimental until somebody confirms
-them on a device (forScore: [#562](https://github.com/fhm84/sam/issues/562)).
+them on a device (testers wanted: forScore [#562](https://github.com/fhm84/sam/issues/562),
+MobileSheets [#564](https://github.com/fhm84/sam/issues/564)). For contributors:
+[Add your sheet music app](architecture/concepts/sheet-music-app-formats.md).
 
 Tasks: [implementation plan](plans/sheet-music-app-export.md)
 

@@ -1,0 +1,48 @@
+name: Sheet music app
+description: Ask for an app's format for "Download my parts", or tell us how an export worked on your device
+labels: ["enhancement", "area: parts"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        SAM can export "my parts" of a setlist for sheet music apps. Which formats there are, and how
+        to add one: [Add your sheet music app](https://github.com/fhm84/sam/blob/main/docs/architecture/concepts/sheet-music-app-formats.md).
+
+        Please don't attach copyrighted sheet music; screenshots of the setlist are enough.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about?
+      options:
+        - I tried an export in the app
+        - I'd like SAM to support my app
+        - I'd like to write the format for an app myself
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App
+      description: Its name, and the version if you have it.
+      placeholder: forScore 14.3
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: Tablet or computer, and its system version.
+      placeholder: iPad, iPadOS 18
+  - type: input
+    id: documentation
+    attributes:
+      label: The format's documentation
+      description: For a new app, a link to where its makers describe how to import a setlist. SAM only uses documented formats.
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened, or what do you need?
+      description: |
+        For a test: are all pieces there, in the right order and under the right names? Did umlauts, a piece without a file, a large scan and a second import work?
+    validations:
+      required: true

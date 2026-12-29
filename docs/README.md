@@ -29,6 +29,7 @@ used as a menu, not a form.
 - [Security](architecture/concepts/security.md) — OIDC, roles, identity resolution
 - [Access Control](architecture/concepts/access-control.md) — the read path: who reads which sheets, collections and members
 - [Audit & Event Log](architecture/concepts/audit.md) — Envers audit trail, read-event logging
+- [Add Your Sheet Music App](architecture/concepts/sheet-music-app-formats.md) — for contributors: a new export format for "Download my parts", and how to confirm one on a device
 - [Quality & Security Checks](architecture/concepts/quality-checks.md) — CI gates, scans, Dependabot
 
 ### Runtime Views

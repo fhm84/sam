@@ -80,15 +80,15 @@ public record PartsExport(String name, LocalDate date, String baseName, List<Pie
 | 4 | UI: the "Download my parts" menu is built from the list, with translations for the known ids and an "experimental" note; file extension and the "ZIP instead" message no longer tied to `MERGED_PDF`. | done |
 | 5 | forScore exporter (below), experimental. | done |
 | 6 | MobileSheets exporter (below), experimental. | done |
-| 7 | "Add your app" page for contributors: the interface, a test to copy, how to confirm a format on a device. Link it from `CONTRIBUTING.md` and `docs/features/collections.md`; an issue template or issue per app asking for a tester. | pending |
+| 7 | [Add your sheet music app](../architecture/concepts/sheet-music-app-formats.md) for contributors: the interface, a test to copy, how to confirm a format on a device; an issue form, and an issue per app asking for a tester. | done |
+| 8 | Confirm the two formats on a device, settle the open questions below, and remove "experimental": forScore [#562](https://github.com/fhm84/sam/issues/562), MobileSheets [#564](https://github.com/fhm84/sam/issues/564). | pending, needs testers |
 
 Tasks 1 to 4 are useful alone; 5 and 6 don't depend on each other. Tasks 1 and 2 go into one
 pull request, so the interface never exists without a user.
 
 ## The formats
 
-Read from the documentation on 2026-12-28; not tried on a device. Tester wanted for forScore:
-[#562](https://github.com/fhm84/sam/issues/562).
+Read from the documentation on 2026-12-28; not tried on a device (task 8).
 
 ### forScore
 

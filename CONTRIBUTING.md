@@ -4,6 +4,9 @@ Thanks for your interest in SAM! Bug reports, ideas and pull requests are welcom
 
 - **Bugs and ideas:** open an [issue](https://github.com/fhm84/sam/issues). Planned work is in
   the [roadmap](docs/roadmap.md); have a look there first.
+- **Your sheet music app:** each export format for "Download my parts" is one class, and testing
+  one on a tablet helps too. See
+  [Add your sheet music app](docs/architecture/concepts/sheet-music-app-formats.md).
 - **Security vulnerabilities:** never as a public issue — see [SECURITY.md](SECURITY.md).
 
 Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
