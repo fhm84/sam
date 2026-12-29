@@ -40,4 +40,5 @@ format would be written next to the access rules ([ADR-0021](adr-0021-access-mod
 - The interface covers the caller's parts of a collection. The export of a whole collection
   (JSON / CSV / ZIP) is a data exchange with the `cli` and keeps its own enum.
 
+How to add a format: [Add your sheet music app](../concepts/sheet-music-app-formats.md).
 Task breakdown: [Sheet music app export](../../plans/sheet-music-app-export.md).
