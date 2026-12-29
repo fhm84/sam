@@ -3,7 +3,7 @@ package de.halbmann.sam.api.boundary;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.halbmann.sam.api.entity.documents.AttachmentType;
@@ -23,10 +23,10 @@ import jakarta.inject.Inject;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.net.SocketTimeoutException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -39,6 +39,8 @@ import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Downloads with a file SAM can't process or that is gone: it arrives, is named, or the download fails. */
 @QuarkusTest
@@ -171,27 +173,38 @@ class BrokenFileDownloadTest {
                 .statusCode(500);
     }
 
-    @Test
-    void aLostFile_breaksOffAZipAlreadyUnderway() throws Exception {
-        // Larger than what the server holds back before it starts to answer
-        byte[] noise = new byte[2 << 20];
+    /**
+     * Read late, so that the server still has a part to send when it finds the file missing. How much
+     * that takes depends on the system's buffers, hence several sizes.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = {80, 100, 120, 150, 250, 500, 1000, 2500})
+    void aLostFile_breaksOffAZipAlreadyUnderway(int kilobytes) throws Exception {
+        byte[] noise = new byte[kilobytes << 10];
         new Random().nextBytes(noise);
         String large = linkToPart(noise, "large", ".mp3");
         String lost = linkToPart(UUID.randomUUID().toString().getBytes(), "lost", ".txt");
         loseFile(lost);
-        HttpRequest request = HttpRequest.newBuilder(
-                        URI.create("http://localhost:" + RestAssured.port + "/api/documents/batch"))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(
-                        "{\"ids\":[\"" + large + "\",\"" + lost + "\"],\"format\":\"ZIP\"}"))
-                .build();
+        String body = "{\"ids\":[\"" + large + "\",\"" + lost + "\"],\"format\":\"ZIP\"}";
+        String request = "POST /api/documents/batch HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\n"
+                + "Content-Length: " + body.length() + "\r\n\r\n" + body;
 
-        try (HttpClient client =
-                HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()) {
-            HttpResponse<java.io.InputStream> response =
-                    client.send(request, HttpResponse.BodyHandlers.ofInputStream());
-            assertEquals(200, response.statusCode());
-            assertThrows(IOException.class, () -> response.body().readAllBytes());
+        ByteArrayOutputStream received = new ByteArrayOutputStream();
+        try (Socket socket = new Socket()) {
+            socket.setReceiveBufferSize(4096);
+            socket.setSoTimeout(10_000);
+            socket.connect(new InetSocketAddress("localhost", RestAssured.port));
+            socket.getOutputStream().write(request.getBytes(StandardCharsets.US_ASCII));
+            Thread.sleep(300);
+            socket.getInputStream().transferTo(received);
+        } catch (SocketTimeoutException e) {
+            throw new AssertionError("The connection stayed open", e);
+        } catch (IOException e) {
+            // Cut off, as it should be; not every system reports that as an error
         }
+
+        String response = received.toString(StandardCharsets.ISO_8859_1);
+        assertTrue(response.startsWith("HTTP/1.1 200"), "had begun");
+        assertFalse(response.endsWith("0\r\n\r\n"), "ended like a complete download");
     }
 }
