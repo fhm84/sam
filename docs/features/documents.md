@@ -10,7 +10,7 @@ Only content types on an allow-list are accepted (`sam.files.allowed-types`, see
 
 A file may have up to 100 MB (`quarkus.http.limits.max-body-size`); a larger one is refused with 413. Uploading, downloading, merging and classifying a PDF work on temporary files instead of the server's memory, so large scans need free space in `/tmp`, not more heap.
 
-Compressed MusicXML (`.mxl`) and MuseScore (`.mscz`) files are ZIP archives to the detection and are refused by default. To accept them, add `application/zip` to the list: set `SAM_FILES_ALLOWED_TYPES` on the server, repeating the default list from `application.properties`, since the variable replaces it as a whole. `docker-compose.prod.yml` doesn't pass this variable on, so set it in an override file's `environment` for `sam-server`.
+Compressed MusicXML (`.mxl`) is accepted. MuseScore files (`.mscz`) are refused by default. To accept them, add `application/x-musescore` to the list (up to Tika 3 it was `application/zip`, which no longer covers them): set `SAM_FILES_ALLOWED_TYPES` on the server, repeating the default list from `application.properties`, since the variable replaces it as a whole. `docker-compose.prod.yml` doesn't pass this variable on, so set it in an override file's `environment` for `sam-server`.
 
 ## Attachment types
 

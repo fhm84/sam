@@ -39,9 +39,6 @@ updates:
       default-days: 7
     open-pull-requests-limit: 10
     ignore:
-      # Tika 4 is a breaking API change (see MimeTypeDetector): migrate deliberately.
-      - dependency-name: "org.apache.tika:*"
-        update-types: ["version-update:semver-major"]
       # Quarkus 4 needs the platform, Quinoa 4 and quarkus-langchain4j 2 together: upgrade
       # manually as one set (docs/plans/quarkus-4.md).
       - dependency-name: "io.quarkus.platform:*"
