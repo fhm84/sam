@@ -29,8 +29,9 @@ public class PdfMetadataEnricher {
     /**
      * Injects PDF metadata derived from the linked sheet/instrumentation into the document stream.
      *
-     * <p>Non-PDF documents are returned unchanged. If PDF processing fails the original content is
-     * returned so the download is never broken.
+     * <p>Non-PDF documents are returned unchanged. A protected PDF (typical for bought sheet music:
+     * it opens without a password, but restricts printing or editing) is served as it is, and so is
+     * one whose processing fails, so the download is never broken.
      *
      * <p>Works on temporary files, not in the heap: a scan may be as large as an upload, and running
      * out of memory stops the whole server (-XX:+ExitOnOutOfMemoryError). The returned stream deletes
@@ -58,9 +59,10 @@ public class PdfMetadataEnricher {
                 Files.copy(in, original, StandardCopyOption.REPLACE_EXISTING);
             }
             try {
-                writeEnriched(original, enriched, sheet, instrumentation);
-                return withContent(download, enriched);
-            } catch (IOException e) {
+                boolean written = writeEnriched(original, enriched, sheet, instrumentation);
+                return withContent(download, written ? enriched : original);
+            } catch (IOException | RuntimeException e) {
+                // PDFBox also throws unchecked ones for files it can't handle
                 log.warn("Failed to inject PDF metadata for document {}, serving original", download.id(), e);
                 return withContent(download, original);
             }
@@ -73,10 +75,14 @@ public class PdfMetadataEnricher {
         }
     }
 
-    private void writeEnriched(
+    /** Whether {@code enriched} was written: not for a protected PDF, which PDFBox can't save as such. */
+    private boolean writeEnriched(
             Path original, Path enriched, SheetMusicEntity sheet, InstrumentationEntity instrumentation)
             throws IOException {
         try (PDDocument doc = Loader.loadPDF(original.toFile(), IOUtils.createTempFileOnlyStreamCache())) {
+            if (doc.isEncrypted()) {
+                return false;
+            }
             PDDocumentInformation info = doc.getDocumentInformation();
 
             if (sheet != null) {
@@ -100,6 +106,7 @@ public class PdfMetadataEnricher {
 
             info.setCreator("SAM");
             doc.save(enriched.toFile());
+            return true;
         }
     }
 

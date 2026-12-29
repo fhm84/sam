@@ -32,6 +32,8 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.common.PDStream;
+import org.apache.pdfbox.pdmodel.encryption.AccessPermission;
+import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
 import org.junit.jupiter.api.Test;
 
 class PdfMetadataEnricherTest {
@@ -275,5 +277,23 @@ class PdfMetadataEnricherTest {
         assertThat(readAll(result.stream()), is(garbage));
         assertThat(result.size(), is(original.size()));
         assertThat(result.checksumSha256(), is(original.checksumSha256()));
+    }
+
+    /** Bought sheet music: opens without a password, but restricts what may be done with it. */
+    @Test
+    void protectedPdfIsServedAsItIs() throws IOException {
+        byte[] bought;
+        try (PDDocument doc = new PDDocument();
+                ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            doc.addPage(new PDPage());
+            doc.protect(new StandardProtectionPolicy("owner", "", new AccessPermission()));
+            doc.save(baos);
+            bought = baos.toByteArray();
+        }
+
+        DocumentDownload result = enricher.enrich(downloadFor(bought, "application/pdf"), sheet("Test"), null);
+
+        assertThat(readAll(result.stream()), is(bought));
+        assertThat(result.size(), is((long) bought.length));
     }
 }
