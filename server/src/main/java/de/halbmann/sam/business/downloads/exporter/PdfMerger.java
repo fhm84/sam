@@ -7,7 +7,6 @@ import de.halbmann.sam.business.shared.exception.StorageException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -41,7 +40,8 @@ public final class PdfMerger {
 
     /**
      * Merged PDFs built at the same time. Each one copies its parts and the result through temp files;
-     * five large ones at once kept the CPU and disk so busy that the server stopped answering.
+     * five large ones at once kept the CPU and disk so busy that the server stopped answering. Sending
+     * the result takes no slot: a slow connection would keep everybody else waiting.
      */
     private static final Semaphore MERGE_SLOTS = new Semaphore(2, true);
 
@@ -77,7 +77,7 @@ public final class PdfMerger {
         void merged(List<PageRange> pages) throws IOException;
     }
 
-    /** The merged PDF, built while it is written; {@code null} when no source is a PDF. */
+    /** The merged PDF, built in a temporary file once it is asked for; {@code null} when no source is a PDF. */
     public static StreamWriter merge(List<Source> sources, Locale locale) {
         return merge(sources, locale, null, null);
     }
@@ -113,13 +113,22 @@ public final class PdfMerger {
         }
 
         return outputStream -> {
-            if (!acquire(slots, wait)) {
-                throw new ConflictException("Too many merged PDFs are being built right now; try again in a minute");
-            }
+            Path merged = Files.createTempFile("sam-merge-", ".pdf");
             try {
-                writeMerged(pdfs, locale, frontLabel, front, listener, outputStream);
+                List<PageRange> pages;
+                if (!acquire(slots, wait)) {
+                    throw new ConflictException(
+                            "Too many merged PDFs are being built right now; try again in a minute");
+                }
+                try {
+                    pages = writeMerged(pdfs, locale, frontLabel, front, merged);
+                } finally {
+                    slots.release();
+                }
+                listener.merged(pages);
+                Files.copy(merged, outputStream);
             } finally {
-                slots.release();
+                deleteQuietly(merged);
             }
         };
     }
@@ -143,14 +152,9 @@ public final class PdfMerger {
         }
     }
 
-    private static void writeMerged(
-            List<Source> sources,
-            Locale locale,
-            String frontLabel,
-            FrontPages front,
-            MergeListener listener,
-            OutputStream outputStream)
-            throws IOException {
+    /** Returns the pages of each source. */
+    private static List<PageRange> writeMerged(
+            List<Source> sources, Locale locale, String frontLabel, FrontPages front, Path merged) throws IOException {
         PDFMergerUtility merger = new PDFMergerUtility();
         // On disk, not in the heap: a set of scanned parts easily adds up to more than the JVM has,
         // and running out of memory stops the whole server (-XX:+ExitOnOutOfMemoryError)
@@ -170,8 +174,8 @@ public final class PdfMerger {
                 insertFront(target, merger, front, offsets);
                 outline.addFirst(bookmark(frontLabel, target.getPage(0)));
             }
-            listener.merged(pageRanges(offsets, target.getNumberOfPages() - pageOffset, target.getNumberOfPages()));
-            target.save(outputStream);
+            target.save(merged.toFile());
+            return pageRanges(offsets, target.getNumberOfPages() - pageOffset, target.getNumberOfPages());
         }
     }
 
@@ -249,11 +253,15 @@ public final class PdfMerger {
             Files.write(copy, UnreadablePdf.page(source.label(), locale));
             return append(target, merger, copy);
         } finally {
-            try {
-                Files.deleteIfExists(copy);
-            } catch (IOException e) {
-                log.atWarn().setCause(e).log(() -> "Could not delete the temporary file " + copy);
-            }
+            deleteQuietly(copy);
+        }
+    }
+
+    private static void deleteQuietly(Path file) {
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException e) {
+            log.atWarn().setCause(e).log(() -> "Could not delete the temporary file " + file);
         }
     }
 
