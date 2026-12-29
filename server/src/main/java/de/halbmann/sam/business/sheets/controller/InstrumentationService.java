@@ -7,6 +7,7 @@ import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.shared.event.InstrumentUses;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
+import de.halbmann.sam.business.shared.event.SheetPartsChanged;
 import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
@@ -45,6 +46,9 @@ public class InstrumentationService {
 
     @Inject
     Event<ResourcesDeleted> resourcesDeleted;
+
+    @Inject
+    Event<SheetPartsChanged> sheetPartsChanged;
 
     @Inject
     SheetAccessPolicy sheetAccessPolicy;
@@ -88,6 +92,7 @@ public class InstrumentationService {
         entity.setSheet(sheet);
         entity.setInstrument(instrument);
         instrumentationRepository.persistAndFlush(entity);
+        sheetPartsChanged.fire(new SheetPartsChanged(sheet.getId()));
         return instrumentationMapper.toDto(entity);
     }
 
@@ -103,11 +108,13 @@ public class InstrumentationService {
                 })
                 .toList();
         sheet.getInstrumentations().addAll(instrumentationEntities);
+        sheetPartsChanged.fire(new SheetPartsChanged(sheet.getId()));
     }
 
     public void updateInstrumentation(final String instrumentationId, final Instrumentation instrumentation) {
         final InstrumentationEntity entity = instrumentationRepository.require(instrumentationId);
         instrumentationMapper.update(entity, instrumentation);
+        sheetPartsChanged.fire(new SheetPartsChanged(entity.getSheet().getId()));
     }
 
     public void deleteInstrumentation(final String instrumentationId) {
@@ -116,6 +123,7 @@ public class InstrumentationService {
             attachmentLinkService.unlinkAttachments(new ArrayList<>(entity.getAttachments()));
         }
         resourcesDeleted.fire(new ResourcesDeleted(Set.of(entity.getId())));
+        sheetPartsChanged.fire(new SheetPartsChanged(entity.getSheet().getId()));
         instrumentationRepository.delete(entity);
     }
 

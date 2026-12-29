@@ -121,9 +121,8 @@
       "clear": "Clear ensemble"
     },
     "coverage": {
-      "notComputed": "Coverage not yet computed for {name}.",
-      "computeNow": "Compute now",
-      "asOf": "Coverage computed {time}.",
+      "none": "No coverage for {name} yet: that takes the ensemble's voices.",
+      "asOf": "Coverage last updated {time}.",
       "justNow": "just now",
       "recompute": "Recompute",
       "computing": "Computing…"

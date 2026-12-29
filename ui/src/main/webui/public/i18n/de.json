@@ -121,9 +121,8 @@
       "clear": "Ensemble entfernen"
     },
     "coverage": {
-      "notComputed": "Besetzungsanalyse für {name} noch nicht berechnet.",
-      "computeNow": "Jetzt berechnen",
-      "asOf": "Besetzungsanalyse {time} berechnet.",
+      "none": "Noch keine Abdeckung für {name}: Dafür braucht das Ensemble Stimmen.",
+      "asOf": "Abdeckung zuletzt aktualisiert: {time}.",
       "justNow": "gerade eben",
       "recompute": "Neu berechnen",
       "computing": "Wird berechnet…"

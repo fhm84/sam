@@ -21,6 +21,7 @@ import de.halbmann.sam.business.persons.controller.PersonService;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
 import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
+import de.halbmann.sam.business.shared.event.SheetPartsChanged;
 import de.halbmann.sam.business.shared.exception.ConflictException;
 import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.shared.exception.ValidationException;
@@ -65,6 +66,9 @@ public class SheetService {
 
     @Inject
     Event<ResourcesDeleted> resourcesDeleted;
+
+    @Inject
+    Event<SheetPartsChanged> sheetPartsChanged;
 
     @Inject
     SheetAccessPolicy sheetAccessPolicy;
@@ -413,6 +417,7 @@ public class SheetService {
     public void persistNew(final SheetMusicEntity sheet) {
         requireUnique(sheet);
         sheetRepository.persistAndFlush(sheet);
+        sheetPartsChanged.fire(new SheetPartsChanged(sheet.getId()));
     }
 
     private void requireUnique(final SheetMusicEntity sheet) {

@@ -35,4 +35,20 @@ public class EnsembleRepository implements UuidRepository<EnsembleEntity> {
     public List<EnsembleEntity> findByTrialCollection(final UUID collectionId) {
         return list("trialCollectionId", collectionId);
     }
+
+    public List<UUID> findAllIds() {
+        return getEntityManager()
+                .createQuery("SELECT e.id FROM EnsembleEntity e ORDER BY e.name, e.id", UUID.class)
+                .getResultList();
+    }
+
+    /** The ensembles with a voice that can be played on this instrument. */
+    public List<UUID> findIdsByInstrument(final String instrumentId) {
+        return getEntityManager()
+                .createQuery(
+                        "SELECT DISTINCT o.voice.ensemble.id FROM VoiceOptionEntity o WHERE o.instrument.id = :instrumentId",
+                        UUID.class)
+                .setParameter("instrumentId", instrumentId)
+                .getResultList();
+    }
 }

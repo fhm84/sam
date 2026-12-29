@@ -151,14 +151,12 @@ ensemble member.
 **Goals**
 - Maintain a clean, canonical instrument catalogue
 - Define ensemble voice structures that reflect the actual ensemble composition
-- Keep coverage snapshots current after structural changes
 - Manage user accounts and role assignments
 - Control which content is visible to guests and authenticated musicians
 
 **SAM features most relevant**
 - Instruments catalogue management
 - Ensemble and voice definition management
-- Coverage snapshot recomputation
 - Login-provider user lookup (`AdminUsersResource`, admin-only) and linking a `Member` profile
   to a login (`linkUser` / `unlinkUser`, admin-only) — the only two genuinely
   admin-exclusive actions in the system today
@@ -402,7 +400,7 @@ create and edit their ensemble's collections and share them, see
 
 **Actor:** Conductor  
 **Goal:** Know which pieces are *almost* playable and what specific parts are missing  
-**Precondition:** Coverage snapshots have been computed for the ensemble
+**Precondition:** The ensemble has voices
 
 **Main flow**
 1. Opens *Sheets*, filters by ensemble and coverage status `INCOMPLETE`.
@@ -628,24 +626,22 @@ already filled in.
 1. Opens *Ensembles → [ensemble name] → Voices*.
 2. Adds, edits, or removes voices and their instrument options.
 3. Sets required flags, weights, min/target counts appropriately.
-4. Recomputes coverage snapshots (`POST /api/ensembles/{id}/coverage/compute`)
-   so all sheet badges reflect the updated ensemble.
+4. SAM evaluates all pieces again in the background, so all sheet badges reflect the updated
+   ensemble shortly after.
 
 ---
 
-#### UC-A3: Recompute coverage after archive changes
+#### UC-A3: Rebuild coverage by hand
 
-**Actor:** Administrator  
-**Goal:** Keep coverage badges accurate after significant changes  
-**Trigger:** Bulk import of new sheets, instrument catalogue changes, or voice definition changes
+**Actor:** Administrator or music librarian
+**Goal:** Rule out that badges are out of date
+**Trigger:** An update failed (see the server log). Normal use doesn't need this: coverage follows
+every change by itself.
 
 **Main flow**
-1. Opens the ensemble detail.
-2. Triggers *Recompute coverage*.
-3. Waits for completion. All coverage snapshots are updated.
-
-> **Note:** Coverage snapshots are not invalidated automatically on sheet changes.
-> Manual recomputation is required after bulk updates.
+1. Opens *Sheets* and selects the ensemble.
+2. Chooses *Recompute*.
+3. Waits for completion. All coverage snapshots of the ensemble are updated.
 
 ---
 

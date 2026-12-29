@@ -8,6 +8,7 @@ import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
+import de.halbmann.sam.business.shared.event.InstrumentChanged;
 import de.halbmann.sam.business.shared.event.InstrumentDeleting;
 import de.halbmann.sam.business.shared.event.InstrumentUses;
 import de.halbmann.sam.business.shared.exception.ConflictException;
@@ -33,6 +34,9 @@ public class InstrumentService {
 
     @Inject
     Event<InstrumentDeleting> instrumentDeleting;
+
+    @Inject
+    Event<InstrumentChanged> instrumentChanged;
 
     public PaginatedResponse<Instrument> findInstruments(final InstrumentFilterRequest filterRequest) {
         final Map<String, Object> parameters = new HashMap<>();
@@ -70,6 +74,7 @@ public class InstrumentService {
     public void updateInstrument(final String instrumentId, final Instrument instrument) {
         final InstrumentEntity entity = instrumentRepository.require(instrumentId);
         instrumentMapper.update(entity, instrument);
+        instrumentChanged.fire(new InstrumentChanged(instrumentId));
     }
 
     public void deleteInstrument(final String instrumentId) {

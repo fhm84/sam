@@ -13,7 +13,7 @@ and the API support today. Related: the [part count filter](../features/search-d
 
 | # | Task | Status |
 |---|------|--------|
-| 1 | **Coverage filter**: `coverageStatus` (list) + `ensembleId` on `SheetFilterRequest`, joined via coverage snapshots. Only meaningful once [snapshot invalidation](coverage-snapshot-invalidation.md) keeps them fresh. | [#183](https://github.com/fhm84/sam/issues/183) |
+| 1 | **Coverage filter**: `coverageStatus` (list) + `ensembleId` on `SheetFilterRequest`, joined via coverage snapshots. These [follow every change](../architecture/concepts/coverage.md). | [#183](https://github.com/fhm84/sam/issues/183) |
 | 2 | **Difficulty filter**: `difficultyLevel` (multi-select). | [#184](https://github.com/fhm84/sam/issues/184) |
 | 3 | **Duration range**: `durationMin` / `durationMax`. | [#185](https://github.com/fhm84/sam/issues/185) |
 | 4 | **Tags filter**: multi-value with ANY/ALL semantics. A single-value `tag` param already exists (Explore tag cloud, HQL `MEMBER OF`). | [#186](https://github.com/fhm84/sam/issues/186) |

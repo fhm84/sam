@@ -28,7 +28,7 @@ dashboard tab (coverage KPIs, gap cards, next concert) for them.
 |---|------|--------|
 | 1 | `venue` on `SheetCollectionEntity` / `SheetCollection` + migration. | [#194](https://github.com/fhm84/sam/issues/194) |
 | 2 | `MEMBER_JOINED` / `MEMBER_LEFT` in `EventType`, emitted from `EnsembleMembershipService`. | [#195](https://github.com/fhm84/sam/issues/195) |
-| 3 | `sam.coverage.stale-threshold-days` (default 7) + staleness flag in the coverage status response. Mostly moot once [snapshot invalidation](coverage-snapshot-invalidation.md) ships; reconsider then. | [#196](https://github.com/fhm84/sam/issues/196) |
+| 3 | `sam.coverage.stale-threshold-days` (default 7) + staleness flag in the coverage status response. Probably no longer needed: snapshots [follow every change](../architecture/concepts/coverage.md) now. Decide before building. | [#196](https://github.com/fhm84/sam/issues/196) |
 
 ## API
 

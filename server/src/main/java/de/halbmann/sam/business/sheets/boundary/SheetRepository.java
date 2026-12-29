@@ -245,6 +245,13 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
         return count("id = :sheetId" + and(readable), params) > 0;
     }
 
+    /** The IDs of all sheets, for work that goes through the whole archive in batches. */
+    public List<UUID> findAllIds() {
+        return getEntityManager()
+                .createQuery("SELECT s.id FROM SheetMusicEntity s ORDER BY s.id", UUID.class)
+                .getResultList();
+    }
+
     /** The sheet saved with this fingerprint; it is unique. */
     public Optional<SheetMusicEntity> findByFingerprint(final String hashValue) {
         return find("fingerprint.hashValue", hashValue).firstResultOptional();

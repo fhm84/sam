@@ -52,7 +52,9 @@ once in the [Coverage Evaluation concept](../architecture/concepts/coverage.md).
 
 ## Coverage snapshots
 
-`POST /ensembles/{id}/coverage/compute` precomputes coverage for all sheets and stores the results as **snapshots**. Snapshots are displayed as colour-coded badges in the sheets list without re-evaluating on each page load. Snapshots must be manually recomputed — there is no automatic invalidation on sheet changes.
+Coverage is stored for every ensemble and piece as a **snapshot** and shown as a colour-coded badge in the sheets list. Snapshots follow every change by themselves: a piece is evaluated again as soon as one of its parts is saved, and a whole ensemble shortly after one of its voices changed. The Sheets page says when that last happened. An ensemble without voices has no coverage.
+
+`POST /ensembles/{id}/coverage/compute` ("Recompute" on the Sheets page) rebuilds an ensemble's snapshots by hand; normal use doesn't need it. How it works: [Coverage evaluation](../architecture/concepts/coverage.md).
 
 ## Ensemble members
 
@@ -75,4 +77,4 @@ When the member search filter contains text that matches no existing member, the
 ## Related
 
 - [Search & Discovery](search-discovery.md) — filtering the sheet list by coverage status
-- [Roadmap](../roadmap.md#6-operational--integration) — coverage breakdown enhancements, automatic snapshot invalidation
+- [Roadmap](../roadmap.md#6-operational--integration) — coverage breakdown enhancements

@@ -19,6 +19,7 @@ import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
 import de.halbmann.sam.business.persons.boundary.PersonRepository;
 import de.halbmann.sam.business.persons.controller.PersonService;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
+import de.halbmann.sam.business.shared.event.SheetPartsChanged;
 import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
@@ -31,6 +32,7 @@ import de.halbmann.sam.classification.entity.SheetAnalyzerResult;
 import de.halbmann.storage.api.FileSystemWrapper;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.io.IOException;
@@ -94,6 +96,9 @@ public class DocumentClassificationService {
 
     @Inject
     SheetService sheetService;
+
+    @Inject
+    Event<SheetPartsChanged> sheetPartsChanged;
 
     @Inject
     AttachmentRepository attachmentRepository;
@@ -577,6 +582,7 @@ public class DocumentClassificationService {
         instrumentation.setSheet(sheet);
         sheet.getInstrumentations().add(instrumentation);
         instrumentationRepository.persistAndFlush(instrumentation);
+        sheetPartsChanged.fire(new SheetPartsChanged(sheet.getId()));
         return instrumentation;
     }
 
