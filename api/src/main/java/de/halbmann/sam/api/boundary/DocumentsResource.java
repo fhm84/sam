@@ -100,12 +100,14 @@ public interface DocumentsResource {
      * <ul>
      *   <li>If {@code docIdentifier} is an existing <em>attachment</em> ID, the attachment is moved
      *       to the new target, of the same sheet or another one, and its type is updated if provided
-     *       (relink / correct a wrong link). 409 if the target has the document already.</li>
+     *       (relink / correct a wrong link). 400 for the file of a collection's text item, which
+     *       stays there.</li>
      *   <li>If {@code docIdentifier} is a <em>document</em> ID, a new attachment is created and
      *       linked to the specified target (original behaviour).</li>
      * </ul>
-     * Passing neither {@code sheetId} nor {@code instrumentationId} for an attachment removes it and
-     * keeps the document, which returns to the unlinked pool unless it is linked elsewhere, too.
+     * 409 if the target has the document already. Passing neither {@code sheetId} nor
+     * {@code instrumentationId} for an attachment removes it and keeps the document, which returns to
+     * the unlinked pool unless it is linked elsewhere, too.
      *
      * @return the attachment; nothing (204) when it was removed
      */

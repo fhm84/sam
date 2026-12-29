@@ -1,6 +1,7 @@
 package de.halbmann.sam.api.boundary;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
@@ -206,6 +207,65 @@ class DocumentLinksTest {
                 .statusCode(200)
                 .body("type", is("LYRICS"));
         assertEquals(List.of(attachment), ids(partA));
+    }
+
+    @Test
+    void linkingADocumentToAPlaceThatHasIt_isRefused() {
+        link(document, Map.of("sheetId", sheet, "instrumentationId", partA))
+                .statusCode(409)
+                .body("message", containsString("horn-1.txt"));
+
+        assertEquals(List.of(attachment), ids(partA));
+        assertEquals(1, refCount());
+        // The sheet itself is another place
+        link(document, Map.of("sheetId", sheet)).statusCode(200);
+        link(document, Map.of("sheetId", sheet)).statusCode(409);
+        assertEquals(2, refCount());
+    }
+
+    @Test
+    void uploadingAFileAgainToTheSamePart_isRefused() {
+        byte[] content = ("again " + UUID.randomUUID()).getBytes(StandardCharsets.UTF_8);
+        uploadTo(partB, "first.txt", content).statusCode(200);
+
+        uploadTo(partB, "second.txt", content).statusCode(409).body("message", containsString("first.txt"));
+
+        assertEquals(1, ids(partB).size());
+        uploadTo(partC, "second.txt", content).statusCode(200);
+    }
+
+    @Test
+    void applyingAnAnalysisToAPartThatHasTheDocument_isRefused() {
+        given().contentType(ContentType.JSON)
+                .body(Map.of("sheetId", sheet, "instrumentationId", partA))
+                .post("/api/documents/{id}/apply", document)
+                .then()
+                .statusCode(409);
+
+        assertEquals(List.of(attachment), ids(partA));
+        assertEquals(1, refCount());
+    }
+
+    @Test
+    void aTargetWithoutAnId_isRefused() {
+        given().contentType(ContentType.JSON)
+                .body("{\"sheetId\":\"" + sheet + "\",\"instrumentationIds\":[null]}")
+                .post("/api/documents/{id}/links", document)
+                .then()
+                .statusCode(400);
+    }
+
+    private static ValidatableResponse link(Object id, Map<String, Object> target) {
+        return given().contentType(ContentType.JSON)
+                .body(target)
+                .post("/api/documents/{id}/link", id)
+                .then();
+    }
+
+    private ValidatableResponse uploadTo(String part, String filename, byte[] content) {
+        return given().multiPart("file", filename, content, "text/plain")
+                .post("/api/sheets/{sheet}/instrumentations/{part}/documents", sheet, part)
+                .then();
     }
 
     @Test

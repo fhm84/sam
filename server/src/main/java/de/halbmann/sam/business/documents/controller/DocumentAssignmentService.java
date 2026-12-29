@@ -67,7 +67,7 @@ public class DocumentAssignmentService {
             throw new ValidationException("A sheet and at least one document are required");
         }
         for (DocumentAssignment assignment : request.getDocuments()) {
-            if (assignment.getDocumentId() == null) {
+            if (assignment == null || assignment.getDocumentId() == null) {
                 throw new ValidationException("Every assignment needs a document");
             }
             boolean toPart = assignment.getInstrumentationIds() != null
