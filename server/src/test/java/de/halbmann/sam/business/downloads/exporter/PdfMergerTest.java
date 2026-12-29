@@ -2,12 +2,14 @@ package de.halbmann.sam.business.downloads.exporter;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import de.halbmann.sam.business.shared.controller.StreamWriter;
 import de.halbmann.sam.business.shared.exception.ConflictException;
+import de.halbmann.sam.business.shared.exception.StorageException;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -15,19 +17,24 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Semaphore;
 import java.util.stream.Stream;
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSInteger;
 import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.PDResources;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.encryption.AccessPermission;
+import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
@@ -61,6 +68,13 @@ class PdfMergerTest {
         });
     }
 
+    /** Its stored file can't be opened. */
+    private static PdfMerger.Source gone(String label) {
+        return new PdfMerger.Source(label, "application/pdf", () -> {
+            throw new NoSuchFileException("ab/cd/abcd");
+        });
+    }
+
     private static List<String> bookmarkTitles(PDDocument doc) {
         PDDocumentOutline outline = doc.getDocumentCatalog().getDocumentOutline();
         if (outline == null) return List.of();
@@ -74,7 +88,7 @@ class PdfMergerTest {
     }
 
     private static byte[] merge(List<PdfMerger.Source> sources) throws IOException {
-        StreamWriter writer = PdfMerger.merge(sources);
+        StreamWriter writer = PdfMerger.merge(sources, Locale.ENGLISH);
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         writer.write(baos);
         return baos.toByteArray();
@@ -122,7 +136,7 @@ class PdfMergerTest {
     @Test
     void returnsNullWhenNoPdfEntriesPresent() {
         List<PdfMerger.Source> entries = List.of(image("Cover"), image("Notes"));
-        StreamWriter writer = PdfMerger.merge(entries);
+        StreamWriter writer = PdfMerger.merge(entries, Locale.ENGLISH);
         assertNull(writer, "merge should return null when no PDF entries are present");
     }
 
@@ -255,7 +269,12 @@ class PdfMergerTest {
             }
         };
         StreamWriter writer = PdfMerger.merge(
-                List.of(pdf("A", p1), pdf("B", p2)), new Semaphore(1), Duration.ofMillis(50), "Contents", front);
+                List.of(pdf("A", p1), pdf("B", p2)),
+                Locale.ENGLISH,
+                new Semaphore(1),
+                Duration.ofMillis(50),
+                "Contents",
+                front);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         writer.write(out);
 
@@ -281,6 +300,7 @@ class PdfMergerTest {
 
         PdfMerger.merge(
                         List.of(pdf("A", pdfWithPages(3)), image("Cover"), pdf("B", pdfWithPages(1))),
+                        Locale.ENGLISH,
                         new Semaphore(1),
                         Duration.ofMillis(50),
                         "Contents",
@@ -296,21 +316,96 @@ class PdfMergerTest {
         byte[] p1 = pdfWithPages(1);
         Semaphore noFreeSlot = new Semaphore(0);
 
-        StreamWriter writer = PdfMerger.merge(List.of(pdf("A", p1)), noFreeSlot, Duration.ofMillis(50), null, null);
+        StreamWriter writer =
+                PdfMerger.merge(List.of(pdf("A", p1)), Locale.ENGLISH, noFreeSlot, Duration.ofMillis(50), null, null);
 
         assertThrows(ConflictException.class, () -> writer.write(new ByteArrayOutputStream()));
         assertThat("a refused merge must not take a slot", noFreeSlot.availablePermits(), is(0));
     }
 
     @Test
-    void releasesItsSlotWhenAFileIsBroken() {
-        byte[] broken = "not a pdf".getBytes(StandardCharsets.UTF_8);
+    void releasesItsSlotWhenAFileIsGone() {
         Semaphore slots = new Semaphore(1);
 
-        StreamWriter writer = PdfMerger.merge(List.of(pdf("Bad", broken)), slots, Duration.ofMillis(50), null, null);
+        StreamWriter writer =
+                PdfMerger.merge(List.of(gone("Gone")), Locale.ENGLISH, slots, Duration.ofMillis(50), null, null);
 
-        assertThrows(IOException.class, () -> writer.write(new ByteArrayOutputStream()));
+        assertThrows(StorageException.class, () -> writer.write(new ByteArrayOutputStream()));
         assertThat(slots.availablePermits(), is(1));
+    }
+
+    /** Needs a password, no PDF at all, no pages, a page tree that breaks off after its first page. */
+    private static List<byte[]> unmergeable() throws IOException {
+        return List.of(
+                protectedPdf("secret"),
+                "not a pdf".getBytes(StandardCharsets.UTF_8),
+                pdfWithPages(0),
+                pdfWithABrokenSecondPage());
+    }
+
+    private static byte[] protectedPdf(String openPassword) throws IOException {
+        try (PDDocument doc = new PDDocument();
+                ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            doc.addPage(new PDPage());
+            doc.protect(new StandardProtectionPolicy("owner", openPassword, new AccessPermission()));
+            doc.save(baos);
+            return baos.toByteArray();
+        }
+    }
+
+    private static byte[] pdfWithABrokenSecondPage() throws IOException {
+        try (PDDocument doc = new PDDocument();
+                ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            doc.addPage(new PDPage());
+            PDPage broken = new PDPage();
+            doc.addPage(broken);
+            broken.getCOSObject().setItem(COSName.RESOURCES, COSInteger.ONE);
+            broken.getCOSObject().setItem(COSName.TYPE, COSName.FONT);
+            doc.save(baos);
+            return baos.toByteArray();
+        }
+    }
+
+    @Test
+    void aFileThatCantBeMerged_isReplacedByAPageThatNamesIt() throws IOException {
+        for (byte[] content : unmergeable()) {
+            List<PdfMerger.PageRange> pages = new ArrayList<>();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+            PdfMerger.merge(
+                            List.of(
+                                    pdf("Trumpet", pdfWithPages(2)),
+                                    pdf("Łódź <March> & Co – Horn", content),
+                                    pdf("Tuba", pdfWithPages(1))),
+                            Locale.ENGLISH,
+                            pages::addAll)
+                    .write(out);
+
+            try (PDDocument result = Loader.loadPDF(out.toByteArray())) {
+                assertThat(
+                        pages,
+                        contains(
+                                new PdfMerger.PageRange(1, 2),
+                                new PdfMerger.PageRange(3, 3),
+                                new PdfMerger.PageRange(4, 4)));
+                assertThat(result.getNumberOfPages(), is(4));
+                assertThat(bookmarkTitles(result), contains("Trumpet", "Łódź <March> & Co – Horn", "Tuba"));
+                PDFTextStripper stripper = new PDFTextStripper();
+                stripper.setStartPage(3);
+                stripper.setEndPage(3);
+                String text = stripper.getText(result);
+                assertThat(text, containsString("This file is missing here"));
+                assertThat(text, containsString("Łódź <March> & Co – Horn"));
+            }
+        }
+    }
+
+    @Test
+    void aFileWithUsageRestrictions_isMerged() throws IOException {
+        try (PDDocument result = Loader.loadPDF(merge(List.of(pdf("Bought", protectedPdf("")))))) {
+            assertThat(result.getNumberOfPages(), is(1));
+            assertThat(new PDFTextStripper().getText(result).strip(), is(""));
+        }
     }
 
     @Test
@@ -329,7 +424,8 @@ class PdfMergerTest {
         byte[] broken = "not a pdf".getBytes(StandardCharsets.UTF_8);
         List<String> before = temporaryCopies();
 
-        assertThrows(IOException.class, () -> merge(List.of(pdf("Good", good), pdf("Bad", broken))));
+        merge(List.of(pdf("Good", good), pdf("Bad", broken)));
+        assertThrows(StorageException.class, () -> merge(List.of(pdf("Good", good), gone("Gone"))));
 
         assertThat(temporaryCopies(), is(before));
     }

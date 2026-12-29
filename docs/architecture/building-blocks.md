@@ -52,7 +52,7 @@ collection"; its formats are the `PartsExporter` beans in `exporter/`,
 (`ArchitectureTest.sharedKnowsNoArea`): the `EntityRepository` / `UuidRepository` base
 interfaces (`require(id)` = find or 404, `findInOrder`, paging via `Paging`,
 `PaginatedEntities`), the base entities, the domain exceptions, `ExportResult` /
-`StreamWriter` / `FileContent`, `FilenameUtils` and the delete events. The REST layer and the cross-cutting
+`StreamWriter` / `FileContent`, `Zips`, `FilenameUtils` and the delete events. The REST layer and the cross-cutting
 packages sit around it:
 
 ```mermaid
