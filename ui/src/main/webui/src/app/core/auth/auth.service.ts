@@ -6,10 +6,12 @@ import { Observable, catchError, distinctUntilChanged, filter, map, of, startWit
 import { OidcClaimsConfig } from './auth.config';
 import { rememberPostLoginUrl } from './auth.guard';
 import { Roles, WRITE_ROLES } from './roles';
+import { startLogin } from './start-login';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly oidc = inject(OidcSecurityService);
+  private readonly events = inject(PublicEventsService);
   private readonly router = inject(Router);
 
   readonly isAuthenticated = toSignal(
@@ -26,7 +28,7 @@ export class AuthService {
 
   // Fires on start and whenever the library stores new tokens (login callback, silent refresh),
   // so roles follow group changes in the provider without a page reload.
-  private readonly tokensChanged$ = inject(PublicEventsService)
+  private readonly tokensChanged$ = this.events
     .registerForEvents()
     .pipe(
       filter((event) => event.type === EventTypes.NewAuthenticationResult),
@@ -92,7 +94,7 @@ export class AuthService {
   }
 
   login(): void {
-    this.oidc.authorize();
+    startLogin(this.oidc, this.events);
   }
 
   /**

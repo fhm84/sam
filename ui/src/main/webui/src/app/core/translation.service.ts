@@ -11,12 +11,20 @@ export type TranslationParams = Record<string, string | number>;
 const STORAGE_KEY = 'sam-locale';
 const SUPPORTED_LOCALES: Locale[] = ['en', 'de'];
 
+/** The language the user chose, else the browser's if SAM has it, else English. */
+export function detectLocale(): Locale {
+  const stored = localStorage.getItem(STORAGE_KEY) as Locale | null;
+  if (stored && SUPPORTED_LOCALES.includes(stored)) return stored;
+  const browserLang = navigator.language.split('-')[0] as Locale;
+  return SUPPORTED_LOCALES.includes(browserLang) ? browserLang : 'en';
+}
+
 @Injectable({ providedIn: 'root' })
 export class TranslationService {
   private readonly http = inject(HttpClient);
   private readonly optimus = inject(Optimus);
 
-  readonly locale = signal<Locale>(this.detectLocale());
+  readonly locale = signal<Locale>(detectLocale());
   private readonly translations = signal<Record<string, unknown>>({});
 
   /** Version counter that bumps on every locale load to invalidate pipes */
@@ -78,12 +86,5 @@ export class TranslationService {
    */
   initialize(): Promise<void> {
     return this.setLocale(this.locale());
-  }
-
-  private detectLocale(): Locale {
-    const stored = localStorage.getItem(STORAGE_KEY) as Locale | null;
-    if (stored && SUPPORTED_LOCALES.includes(stored)) return stored;
-    const browserLang = navigator.language.split('-')[0] as Locale;
-    return SUPPORTED_LOCALES.includes(browserLang) ? browserLang : 'en';
   }
 }

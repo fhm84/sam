@@ -49,7 +49,7 @@ sudo env STATE_FILE= bash scripts/alerts/check.sh
 | Address not found | DNS | Check the records of both hosts ([DNS](architecture/production-setup.md#1-dns)) |
 | Timeout, or connection refused | Ports 80/443 closed on the way, or `sam-ui` isn't running. On `up` it starts only once `sam-server` is healthy | `dc ps -a`. If `sam-server` is the problem: [next section](#a-container-doesnt-stay-up). If everything runs: firewall, port forwarding, or a home line without a public IPv4 address ([DNS](architecture/production-setup.md#1-dns)) |
 | Certificate warning | Caddy has no certificate yet | `dc logs sam-ui` names the reason. It needs DNS on this server and ports 80 and 443 open from the internet; it tries again by itself |
-| **An empty white page** | The app can't load its login settings: `sam-server` is down, or the browser can't reach the login host | Open `https://<SAM_DOMAIN>/oidc-config.json`. **502:** look at `sam-server`. **An answer:** its `issuerUrl` has to be your login host; open `https://<LOGIN_DOMAIN>` as well |
+| ***SAM can't be reached right now*** (before 2027: an empty white page) | The app can't load its login settings: `sam-server` is down, or the browser can't reach the login host | Open `https://<SAM_DOMAIN>/oidc-config.json`. **502:** look at `sam-server`. **An answer:** its `issuerUrl` has to be your login host; open `https://<LOGIN_DOMAIN>` as well |
 | *Not Found* under `/q/…`, or under `/admin` on the login host | Intended: neither is open to the internet | [Deployment](architecture/deployment.md#networks-and-container-hardening) |
 
 ## A container doesn't stay up
@@ -170,7 +170,7 @@ version (`dc images sam-server`) and the log lines from that time.
 
 *Tested 2026-12 with the published images:* a wrong database password, the login host away and back,
 storage without write access and with a full disk, a missing and a changed Pocket ID key, the two
-refused sign-ins, and the empty page. The rest comes from the code, the configuration and the pages
+refused sign-ins, and the page *SAM can't be reached right now*. The rest comes from the code, the configuration and the pages
 linked here.
 
 ## Related
