@@ -330,6 +330,31 @@ export interface Ensemble {
     voices?: EnsembleVoice[];
 }
 
+export interface CoverageCounts {
+    complete?: number;
+    incomplete?: number;
+    playable?: number;
+    total?: number;
+}
+
+export interface NearCompleteSheet {
+    arranger?: string;
+    composer?: string;
+    sheetId?: string;
+    title?: string;
+    voiceId?: string;
+    voiceLabel?: string;
+}
+
+export interface VoiceGap {
+    missingCount?: number;
+    onlyGapCount?: number;
+    required?: boolean;
+    voiceId?: string;
+    voiceLabel?: string;
+    withoutOptions?: boolean;
+}
+
 export interface EnsembleCoverageStatus {
     computedAt?: Date;
     sheetCount?: number;

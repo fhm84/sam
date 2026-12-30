@@ -9,6 +9,7 @@ import { MyAccessService } from '../../core/auth/my-access.service';
 import { MyCollection, NextConcert as Concert } from '../../model/datamodels';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { formatLocalDate } from '../../shared/utils/date.utils';
+import { EnsembleCoverage } from './ensemble-coverage/ensemble-coverage';
 import { NextConcert } from './next-concert/next-concert';
 
 type Area = keyof typeof AREA_ROLES;
@@ -18,7 +19,7 @@ const SHOWN_COLLECTIONS = 6;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TranslatePipe, NextConcert],
+  imports: [RouterLink, TranslatePipe, EnsembleCoverage, NextConcert],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +40,9 @@ export class Home {
 
   /** Share links are created by the librarian, the admin and conductors: only they get "Freigaben". */
   protected readonly canShare = this.myAccess.managesCollections;
+
+  /** The same people see how well their ensembles are covered. */
+  protected readonly managesEnsembles = this.myAccess.managesCollections;
 
   private readonly myCollections = signal<MyCollection[] | null>(null);
   protected readonly collectionsLoaded = computed(() => this.myCollections() !== null);

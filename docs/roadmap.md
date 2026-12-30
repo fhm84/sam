@@ -645,8 +645,9 @@ share link containing only the parts they would play.
 One start page whose content depends on the role. Members already see their collections, the
 pieces to try out and their parts there, and since 2026-12 on top the
 [next concert](features/ui-personalisation.md#next-concert) with its venue, programme and their
-own parts. The music librarian sees it too, with how well its pieces are covered; two tabs are
-to replace the links below it.
+own parts. The music librarian sees it too, with how well its pieces are covered, and below it the
+[coverage of the whole archive](features/ui-personalisation.md#coverage), as do conductors for
+their ensembles. Next is the inbox; with it the two become tabs.
 Task breakdown: [plan](plans/home-dashboard.md).
 
 **Inbox tab:**
@@ -654,10 +655,10 @@ Task breakdown: [plan](plans/home-dashboard.md).
 - Activity feed (recent event log entries with display labels)
 - Right rail: quick-upload widget, "1 voice from playable" gap card, next concert card
 
-**Ensemble dashboard tab:**
+**Ensemble dashboard tab** (done as a section, except for the shelves):
 - Coverage KPI row (complete / playable / incomplete counts + total repertoire)
 - Most-missing voices card (gap report across full repertoire)
-- One-voice-away card (sheets within N% of PLAYABLE threshold)
+- One-voice-away card (pieces that lack exactly one required voice)
 - One or two Explore shelves as a teaser (e.g. "Needs attention") with a link to the
   Explore page (`/explore`, [search & discovery](features/search-discovery.md#explore-view))
 
@@ -935,7 +936,7 @@ Task breakdown: [plan](plans/coverage-breakdown.md).
   `substituteFactor` as named fields on `VoiceCoverageDetail` (values already computed)
 - **Multi-ensemble context view** — `GET /sheets/{id}/coverage` returns snapshots for
   all ensembles at once, enabling side-by-side comparison
-- **Ensemble gap report** — `GET /ensembles/{id}/gaps` with per-voice missing count
+- ~~**Ensemble gap report**~~ — done (2026-12): [coverage reports](features/ensembles-coverage.md#coverage-reports), `GET /ensembles/{id}/coverage/gaps` with per-voice missing count
   across the full repertoire; shared with home dashboard "most-missing voices" widget
 - **Recommendation solver** — which 1–2 voices, if added, would move the most sheets
   from INCOMPLETE → PLAYABLE

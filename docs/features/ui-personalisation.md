@@ -55,6 +55,20 @@ A released concert outside its visibility window is only the librarian's and the
 one, not that of conductors or members with full archive access, who can still open it.
 A private draft is nobody's next concert, not even its creator's.
 
+### Coverage
+
+Below, for the librarian and the admin (every ensemble) and conductors (theirs): how much of the
+archive an ensemble can play, from the
+[coverage reports](ensembles-coverage.md#coverage-reports). It starts with the next concert's
+ensemble; with several ensembles there is a choice.
+
+- **Numbers:** pieces in the archive, complete, playable and not playable, with their share.
+- **Fehlt am häufigsten:** the six voices missing in most pieces, and how many pieces each alone
+  would make playable. A click on that lists these pieces.
+- **Nur eine Pflichtstimme fehlt:** the pieces that lack a single required voice, and which.
+
+An ensemble without voices has no coverage; the section says so and leads to its voices.
+
 Areas the user can't use are left out, on the home page and in the menu: the "Noten" archive
 browser for those who don't read the whole archive (the sheet page stays reachable from
 collections), "Meine Freigaben" for everyone but the librarian, the admin and conductors (only
