@@ -120,12 +120,33 @@ public class CoverageUpdates {
             }
             running = true;
         }
-        executor.execute(this::updateWaiting);
+        try {
+            executor.execute(this::updateWaiting);
+        } catch (RuntimeException e) {
+            stopRunning();
+            log.atWarn().setCause(e).log("Updating the coverage could not start; the next change makes up for it");
+        }
     }
 
     private void updateWaiting() {
-        for (UUID next = nextWaiting(); next != null; next = nextWaiting()) {
-            updateEnsemble(next);
+        boolean finished = false;
+        try {
+            for (UUID next = nextWaiting(); next != null; next = nextWaiting()) {
+                updateEnsemble(next);
+            }
+            finished = true;
+        } finally {
+            // Broken off by an Error: the next change starts a new run, also for those still waiting.
+            // A finished one has said so itself, and another may be running by now.
+            if (!finished) {
+                stopRunning();
+            }
+        }
+    }
+
+    private void stopRunning() {
+        synchronized (waiting) {
+            running = false;
         }
     }
 
