@@ -59,6 +59,8 @@ public class CollectionExportService {
                 .getReadableSheetsForCaller(collection.getItems().stream()
                         .filter(item -> item.getType() == CollectionItemType.SHEET)
                         .map(CollectionItem::getSheetId)
+                        // Opener and encore: a piece may be in it twice
+                        .distinct()
                         .toList())
                 .stream()
                 .collect(Collectors.toMap(SheetMusic::getId, sheet -> sheet));
