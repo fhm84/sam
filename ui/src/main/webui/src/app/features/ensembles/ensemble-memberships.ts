@@ -98,10 +98,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   );
 
   // ── Voice options for Select ──────────────────────────
-  protected readonly voiceOptions = computed<{ label: string; value: string | null }[]>(() => [
-    { label: '—', value: null },
-    ...this.voices().map((v) => ({ label: v.label, value: v.id! })),
-  ]);
+  protected readonly voiceOptions = computed(() => this.voices().map((v) => ({ label: v.label, value: v.id! })));
 
   // ── Add dialog ────────────────────────────────────────
   protected readonly addDialogVisible = signal(false);
