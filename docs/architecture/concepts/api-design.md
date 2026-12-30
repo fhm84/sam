@@ -63,6 +63,18 @@ still return a bare status without a body (e.g. 400/404 in `DocumentsResourceImp
 conductor's ensembles answers 403 (`ForbiddenException`), and a page larger than the caller may ask
 for 400 (`PageSizeLimitFilter`, [API surface](../../features/api-surface.md#page-size)).
 
+## Concurrent edits
+
+When two people edit the same record, **the last save wins, without a warning**. A `PUT` carries all
+fields of the form, so it also overwrites what the other person changed in the meantime. The
+responses contain no version and the requests are not checked against one.
+
+The `version` column (`AbstractBaseEntity`) only catches two transactions that overlap: one of them
+fails with a 500 (`OptimisticLockException`). Overwritten values aren't lost: they are in the
+[audit trail](audit.md), though so far only readable by SQL.
+
+A fix would send the version to the client, expect it back and answer 409 when it is outdated.
+
 ## Related
 
 - [Building Blocks](../building-blocks.md) — module dependency graph

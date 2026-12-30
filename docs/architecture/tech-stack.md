@@ -34,6 +34,14 @@ authoritative; the table below only pins the major lines.
 | Container (backend) | Jib | (via Quarkus ext.) |
 | Container (frontend / edge) | Caddy + multi-stage Dockerfile | caddy 2 |
 
+## Supported browsers
+
+Current versions of Chrome, Edge, Firefox and Safari, on phones too. The repository sets no browser
+list of its own, so Angular's applies: browsers whose features have been widely available for about two
+and a half years. With the current Angular that is Chrome, Edge and Firefox from version 119 and
+Safari / iOS from 17; an Angular update moves it on. Older ones may work but nobody checks. The
+login with Pocket ID also needs a browser and device with passkeys.
+
 ## Related
 
 - [Building Blocks](building-blocks.md) — which module uses what

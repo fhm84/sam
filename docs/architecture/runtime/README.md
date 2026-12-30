@@ -4,6 +4,8 @@ Sequence diagrams for the four core workflows. The narrative version of each flo
 in [Stakeholders §5](../../stakeholders.md#5-key-flows). The static structure is in
 [Building Blocks](../building-blocks.md#inside-the-server).
 
+What runs without anyone clicking: [Background Jobs and Time Zone](background-jobs.md).
+
 | Flow | Summary |
 |------|---------|
 | [1 — AI-assisted archival](#flow-1-ai-assisted-archival) | Scan → upload → classify → review → apply → record location/condition |

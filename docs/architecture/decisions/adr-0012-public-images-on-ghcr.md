@@ -34,6 +34,8 @@ uses them directly and only takes the tag from `SAM_IMAGE_TAG` (default `latest`
   values. Everything comes from env vars and mounted files, as before.
 - On first publish GitHub may create a package as private: set its visibility to
   public once in the package settings.
-- Rolling back means setting `SAM_IMAGE_TAG` to an earlier `sha-<short>`.
+- Rolling back means setting `SAM_IMAGE_TAG` to an earlier `sha-<short>`. *Update 2026-12:* that is
+  enough only while the database hasn't changed in between; otherwise the older server refuses to
+  start ([Updating and Rolling Back](../updates-and-rollback.md#going-back)).
 - Since 2026-12, a weekly rebuild of `main` adds `sha-<short>-<yyyymmdd>` tags for base-image
   fixes ([Deployment](../deployment.md)); existing tags are never overwritten, except `latest`.

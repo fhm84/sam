@@ -12,12 +12,15 @@ Markdown links only, no wikilinks). Diagrams are inline Mermaid blocks
 Technical structure, loosely following [arc42](https://arc42.org/) chapters —
 used as a menu, not a form.
 
-- [Context & Scope](architecture/context.md) — what SAM is, system context, quality goals
+- [Context & Scope](architecture/context.md) — what SAM is, system context
+- [Quality Goals](architecture/quality-goals.md) — what SAM should be good at, with examples
+- [Constraints and Solution Strategy](architecture/constraints-and-strategy.md) — what was fixed, and the main choices
 - [Building Blocks](architecture/building-blocks.md) — Maven modules and their dependencies
 - [Data Model](architecture/data-model.md) — entities, relationships, key fields
 - [Deployment](architecture/deployment.md) — container images, Caddy edge proxy, environment variables
 - [Production Setup](architecture/production-setup.md) — server, DNS, backups and go-live checklist
-- [Technology Stack](architecture/tech-stack.md) — major technology lines
+- [Updating and Rolling Back](architecture/updates-and-rollback.md) — new versions, and the way back
+- [Technology Stack](architecture/tech-stack.md) — major technology lines, supported browsers
 - [Risks & Technical Debt](architecture/risks.md) — what could go wrong, what we put off, and the plan for it
 - [UI Module Architecture](../ui/src/main/webui/ARCHITECTURE.md) — the Angular frontend: layers, conventions, theming, i18n
 - [Monitoring](../monitoring/CLAUDE.md) — the optional Prometheus and Grafana stack, management port
@@ -38,6 +41,7 @@ used as a menu, not a form.
 ### Runtime Views
 
 - [Key flows](architecture/runtime/README.md) — sequence diagrams for the four core workflows
+- [Background Jobs and Time Zone](architecture/runtime/background-jobs.md) — what runs on its own, and by which clock
 
 ### Decisions
 
@@ -52,8 +56,11 @@ Living reference of the current feature set — one page per domain area.
 ## Operators
 
 For whoever runs a SAM instance; setting it up is under [Deployment](architecture/deployment.md)
-and [Production Setup](architecture/production-setup.md).
+and [Production Setup](architecture/production-setup.md), new versions under
+[Updating and Rolling Back](architecture/updates-and-rollback.md).
 
+- [First Steps in an Empty Archive](first-steps.md) — what to set up in which order, from instruments to inviting members
+- [Privacy](privacy.md) — the personal data in SAM, what goes to the AI provider, and a template for the privacy policy
 - [Copyright and Operator Responsibilities](operator-responsibilities.md) — SAM grants no rights to the sheet music it manages: what the operator has to check
 
 ## User Guide

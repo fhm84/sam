@@ -1372,7 +1372,7 @@ by event type (multi-select), user ID, and entity type.
 **Done (#146):** entries older than 12 months (configurable, `0` turns it off) are deleted
 every night, and every user sees their own entries on *My activity*
 (`GET /api/me/event-logs`, GDPR right of access). The production setup has a
-[privacy policy note](architecture/production-setup.md#privacy-policy-note) to adapt.
+[privacy policy template](privacy.md#template-for-the-privacy-policy) to adapt.
 
 IP addresses are deliberately not stored in this log (the edge proxy's access log keeps them
 for at most 14 days, for incidents: [ADR-0017](architecture/decisions/adr-0017-edge-access-log.md)) — the `userId`+`username` pair gives

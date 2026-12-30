@@ -34,17 +34,12 @@ flowchart TB
 
 **Users** work in the Angular frontend; the CLI handles batch imports and exports. The server is the single backend: it checks the tokens issued by the OIDC provider, persists to PostgreSQL, and stores documents via a pluggable storage layer. AI features use LangChain4j. The published image talks to OpenAI; Ollama or Gemini need their extension enabled and an own build ([README](../../README.md#llm-providers)).
 
-## Key Quality Goals
+## Quality Goals
 
-| Priority | Goal | Approach |
-|----------|------|----------|
-| 1 | Findability | Full-text search with fuzzy matching, phonetic search, trigram similarity |
-| 2 | Traceability | Full audit trail via Hibernate Envers on all entities |
-| 3 | Extensibility | API-first design, pluggable storage, shared interfaces across clients |
-
-A stakeholder-derived, more detailed version of these goals lives in [Stakeholders §2](../stakeholders.md#2-quality-goals).
+Findability comes first, then judging what an ensemble can play, and an archive that stays correct. The whole list, with examples of what it means in practice: [Quality Goals](quality-goals.md).
 
 ## Related
 
+- [Constraints and Solution Strategy](constraints-and-strategy.md) — what was fixed, and the main choices
 - [Building Blocks](building-blocks.md) — module structure
 - [Deployment](deployment.md) — how the system is shipped and run

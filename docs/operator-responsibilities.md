@@ -14,10 +14,12 @@ The operator of a SAM instance is responsible for:
 - ensuring that shared collections and public links comply with the
   applicable licence terms;
 - deleting material when the applicable permission or licence expires;
-- deciding whether documents may be sent to an external AI provider: AI
-  classification sends the extracted text or cropped header and footer of
-  page 1 to the configured LLM (a local Ollama keeps them on your own
-  infrastructure);
+- deciding whether information may be sent to an external AI provider:
+  classification sends the text or the cropped header and footer of page 1,
+  the other AI features send a piece's metadata
+  ([what exactly](privacy.md#what-goes-to-the-ai-provider)); a local Ollama
+  keeps all of it on your own infrastructure;
+- protecting the members' personal data: see [Privacy](privacy.md);
 - reporting public performances to the collecting society (e.g. GEMA) —
   SAM's GEMA setlist export only prepares the list.
 

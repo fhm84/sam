@@ -66,7 +66,7 @@ Keep the LUKS passphrase in the password manager as well: TPM and key server can
 
 1. Copy the repo (or at least `docker-compose.prod.yml`, `docker/`, for Keycloak `keycloak/prod/`, and for the monitoring profile `monitoring/`) and a filled-in `.env` (from `.env.example`) to the server. Generate every `changeme` with `openssl rand -hex 24` (`POCKET_ID_ENCRYPTION_KEY`: `openssl rand -base64 32`; later it changes only as described under [Other secrets](#other-secrets)).
 2. Set `SAM_DOMAIN`, `LOGIN_DOMAIN` and `ACME_EMAIL`. Choose the login provider with `SAM_OIDC_PROVIDER` (`pocket-id`, the default, or `keycloak`) and fill in only that provider's section of `.env`. `COMPOSE_PROFILES=${SAM_OIDC_PROVIDER}` (already in `.env.example`) makes compose start only that provider. With Keycloak, `OIDC_SERVER_URL` must be `https://<LOGIN_DOMAIN>/realms/sam`; Pocket ID's issuer is the login host itself, which is the default.
-3. `docker compose -f docker-compose.prod.yml pull` fetches the published images (no registry login needed; optionally pin `SAM_IMAGE_TAG`, see [Deployment](deployment.md)). Then `docker compose -f docker-compose.prod.yml up -d`. To update later: `pull`, then `up -d` again. The `sam-ui` service (Caddy, `docker/Caddyfile`) is the only published service; it fetches the certificates once DNS resolves and ports 80/443 are open. It proxies the login host to the active provider (both answer as `oidc:8080` on the internal network) and answers `/admin` there with 404, so Keycloak's admin console and admin API are reachable only through an SSH tunnel to the server.
+3. `docker compose -f docker-compose.prod.yml pull` fetches the published images (no registry login needed; optionally pin `SAM_IMAGE_TAG`, see [Deployment](deployment.md)). Then `docker compose -f docker-compose.prod.yml up -d`. To update later, and to go back: [Updating and Rolling Back](updates-and-rollback.md). The `sam-ui` service (Caddy, `docker/Caddyfile`) is the only published service; it fetches the certificates once DNS resolves and ports 80/443 are open. It proxies the login host to the active provider (both answer as `oidc:8080` on the internal network) and answers `/admin` there with 404, so Keycloak's admin console and admin API are reachable only through an SSH tunnel to the server.
 4. On the very first start `sam-server` may fail to reach the provider's issuer before Caddy has its certificate; the restart policy retries automatically, so give it a minute or two before investigating.
 5. Set up the provider (below).
 6. Optional: the band's logo and name. Put the files into `branding/` next to the compose file (readable by everyone, `chmod a+r`), set `SAM_BRANDING_NAME` / `SAM_BRANDING_LOGO=/branding/<file>` (and `SAM_BRANDING_PRINT_LOGO` for an SVG logo) in `.env`, and run `up -d`. See [Band Branding](../features/branding.md).
@@ -141,13 +141,12 @@ Someone who leaves: delete or disable their user. A lost or stolen phone: *Sign 
 - Pocket ID: put your admin account into `sam-admin` (and `sam-music-librarian`) and sign in to SAM with it.
 - Keycloak: open the admin console through the SSH tunnel (see above) as the bootstrap admin, switch to the `sam` realm, create your own user and assign the `admin` (and `music_librarian`) role. Then use that user, not the bootstrap account.
 - For the bulk import, configure the `cli` with the `sam-cli` secret from `.env` (see `migration/README.md`, "Authentication") and import the scanned archive from your own machine (see `cli/README.md`).
+- Entering an archive from scratch: [First Steps](../first-steps.md).
 - After the import, and once after updating an archive that already held files, run *Configuration → Storage integrity → Run check* as admin while nobody uploads. Damaged files (uploaded before the temp-file fix) need to be uploaded again; files without a document and old `.tmp` leftovers can be deleted on the server after a look ([storage](concepts/storage-and-deduplication.md#document-storage)).
 
 ### Privacy policy note
 
-SAM stores personal data, so the ensemble's privacy policy should say so before real members log in. Link it from SAM with `SAM_BRANDING_PRIVACY_URL` (and the imprint with `SAM_BRANDING_IMPRINT_URL`) in `.env`: it then shows at the foot of every page and of the share page ([Band Branding](../features/branding.md)). The login page belongs to the login provider and doesn't show it. A template to adapt (periods are the defaults; change them if you set `SAM_MEMBERS_RETENTION_MONTHS` in `.env`, or `SAM_EVENT_LOG_RETENTION_MONTHS` in the compose file, which doesn't pass it on by itself):
-
-> **Sheet music archive (SAM).** To give members access to sheet music, we store your name, your login (user ID and username at the login provider), and the contact details and ensemble seats the music librarian records. We store the sheets you mark as favourites, visible only to you; they are deleted when you leave. When you download or export sheet music, we log who did it, what, and when (without IP addresses); these log entries are deleted after 12 months. To detect and investigate attacks, the web server logs every request with your IP address, the time, the address requested and your browser; these entries are deleted after 14 days. Data of former members is deleted 12 months after they leave. You can see your member data and favourites under *My data* and your logged activity under *My activity*; for corrections or deletion, contact the music librarian.
+SAM stores personal data, so the ensemble's privacy policy should say so before real members log in. [Privacy](../privacy.md) has a template, lists what SAM stores and sends to the AI provider, and what to settle before (data processing agreements, how long backups are kept). Link the policy from SAM with `SAM_BRANDING_PRIVACY_URL` (and the imprint with `SAM_BRANDING_IMPRINT_URL`) in `.env`.
 
 ## 5. Backups (a second machine pulls from the server)
 
@@ -221,6 +220,16 @@ rsync -a --exclude='.tmp-*' -e "ssh -i ~/.ssh/sam_backup -o IdentitiesOnly=yes" 
 - Put the backup user's **public** key in `/home/sam-backup/.ssh/authorized_keys` on the server, restricted to read-only rsync: `restrict,command="rrsync -ro /var/backups/sam" ssh-ed25519 AAAA… backup`. (`rrsync` ships with the `rsync` package; on Debian/Ubuntu it may need to be enabled or copied from the package docs.) In that case use `sam-backup@…:/` as the source path.
 
 **Restore** — `scripts/backup/restore.sh <backup-dir> --yes` (for an encrypted backup with `BACKUP_AGE_IDENTITY=/path/to/sam-backup-key.txt` in front and `age` installed, 1.3 or later for a post-quantum key; it first checks that the key opens every file) verifies the checksums, stops the app, replaces the databases in the backup, Pocket ID's data (`pocket-id import`, if the backup has it) and the files, and starts the stack again. On a fresh server, first do steps 2 and 3 (up to a running stack), copy a backup directory over from the backup machine, then run it. The server's `.env` is in the backup too (`env`, or `age -d -i sam-backup-key.txt <backup-dir>/env.age > .env`). Delete the key file from the server afterwards. **Restore test:** do it once before go-live on a scratch machine, and again now and then.
+
+#### After a restore
+
+A restore brings back the state of that night, and with it things that were removed since. Go through what happened after the backup was made:
+
+- **Erased members** are back, and so are deleted users at Pocket ID, who can sign in again: delete both again. (Keep a note of deletions with their dates, but no more than needed, for example the user ID.) Members whose retention period is over are erased by the next nightly run.
+- **Revoked share links** work again: revoke them again.
+- **Lost phones**: passkeys deleted since are valid again.
+- **Rotated secrets**: Pocket ID's client secrets and API keys are the old ones again, and `POCKET_ID_ENCRYPTION_KEY` has to be the one from that backup ([Other secrets](#other-secrets)).
+- What was entered or uploaded since is missing.
 
 **Opening a backup by hand** — to look into an encrypted backup without restoring it, or to check that the private key works, on any computer that has the key file and `age` 1.3 or later (Debian/Ubuntu: the release as above, their packages are older; macOS: `brew install age`; Windows: `winget install FiloSottile.age`):
 
@@ -342,5 +351,7 @@ Check that the new backup opens with the new key ([Opening a backup by hand](#5-
 ## Related
 
 - [Deployment](deployment.md) — images, Caddy edge proxy, environment variables
+- [Updating and Rolling Back](updates-and-rollback.md) — new versions, and the way back
+- [First Steps in an Empty Archive](../first-steps.md) — what to set up in SAM itself, in which order
 - [Security](concepts/security.md) — OIDC providers, user search, API key rotation
 - [Storage encryption plan](../plans/storage-encryption.md) — the document keyset and its rotation (B5)

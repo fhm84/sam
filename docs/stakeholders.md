@@ -202,15 +202,8 @@ resource-scoped tokens — see [roadmap open question #2](roadmap.md#8-open-ques
 
 ## 2. Quality Goals
 
-These goals are derived directly from stakeholder needs. They are listed in priority order.
-
-| Priority | Goal | Linked to | Approach |
-|----------|------|-----------|----------|
-| 1 | **Findability** | S1, S2, S3 | Full-text search with trigram + phonetic fallback; physical location on each part |
-| 2 | **Playability assessment** | S2 | Coverage evaluation engine with ensemble voice matching |
-| 3 | **Archive integrity** | S1, S4 | Fingerprint-based deduplication; condition tracking; audit trail |
-| 4 | **Low friction for archiving** | S1 | AI-assisted classification reduces manual data entry |
-| 5 | **Traceability** | S1, S4 | Full audit trail via Hibernate Envers on all entities |
+What these people need, turned into goals in order of priority, with examples:
+[Quality Goals](architecture/quality-goals.md).
 
 ---
 
