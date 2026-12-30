@@ -69,6 +69,10 @@ public interface SamResources {
     @Path("me/event-logs")
     MyEventLogResource myEventLogs();
 
+    /** {@return the sub-resource with the music librarian's inbox on the start page} */
+    @Path("home")
+    HomeResource home();
+
     /** {@return the admin-only sub-resource for maintaining the document file store} */
     @Path("admin/storage")
     AdminStorageResource adminStorage();

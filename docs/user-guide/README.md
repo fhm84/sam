@@ -60,7 +60,8 @@ npm run guide:screenshots                               # in a third
   `docker compose run --rm pocket-id-seed login-link` makes them.
 - **What it checks**, beyond taking pictures: the member view (released-only, no export of
   every part), both downloads of one's own parts (ZIP and one PDF), the preview of a part, "only my
-  parts" on from the start, parts in order on "Meine Stimmen"; for the librarian the parts suggested for a new piece
+  parts" on from the start, parts in order on "Meine Stimmen"; for the librarian the inbox and the coverage
+  on the start page, the parts suggested for a new piece
   and for scans by file name, releasing, a limited link and that it is revoked, a substitute's seat;
   for the conductor what is missing from their menu, the coverage, the running order, and that they
   may release and withdraw. No walk calls the AI, so its steps are described without a picture.

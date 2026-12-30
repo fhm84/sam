@@ -47,8 +47,9 @@ unprioritised backlog.
    - ~~Running order with times~~ — [done](#running-order-with-times--done) (2026-12) · [#549](https://github.com/fhm84/sam/issues/549)
 2. ~~Classification form enhancements~~ — [done](#classification-form-enhancements--done) (2026-12) · [#172](https://github.com/fhm84/sam/issues/172)
 3. ~~Automatic coverage snapshot invalidation~~ — [done](#automatic-coverage-snapshot-invalidation--done) (2026-12) · [#137](https://github.com/fhm84/sam/issues/137)
-4. [Home dashboard](#home-dashboard--in-progress) → [plan](plans/home-dashboard.md) · [#193](https://github.com/fhm84/sam/issues/193),
-   including the gap report from [coverage breakdown enhancements](#coverage-breakdown-enhancements--planned) → [plan](plans/coverage-breakdown.md) · [#166](https://github.com/fhm84/sam/issues/166)
+4. ~~Home dashboard~~ — [done](#home-dashboard--done) (2026-12) · [#193](https://github.com/fhm84/sam/issues/193).
+   Its gap report was the first step of the [coverage breakdown enhancements](#coverage-breakdown-enhancements--planned)
+   → [plan](plans/coverage-breakdown.md) · [#166](https://github.com/fhm84/sam/issues/166)
 5. [Sheets overview filter & bulk actions](#sheets-overview-filter--bulk-actions--planned) → [plan](plans/sheets-overview.md) · [#182](https://github.com/fhm84/sam/issues/182);
    after the dashboard since 2026-12-28, as the start page helps more people
 6. ~~Smoother document and part entry~~ — [done](#smoother-document-and-part-entry--done) (2026-12)
@@ -339,7 +340,7 @@ With a start time, minutes for texts and intervals, and a time between two piece
 changing sheets), each entry of a setlist gets a clock time, and the conductor sees when the
 concert ends; the times follow when the order changes, and are in the programme PDF. See
 [Collections & Setlists](features/collections.md#running-order);
-[#549](https://github.com/fhm84/sam/issues/549). The venue came with the [home dashboard](#home-dashboard--in-progress).
+[#549](https://github.com/fhm84/sam/issues/549). The venue came with the [home dashboard](#home-dashboard--done).
 
 **Stakeholders:** S2 (Dirigent), S1 (music librarian)
 **Effort:** Low–Medium (migration for the new fields)
@@ -640,34 +641,17 @@ share link containing only the parts they would play.
 
 ## 4. Statistics & Reporting
 
-### Home dashboard — `in progress`
+### Home dashboard — `done`
 
-One start page whose content depends on the role. Members already see their collections, the
-pieces to try out and their parts there, and since 2026-12 on top the
-[next concert](features/ui-personalisation.md#next-concert) with its venue, programme and their
-own parts. The music librarian sees it too, with how well its pieces are covered, and below it the
-[coverage of the whole archive](features/ui-personalisation.md#coverage), as do conductors for
-their ensembles. Next is the inbox; with it the two become tabs.
-Task breakdown: [plan](plans/home-dashboard.md).
+One [start page](features/ui-personalisation.md#home-page) whose content depends on the role
+(2026-12, [#193](https://github.com/fhm84/sam/issues/193)). Everyone sees the next concert with its
+venue, members also its programme with their own parts. The librarian and the admin get two tabs:
 
-**Inbox tab:**
-- KPI row: to-classify count, instrumentations missing archive location, new sheets this week
-- Activity feed (recent event log entries with display labels)
-- Right rail: quick-upload widget, "1 voice from playable" gap card, next concert card
+- **Inbox:** what waits, what happened in the archive, and a quick upload.
+- **Ensemble:** how much of the archive an ensemble can play, the voices missing most often and the
+  pieces that lack one required voice. Conductors see it for their ensembles.
 
-**Ensemble dashboard tab** (done as a section, except for the shelves):
-- Coverage KPI row (complete / playable / incomplete counts + total repertoire)
-- Most-missing voices card (gap report across full repertoire)
-- One-voice-away card (pieces that lack exactly one required voice)
-- One or two Explore shelves as a teaser (e.g. "Needs attention") with a link to the
-  Explore page (`/explore`, [search & discovery](features/search-discovery.md#explore-view))
-
-**New data model fields required:**
-- `MEMBER_JOINED` / `MEMBER_LEFT` added to `EventType` enum
-
-**Stakeholders:** S1 (music librarian), S2 (Dirigent), S3 (Musiker), S4 (Administrator)
-**Effort:** High
-**Depends on:** Coverage snapshots, event log, ensemble memberships
+Not built, as ideas: Explore shelves as a teaser, and a review status for imported pieces.
 
 ---
 
@@ -1657,7 +1641,7 @@ task, the plan decides the scope.
 | Musician's phone · All my parts; Musician's tablet · Take it with me | small steps [#547](https://github.com/fhm84/sam/issues/547), [#548](https://github.com/fhm84/sam/issues/548) |
 | Setlists · Builder; Conductor's tablet · Running order | [running order with times](#running-order-with-times--done) |
 | Classify, all fields | [classification form](#classification-form-enhancements--done) |
-| Start · Inbox; Musician's phone · My concert | [home dashboard](plans/home-dashboard.md) |
+| Start · Inbox; Musician's phone · My concert | [home dashboard](#home-dashboard--done) |
 | Sheets · Coverage breakdown | [coverage breakdown](plans/coverage-breakdown.md) |
 | Sheets · List | [sheets overview](plans/sheets-overview.md) |
 | Classify, one card at a time | [classification queue](plans/classification-queue.md) (Later) |

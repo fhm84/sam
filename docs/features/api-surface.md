@@ -27,6 +27,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | Branding | `/api/public/branding`, `/api/public/branding/logo` | Unauthenticated; the band's name and logo version, and the logo file — see [Band Branding](branding.md) |
 | Admin storage | `/api/admin/storage/integrity-check` | `admin` only; `POST` re-hashes every stored file and reports damaged, missing, orphaned and leftover temp files (read-only) |
 | Admin users | `/api/admin/users` | `admin` only; user search for member–account linking through the OIDC provider (Pocket ID or Keycloak); `/directory` tells whether search is available (501 without a Pocket ID API key) |
+| Inbox | `/api/home/inbox-stats`, `/api/home/activity` | Read-only; librarian and admin, for the [start page](ui-personalisation.md#inbox) |
 | Event log | `/api/event-logs` | Read-only; `admin` only |
 | My parts | `/api/me/parts` | Authenticated; paginated sheets for the calling user's instruments |
 | My activity | `/api/me/event-logs` | Authenticated; paginated, the caller's own event-log entries (never share-link or other users' entries) |
@@ -96,6 +97,7 @@ Endpoints not listed (writes) keep their `@RolesAllowed` as today, except the pe
 | `/me/collections` | own | own | done |
 | `/me/collections/next-concert` | own ensembles, else any for librarian + admin | own ensembles, else any for librarian + admin; not released ones only for those who see them; never a private draft | done |
 | `/me/event-logs` | own | own | done |
+| `/home/inbox-stats`, `/home/activity` | librarian + admin | librarian + admin | done |
 | `/event-logs` | admin | admin | done |
 | `/admin/users` | admin | admin | |
 | `/admin/storage/integrity-check` | admin | admin | |

@@ -1,0 +1,80 @@
+<div class="inbox">
+  @if (stats(); as s) {
+    <ul class="inbox-tiles" data-testid="inbox-stats">
+      <li>
+        <a class="inbox-tile" routerLink="/uploads" [class.inbox-tile--waiting]="s.unassignedDocuments">
+          <span class="inbox-label">{{ 'home.inbox.waiting' | translate }}</span>
+          <span class="inbox-number">{{ s.unassignedDocuments }}</span>
+          <span class="inbox-hint">{{ 'home.inbox.waitingHint' | translate }}</span>
+        </a>
+      </li>
+      <li>
+        <a class="inbox-tile" routerLink="/explore">
+          <span class="inbox-label">{{ 'home.inbox.newSheets' | translate }}</span>
+          <span class="inbox-number">{{ s.newSheets }}</span>
+          <span class="inbox-hint">{{ 'home.inbox.newSheetsHint' | translate }}</span>
+        </a>
+      </li>
+      <!-- Not there while the band records no locations at all -->
+      @if (s.partsWithoutLocation != null) {
+        <li class="inbox-tile" data-testid="inbox-no-location">
+          <span class="inbox-label">{{ 'home.inbox.noLocation' | translate }}</span>
+          <span class="inbox-number">{{ s.partsWithoutLocation }}</span>
+          <span class="inbox-hint">{{ 'home.inbox.noLocationHint' | translate }}</span>
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="inbox-columns">
+    @if (entries(); as list) {
+      <section class="inbox-card" aria-labelledby="inbox-activity-title" data-testid="inbox-activity">
+        <h2 id="inbox-activity-title">{{ 'home.inbox.activity' | translate }}</h2>
+        <p class="inbox-hint">{{ 'home.inbox.activityHint' | translate }}</p>
+        <ul class="inbox-entries">
+          @for (entry of list; track $index) {
+            <li class="inbox-entry">
+              <span class="inbox-entry-icon"><i class="pi {{ entry.icon }}" aria-hidden="true"></i></span>
+              @if (entry.link) {
+                <a class="inbox-entry-text" [routerLink]="entry.link">{{ entry.text }}</a>
+              } @else {
+                <span class="inbox-entry-text">{{ entry.text }}</span>
+              }
+              <span class="inbox-hint">{{ entry.day }}</span>
+            </li>
+          } @empty {
+            <li class="inbox-hint py-2">{{ 'home.inbox.noActivity' | translate }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="inbox-card" aria-labelledby="inbox-upload-title" data-testid="inbox-upload">
+      <h2 id="inbox-upload-title">{{ 'home.inbox.upload' | translate }}</h2>
+      <p class="inbox-hint">{{ 'home.inbox.uploadHint' | translate }}</p>
+      <!-- Without this Optimus leaves the browser's autofocus on the button, and the page scrolls down to it -->
+      <p-fileupload
+        class="mt-2"
+        mode="advanced"
+        [multiple]="true"
+        [auto]="false"
+        [customUpload]="true"
+        [chooseLabel]="t.t('uploads.browse')"
+        chooseIcon="pi pi-upload"
+        [chooseButtonProps]="{ autofocus: false }"
+        [showUploadButton]="false"
+        [showCancelButton]="false"
+        (onSelect)="onSelect($event)"
+      >
+        <ng-template #content>
+          <div class="flex flex-col items-center justify-center gap-2 p-4 text-[0.875rem] text-[var(--sam-text-secondary)]">
+            <i class="pi pi-cloud-upload text-[1.5rem]" aria-hidden="true"></i>
+            <span>{{ 'home.inbox.drop' | translate }}</span>
+          </div>
+        </ng-template>
+      </p-fileupload>
+      <app-upload-progress [uploads]="uploads()" class="empty:hidden" />
+      <a class="inbox-link" routerLink="/uploads">{{ 'home.inbox.toUploads' | translate }} <i class="pi pi-arrow-right text-[0.6875rem]" aria-hidden="true"></i></a>
+    </section>
+  </div>
+</div>

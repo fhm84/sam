@@ -10,10 +10,16 @@ A computer works best: tables and scans need room. But everything works on a tab
 **collection**: a setlist for a concert, or a folder. Only when you **release** the collection to an
 **ensemble** do its members see the music, each of them their own parts first.
 
-<img src="images/librarian-home.png" alt="Start page: next concert and the ensemble's coverage" width="720">
+<img src="images/librarian-home.png" alt="Start page: next concert and the inbox with activity and quick upload" width="720">
 
-The start page shows the next concert and, under **“Coverage”**, how many pieces of the archive the
-ensemble can play and which voices are missing most often.
+The start page shows the next concert and two tabs below it:
+
+- **“Inbox”:** how many uploaded documents belong to no piece yet, what happened in the archive
+  lately, and **“Quick upload”** for new scans. **“No archive location”** appears once at least one
+  part has an archive location.
+- **“Ensemble”:** the **coverage**, i.e. how many pieces of the archive the ensemble can play and
+  which voices are missing most often. The [conductors' guide](conductor.md#1-what-can-the-ensemble-play)
+  explains the numbers.
 
 ## 1. Add a new piece
 

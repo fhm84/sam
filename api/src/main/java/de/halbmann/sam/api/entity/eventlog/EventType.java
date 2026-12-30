@@ -1,8 +1,9 @@
 package de.halbmann.sam.api.entity.eventlog;
 
 /**
- * Business event types recorded in the event log. Covers read-side access events that are not
- * captured by the Hibernate Envers audit trail (which only tracks data mutations).
+ * Business event types recorded in the event log. Mostly read-side access events that are not
+ * captured by the Hibernate Envers audit trail (which only tracks data mutations), and members
+ * joining and leaving an ensemble, which the single seats in the audit trail don't tell.
  */
 public enum EventType {
 
@@ -44,4 +45,10 @@ public enum EventType {
 
     /** The AI assistant drafted spoken introduction text for a collection's TEXT item. */
     SETLIST_AI_TEXT_DRAFTED,
+
+    /** A member joined an ensemble: got their first seat in it, or became a member of the band again. */
+    MEMBER_JOINED,
+
+    /** A member left an ensemble: lost their last seat in it, or left the band. */
+    MEMBER_LEFT,
 }

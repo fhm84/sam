@@ -130,8 +130,13 @@ describe('EnsembleCoverage', () => {
     expect(render({ total: 0 }, [], [], undefined, 2).find('coverage-ensemble')).not.toBeNull();
   });
 
-  it('is not there without an ensemble, and shows no numbers when loading fails', () => {
-    expect(render({}, [], [], undefined, 0).find('home-coverage')).toBeNull();
+  it('leads the librarian without an ensemble to add one, and shows no numbers when loading fails', () => {
+    const none = render({}, [], [], undefined, 0);
+    expect(none.find('home-coverage')).toBeNull();
+    expect(none.find('coverage-no-ensemble')!.querySelector('a')!.getAttribute('href')).toBe('/admin/ensembles');
+    TestBed.resetTestingModule();
+
+    expect(render({}, [], [], [], 0).find('coverage-no-ensemble')).toBeNull();
     TestBed.resetTestingModule();
 
     const { find } = render({ total: 5 }, [], [], undefined, 1, true);

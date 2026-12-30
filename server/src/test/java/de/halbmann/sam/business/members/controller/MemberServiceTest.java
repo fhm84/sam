@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 import de.halbmann.sam.api.entity.members.Member;
 import de.halbmann.sam.api.entity.members.MembershipStatus;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleMembershipRepository;
+import de.halbmann.sam.business.ensembles.controller.MembershipLog;
 import de.halbmann.sam.business.eventlog.boundary.EventLogRepository;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
 import de.halbmann.sam.business.members.entity.MemberEntity;
@@ -49,6 +50,9 @@ class MemberServiceTest {
 
     @Mock
     EventLogRepository eventLogRepository;
+
+    @Mock
+    MembershipLog membershipLog;
 
     @Mock
     FavoriteService favoriteService;

@@ -12,10 +12,16 @@ kommen in eine **Sammlung**: eine Setliste fürs Konzert oder einen Ordner. Erst
 Sammlung für ein **Ensemble** **freigibst**, sehen dessen Mitglieder die Noten, und zwar jede
 und jeder die eigenen Stimmen zuerst.
 
-<img src="images/librarian-home.png" alt="Startseite: nächstes Konzert und Abdeckung des Ensembles" width="720">
+<img src="images/librarian-home.png" alt="Startseite: nächstes Konzert und der Eingang mit Aktivität und Schnell hochladen" width="720">
 
-Auf der Startseite siehst du das nächste Konzert und unter **„Abdeckung“**, wie viele Stücke
-des Archivs das Ensemble spielen kann und welche Stimmen am häufigsten fehlen.
+Auf der Startseite siehst du das nächste Konzert und darunter zwei Reiter:
+
+- **„Eingang“:** wie viele hochgeladene Dokumente noch zu keinem Stück gehören, was sich im Archiv
+  zuletzt getan hat, und **„Schnell hochladen“** für neue Scans. **„Ohne Archivort“** erscheint,
+  sobald bei mindestens einer Stimme ein Archivort eingetragen ist.
+- **„Ensemble“:** die **Abdeckung**, also wie viele Stücke des Archivs das Ensemble spielen kann und
+  welche Stimmen am häufigsten fehlen. Was die Zahlen bedeuten, steht
+  [in der Anleitung für Dirigenten](dirigent.md#1-was-kann-das-ensemble-spielen).
 
 ## 1. Ein neues Stück anlegen
 

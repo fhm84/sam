@@ -179,3 +179,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+// ─── The librarian's tabs: their cards stand on the page, not in a box ───────
+
+.home-tabs {
+  --p-tabs-tablist-background: transparent;
+  --p-tabs-tab-background: transparent;
+  --p-tabs-tab-active-background: transparent;
+  --p-tabs-tab-hover-background: transparent;
+  --p-tabs-tabpanel-background: transparent;
+  --p-tabs-tabpanel-padding: 0.875rem 0 0;
+
+  width: 100%;
+}

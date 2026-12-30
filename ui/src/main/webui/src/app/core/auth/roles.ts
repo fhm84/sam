@@ -8,7 +8,7 @@ export const Roles = {
 export const WRITE_ROLES: readonly string[] = [Roles.MUSIC_LIBRARIAN, Roles.ADMIN];
 
 /**
- * Who may open each restricted area. The route guard, the menu and the home page all read this,
+ * Who may open each restricted area. The route guard and the menu both read this,
  * so they can't drift apart; areas not listed are open to every login. Matches the UI routes in
  * `docs/features/api-surface.md`.
  */

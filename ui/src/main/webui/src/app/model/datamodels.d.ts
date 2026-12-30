@@ -330,6 +330,22 @@ export interface Ensemble {
     voices?: EnsembleVoice[];
 }
 
+export interface ActivityEntry {
+    count?: number;
+    day?: Date;
+    ensembleId?: string;
+    ensembleName?: string;
+    entityId?: string;
+    name?: string;
+    type?: ActivityType;
+}
+
+export interface InboxStats {
+    newSheets?: number;
+    partsWithoutLocation?: number;
+    unassignedDocuments?: number;
+}
+
 export interface CoverageCounts {
     complete?: number;
     incomplete?: number;
@@ -835,7 +851,9 @@ export type CoverageStatus = "COMPLETE" | "PLAYABLE" | "INCOMPLETE";
 
 export type EnsembleRole = "MEMBER" | "GUEST" | "SUBSTITUTE" | "CONDUCTOR";
 
-export type EventType = "DOCUMENT_DOWNLOAD" | "DOCUMENT_BATCH_DOWNLOAD" | "SHEET_EXPORT" | "COLLECTION_EXPORT" | "COLLECTION_TOC_GENERATED" | "GEMA_SETLIST_GENERATED" | "DOCUMENT_CLASSIFIED" | "DOCUMENT_CLASSIFICATION_APPLIED" | "SHARE_CREATED" | "SHARE_ACCESSED" | "SHARE_REVOKED" | "SETLIST_AI_SUGGESTION_GENERATED" | "SETLIST_AI_TEXT_DRAFTED";
+export type ActivityType = "SHEETS_ADDED" | "DOCUMENTS_CLASSIFIED" | "MEMBERS_JOINED" | "MEMBERS_LEFT";
+
+export type EventType = "DOCUMENT_DOWNLOAD" | "DOCUMENT_BATCH_DOWNLOAD" | "SHEET_EXPORT" | "COLLECTION_EXPORT" | "COLLECTION_TOC_GENERATED" | "GEMA_SETLIST_GENERATED" | "DOCUMENT_CLASSIFIED" | "DOCUMENT_CLASSIFICATION_APPLIED" | "SHARE_CREATED" | "SHARE_ACCESSED" | "SHARE_REVOKED" | "SETLIST_AI_SUGGESTION_GENERATED" | "SETLIST_AI_TEXT_DRAFTED" | "MEMBER_JOINED" | "MEMBER_LEFT";
 
 export type Clef = "TREBLE" | "ALTO" | "TENOR" | "BASS";
 

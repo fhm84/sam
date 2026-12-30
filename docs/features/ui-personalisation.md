@@ -23,7 +23,9 @@ The Sakai-based layout supports three sidebar modes (persisted in `localStorage`
 
 ## Home page
 
-The home page links the areas the user can open (cards and the admin links follow their roles).
+The home page links the areas the user can open. The librarian and the admin have these links in the
+menu only; their page has two tabs instead, [Eingang](#inbox) and [Ensemble](#coverage). The tab is
+in the address (`/?tab=ensemble`), so that "back" leads to the same one.
 A login with an active seat also gets a **"Für Sie"** section on top (access model task 17):
 
 - **Zum Anspielen** — a card per ensemble with a trial collection, with the number of pieces
@@ -55,10 +57,24 @@ A released concert outside its visibility window is only the librarian's and the
 one, not that of conductors or members with full archive access, who can still open it.
 A private draft is nobody's next concert, not even its creator's.
 
+### Inbox
+
+The tab *Eingang*, for the librarian and the admin:
+
+- **Numbers** (`GET /api/home/inbox-stats`): uploaded documents that belong to no piece yet, pieces
+  added in the last seven days, and parts without an archive location. The last one is there only
+  once a part in the archive has a location: a band that doesn't record them isn't told that all
+  are missing.
+- **Aktivität** (`GET /api/home/activity`): new pieces, documents assigned with AI, and members who
+  joined or left an ensemble in the last 30 days. The same kind of thing on one day is one line, so
+  an import of 700 pieces is too. It doesn't say who did it
+  ([why](event-log.md#activity-on-the-start-page)).
+- **Schnell hochladen:** uploads files as unassigned documents, like the Uploads page.
+
 ### Coverage
 
-Below, for the librarian and the admin (every ensemble) and conductors (theirs): how much of the
-archive an ensemble can play, from the
+The tab *Ensemble* of the librarian and the admin (every ensemble), and for conductors a section
+below their collections (their ensembles): how much of the archive an ensemble can play, from the
 [coverage reports](ensembles-coverage.md#coverage-reports). It starts with the next concert's
 ensemble; with several ensembles there is a choice.
 
@@ -67,7 +83,8 @@ ensemble; with several ensembles there is a choice.
   would make playable. A click on that lists these pieces.
 - **Nur eine Pflichtstimme fehlt:** the pieces that lack a single required voice, and which.
 
-An ensemble without voices has no coverage; the section says so and leads to its voices.
+An ensemble without voices has no coverage; the section says so and leads to its voices. The next
+concert stays above the tabs.
 
 Areas the user can't use are left out, on the home page and in the menu: the "Noten" archive
 browser for those who don't read the whole archive (the sheet page stays reachable from

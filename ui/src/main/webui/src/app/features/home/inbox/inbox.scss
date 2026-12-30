@@ -1,0 +1,158 @@
+:host {
+  display: block;
+  width: 100%;
+  // The layout follows the section's own width: the menu beside it takes a part of the window
+  container-type: inline-size;
+}
+
+.inbox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+
+  ul,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.inbox-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.875rem;
+}
+
+.inbox-columns {
+  display: grid;
+  gap: 0.875rem;
+  align-items: start;
+}
+
+@container (min-width: 40rem) {
+  .inbox-columns {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.inbox-tile,
+.inbox-card {
+  background: var(--sam-surface);
+  border: 1px solid var(--sam-border);
+  border-radius: 14px;
+}
+
+.inbox-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.875rem 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.inbox-tile {
+  transition: border-color 0.15s;
+
+  &:hover {
+    border-color: var(--sam-accent);
+  }
+}
+
+.inbox-tile--waiting {
+  box-shadow: inset 3px 0 0 var(--sam-accent);
+}
+
+.inbox-label {
+  font-size: 0.8125rem;
+  color: var(--sam-text-secondary);
+}
+
+.inbox-number {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--sam-text);
+}
+
+.inbox-hint {
+  font-size: 0.75rem;
+  color: var(--sam-text-secondary);
+}
+
+.inbox-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+
+  h2 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--sam-text);
+  }
+}
+
+.inbox-entries {
+  margin-top: 0.5rem;
+}
+
+.inbox-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0;
+
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--sam-border);
+  }
+
+  .inbox-hint {
+    flex-shrink: 0;
+  }
+}
+
+.inbox-entry-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: var(--sam-active-bg);
+  color: var(--sam-accent);
+}
+
+.inbox-entry-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+  color: var(--sam-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.inbox-entry-text:hover {
+  color: var(--sam-accent);
+  text-decoration: underline;
+}
+
+.inbox-link {
+  align-self: flex-end;
+  padding-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--sam-accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

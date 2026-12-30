@@ -45,19 +45,18 @@ export class EnsembleCoverage {
   /** The ensemble to start with, if the user manages it: that of the next concert. */
   readonly preferredId = input<string | undefined>();
 
-  /** The librarian and the admin manage every ensemble, conductors their own. */
+  /** The librarian and the admin manage every ensemble, conductors their own; `undefined` until loaded. */
   protected readonly ensembles = toSignal(
     this.ensemblesApi.find({ size: 200 }).pipe(
       map((page) => (page.data ?? []).filter((e) => this.auth.canWrite() || this.myAccess.conductorOf().has(e.id!))),
-      catchError(() => of([])),
+      catchError(() => of(undefined)),
     ),
-    { initialValue: [] },
   );
   protected readonly ensembleId = linkedSignal<string | null>(() => {
-    const ensembles = this.ensembles();
+    const ensembles = this.ensembles() ?? [];
     return (ensembles.find((e) => e.id === this.preferredId()) ?? ensembles[0])?.id ?? null;
   });
-  protected readonly ensembleName = computed(() => this.ensembles().find((e) => e.id === this.ensembleId())?.name);
+  protected readonly ensembleName = computed(() => this.ensembles()?.find((e) => e.id === this.ensembleId())?.name);
   protected readonly maySetUp = computed(() => this.auth.hasAnyRole(AREA_ROLES.ensembles));
 
   /** `null` until loaded, or when loading failed (the message for that is there already). */

@@ -95,7 +95,7 @@ from this page; a new term gets a row here first.
 | Notenblatt, Notensatz / sheet (one entry) | Stück / piece | One word for musicians and the archive |
 | Freigabe, Freigabelink (for a link) | geteilter Link / shared link | "Freigabe" is the release of a collection |
 | Besetzung (for coverage) | Abdeckung / coverage | "Besetzung" is the line-up of an ensemble |
-| Eingangskorb, Staging area (as a name) | Uploads | The name in the menu |
+| Eingangskorb, Staging area (as a name) | Uploads | The name in the menu; *Eingang* / *Inbox* is the librarian's tab on the start page |
 | Zugriffsprotokoll | Ereignisprotokoll / event log | The name in the menu |
 | Setlist (German) | Setliste | One spelling |
 

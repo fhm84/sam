@@ -44,8 +44,8 @@ flowchart LR
 The `server` module is layered per domain area: `business/<area>/` (sheets, collections,
 documents, ensembles, instruments, members, persons, shares, eventlog) has `boundary/`
 for Panache repositories, `controller/` for services and MapStruct mappers, and `entity/`
-for the Hibernate entities. Three areas only build on the others: `business/myparts/` (one
-service), `business/partsuggestions/` (one service: parts a sheet can take over) and
+for the Hibernate entities. Four areas only build on the others: `business/myparts/` (one
+service), `business/home/` (one service: the librarian's inbox on the start page), `business/partsuggestions/` (one service: parts a sheet can take over) and
 `business/downloads/` (part bundles, merged PDFs, download names, "my parts of a
 collection"; its formats are the `PartsExporter` beans in `exporter/`,
 [how to add one](concepts/sheet-music-app-formats.md)). `business/shared/` holds what every area uses and knows none of them
