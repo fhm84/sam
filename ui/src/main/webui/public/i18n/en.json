@@ -200,6 +200,18 @@
       "clear": "Clear ensemble"
     },
     "coverage": {
+      "status": {
+        "COMPLETE": "complete",
+        "PLAYABLE": "playable",
+        "INCOMPLETE": "not playable"
+      },
+      "voices": {
+        "required": "required",
+        "withoutOptions": "No instrument is set for this voice.",
+        "none": "No matching part.",
+        "tooFew": "Too few, at least {count} needed: {parts}",
+        "standIn": "{part} (stand-in part)"
+      },
       "none": "No coverage for {name} yet: that takes the ensemble's voices.",
       "asOf": "Coverage last updated {time}.",
       "justNow": "just now",
@@ -649,6 +661,8 @@
     "subtitle": "Organise your pieces into folders or setlists.",
     "new": "New collection",
     "edit": "Edit collection",
+    "pieces": "{count} pieces",
+    "piecesOne": "1 piece",
     "columns": {
       "name": "Name",
       "type": "Type",
@@ -816,6 +830,7 @@
       "badge": "Released to {ensemble}",
       "confirmHeader": "Release collection",
       "confirm": "Release to “{ensemble}”? {count} pieces become visible to the ensemble’s members.",
+      "confirmOne": "Release to “{ensemble}”? 1 piece becomes visible to the ensemble’s members.",
       "withdrawHeader": "Withdraw release",
       "withdrawConfirm": "Withdraw the release? The members of “{ensemble}” no longer see the collection, and its pieces only if another released collection contains them. The music librarian and conductors still see it.",
       "released": "Collection released",

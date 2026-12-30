@@ -3,6 +3,7 @@ package de.halbmann.sam.business.ensembles.controller;
 import de.halbmann.sam.EnvConsts;
 import de.halbmann.sam.api.entity.ensembles.CoverageResult;
 import de.halbmann.sam.api.entity.ensembles.VoiceCoverageDetail;
+import de.halbmann.sam.api.entity.ensembles.VoiceMatch;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
 import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.business.ensembles.entity.EnsembleVoiceEntity;
@@ -85,7 +86,7 @@ public class CoverageEvaluationService {
             if (voice.getOptions().isEmpty()) {
                 detail.setEffectiveCount(0.0);
                 detail.setScore(0.0);
-                detail.setExplanation("No voice options defined — cannot be matched");
+                detail.setWithoutOptions(true);
                 if (voice.isRequired()) {
                     missingRequired = true;
                 }
@@ -93,7 +94,6 @@ public class CoverageEvaluationService {
             }
 
             double effectiveCount = 0.0;
-            List<String> explanations = new ArrayList<>();
 
             for (InstrumentationEntity instrumentation : instrumentations) {
                 // Fix 4: each instrumentation can only contribute to one voice.
@@ -104,7 +104,6 @@ public class CoverageEvaluationService {
 
                 double bestContribution = 0.0;
                 VoiceOptionEntity bestOption = null;
-                double bestMatchScore = 0.0;
 
                 for (VoiceOptionEntity option : voice.getOptions()) {
                     double matchScore = matchingService.score(option, instrumentation);
@@ -113,7 +112,6 @@ public class CoverageEvaluationService {
                         if (contribution > bestContribution) {
                             bestContribution = contribution;
                             bestOption = option;
-                            bestMatchScore = matchScore;
                             if (matchScore == 1.0 && option.getFactor() == 1.0) {
                                 break;
                             }
@@ -124,7 +122,11 @@ public class CoverageEvaluationService {
                 if (bestContribution > 0) {
                     effectiveCount += bestContribution;
                     consumed.add(instrumentation);
-                    explanations.add(buildExplanation(bestOption, instrumentation, bestMatchScore));
+                    detail.getMatches()
+                            .add(new VoiceMatch(
+                                    instrumentation.getInstrument().label(),
+                                    instrumentation.getPartLabel(),
+                                    bestOption.getType()));
                 }
             }
 
@@ -134,7 +136,6 @@ public class CoverageEvaluationService {
             if (voice.isRequired() && effectiveCount < voice.getMinCount()) {
                 missingRequired = true;
                 detail.setScore(0.0);
-                detail.setExplanation("Required voice missing");
                 continue;
             }
 
@@ -151,8 +152,6 @@ public class CoverageEvaluationService {
             // Fix 2: store the per-voice coverage ratio (0–1), not the weighted contribution.
             // Weighted contribution is only used for the aggregate coverageScore above.
             detail.setScore(countScore);
-            detail.setExplanation(
-                    explanations.isEmpty() ? "No matching instrumentation found" : String.join("; ", explanations));
         }
 
         CoverageResult result = new CoverageResult();
@@ -161,21 +160,5 @@ public class CoverageEvaluationService {
         result.setMissingRequired(missingRequired);
 
         return result;
-    }
-
-    private String buildExplanation(
-            final VoiceOptionEntity option, final InstrumentationEntity instrumentation, final double matchScore) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("Matched ");
-        sb.append(instrumentation.getInstrument().getId());
-
-        if (instrumentation.getPartLabel() != null) {
-            sb.append(" (").append(instrumentation.getPartLabel()).append(")");
-        }
-
-        sb.append(" via ").append(option.getType()).append(" option");
-        sb.append(String.format(" [score=%.2f, factor=%.2f]", matchScore, option.getFactor()));
-
-        return sb.toString();
     }
 }

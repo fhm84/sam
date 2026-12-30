@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import de.halbmann.sam.api.entity.ensembles.CoverageResult;
 import de.halbmann.sam.api.entity.ensembles.CoverageStatus;
 import de.halbmann.sam.api.entity.ensembles.VoiceCoverageDetail;
+import de.halbmann.sam.api.entity.ensembles.VoiceMatch;
 import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.business.ensembles.entity.EnsembleVoiceEntity;
+import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import org.junit.jupiter.api.Test;
 
@@ -66,6 +68,26 @@ class CoverageEvaluationServiceTest {
 
         assertEquals(0.85, detail.getEffectiveCount());
         assertTrue(result.isPlayable()); // minCount = 1
+        assertEquals(1, detail.getMatches().size());
+        assertFalse(detail.isWithoutOptions());
+    }
+
+    @Test
+    void namesThePartsThatCoverAVoice() {
+        EnsembleVoiceEntity trumpet = voice("TRUMPET_BB_TREBLE", true, 3, 3, 1.0);
+        InstrumentationEntity part = instrumentation("TRUMPET_BB_TREBLE");
+        part.setPartLabel("1.");
+        part.getInstrument().setDisplayName("Trompete");
+
+        CoverageResult result = service.evaluate(sheetWith(part), ensembleWith(trumpet));
+
+        // Too few for the required voice, but still named
+        VoiceCoverageDetail detail = result.getDetails().get(0);
+        assertTrue(detail.isMissingRequired());
+        VoiceMatch match = detail.getMatches().get(0);
+        assertTrue(match.getInstrument().startsWith("Trompete"), match.getInstrument());
+        assertEquals("1.", match.getPartLabel());
+        assertEquals(trumpet.getOptions().get(0).getType(), match.getOptionType());
     }
 
     @Test
@@ -80,7 +102,8 @@ class CoverageEvaluationServiceTest {
 
         assertEquals(0.0, detail.getEffectiveCount());
         assertEquals(0.0, detail.getScore());
-        assertTrue(detail.getExplanation().contains("No voice options defined"));
+        assertTrue(detail.isWithoutOptions());
+        assertTrue(detail.getMatches().isEmpty());
     }
 
     @Test

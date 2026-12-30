@@ -35,8 +35,8 @@ Each option has a **factor** (0.0–1.0): 1.0 = ideal, lower values downweight s
 
 `GET /sheets/{id}/coverage?ensemble={ensembleId}` evaluates the piece on-demand and
 returns an overall coverage score, a status, and a per-voice breakdown showing which
-instrumentations were matched, the effective part count, and a human-readable
-explanation.
+instrumentations were matched and whether as a stand-in, and the effective part count.
+The UI puts it into words, in the user's language.
 
 How the score is computed — voice priority, greedy instrumentation allocation, the
 base score, clef/notation modifiers, and the exact status thresholds — is documented

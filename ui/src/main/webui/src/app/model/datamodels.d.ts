@@ -404,7 +404,7 @@ export interface EnsembleVoice {
 
 export interface VoiceCoverageDetail {
     effectiveCount?: number;
-    explanation?: string;
+    matches?: VoiceMatch[];
     minCount?: number;
     missingRequired?: boolean;
     present?: boolean;
@@ -414,6 +414,13 @@ export interface VoiceCoverageDetail {
     voiceId?: string;
     voiceLabel?: string;
     weight?: number;
+    withoutOptions?: boolean;
+}
+
+export interface VoiceMatch {
+    instrument?: string;
+    optionType?: VoiceOptionType;
+    partLabel?: string;
 }
 
 export interface EventLogEntry {

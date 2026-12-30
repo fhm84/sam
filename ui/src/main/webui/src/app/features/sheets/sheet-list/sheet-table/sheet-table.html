@@ -93,7 +93,7 @@
               tooltipPosition="left"
             >
               <i [class]="coverageIcon(sheet.coverage)"></i>
-              {{ sheet.coverage.status === 'COMPLETE' ? pct(sheet.coverage.coverageScore) : sheet.coverage.status }}
+              {{ sheet.coverage.status === 'COMPLETE' ? pct(sheet.coverage.coverageScore) : ('sheets.coverage.status.' + sheet.coverage.status | translate) }}
             </span>
           }
         </td>
