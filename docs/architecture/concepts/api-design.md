@@ -49,7 +49,7 @@ mappers in `server/.../api/impl/exception/`:
 | `EntityNotFoundException` | 404 | Referenced entity does not exist |
 | `ConflictException` | 409 | The request conflicts with existing data (e.g. deleting a document that is still linked, or a person who is still credited) |
 | `StorageException` | 500 | The file store failed |
-| `UserDirectoryException` | 502 | The OIDC provider's user API failed (unreachable, rejected API key), see [Security](security.md#member-user-linking-admin-ui) |
+| `UserDirectoryException` | 502 | The OIDC provider's user API failed (unreachable, rejected API key), see [Security](security.md#memberuser-linking-admin-ui) |
 
 Request DTOs are checked with Bean Validation: an `api` interface parameter marked `@Valid`
 (e.g. the create endpoints for sheets, ensembles and instruments) answers 400 with a
@@ -59,7 +59,9 @@ cascaded, since an ID-only reference has no name.
 
 Services throw these exceptions rather than building JAX-RS `Response`s. Some resource methods
 still return a bare status without a body (e.g. 400/404 in `DocumentsResourceImpl` and
-`PublicShareResourceImpl`), and a few throw JAX-RS `NotFoundException` directly.
+`PublicShareResourceImpl`), and a few throw JAX-RS `NotFoundException` directly. A write outside a
+conductor's ensembles answers 403 (`ForbiddenException`), and a page larger than the caller may ask
+for 400 (`PageSizeLimitFilter`, [API surface](../../features/api-surface.md#page-size)).
 
 ## Related
 

@@ -46,7 +46,7 @@ IP addresses are not stored in the event log ([ADR-0004](../architecture/decisio
 
 ## Retention
 
-A nightly job (`EventLogRetention`, 03:15) deletes entries older than `sam.event-log.retention-months` (default 12, env var `SAM_EVENT_LOG_RETENTION_MONTHS`; `0` turns it off, a negative value stops the server at startup), share-link entries included, in one `DELETE`. The time is `sam.event-log.retention-cron` (`SAM_EVENT_LOG_RETENTION_CRON`). Entries of a member who leaves or is erased are anonymised first and then age out the same way.
+A nightly job (`EventLogRetention`, 03:15) deletes entries older than `sam.event-log.retention-months` (default 12, env var `SAM_EVENT_LOG_RETENTION_MONTHS`; `0` turns it off, a negative value stops the server at startup), share-link entries included, in one `DELETE`. The time is `sam.event-log.retention-cron` (`SAM_EVENT_LOG_RETENTION_CRON`). `docker-compose.prod.yml` passes neither on, so production keeps the defaults unless you add them there. Entries of a member who leaves or is erased are anonymised first and then age out the same way.
 
 ## Related
 

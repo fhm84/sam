@@ -26,5 +26,10 @@ deferred.
 - Persistent visibility flags (`SheetCollection.visibility`) remain a separate,
   planned feature for authenticated-user scoping — not a replacement for tokens.
 
+*Update 2026-12:* a token can also name a whole sheet; only librarian, admin and conductors (for
+their ensembles' collections) create links, while every user still lists and revokes their own; a
+collection link can be limited to some instruments' parts; and `SheetCollection.visibility` is
+implemented and enforced ([ADR-0021](adr-0021-access-model.md)).
+
 See [Shares & Public Access](../../features/shares.md) and
 [Stakeholders §6.3](../../stakeholders.md#63-content-visibility-scoping).

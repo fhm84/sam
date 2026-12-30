@@ -98,7 +98,9 @@ server, DNS, backups, and the go-live checklist are in
 
 ### Application Config (`application.properties`)
 
-SAM-specific config keys are defined as constants in `server/.../EnvConsts.java`.
+Most SAM-specific config keys are constants in `server/.../EnvConsts.java`; defaults are in
+`application.properties`. The band's branding (`sam.branding.*`) is described in
+[Band Branding](docs/features/branding.md).
 
 | Key | Default | Description |
 |-----|---------|-------------|
@@ -109,6 +111,9 @@ SAM-specific config keys are defined as constants in `server/.../EnvConsts.java`
 | `sam.oidc.provider` | `pocket-id` | Login provider, `pocket-id` or `keycloak` (env `SAM_OIDC_PROVIDER`). |
 | `sam.coverage.base-score` | `0.7` | Minimum score (0–1) awarded to an ensemble voice with any positive instrumentation match. |
 | `sam.classification.agentic` | `false` | Enable agentic LLM entity resolution pass after AI classification. |
+| `sam.access.released-only` | `false` (env `SAM_ACCESS_RELEASED_ONLY`) | Members read only the collections released to their ensembles ([ADR-0021](docs/architecture/decisions/adr-0021-access-model.md)). |
+| `sam.members.retention-months` | `12` (env `SAM_MEMBERS_RETENTION_MONTHS`) | Months until a former member's data is erased; `0` turns it off ([retention](docs/features/members.md#retention)). |
+| `sam.event-log.retention-months` | `12` (env `SAM_EVENT_LOG_RETENTION_MONTHS`) | Months until event-log entries are deleted; `0` turns it off ([retention](docs/features/event-log.md#retention)). |
 | `sam.admin.keycloak.realm` | `sam` (env `KEYCLOAK_REALM`) | Keycloak only: realm queried by the admin user-search endpoint. |
 
 ### Storage Backends
@@ -118,7 +123,7 @@ SAM-specific config keys are defined as constants in `server/.../EnvConsts.java`
 | Value | Backend | Notes |
 |-------|---------|-------|
 | `/data/sam-docs` (bare path) | Local filesystem | Equivalent to `file:///data/sam-docs` |
-| `s3://my-bucket/sam-docs` | AWS S3 | Requires AWS SDK credentials (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` or `quarkus.s3.*` properties) |
+| `s3://my-bucket/sam-docs` | AWS S3 | Configured through the AWS SDK's default chain: `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_ENDPOINT_URL_S3` for S3-compatible stores (no `quarkus.s3.*` properties) |
 
 ### LLM Providers
 

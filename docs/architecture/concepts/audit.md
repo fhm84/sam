@@ -4,7 +4,9 @@
 
 Every domain entity is annotated with `@Audited` (Hibernate Envers). Each of their tables has a corresponding `_AUD` table using `ValidityAuditStrategy` (tracks both revision start and end). This provides a complete history of all data mutations.
 
-Not audited, on purpose: `shares` and `event_log` (append-only), `coverage_snapshots` (computed) and `user_favorites` (personal bookmarks), see [Data Model](../data-model.md#entity-details).
+Each revision also records who made it: `REVINFO.user_id` holds the caller's user ID (`SamRevisionListener`).
+
+Not audited, on purpose: `shares` (never edited, only revoked) and `event_log` (a log itself), `coverage_snapshots` (computed) and `user_favorites` (personal bookmarks), see [Data Model](../data-model.md#entity-details).
 
 ## Event log (reads)
 

@@ -252,11 +252,12 @@ The technical view, including the login provider, is in
 |--------|-----------|---------|
 | PostgreSQL | outbound | Primary data store; provides pg_trgm and phonetic search |
 | Local filesystem / AWS S3 | outbound | Document (file) storage |
-| LLM provider (Ollama / OpenAI / Vertex AI) | outbound | AI-based document classification and enrichment |
-| CLI (PicoCLI) | inbound | Batch import of sheet music data |
+| OIDC provider (Pocket ID or Keycloak) | outbound | Login and token checks; user search when linking members to logins |
+| LLM provider (OpenAI; others with an own build) | outbound | AI-based document classification, enrichment and setlist assistant |
+| CLI (PicoCLI) | inbound | Batch import and export of sheet music data |
 
 SAM has no integrations with rights management systems (GEMA), publishing platforms, or
-external music catalogues — identifiers (ISWC, GEMA work number) are stored as plain
+external music catalogues: the GEMA setlist is a file the librarian downloads and submits, and identifiers (ISWC, GEMA work number) are stored as plain
 strings for reference only.
 
 ---
@@ -545,7 +546,7 @@ before the concert). See [Collections](features/collections.md#releasing).
 
 **Main flow**
 1. Navigates to a public share URL for a sheet instrumentation
-   (resource type `SHEET_INSTRUMENTATION`).
+   (resource type `INSTRUMENTATION`).
 2. SAM validates the token (`GET /api/public/shares/{token}`) — confirms it is active
    (not expired or revoked) — and returns the resource.
 3. Downloads the attached file.
@@ -556,12 +557,12 @@ before the concert). See [Collections](features/collections.md#releasing).
 
 **Actor:** S1 Music librarian or S4 Administrator (`music_librarian` / `admin` role); a
 Conductor (`conductor`) for the collections of the ensembles they conduct
-**Goal:** Give someone without a SAM account access to one specific sheet instrumentation
-or collection
+**Goal:** Give someone without a SAM account access to one specific sheet instrumentation,
+sheet or collection
 
 **Main flow**
 1. Opens *Shares → New share*.
-2. Picks the resource type (`SHEET_INSTRUMENTATION` or `COLLECTION`) and the specific
+2. Picks the resource type (`INSTRUMENTATION`, `SHEET` or `COLLECTION`) and the specific
    resource.
 3. Picks how long the link lasts: 30 days unless changed (7 days, 1 year or never).
    For a collection, optionally limits it to some instruments' parts (e.g. for a
