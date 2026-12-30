@@ -76,6 +76,10 @@ describe('suggestFromName', () => {
     ['Alt Saxophon Es 1.pdf', 'sax'],
     ['Bass Klarinette.pdf', 'bk'],
     ['Es-Klarinette.pdf', 'k-eb'],
+    ['Klarinette in E flat.pdf', 'k-eb'],
+    ['E-flat Klarinette.pdf', 'k-eb'],
+    ['Klarinette in B flat 1.pdf', 'k-bb'],
+    ['Alt-Saxophon in E flat 1.pdf', 'sax'],
     ['Bass in Es.pdf', 'b-eb'],
     ['B♭ Bass.pdf', 'b-bb'],
     ['Bariton Bassschlüssel.pdf', 'bar-bc'],
@@ -115,7 +119,10 @@ describe('suggestFromName', () => {
   it('suggests a new part for one the sheet lacks', () => {
     expect(suggestion('Horn 3.pdf')).toMatchObject({ targets: [], newPart: { instrumentId: 'horn-f', partLabel: '3.' }, sure: false });
     expect(suggestion('Horn 2 in Es.pdf')?.newPart).toMatchObject({ instrumentId: 'horn-eb', partLabel: '2.' });
+    expect(suggestion('Horn in E flat 2.pdf')?.newPart).toMatchObject({ instrumentId: 'horn-eb', partLabel: '2.' });
     expect(suggestion('Tuba.pdf')?.newPart).toEqual({ instrumentId: 'tuba', partLabel: undefined, clef: undefined });
+    const onlyBb = PARTS.filter((p) => p.id === 'k-bb');
+    expect(suggestion('Klarinette in E flat.pdf', '', onlyBb)).toMatchObject({ targets: [], newPart: { instrumentId: 'klar-eb' }, sure: false });
     // Which of the horns, if there is none yet?
     expect(suggestion('Horn 1.pdf', '', [])).toBeNull();
   });
