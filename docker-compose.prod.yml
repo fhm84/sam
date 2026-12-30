@@ -265,6 +265,9 @@ services:
       SAM_MEMBERS_RETENTION_MONTHS: ${SAM_MEMBERS_RETENTION_MONTHS:-12}
       # Members read only the collections released to their ensembles (ADR-0021); off until set
       SAM_ACCESS_RELEASED_ONLY: ${SAM_ACCESS_RELEASED_ONLY:-false}
+      # Decides when a day starts (release dates, seats) and when the nightly jobs run; without it: UTC.
+      # Stored timestamps are UTC either way.
+      TZ: ${SAM_TIME_ZONE:-Europe/Berlin}
       # Storage: local filesystem path inside the container
       SAM_FILESYSTEM_BASE_PATH: /data/sam
       # Band branding (optional): name, and logo files from ./branding (paths inside the container)
