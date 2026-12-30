@@ -67,9 +67,9 @@ describe('sheet panels', () => {
   describe('SheetCoverageVoices', () => {
     const details = [
       { voiceId: 'v1', voiceLabel: 'Trumpet 1', required: true, missingRequired: true, score: 1 },
-      { voiceId: 'v2', voiceLabel: 'Flute', score: 0.85, explanation: 'Own part' },
+      { voiceId: 'v2', voiceLabel: 'Flute', score: 0.85, matches: [{ instrument: 'Flute', partLabel: '1.', optionType: 'PRIMARY' }] },
       { voiceId: 'v3', voiceLabel: 'Oboe', score: 0.5 },
-      { voiceId: 'v4', voiceLabel: 'Tuba', score: 0 },
+      { voiceId: 'v4', voiceLabel: 'Tuba', score: 0, withoutOptions: true },
     ] as VoiceCoverageDetail[];
 
     it('shows each voice with an icon for its coverage, missing required ones marked', () => {
@@ -78,7 +78,26 @@ describe('sheet panels', () => {
       expect(icons).toEqual(['pi pi-times-circle', 'pi pi-check-circle', 'pi pi-minus-circle', 'pi pi-circle']);
       expect(el.querySelector('.coverage-voice-row.is-missing')!.textContent).toContain('✗');
       expect(el.textContent).toContain('85%');
-      expect(el.textContent).toContain('Own part');
+    });
+
+    it('names the parts that cover a voice, or says why none does', () => {
+      const trumpet = { instrument: 'Trumpet (Bb)', partLabel: '1.', optionType: 'PRIMARY' };
+      const flugelhorn = { instrument: 'Flugelhorn (Bb)', optionType: 'ALTERNATE' };
+      const { el } = render(SheetCoverageVoices, {
+        details: [
+          ...details,
+          { voiceId: 'v5', voiceLabel: 'Trumpet 2', score: 1, matches: [trumpet, flugelhorn] },
+          { voiceId: 'v6', voiceLabel: 'Horn', missingRequired: true, minCount: 4, matches: [trumpet] },
+        ],
+      });
+      expect([...el.querySelectorAll('.coverage-voice-expl')].map((e) => e.textContent!.trim())).toEqual([
+        'sheets.coverage.voices.none',
+        'Flute 1.',
+        'sheets.coverage.voices.none',
+        'sheets.coverage.voices.withoutOptions',
+        'Trumpet (Bb) 1., sheets.coverage.voices.standIn',
+        'sheets.coverage.voices.tooFew',
+      ]);
     });
 
     it('percent rounds a fraction and treats a missing value as 0', () => {

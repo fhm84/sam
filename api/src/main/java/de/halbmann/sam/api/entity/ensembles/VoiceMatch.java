@@ -1,0 +1,22 @@
+package de.halbmann.sam.api.entity.ensembles;
+
+import de.halbmann.sam.api.entity.instruments.VoiceOptionType;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/** A part of the piece that covers an ensemble voice. Clients put it into words, in the user's language. */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class VoiceMatch {
+
+    /** The part's instrument as shown to users, e.g. "Klarinette (Bb)". */
+    private String instrument;
+
+    /** The part's label, e.g. "1."; none for an instrument's only part. */
+    private String partLabel;
+
+    /** Whether the voice's own instrument plays it, or a stand-in. */
+    private VoiceOptionType optionType;
+}

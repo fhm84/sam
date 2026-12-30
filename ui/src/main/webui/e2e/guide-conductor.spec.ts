@@ -39,6 +39,7 @@ test('Dirigent: coverage, a programme of one\'s own, pieces to try out, a link',
     await card.getByRole('button', { name: PIECE_WITH_GAP }).click();
     await page.getByRole('tab', { name: t('sheets.detail.tabs.coverage') }).click();
     await expect(page.locator('app-sheet-coverage-voices')).toContainText('Tuba');
+    await expect(page.locator('app-sheet-coverage-voices')).toContainText(t('sheets.coverage.voices.none'));
   });
 
   await test.step('a piece to try out: one click on its page', async () => {

@@ -9,15 +9,13 @@
         <div class="coverage-voice-title">
           <span class="coverage-voice-name">{{ d.voiceLabel }}</span>
           @if (d.required) {
-            <span class="coverage-voice-req">req.</span>
+            <span class="coverage-voice-req">{{ 'sheets.coverage.voices.required' | translate }}</span>
           }
           <span class="coverage-voice-score" [class.score-missing]="d.missingRequired">
             {{ d.missingRequired ? '✗' : pct(d.score) }}
           </span>
         </div>
-        @if (d.explanation) {
-          <div class="coverage-voice-expl">{{ d.explanation }}</div>
-        }
+        <div class="coverage-voice-expl">{{ explanation(d) }}</div>
       </div>
     </div>
   }

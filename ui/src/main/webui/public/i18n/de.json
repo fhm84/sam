@@ -159,6 +159,18 @@
       "clear": "Ensemble entfernen"
     },
     "coverage": {
+      "status": {
+        "COMPLETE": "vollständig",
+        "PLAYABLE": "spielbar",
+        "INCOMPLETE": "nicht spielbar"
+      },
+      "voices": {
+        "required": "Pflicht",
+        "withoutOptions": "Für die Stimme ist kein Instrument hinterlegt.",
+        "none": "Keine passende Stimme vorhanden.",
+        "tooFew": "Zu wenige, mindestens {count} nötig: {parts}",
+        "standIn": "{part} (Ersatzstimme)"
+      },
       "none": "Noch keine Abdeckung für {name}: Dafür braucht das Ensemble Stimmen.",
       "asOf": "Abdeckung zuletzt aktualisiert: {time}.",
       "justNow": "gerade eben",
@@ -608,6 +620,8 @@
     "subtitle": "Organisiere deine Stücke in Ordnern oder Setlisten.",
     "new": "Neue Sammlung",
     "edit": "Sammlung bearbeiten",
+    "pieces": "{count} Stücke",
+    "piecesOne": "1 Stück",
     "columns": {
       "name": "Name",
       "type": "Typ",
@@ -775,6 +789,7 @@
       "badge": "Freigegeben für {ensemble}",
       "confirmHeader": "Sammlung freigeben",
       "confirm": "Für „{ensemble}“ freigeben? {count} Stücke werden für die Mitglieder des Ensembles sichtbar.",
+      "confirmOne": "Für „{ensemble}“ freigeben? 1 Stück wird für die Mitglieder des Ensembles sichtbar.",
       "withdrawHeader": "Freigabe zurückziehen",
       "withdrawConfirm": "Freigabe zurückziehen? Die Mitglieder von „{ensemble}“ sehen die Sammlung dann nicht mehr, und ihre Stücke nur noch, wenn sie in einer anderen freigegebenen Sammlung sind. Notenwart und Dirigenten sehen sie weiterhin.",
       "released": "Sammlung freigegeben",

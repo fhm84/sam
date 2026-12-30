@@ -1,10 +1,12 @@
 package de.halbmann.sam.api.entity.ensembles;
 
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Data;
 
 /**
- * Detailed coverage information for a single ensemble voice. Explains which instrumentation was
- * matched (if any), the quality of the match, and a human-readable explanation.
+ * Detailed coverage information for a single ensemble voice: which parts cover it (if any) and how
+ * well.
  */
 @Data
 public class VoiceCoverageDetail {
@@ -28,8 +30,11 @@ public class VoiceCoverageDetail {
 
     private double score; // 0..1 (nach Baseline & Normalisierung)
 
-    /** Erklärung für UI / Debug */
-    private String explanation;
+    /** The parts that cover the voice, also when they are too few for a required one. */
+    private List<VoiceMatch> matches = new ArrayList<>();
+
+    /** No instrument is set for the voice, so no part can cover it: a gap in the setup, not in the piece. */
+    private boolean withoutOptions;
 
     // --------------------
     // Derived helpers
