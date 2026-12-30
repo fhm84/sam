@@ -29,6 +29,46 @@ export async function pocketIdUser(username: string): Promise<PocketIdUser> {
   }
 }
 
+/** Adds a user to the dev Pocket ID who is a member without a SAM role (`sam-member`). */
+export async function createPocketIdUser(username: string, firstName: string): Promise<PocketIdUser> {
+  const api = await request.newContext({ extraHTTPHeaders: { 'X-API-KEY': POCKET_ID_API_KEY } });
+  try {
+    const groups = await api.get(`${POCKET_ID_URL}/api/admin/user-groups`, { params: { search: 'sam-member' } });
+    const member = ((await groups.json()).data as { id: string; name: string }[]).find((g) => g.name === 'sam-member');
+    expect(member, 'Pocket ID group sam-member (seeded by docker compose)').toBeTruthy();
+    const res = await api.post(`${POCKET_ID_URL}/api/admin/users`, {
+      data: {
+        username,
+        email: `${username}@sam.local`,
+        firstName,
+        lastName: 'One',
+        emailVerified: true,
+        isAdmin: false,
+        userGroupIds: [member!.id],
+      },
+    });
+    expect(res.ok(), `creating ${username} in Pocket ID`).toBe(true);
+    return (await res.json()) as PocketIdUser;
+  } finally {
+    await api.dispose();
+  }
+}
+
+/** Removes a user `createPocketIdUser` added; nothing happens when there is none. */
+export async function deletePocketIdUser(username: string): Promise<void> {
+  const api = await request.newContext({ extraHTTPHeaders: { 'X-API-KEY': POCKET_ID_API_KEY } });
+  try {
+    const found = await api.get(`${POCKET_ID_URL}/api/admin/users`, { params: { search: username } });
+    expect(found.ok(), `Pocket ID at ${POCKET_ID_URL} (docker compose up -d)`).toBe(true);
+    const user = ((await found.json()).data as PocketIdUser[]).find((u) => u.username === username);
+    if (!user) return;
+    const res = await api.delete(`${POCKET_ID_URL}/api/admin/users/${user.id}`);
+    expect(res.ok(), `deleting ${username} in Pocket ID`).toBe(true);
+  } finally {
+    await api.dispose();
+  }
+}
+
 /**
  * Forgets the language Pocket ID saved for the user (since v3, at sign-in), so its pages follow the
  * browser again, as for a new member: otherwise a German run leaves the English one half German.

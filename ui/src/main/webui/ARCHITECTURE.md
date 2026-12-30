@@ -10,7 +10,7 @@ Angular 22 + Optimus UI 2 (community MIT-licensed continuation of PrimeNG v21) f
 | UI Library     | Optimus UI 2 with Aura theme            |
 | Styling        | SCSS + CSS custom properties, Tailwind CSS 3 utilities |
 | Build          | Angular CLI / `@angular/build`          |
-| Test           | Vitest; Playwright for the user guide's walk (`e2e/`, see `docs/user-guide/README.md`) |
+| Test           | Vitest; Playwright for the user guide's walks (`e2e/`, see `docs/user-guide/README.md`) |
 | Serving        | Quarkus Quinoa (dev & prod)             |
 | API Proxy      | `proxy.conf.json` -> `localhost:8080`   |
 

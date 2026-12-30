@@ -7,23 +7,36 @@ than taking them by hand.
 | Language | Page | Status |
 | --- | --- | --- |
 | German | [Erste Schritte](de/erste-schritte.md) | first version: musicians' first login, start page, downloading their parts |
-| English | [Getting started](en/getting-started.md) | translation of the German page, screenshots with the app in English |
+| German | [Noten verwalten mit SAM](de/notenwart.md) | first version: the music librarian's work, from a new piece to share links |
+| German | [Programme planen mit SAM](de/dirigent.md) | first version: conductors, from coverage to a released programme |
+| English | [Getting started](en/getting-started.md) | translation of *Erste Schritte* |
+| English | [Managing sheet music with SAM](en/music-librarian.md) | translation of *Noten verwalten mit SAM* |
+| English | [Planning programmes with SAM](en/conductor.md) | translation of *Programme planen mit SAM* |
 
 The guide uses placeholders for what only a deployment knows (`<Adresse von SAM>`,
-`<Notenwart>`; in English `<SAM address>`, `<music librarian>`); fill them in for the copy you
+`<Notenwart>`, `<Admin>`; in English `<SAM address>`, `<music librarian>`, `<admin>`); fill them in for the copy you
 hand out. Both languages show the same steps: change them together.
 
 ## Screenshots: `npm run guide:screenshots`
 
-`ui/src/main/webui/e2e/user-guide.spec.ts` (Playwright) signs in as the dev user `musician1`
-on a phone-sized screen, checks each step of the guide and writes `<lang>/images/*.png`:
+Three Playwright walks in `ui/src/main/webui/e2e/`, one per page, sign in as the guide's reader,
+check each step and write `<lang>/images/*.png`:
+
+| Walk | Signed in as | Screen | Images |
+| --- | --- | --- | --- |
+| `user-guide.spec.ts` | `musician1` | phone, 390 × 844 | `home.png`, `login-code.png` … |
+| `guide-librarian.spec.ts` | `librarian1` | desktop, 1280 × 800 | `librarian-*.png` |
+| `guide-conductor.spec.ts` | `conductor1` | desktop, 1280 × 800 | `conductor-*.png` |
 
 ```mermaid
 flowchart LR
-    setup["global setup<br/>admin1: example data"] --> walk["user-guide.spec.ts<br/>musician1, 390 × 844"]
+    setup["global setup<br/>admin1 signs in"] --> data["before each walk<br/>fresh example data"]
+    data --> walk["the walk"]
     walk --> images["docs/user-guide/de or en/images/*.png"]
     walk --> teardown["global teardown<br/>example data removed"]
 ```
+
+One walk alone: `npx playwright test guide-librarian`.
 
 It needs the local dev stack, with released-only reading on so `musician1` sees what a member
 sees:
@@ -35,17 +48,22 @@ cd ui/src/main/webui && npm start                       # in a second terminal
 npm run guide:screenshots                               # in a third
 ```
 
-- **Example data:** the run creates the band "Musikverein Musterstadt" with the member "Max
-  Muster" (Tenorhorn in B), linked to `musician1`; made-up pieces and composers with a one-page
-  PDF per Tenorhorn part; a released setlist "Frühjahrskonzert" and the folder "Neue Stücke zum
-  Anspielen". It needs nothing from the dev database (it adds the two instruments if missing) and
-  removes the data again afterwards; `GUIDE_KEEP_DATA=1` keeps it for a look around. Everything is
-  found by name, so a run also clears what an aborted one left behind.
+- **Example data:** each walk starts from its own copy: the band "Musikverein Musterstadt" with the
+  member "Max Muster" (Tenorhorn in B), linked to `musician1`; made-up pieces and composers with a
+  one-page PDF per Tenorhorn part; a released setlist "Frühjahrskonzert" and the folder "Neue Stücke zum
+  Anspielen"; voices for the band, a few pieces with gaps in their coverage, and the conductor
+  "Clara Takt" with the login `conductor1`, which exists in Pocket ID only during the run. It needs
+  nothing from the dev database (it adds the five instruments if missing, and leaves them) and
+  removes the data again afterwards, the uploaded files too; `GUIDE_KEEP_DATA=1` keeps it for a look
+  around. Everything is found by name, so a run also clears what an aborted one left behind.
 - **Logins:** one-time links from the dev Pocket ID (its static API key), as
   `docker compose run --rm pocket-id-seed login-link` makes them.
 - **What it checks**, beyond taking pictures: the member view (released-only, no export of
-  every part), both downloads of one's own parts (ZIP and one PDF), the preview of a part, "only my parts" on from the
-  start, parts in order on "Meine Stimmen".
+  every part), both downloads of one's own parts (ZIP and one PDF), the preview of a part, "only my
+  parts" on from the start, parts in order on "Meine Stimmen"; for the librarian the parts suggested for a new piece
+  and for scans by file name, releasing, a limited link and that it is revoked, a substitute's seat;
+  for the conductor what is missing from their menu, the coverage, the running order, and that they
+  may release and withdraw. No walk calls the AI, so its steps are described without a picture.
 - **Options:** `GUIDE_LANG=en` writes `en/images/` with the app in English (the English guide);
   `PLAYWRIGHT_CHANNEL` picks the browser (default: the installed Chrome; `chromium` after
   `npx playwright install chromium`); `SAM_APP_URL`, `SAM_API_URL`, `POCKET_ID_URL` for other ports.

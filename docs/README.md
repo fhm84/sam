@@ -69,6 +69,8 @@ For the people using SAM, not for developers.
 
 - [Erste Schritte](user-guide/de/erste-schritte.md) — getting started for musicians (German): login with a passkey, the start page, downloading one's own parts
 - [Getting started](user-guide/en/getting-started.md) — the same in English
+- [Noten verwalten mit SAM](user-guide/de/notenwart.md) — for music librarians (German): pieces, parts and scans, setlists, releasing, members, share links ([English](user-guide/en/music-librarian.md))
+- [Programme planen mit SAM](user-guide/de/dirigent.md) — for conductors (German): coverage, finding pieces, planning and releasing a programme ([English](user-guide/en/conductor.md))
 - [User guide overview](user-guide/README.md) — languages, and how the screenshots are made (`npm run guide:screenshots`)
 
 ## People & Planning
