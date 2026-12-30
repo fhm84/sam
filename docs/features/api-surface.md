@@ -16,6 +16,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | Members | `/api/members` | Contact details, linked login, last invite time, onboarding state and full archive access only for `music_librarian` / `admin`; `DELETE` erases the profile, seats and their audit history |
 | Instruments | `/api/instruments` | `DELETE` refuses with 409, naming the uses, while parts, voice options, ensemble seats or members' instruments still use the instrument, or an active share link is limited to it |
 | Sheet collections | `/api/sheet-collections` | Including `/items` sub-resource, `/{id}/running-order` (clock times), `/{id}/toc` (PDF), `/{id}/gema-setlist` (xlsx), `/{id}/export`, `/{id}/my-parts` (the caller's own parts, optionally with stand-in parts, in a `format` of `/parts-formats`: ZIP, merged PDF, forScore setlist, ZIP for MobileSheets; 204 when none has a file, 400 for an unknown format), `/{id}/instruments` (instruments with parts, for share links), and `/{id}/ai/suggest-items` (AI setlist assistant) |
+| Booklets | `/api/booklets` | Planned: only the contract in the `api` module exists, requests answer 404 ([roadmap](../roadmap.md#booklets--planned)) |
 | Collection items | `/api/sheet-collections/{id}/items` | Sub-resource; including `/{itemId}/ai/draft-text` (AI programme-text drafting) |
 | Ensembles | `/api/ensembles` | Including `/coverage/compute`, `/coverage/status` |
 | Ensemble voices | `/api/ensembles/{id}/voices` | Sub-resource |
@@ -103,7 +104,7 @@ UI routes, enforced by `roleGuard` and the menu's `roles` (sheet create/edit for
 
 | Route | Who |
 |---|---|
-| `sheets`, `collections`, `my-parts`, `shares`, `members`, `persons` | any with music access (`musicGuard`): with released-only reading on, a login without an active seat and without the whole archive goes home instead. The menu and home page leave out the `sheets` archive browser for those who don't read the whole archive, and `shares` for everyone but librarian, admin and conductors |
+| `sheets`, `explore`, `collections`, `my-parts`, `shares`, `members`, `persons` | any with music access (`musicGuard`): with released-only reading on, a login without an active seat and without the whole archive goes home instead. The menu and home page leave out the archive browser (`sheets`, `explore`) for those who don't read the whole archive, and `shares` for everyone but librarian, admin and conductors |
 | `user/preferences`, `user/my-data`, `user/my-activity` | any |
 | `uploads`, `admin/ensembles`, `admin/instruments` | librarian + admin |
 | `admin/configuration`, `admin/event-logs` | admin |

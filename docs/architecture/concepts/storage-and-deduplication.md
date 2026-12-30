@@ -37,6 +37,8 @@ sequenceDiagram
     end
 ```
 
+The virus scanner is only a hook so far: the one implementation, `NoOpVirusScanner`, lets every file through. A real scan is planned ([virus scan](../../plans/virus-scan.md)).
+
 **Files follow the transaction** (`StoredFileCleanup`, a JTA synchronisation): a deleted document's file is removed only after the commit, so a rollback keeps row and file; a new file whose row rolls back is removed too. A delete that fails at that point is logged and leaves an orphan.
 
 **Integrity check:** `POST /api/admin/storage/integrity-check` (admin; the *Storage integrity* card on the Configuration page) re-hashes every document's file and compares hash and size with the database, and lists files no document points to and upload staging files of older versions (`.upload-tmp/…`, or `<name>.tmp` in the root from before the temp-file fix). It only reports. Run it while nobody uploads (an upload in flight shows as an orphan), once after updating to find files the old temp-file bug damaged, and before and after the encryption migration.

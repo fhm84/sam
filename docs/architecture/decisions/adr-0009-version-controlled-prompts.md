@@ -25,4 +25,6 @@ a commit and code review, never editable at runtime.
 - Trade-off: prompt tuning requires a redeploy; accepted, since prompt changes
   should be tested like code changes anyway.
 
+*Update 2026-12:* the later `SheetEnricher` keeps its prompts there as well (`prompts/enrichment/`).
+
 See [ADR-0008](adr-0008-assistant-ensemble-scoping.md).

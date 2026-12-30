@@ -10,7 +10,7 @@ Database internals: [Search Infrastructure concept](../architecture/concepts/sea
 |----------|-----------|--------|
 | Full-text | PostgreSQL `tsvector` + `ts_rank` | 0.70 |
 | Trigram | `pg_trgm` similarity on title and composer | 0.20 / 0.10 |
-| Phonetic | `dmetaphone` on composer / arranger names | 0.05 |
+| Phonetic | `dmetaphone` on the composer's name | 0.05 |
 
 Results are ranked by combined score. The UI debounces input and paginates results.
 

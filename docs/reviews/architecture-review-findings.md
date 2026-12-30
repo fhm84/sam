@@ -93,7 +93,8 @@ the exceptions, not the rule.
   exact Spotless version.
 
 ## 8. Accepted trade-offs (watch, no action yet)  ⬜
-- **Coverage snapshots have no invalidation** — editing instrumentations or
+- ✅ **Coverage snapshots have no invalidation** (done 2026-12,
+  [ADR-0023](../architecture/decisions/adr-0023-automatic-coverage.md)) — editing instrumentations or
   ensemble voices leaves stale badges until a manual
   `POST .../coverage/compute`. Cheap middle ground: dirty-flag on writes to
   instrumentations/voices. Users will report this staleness as a bug eventually.

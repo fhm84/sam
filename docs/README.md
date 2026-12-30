@@ -18,6 +18,9 @@ used as a menu, not a form.
 - [Deployment](architecture/deployment.md) — container images, Caddy edge proxy, environment variables
 - [Production Setup](architecture/production-setup.md) — server, DNS, backups and go-live checklist
 - [Technology Stack](architecture/tech-stack.md) — major technology lines
+- [Risks & Technical Debt](architecture/risks.md) — what could go wrong, what we put off, and the plan for it
+- [UI Module Architecture](../ui/src/main/webui/ARCHITECTURE.md) — the Angular frontend: layers, conventions, theming, i18n
+- [Monitoring](../monitoring/CLAUDE.md) — the optional Prometheus and Grafana stack, management port
 
 ### Cross-Cutting Concepts
 

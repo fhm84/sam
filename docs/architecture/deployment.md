@@ -108,7 +108,7 @@ Caddy binds ports 80 and 443 without `NET_BIND_SERVICE`: the sysctl `net.ipv4.ip
 
 `GET /oidc-config.json` is handled by `OidcConfigResource` (a `@PermitAll` JAX-RS endpoint in the `server` module). It returns `{issuerUrl, clientId, scope, roleClaimPath, roleGroups}`; issuer and client ID are sourced from `quarkus.oidc.auth-server-url` / `quarkus.oidc.client-id` — which are supplied via `OIDC_SERVER_URL` / `OIDC_CLIENT_ID` env vars. The edge proxy rewrites this path to the resource's real location (`/api/oidc-config.json`, since the JAX-RS root is `/api`), so the Angular app always gets the deployment-correct provider URL without requiring an image rebuild.
 
-## Required Environment Variables
+## Environment Variables
 
 Copy `.env.example` → `.env` and fill in before running `docker compose -f docker-compose.prod.yml up`.
 
@@ -129,20 +129,25 @@ Copy `.env.example` → `.env` and fill in before running `docker compose -f doc
 | `KEYCLOAK_ADMIN_URL` | sam-server | `http://keycloak:8080` | Keycloak only: base URL for the admin REST client |
 | `KEYCLOAK_BACKEND_CLIENT_SECRET` | sam-server, keycloak | — | Keycloak only: service account secret for user search |
 | `KEYCLOAK_CLI_CLIENT_SECRET`, `KEYCLOAK_ADMIN_PASSWORD`, `KEYCLOAK_DB_PASS` | keycloak | — | Keycloak only: `cli` secret, bootstrap admin, Keycloak's database |
-| `OPENAI_API_KEY` | sam-server | — | OpenAI key for document classification |
+| `KEYCLOAK_ADMIN_USER` | keycloak | `admin` | Keycloak only: name of the bootstrap admin |
+| `OPENAI_API_KEY` | sam-server | — | Required: OpenAI key for classification, metadata enrichment and the setlist assistant |
+| `SAM_CLASSIFICATION_AGENTIC` | sam-server | `false` | `true`: a second LLM pass resolves sheet, persons and instrument with tool calls (more tokens, [classification](concepts/classification.md)) |
 | `DB_USER` | sam-server, database | `sam` | PostgreSQL user |
 | `KEYCLOAK_REALM` | sam-server | `sam` | Keycloak only: realm name |
 | `KEYCLOAK_BACKEND_CLIENT_ID` | sam-server | `sam-backend` | Keycloak only: service account client ID |
-| `SAM_FILESYSTEM_BASE_PATH` | sam-server | `/data/sam` | Mount point for sheet music file storage |
+| `SAM_FILESYSTEM_BASE_PATH` | sam-server | `/data/sam` | Storage root: a path or `s3://bucket/prefix`. The prod compose file sets it to its volume's mount point, so `.env` doesn't change it: edit the compose file |
 | `SAM_MEMBERS_RETENTION_MONTHS` | sam-server | `12` | Months after leaving until a former member's data is erased, and the age at which superseded audit rows of member profiles are deleted (nightly, 03:30); `0` turns it off ([members](../features/members.md#retention)) |
 | `SAM_ACCESS_RELEASED_ONLY` | sam-server | `false` | `true`: members read only the collections released to their ensembles; admin, music librarian and conductors read the whole archive ([ADR-0021](decisions/adr-0021-access-model.md)). Switch it on once the repertoire is released in collections |
-| `SAM_EVENT_LOG_RETENTION_MONTHS` | sam-server | `12` | Months after which event-log entries are deleted (nightly, 03:15; `SAM_EVENT_LOG_RETENTION_CRON` changes the time); `0` turns it off, a negative value stops startup ([event log](../features/event-log.md#retention)) |
+| `SAM_EVENT_LOG_RETENTION_MONTHS` | sam-server | `12` | Months after which event-log entries are deleted (nightly, 03:15); `0` turns it off, a negative value stops startup. The prod compose file doesn't pass it on, so there it is always 12: to change it, add it to `sam-server`'s `environment` ([event log](../features/event-log.md#retention)) |
+| `SAM_BRANDING_NAME`, `SAM_BRANDING_LOGO`, `SAM_BRANDING_PRINT_LOGO`, `SAM_BRANDING_PRIVACY_URL`, `SAM_BRANDING_IMPRINT_URL` | sam-server | — | Optional: the band's name, logo files and links to its privacy policy and imprint ([Band Branding](../features/branding.md)) |
 | `GRAFANA_ADMIN_PASSWORD` | grafana | — | `monitoring` profile only, required there: Grafana's admin password (first start only) |
 | `SAM_IMAGE_TAG` | compose | `latest` | Image tag, e.g. a pinned `sha-<short>` or a version |
+| `BACKUP_AGE_RECIPIENT` | `scripts/backup/` on the host | — | Optional, recommended: age public key(s) the nightly backup is encrypted to ([backups](production-setup.md#5-backups-a-second-machine-pulls-from-the-server)) |
+| `SAM_ALERT_CHECK_URL`, `SAM_ALERT_BACKUP_URL`, `SAM_ALERT_CERT_DAYS`, `SAM_ALERT_DISK_PERCENT` | `scripts/alerts/` on the host | —, —, `14`, `85` | Optional: ping URLs of the health check and the backup report, and the check's limits ([alerts](production-setup.md#6-logs-and-alerts)) |
 
 ## Storage Volume
 
-Sheet music files are stored in a named Docker volume (`sam-data`) mounted at `/data/sam` inside the container. The path is configurable via `SAM_FILESYSTEM_BASE_PATH`. The server runs as uid 185, but a new volume belongs to root: the one-shot `volume-init` service hands the volume's root to uid 185 on every `up`, before the server starts. The production compose file runs Pocket ID (data in the `pocket-id-data` volume) or, with the `keycloak` profile, Keycloak with its own Postgres, which imports `keycloak/prod/sam-realm.json` on first boot — a realm without dev users or dev secrets. See [Production Setup](production-setup.md).
+Sheet music files are stored in a named Docker volume (`sam-data`) mounted at `/data/sam` inside the container. For another path or S3, change `SAM_FILESYSTEM_BASE_PATH` (and the mount) in the compose file. The server runs as uid 185, but a new volume belongs to root: the one-shot `volume-init` service hands the volume's root to uid 185 on every `up`, before the server starts. The production compose file runs Pocket ID (data in the `pocket-id-data` volume) or, with the `keycloak` profile, Keycloak with its own Postgres, which imports `keycloak/prod/sam-realm.json` on first boot — a realm without dev users or dev secrets. See [Production Setup](production-setup.md).
 
 ## Related
 

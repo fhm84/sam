@@ -17,7 +17,7 @@ flowchart TB
     oidc["OIDC provider<br/>Pocket ID or Keycloak"]
     db[("PostgreSQL<br/>pg_trgm, fuzzystrmatch")]
     storage[("Document storage<br/>local filesystem or S3")]
-    llm["LLM provider<br/>OpenAI, Ollama or Gemini"]
+    llm["LLM provider<br/>OpenAI by default"]
 
     users -->|"browse, upload, manage"| ui
     guest -->|"opens shared resource"| ui
@@ -32,7 +32,7 @@ flowchart TB
     server -->|"classification, enrichment, assistant"| llm
 ```
 
-**Users** work in the Angular frontend; the CLI handles batch imports and exports. The server is the single backend: it checks the tokens issued by the OIDC provider, persists to PostgreSQL, and stores documents via a pluggable storage layer. AI features use LangChain4j with a configurable LLM provider.
+**Users** work in the Angular frontend; the CLI handles batch imports and exports. The server is the single backend: it checks the tokens issued by the OIDC provider, persists to PostgreSQL, and stores documents via a pluggable storage layer. AI features use LangChain4j. The published image talks to OpenAI; Ollama or Gemini need their extension enabled and an own build ([README](../../README.md#llm-providers)).
 
 ## Key Quality Goals
 

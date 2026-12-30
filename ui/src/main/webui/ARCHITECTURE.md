@@ -1,14 +1,14 @@
 # UI Module Architecture
 
-Angular 21 + Optimus UI 1 (community MIT-licensed continuation of PrimeNG v21) frontend for the SAM (Sheet Archive for Music) application.
+Angular 22 + Optimus UI 2 (community MIT-licensed continuation of PrimeNG v21) frontend for SAM (Sheet music Archiving & Management). Exact versions: `package.json`.
 
 ## Tech Stack
 
 | Concern        | Choice                                  |
 | -------------- | --------------------------------------- |
-| Framework      | Angular 21 (standalone components)      |
-| UI Library     | Optimus UI 1 with Aura theme            |
-| Styling        | SCSS + CSS custom properties            |
+| Framework      | Angular 22 (standalone components)      |
+| UI Library     | Optimus UI 2 with Aura theme            |
+| Styling        | SCSS + CSS custom properties, Tailwind CSS 3 utilities |
 | Build          | Angular CLI / `@angular/build`          |
 | Test           | Vitest; Playwright for the user guide's walk (`e2e/`, see `docs/user-guide/README.md`) |
 | Serving        | Quarkus Quinoa (dev & prod)             |
@@ -29,7 +29,8 @@ src/app/
 │   │   ├── instruments-api.service.ts
 │   │   ├── ensembles-api.service.ts
 │   │   ├── collections-api.service.ts
-│   │   └── booklets-api.service.ts
+│   │   └── …                    # one per resource, see "API Surface"
+│   ├── auth/                    # Login config, guards (auth, role, music), AuthService, MyAccessService
 │   ├── branding.service.ts      # The band's name + logo (public, fetched once)
 │   ├── instrument-options.service.ts # The instrument catalogue, loaded once and shared
 │   ├── theme.service.ts         # Dark mode toggle + persistence
@@ -38,28 +39,36 @@ src/app/
 ├── shared/                      # Reusable UI components, pipes, utils
 │   ├── base/                    # Base classes for list pages and forms
 │   ├── components/              # Page building blocks and form fields
+│   ├── directives/              # Keyboard and overflow helpers
 │   ├── pipes/
 │   │   └── translate.pipe.ts    # {{ 'key' | translate }} pipe
-│   └── utils/
-│       └── object.utils.ts      # Pure helper functions
+│   ├── share-dialog/            # Create a share link, used by several features
+│   └── utils/                   # Pure helper functions (dates, downloads, documents, …)
+│
+├── layout/                      # App shell: topbar, sidebar, menu, login-expired dialog
 │
 ├── model/                       # TypeScript types
 │   └── datamodels.d.ts          # Auto-generated from API module (do not edit)
 │
 ├── features/                    # Feature modules — self-contained pages
-│   ├── sheets/
+│   ├── home/                    # Start page
+│   ├── sheets/                  # incl. explore/
 │   ├── collections/
+│   ├── my-parts/
 │   ├── uploads/
+│   ├── shares/
+│   ├── public-share/            # Guest page of a share link, no login
 │   ├── members/
 │   ├── persons/
-│   ├── my-data/
 │   ├── ensembles/
 │   ├── instruments/
-│   └── configuration/
+│   ├── configuration/
+│   ├── event-logs/
+│   ├── my-data/
+│   ├── my-activity/
+│   └── user-preferences/
 │
-├── app.ts                       # Root component (shell: topbar + sidebar)
-├── app.html                     # Root template
-├── app.scss                     # Root styles
+├── app.ts                       # Root component: only the router outlet
 ├── app.routes.ts                # Top-level routes with lazy loading
 └── app.config.ts                # Application providers
 ```
@@ -204,8 +213,8 @@ Components, directives, pipes, and utility functions used across multiple featur
 
 ### `model/` — Types
 
-- `datamodels.d.ts` is **auto-generated** by the `api` Maven module via
-  `typescript-generator-maven-plugin`. Do not edit manually.
+- `datamodels.d.ts` is **generated** from the `api` module's DTOs by `typescript-generator-maven-plugin`
+  (`ui/pom.xml`, profile `-Pgenerate-ts`, not part of normal builds). Do not edit manually.
 - Add manual type extensions as separate `.ts` files if needed.
 
 ### `features/` — Feature Modules
@@ -217,7 +226,7 @@ and optionally feature-specific services.
 - Can import from `core/`, `shared/`, `model/`
 - **Never** import from another feature: what two features need goes to `shared/` (a
   component) or `core/` (a service)
-- Use lazy loading via `loadComponent` in routes
+- Lazy-load each feature: `app.routes.ts` points `loadChildren` to its `<feature>.routes.ts`
 
 **Internal structure (when a feature grows):**
 ```
@@ -229,12 +238,19 @@ features/sheets/
 │   ├── sheet-documents.ts
 │   ├── sheet-documents.html
 │   └── sheet-documents.scss
-├── sheet-list/                # The list page's pieces: table and cards share a base
-│   ├── sheet-list-view.ts     #   directive (inputs and outputs once), sheet-table/, sheet-cards/
-│   └── …                      #   letter-filter/, sheet-filter-panel/
-└── services/                  # Feature-specific state/logic (optional)
-    └── sheets-state.service.ts
+└── sheet-list/                # The list page's pieces: table and cards share a base
+    ├── sheet-list-view.ts     #   directive (inputs and outputs once), sheet-table/, sheet-cards/
+    └── …                      #   letter-filter/, sheet-filter-panel/
 ```
+
+**Routes:** `<feature>.routes.ts` exports `<FEATURE>_ROUTES` and names its components directly.
+
+**Pages and panels:** a page loads the data and coordinates; its panels get inputs and report through
+outputs, without services. A panel with a workflow of its own (e.g. `ensembles/voice-options.ts`) may
+inject services, but stays in its feature and gets the ID it works on as an input.
+
+**State** stays as close to its use as possible: signals in the component, a service in the feature
+when several of its parts need it, `core/` only for what the whole app shares. No state library.
 
 `npm run lint` runs `scripts/check-layers.mjs`, which resolves every relative import in
 `src/app` (lazy ones and specs too) and fails on one these rules forbid.
@@ -252,7 +268,12 @@ The `core/api/` services cover the full backend API:
 | `PersonsApiService`         | `/api/persons`                                         | CRUD              |
 | `InstrumentsApiService`     | `/api/instruments`                                     | CRUD              |
 | `EnsemblesApiService`       | `/api/ensembles`                                       | CRUD + voices + voice options |
-| `CollectionsApiService`     | `/api/sheet-collections`                               | CRUD + sheets     |
+| `CollectionsApiService`     | `/api/sheet-collections`, `/api/me/collections`        | CRUD + items, exports, own parts, next concert |
+| `SharesApiService`          | `/api/shares`, `/api/public/shares`                    | create, list, revoke; the guest page |
+| `MyPartsApiService`         | `/api/me/parts`                                        | own parts         |
+| `EventLogsApiService`       | `/api/event-logs`, `/api/me/event-logs`                | list, own activity |
+| `AdminUsersApiService`      | `/api/admin/users`                                     | user search for the login link |
+| `AdminStorageApiService`    | `/api/admin/storage`                                   | integrity check   |
 | `BookletsApiService`        | `/api/booklets`                                        | CRUD + sheets — planned, no backend yet (unused) |
 
 `DocumentsApiService` is parameterized by base path since the backend mounts
@@ -303,9 +324,10 @@ it at three different locations (top-level, under sheets, under instrumentations
 
 ## Conventions
 
-- **File naming:** Angular 21 convention — `sheets.ts` not `sheets.component.ts`
+- **File naming:** Angular's current convention — `sheets.ts` not `sheets.component.ts`
 - **Components:** Standalone (no NgModules)
-- **Routing:** Lazy-loaded via `loadComponent` in `app.routes.ts`
+- **Routing:** `app.routes.ts` lazy-loads each feature's routes with `loadChildren`; single pages
+  (`explore`, the public share page) with `loadComponent`
 - **Styles:** Component SCSS + global `styles.scss` for tokens and resets
 - **Accessibility:** anything clickable is a `<button>` or a link (`routerLink` when it
   navigates), never a `div` or `span` with `(click)`. A button that looks like a link gets
