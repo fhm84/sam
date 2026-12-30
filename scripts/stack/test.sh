@@ -156,6 +156,7 @@ expect "the login host (Pocket ID)" ok returns '"issuer":"https://login.localhos
   edge login.localhost /.well-known/openid-configuration
 expect "Caddy logs these requests" ok "${COMPOSE[@]}" exec -T sam-ui test -s /var/log/caddy/access.log
 expect "Grafana" ok returns '"database": "ok"' curl -fsS --max-time 10 http://127.0.0.1:3000/api/health
+is "sam-server runs on German time" "$("${COMPOSE[@]}" exec -T sam-server date +%z)" "$(TZ=Europe/Berlin date +%z)"
 # Prometheus scrapes every 15 seconds; its first round may still be running
 for _ in $(seq 1 12); do targets_up && break; sleep 5; done
 expect "Prometheus scrapes sam-server, Caddy and the host" ok targets_up
