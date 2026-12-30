@@ -1,7 +1,8 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { OidcSecurityService } from 'angular-auth-oidc-client';
+import { OidcSecurityService, PublicEventsService } from 'angular-auth-oidc-client';
 import { map, take } from 'rxjs';
+import { startLogin } from './start-login';
 
 /**
  * Where to go after the Keycloak login redirect. Tokens live in sessionStorage, so a new tab
@@ -13,6 +14,7 @@ export const POST_LOGIN_URL_KEY = 'sam.postLoginUrl';
 
 export const authGuard: CanActivateFn = (_route, state) => {
   const oidc = inject(OidcSecurityService);
+  const events = inject(PublicEventsService);
   const router = inject(Router);
 
   return oidc.isAuthenticated$.pipe(
@@ -23,7 +25,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
         return target && target !== state.url ? router.parseUrl(target) : true;
       }
       rememberPostLoginUrl(state.url);
-      oidc.authorize();
+      startLogin(oidc, events);
       return false;
     }),
   );

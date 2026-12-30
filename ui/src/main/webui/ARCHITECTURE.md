@@ -111,6 +111,12 @@ layout) offers a new login that comes back to the page, instead of a toast per r
 doesn't redirect by itself, so unsaved input can still be copied. Components use the app-wide
 `MessageService` (shown by `<p-toast>` in the layout); don't provide a local one.
 
+**The app can't start** (`core/start-failure.ts`): when the server or the login provider doesn't
+answer, Angular's start fails (caught in `main.ts`) or the login can't begin (`core/auth/start-login.ts`,
+the one place that calls `authorize()`), and the page would stay empty. The user then sees "SAM can't
+be reached right now" with a button to try again. It is plain DOM, styled in `styles.scss`, and has its
+texts in the file itself: Angular, Optimus UI and the translation files may all be missing then.
+
 **Confirmations** work the same way: inject the app-wide `ConfirmationService` and call
 `confirm()`; the one `<p-confirmdialog>` in the layout shows it. Don't provide a local service
 or add another `<p-confirmdialog>`: every dialog listening to the same service would open.
