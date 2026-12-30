@@ -23,17 +23,18 @@ public class CoverageSnapshotRepository implements UuidRepository<CoverageSnapsh
         return "CoverageSnapshot";
     }
 
+    /** Writes the timestamps in UTC like every entity: {@code now()} alone follows the session's time zone. */
     public void upsert(EnsembleEntity ensemble, SheetMusicEntity sheet, CoverageResult result, String detailsJson) {
         getEntityManager()
                 .createNativeQuery("INSERT INTO coverage_snapshots"
                         + " (id, version, created, lastUpdate, ensemble_id, sheet_id, score, status, missingRequired, details)"
-                        + " VALUES (gen_random_uuid(), 0, now(), now(), :ensembleId, :sheetId, :score, :status, :missingRequired, cast(:details as jsonb))"
+                        + " VALUES (gen_random_uuid(), 0, now() AT TIME ZONE 'UTC', now() AT TIME ZONE 'UTC', :ensembleId, :sheetId, :score, :status, :missingRequired, cast(:details as jsonb))"
                         + " ON CONFLICT (ensemble_id, sheet_id) DO UPDATE SET"
                         + "  score = EXCLUDED.score,"
                         + "  status = EXCLUDED.status,"
                         + "  missingRequired = EXCLUDED.missingRequired,"
                         + "  details = EXCLUDED.details,"
-                        + "  lastUpdate = now(),"
+                        + "  lastUpdate = now() AT TIME ZONE 'UTC',"
                         + "  version = coverage_snapshots.version + 1")
                 .setParameter("ensembleId", ensemble.getId())
                 .setParameter("sheetId", sheet.getId())
