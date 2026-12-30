@@ -3,7 +3,7 @@
 Sheets have a generated `tsvector` column combining title, subtitle, composer, and arranger with weighted ranks (A/B/C). Three complementary search strategies:
 
 1. **Full-text search** — `tsvector @@ tsquery` with `ts_rank` (weight: 0.70)
-2. **Trigram similarity** — `pg_trgm` on title and composer (weight: 0.20 / 0.10)
+2. **Trigram similarity** — `pg_trgm` on title and composer (weight: 0.20 / 0.10). A match needs a similarity of at least 0.35 (`pg_trgm.similarity_threshold`, set on every new connection in `application.properties`)
 3. **Phonetic fallback** — `dmetaphone` on composer/arranger names (weight: 0.05)
 
 Denormalized `composer_name`/`arranger_name` columns are kept in sync via database triggers.
