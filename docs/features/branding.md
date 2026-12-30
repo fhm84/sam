@@ -27,7 +27,7 @@ The login page belongs to the OIDC provider; Pocket ID has its own logo setting.
 
 The two links take absolute `http(s)` addresses only; anything else (a relative path, a
 `javascript:` URL) is left out with a warning in the log. What the privacy policy should say
-about SAM: [privacy policy note](../architecture/production-setup.md#privacy-policy-note).
+about SAM: [Privacy](../privacy.md).
 
 The PDF renderer (Flying Saucer) can't draw SVG: with an SVG logo, set a PNG as
 `print-logo`, or the TOC goes without a logo. Export one with transparent background from

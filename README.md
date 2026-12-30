@@ -94,7 +94,9 @@ sam (parent)
 The production stack (`docker-compose.prod.yml`) and **all its environment
 variables** are described in [Deployment](docs/architecture/deployment.md);
 server, DNS, backups, and the go-live checklist are in
-[Production Setup](docs/architecture/production-setup.md).
+[Production Setup](docs/architecture/production-setup.md). Then:
+[first steps in an empty archive](docs/first-steps.md), [privacy](docs/privacy.md), and
+[updating and rolling back](docs/architecture/updates-and-rollback.md).
 
 ### Application Config (`application.properties`)
 

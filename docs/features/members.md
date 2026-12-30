@@ -44,7 +44,7 @@ The role in an ensemble (member, guest, substitute, conductor) is per seat, see
 
 ## Retention
 
-A nightly job (`MemberRetention`, 03:30) applies `sam.members.retention-months` (default 12,
+A nightly job (`MemberRetention`, 03:30 [server time](../architecture/runtime/background-jobs.md#time-zone)) applies `sam.members.retention-months` (default 12,
 env var `SAM_MEMBERS_RETENTION_MONTHS`, `0` turns it off):
 
 - `FORMER` members whose leaving date is older than the period are erased like a delete.
@@ -57,6 +57,8 @@ When a login link ends because the member leaves (`FORMER`) or is deleted, the e
 entries recorded under that login are anonymised: the user ID becomes `erased`, the username
 goes, the entries stay so download counts stay right. The login's personal favourites are
 deleted. Unlinking a login by hand keeps both.
+
+What stays after an erasure (the user ID on changes, backups): [Privacy](../privacy.md).
 
 ## Related
 

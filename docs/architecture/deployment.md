@@ -141,7 +141,8 @@ Copy `.env.example` → `.env` and fill in before running `docker compose -f doc
 | `SAM_EVENT_LOG_RETENTION_MONTHS` | sam-server | `12` | Months after which event-log entries are deleted (nightly, 03:15); `0` turns it off, a negative value stops startup. The prod compose file doesn't pass it on, so there it is always 12: to change it, add it to `sam-server`'s `environment` ([event log](../features/event-log.md#retention)) |
 | `SAM_BRANDING_NAME`, `SAM_BRANDING_LOGO`, `SAM_BRANDING_PRINT_LOGO`, `SAM_BRANDING_PRIVACY_URL`, `SAM_BRANDING_IMPRINT_URL` | sam-server | — | Optional: the band's name, logo files and links to its privacy policy and imprint ([Band Branding](../features/branding.md)) |
 | `GRAFANA_ADMIN_PASSWORD` | grafana | — | `monitoring` profile only, required there: Grafana's admin password (first start only) |
-| `SAM_IMAGE_TAG` | compose | `latest` | Image tag, e.g. a pinned `sha-<short>` or a version |
+| `SAM_TIME_ZONE` | sam-server | `Europe/Berlin` | When a day starts and the nightly jobs run (the container's `TZ`); a name such as `Europe/Vienna` ([time zone](runtime/background-jobs.md#time-zone)) |
+| `SAM_IMAGE_TAG` | compose | `latest` | Image tag, e.g. a pinned `sha-<short>` or a version; pin it, or you can't tell what ran before ([updating](updates-and-rollback.md)) |
 | `BACKUP_AGE_RECIPIENT` | `scripts/backup/` on the host | — | Optional, recommended: age public key(s) the nightly backup is encrypted to ([backups](production-setup.md#5-backups-a-second-machine-pulls-from-the-server)) |
 | `SAM_ALERT_CHECK_URL`, `SAM_ALERT_BACKUP_URL`, `SAM_ALERT_CERT_DAYS`, `SAM_ALERT_DISK_PERCENT` | `scripts/alerts/` on the host | —, —, `14`, `85` | Optional: ping URLs of the health check and the backup report, and the check's limits ([alerts](production-setup.md#6-logs-and-alerts)) |
 
@@ -152,5 +153,6 @@ Sheet music files are stored in a named Docker volume (`sam-data`) mounted at `/
 ## Related
 
 - [Production Setup](production-setup.md) — server, DNS, backups and go-live checklist
+- [Updating and Rolling Back](updates-and-rollback.md)
 - [Security](concepts/security.md) — OIDC providers, user search, API key rotation
 - [Storage & Deduplication](concepts/storage-and-deduplication.md) — local vs S3 backend selection

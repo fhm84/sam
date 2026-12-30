@@ -61,7 +61,7 @@ entities. Only `share_instruments` has them, to its share and its instrument.
 | `members` | UUID (= the person's id, FK → persons) | **email**, **mobile**, **notes**, **membershipStatus** (ACTIVE/PAUSED/FORMER), **leftAt**, **lastInviteSentAt**, **userId** (OIDC subject, unique), **fullArchiveAccess** (reads the whole archive without a librarian role, [ADR-0021](decisions/adr-0021-access-model.md)) — the personal data of a band member |
 | `member_instruments` | UUID | member (FK), instrument (FK), isPrimary — instruments a member can play |
 | `documents` | UUID | filename, path, sha256, mimeType, size, refCount |
-| `attachments` | UUID | document (FK), type, displayName, uploadedAt, uploadedBy |
+| `attachments` | UUID | document (FK), type, displayName, uploadedAt, uploadedBy (never filled) |
 | `sheet_collections` | UUID | name, description, type (FOLDER/SETLIST), date, **startTime** (time, nullable) and **changeover** (duration, nullable — between two pieces) for the running order, **venue** (nullable), **visibility**, **coverColor**, **coverImageId** (FK → documents), **ensembleId** (FK → ensembles, nullable, ON DELETE SET NULL — scopes coverage-aware AI suggestions), **createdBy** (OIDC `sub` of the creator, nullable for older collections — makes `PRIVATE` a creator's draft), **visibleFrom** / **visibleUntil** (dates, nullable — the window in which a released collection shows to members) |
 | `collection_items` | UUID | item_type discriminator (SHEET/TEXT, single-table inheritance): SHEET rows carry sheet (FK), TEXT rows carry identifier, textContent, duration (nullable — a speech's or interval's minutes), attachment (FK, nullable); ordered per collection via `sheet_collections_items` join table |
 | `ensembles` | UUID | name, description, **trialCollectionId** (FK → sheet_collections, nullable, ON DELETE SET NULL — the ensemble's "Zum Anspielen" collection) |
@@ -73,7 +73,7 @@ entities. Only `share_instruments` has them, to its share and its instrument.
 | `user_favorites` | (userId, sheetId) | userId (OIDC subject), sheetId (FK → sheets, ON DELETE CASCADE), created — each login's personal favourites ([ADR-0021](decisions/adr-0021-access-model.md)) |
 | `coverage_snapshots` | UUID | ensemble (FK), sheet (FK), score, status (COMPLETE/PLAYABLE/INCOMPLETE), missingRequired, details (JSONB) — one row per ensemble and sheet |
 
-All domain entities carry `version` (optimistic locking), `created`, `lastUpdate` timestamps, and have `_AUD` audit mirror tables via Hibernate Envers. `shares` (never edited, only revoked) and `event_log` (entries are only added, then deleted after the [retention period](../features/event-log.md#retention)) are not audited; `coverage_snapshots` is computed data and not audited either; `user_favorites` holds personal bookmarks only (key and `created`), not audited.
+All domain entities carry `version` (it only stops two saves at the very same moment, see [Concurrent edits](concepts/api-design.md#concurrent-edits)), `created`, `lastUpdate` timestamps, and have `_AUD` audit mirror tables via Hibernate Envers. `shares` (never edited, only revoked) and `event_log` (entries are only added, then deleted after the [retention period](../features/event-log.md#retention)) are not audited; `coverage_snapshots` is computed data and not audited either; `user_favorites` holds personal bookmarks only (key and `created`), not audited.
 
 ## Related
 

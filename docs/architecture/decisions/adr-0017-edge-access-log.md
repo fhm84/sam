@@ -32,7 +32,7 @@ attribution of downloads over 12 months, not incident response.
 ## Consequences
 
 - The privacy policy has to mention the access log, its IP addresses and the 14 days
-  (template in [production setup](../production-setup.md#privacy-policy-note)).
+  (template in [Privacy](../../privacy.md#template-for-the-privacy-policy)).
 - A new secret in a URL (a new token route, a provider's new parameter) leaks into the log
   until it is added to the `redact_url` snippet in `docker/Caddyfile`.
 - Reading the log needs `docker compose exec` or root on the server; there is no search UI.
