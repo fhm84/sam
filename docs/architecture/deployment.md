@@ -45,7 +45,7 @@ Caddy writes an access log for both sites to the `caddy-logs` volume (`/var/log/
 
 The optional `monitoring` profile (`COMPOSE_PROFILES=<provider>,monitoring`) adds Prometheus, Grafana and node-exporter: Prometheus scrapes `sam-server:9000`, Caddy's metrics site (`:9180`, not published) and the host metrics; Grafana listens on the server's loopback only and is opened through an SSH tunnel. Details: [Monitoring](../../monitoring/CLAUDE.md). Alerts don't come from these metrics: a health check on the host (every 5 minutes) and the nightly backup report to an outside dead man's switch, which notifies when a run fails or the reports stop ([ADR-0018](decisions/adr-0018-alerts-dead-mans-switch.md), [setup](production-setup.md#6-logs-and-alerts)).
 
-`sam-server`'s compose healthcheck calls `/q/health/ready` (database reachable, storage writable), and `sam-ui` starts only once it passes, so `docker compose up -d` waits for the server and fails if it stays unhealthy ([ADR-0013](decisions/adr-0013-readiness-gates-startup.md)). `docker inspect sam-server` (`.State.Health.Log`) shows which check is down.
+`sam-server`'s compose healthcheck calls `/q/health/ready` (database reachable, storage writable), and `sam-ui` starts only once it passes, so `docker compose up -d` waits for the server and fails if it stays unhealthy ([ADR-0013](decisions/adr-0013-readiness-gates-startup.md)). `docker compose -f docker-compose.prod.yml exec sam-server curl -s localhost:9000/q/health/ready` shows which check is down ([Troubleshooting](../troubleshooting.md)).
 
 ### Networks and container hardening
 
@@ -154,5 +154,6 @@ Sheet music files are stored in a named Docker volume (`sam-data`) mounted at `/
 
 - [Production Setup](production-setup.md) — server, DNS, backups and go-live checklist
 - [Updating and Rolling Back](updates-and-rollback.md)
+- [Troubleshooting](../troubleshooting.md) — symptoms, causes and what to do
 - [Security](concepts/security.md) — OIDC providers, user search, API key rotation
 - [Storage & Deduplication](concepts/storage-and-deduplication.md) — local vs S3 backend selection

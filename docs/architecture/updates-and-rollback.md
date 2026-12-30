@@ -87,5 +87,6 @@ the update (starts with its data, and updates again later). Not tested: the whol
 ## Related
 
 - [Production Setup](production-setup.md) — backups, restore, alerts
+- [Troubleshooting](../troubleshooting.md) — when something doesn't work
 - [Background Jobs and Time Zone](runtime/background-jobs.md) — what a start sets off
 - [ADR-0012](decisions/adr-0012-public-images-on-ghcr.md) — how the images are published

@@ -60,6 +60,7 @@ and [Production Setup](architecture/production-setup.md), new versions under
 [Updating and Rolling Back](architecture/updates-and-rollback.md).
 
 - [First Steps in an Empty Archive](first-steps.md) — what to set up in which order, from instruments to inviting members
+- [Troubleshooting](troubleshooting.md) — symptoms, their causes and what to do, from an empty page to a missing part
 - [Privacy](privacy.md) — the personal data in SAM, what goes to the AI provider, and a template for the privacy policy
 - [Copyright and Operator Responsibilities](operator-responsibilities.md) — SAM grants no rights to the sheet music it manages: what the operator has to check
 
