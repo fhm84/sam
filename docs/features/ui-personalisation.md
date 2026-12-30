@@ -14,6 +14,7 @@ The Sakai-based layout supports three sidebar modes (persisted in `localStorage`
 
 - **Light** and **dark** mode, toggleable from the topbar.
 - Colours driven by CSS custom properties (Optimus UI Aura preset).
+- **Colour scheme:** indigo by default; five others on the [preferences page](#user-preferences-page).
 
 ## Language
 
@@ -93,7 +94,7 @@ they create share links). A login without a seat sees only the way to their own 
 
 ## User preferences page
 
-`/user/preferences` — configure layout, theme, and language. Settings persisted in `localStorage`.
+`/user/preferences` — configure layout, theme, colour scheme, and language. Settings persisted in `localStorage`.
 
 ## Related
 

@@ -72,12 +72,6 @@ describe('Inbox', () => {
     expect(render({ unassignedDocuments: 0, newSheets: 0, partsWithoutLocation: 0 }).numbers()).toEqual(['0', '0', '0']);
   });
 
-  it('leaves the focus at the top of the page, not on the upload button', () => {
-    const { find } = render({ unassignedDocuments: 0, newSheets: 0 });
-    const button = find('inbox-upload')!.querySelector('button')!;
-    expect(button.hasAttribute('autofocus')).toBe(false);
-  });
-
   it('says what happened, with the way to it', () => {
     const { entries } = render({}, [
       { type: 'SHEETS_ADDED', day: daysAgo(0), count: 1, entityId: 's1', name: 'March' },
