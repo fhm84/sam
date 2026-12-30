@@ -3,31 +3,19 @@
  * each step and writes the guide's screenshots to docs/user-guide/<lang>/images/.
  */
 import { Download, Page, expect, test } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
-import path from 'node:path';
 import { forgetPocketIdLocale, loginCodeButton, loginLink, staySignedIn, submitLoginCode } from './support/dev-stack';
-import { LOCATION, SETLIST } from './support/guide-data';
-
-const lang = process.env['GUIDE_LANG'] ?? 'de';
-const images = path.resolve(__dirname, '../../../../../docs/user-guide', lang, 'images');
+import { LOCATION, SETLIST, resetGuideData } from './support/guide-data';
+import { shot } from './support/guide-shots';
 
 /** The piece the guide opens: three Tenorhorn parts of its own, two clarinet parts that aren't. */
 const PIECE = 'Frühlingserwachen';
-
-/** The screen as it is (the app scrolls inside its layout, so a full-page shot would show no more). */
-async function shot(page: Page, name: string): Promise<void> {
-  mkdirSync(images, { recursive: true });
-  // No tooltip from where the last tap was; fonts, images and transitions settled
-  await page.mouse.move(0, 0);
-  await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(800);
-  await page.screenshot({ path: path.join(images, `${name}.png`), animations: 'disabled', caret: 'hide' });
-}
 
 async function download(page: Page, start: () => Promise<void>): Promise<Download> {
   const [file] = await Promise.all([page.waitForEvent('download'), start()]);
   return file;
 }
+
+test.beforeAll(resetGuideData);
 
 test('Erste Schritte: a musician signs in, finds their parts and downloads them', async ({ page, browser }) => {
   await test.step('first login: the login link opens the code page, filled in', async () => {
