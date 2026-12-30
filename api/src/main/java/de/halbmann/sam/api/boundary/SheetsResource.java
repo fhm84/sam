@@ -122,6 +122,15 @@ public interface SheetsResource {
     Response getSurprisePick(@QueryParam("ensemble") String ensembleId);
 
     /**
+     * Returns the tags of the sheets the caller reads, most used first, to choose a tag filter from.
+     *
+     * @return the tags, each with its number of sheets
+     */
+    @GET
+    @Path("tags")
+    List<TagCount> getTags();
+
+    /**
      * Returns all distinct genre values used across sheet music.
      *
      * @return a sorted list of genre strings

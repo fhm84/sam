@@ -90,28 +90,46 @@
     }
   }
 
-  @if (tagFilter()) {
-    <div class="coverage-notice" data-testid="tag-filter-notice">
-      <i class="pi pi-tag"></i>
-      <span>{{ ('sheets.explore.tagCloud.title' | translate) + ': #' + tagFilter() }}</span>
-      <button type="button" class="link-button coverage-recompute" data-testid="btn-clear-tag-filter" (click)="clearTagFilter()">
-        {{ 'sheets.filters.clear' | translate }}
-      </button>
-    </div>
-  }
-
   @if (!hasTextSearch()) {
-    <app-letter-filter [available]="availableLetters()" [selected]="selectedLetter()" (letterSelect)="onLetterSelect($event)" />
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <app-letter-filter
+        class="flex-1 basis-[28rem]"
+        [available]="availableLetters()"
+        [selected]="filters().letter"
+        (letterSelect)="onLetterSelect($event)"
+      />
+      <p-select
+        data-testid="select-sort"
+        [options]="sortOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="sort()"
+        (ngModelChange)="onSortChange($event)"
+        [ariaLabel]="t.t('sheets.sort.label')"
+        [style]="{ minWidth: '220px' }"
+      >
+        <ng-template #selectedItem let-option>
+          <span class="inline-flex items-center gap-2"><i class="pi pi-sort-alt text-[0.85rem]" aria-hidden="true"></i>{{ option.label }}</span>
+        </ng-template>
+      </p-select>
+    </div>
   }
 
   @if (filterPanelOpen()) {
     <app-sheet-filter-panel
-      [genre]="selectedGenre()"
+      [filters]="filters()"
       [instruments]="instruments()"
-      [partCountRows]="partCountRows()"
-      [activeFilterCount]="activeFilterCount()"
-      (genreChange)="onGenreChange($event)"
-      (partCountRowsChange)="onPartCountRowsChange($event)"
+      [tags]="tags()"
+      [hasEnsemble]="!!selectedEnsemble()"
+      (filtersChange)="onFiltersChange($event)"
+    />
+  }
+
+  @if (activeFilterCount() > 0) {
+    <app-active-filters
+      [filters]="filters()"
+      [instruments]="instruments()"
+      (filtersChange)="onFiltersChange($event)"
       (clear)="clearFilters()"
     />
   }
@@ -127,6 +145,8 @@
       [debugMode]="debugMode()"
       [showCoverage]="!!selectedEnsemble()"
       [emptyKey]="emptyKey()"
+      [sort]="sort()"
+      (sortChange)="onSortChange($event)"
       (pageChange)="onPageChange($event)"
       (sheetOpen)="openDetail($event)"
       (favoriteToggle)="toggleFavorite($event)"

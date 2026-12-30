@@ -6,7 +6,8 @@ Sheets have a generated `tsvector` column combining title and composer (weight A
 2. **Trigram similarity** — `pg_trgm` on title and composer (weight: 0.20 / 0.10). A match needs a similarity of at least 0.35 (`pg_trgm.similarity_threshold`, set on every new connection in `application.properties`)
 3. **Phonetic match** — `dmetaphone` on the composer's name (weight: 0.05). The arranger's code is stored and indexed too (`arranger_phonetic`), but no query uses it yet
 
-Denormalized `composer_name`/`arranger_name` columns are kept in sync via database triggers.
+Denormalized `composer_name`/`arranger_name` columns are kept in sync via database triggers. The sheet list also sorts and filters by
+`composer_name`: without a join, so sheets without a composer stay in the list.
 
 Required PostgreSQL extensions: `pg_trgm`, `fuzzystrmatch`. The search setup (extensions, `search_vector`,
 phonetic columns, triggers) lives in

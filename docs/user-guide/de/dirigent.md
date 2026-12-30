@@ -29,8 +29,10 @@ Stimmen Pflicht sind, ändert das `<Notenwart>` am Ensemble.
 <img src="images/conductor-sheets.png" alt="Noten mit Abdeckung je Stück und geöffnetem Filter" width="720">
 
 - **„Noten“:** suchen, auch mit Tippfehlern. Wähle oben dein Ensemble, dann steht an jedem Stück
-  seine Abdeckung. **„Filter“** grenzt nach Genre ein und nach **Stimmen je Instrument**, z. B.
-  „Horn = 4“ oder „Oboe = 0“.
+  seine Abdeckung. **„Filter“** grenzt ein: nach Genre, Schwierigkeitsgrad, Dauer, Tags, Abdeckung und
+  nach **Stimmen je Instrument**, z. B. „Horn = 4“ oder „Oboe = 0“. Was gerade gilt, steht über der
+  Liste; ein Klick darauf nimmt es wieder weg. Neben den Buchstaben wählst du die
+  **Sortierung**, etwa nach Komponist oder Dauer.
 - **Ein Klick auf ein Stück** öffnet es an der Seite. Unter **„Abdeckung“** siehst du, welche Stimme
   fehlt.
 - **„Entdecken“:** Ideen, wenn du noch nichts Bestimmtes suchst, etwa „Verborgene Schätze“ (noch nie

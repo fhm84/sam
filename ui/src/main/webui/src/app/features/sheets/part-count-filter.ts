@@ -13,6 +13,16 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 /** Comparisons the server's `partCount` filter understands. */
 export type PartCountComparison = 'EQ' | 'NEQ' | 'LT' | 'LTE' | 'GT' | 'GTE';
 
+/** The comparisons as the app writes them. */
+export const COMPARISON_SIGNS: Record<PartCountComparison, string> = {
+  EQ: '=',
+  NEQ: '≠',
+  LT: '<',
+  LTE: '≤',
+  GT: '>',
+  GTE: '≥',
+};
+
 /** One "number of parts for an instrument" row; a row counts once instrument and parts are set. */
 export interface PartCountRow {
   instrument: string | null;
@@ -49,20 +59,11 @@ export class PartCountFilter {
   protected readonly t = inject(TranslationService);
 
   readonly instruments = input<Instrument[]>([]);
-  readonly rows = model<PartCountRow[]>([]);
+  readonly rows = model<readonly PartCountRow[]>([]);
 
   protected readonly instrumentOptions = computed(() => this.instruments().map(instrumentOption));
 
-  protected readonly comparisonOptions: { label: string; value: PartCountComparison }[] = (
-    [
-      ['EQ', '='],
-      ['NEQ', '≠'],
-      ['LT', '<'],
-      ['LTE', '≤'],
-      ['GT', '>'],
-      ['GTE', '≥'],
-    ] as const
-  ).map(([value, label]) => ({ value, label }));
+  protected readonly comparisonOptions = Object.entries(COMPARISON_SIGNS).map(([value, label]) => ({ value, label }));
 
   protected addRow(): void {
     this.rows.set([...this.rows(), { instrument: null, comparison: 'EQ', parts: 1 }]);

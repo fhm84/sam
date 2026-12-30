@@ -1,6 +1,6 @@
 # Plan: Sheets Overview — Filters, Sort & Bulk Actions
 
-Roadmap: [Sheets overview filter & bulk actions](../roadmap.md#sheets-overview-filter--bulk-actions--planned)
+Roadmap: [Sheets overview filter & bulk actions](../roadmap.md#sheets-overview-filter--bulk-actions--in-progress)
 · Tracking issue: [#182](https://github.com/fhm84/sam/issues/182) (milestone [Everyday use](https://github.com/fhm84/sam/milestone/2))
 · Feature: [Search & discovery](../features/search-discovery.md)
 · Design: prototype board "Sheets · List" (filters with chips, bulk action bar)
@@ -24,8 +24,17 @@ and the API support today. Related: the [part count filter](../features/search-d
 | 9 | **Bulk export**: `POST /sheets/bulk-export`, a ZIP via the existing `SheetExportService` / `ExportResult` pattern. | [#191](https://github.com/fhm84/sam/issues/191) |
 | 10 | **Angular toolbar**: wire the new filters (URL-synced: add them to `sheet-list-params.ts`) and a selection-based bulk action bar in `sheets.ts`. | [#192](https://github.com/fhm84/sam/issues/192) |
 
+## Decisions
+
+- **"Has issues" looks at the selected ensemble** (2026-12-30): an incomplete coverage counts only for
+  the ensemble chosen on the page, and without one only the parts' condition does. Over all ensembles,
+  a small group would mark nearly every piece.
+- **One `SheetFilter`** holds the filters and writes their conditions for both queries, the list (JPQL)
+  and the full-text search (SQL); `SheetFilterTest` wants the same sheets of both.
+
 ## Key files
 
+- `server/src/main/java/de/halbmann/sam/business/sheets/boundary/SheetFilter.java`
 - `api/src/main/java/de/halbmann/sam/api/entity/sheets/SheetFilterRequest.java`
 - `server/src/main/java/de/halbmann/sam/business/sheets/boundary/SheetRepository.java`
 - `server/src/main/java/de/halbmann/sam/business/sheets/controller/SheetService.java`

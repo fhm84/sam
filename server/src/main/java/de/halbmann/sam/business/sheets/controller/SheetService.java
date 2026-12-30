@@ -3,10 +3,12 @@ package de.halbmann.sam.business.sheets.controller;
 import de.halbmann.sam.api.entity.collections.CollectionItemType;
 import de.halbmann.sam.api.entity.collections.CreateCollectionItem;
 import de.halbmann.sam.api.entity.ensembles.CoverageSnapshotSummary;
+import de.halbmann.sam.api.entity.ensembles.CoverageStatus;
 import de.halbmann.sam.api.entity.persons.Person;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
 import de.halbmann.sam.api.entity.shared.SearchResultMetrics;
 import de.halbmann.sam.api.entity.sheets.CreateSheetMusic;
+import de.halbmann.sam.api.entity.sheets.DifficultyLevel;
 import de.halbmann.sam.api.entity.sheets.ExploreShelves;
 import de.halbmann.sam.api.entity.sheets.Genre;
 import de.halbmann.sam.api.entity.sheets.SheetFilterRequest;
@@ -26,6 +28,7 @@ import de.halbmann.sam.business.shared.exception.ConflictException;
 import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
+import de.halbmann.sam.business.sheets.boundary.SheetFilter;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
@@ -36,8 +39,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.time.Duration;
 import java.util.*;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 @ApplicationScoped
 @Transactional
@@ -95,41 +100,21 @@ public class SheetService {
         if (limitedPartCounts.isEmpty()) {
             return PaginatedResponse.of(List.of(), filterRequest.getPage(), 0);
         }
-        final List<PartCountFilter> partCounts = limitedPartCounts.get();
+        final SheetFilter filter = toFilter(filterRequest, limitedPartCounts.get());
 
         if (filterRequest.getQuery() != null) {
-            // Same narrowing filters as the list path below, so search + genre/letter/tag/composer combine
-            SheetRepository.SearchFilters filters = new SheetRepository.SearchFilters(
-                    parseGenre(filterRequest.getGenre()),
-                    filterRequest.getTitleStartsWith(),
-                    filterRequest.getTag(),
-                    favoriteService.filter(filterRequest.getFavorite()),
-                    filterRequest.getComposer(),
-                    partCounts);
             List<Object[]> results = sheetRepository.searchSheets(
-                    filterRequest.getQuery(), filters, reader, filterRequest.getPage(), filterRequest.getSize());
+                    filterRequest.getQuery(), filter, reader, filterRequest.getPage(), filterRequest.getSize());
 
             response = PaginatedResponse.of(
                     results.stream().map(this::toSearchResult).toList(),
                     filterRequest.getPage(),
-                    sheetRepository.countSearchResults(filterRequest.getQuery(), filters, reader));
+                    sheetRepository.countSearchResults(filterRequest.getQuery(), filter, reader));
         } else {
-            final Map<String, Object> parameters = new HashMap<>();
-            if (filterRequest.getTitle() != null) {
-                parameters.put("title", filterRequest.getTitle());
-            }
-            if (filterRequest.getComposer() != null) {
-                parameters.put("composer.name", filterRequest.getComposer());
-            }
-            if (filterRequest.getGenre() != null) {
-                parameters.put("genre", parseGenre(filterRequest.getGenre()));
-            }
-
-            PaginatedResponse<SheetMusic> sheets = listSheets(filterRequest, parameters, partCounts, reader);
+            PaginatedEntities<SheetMusicEntity> sheets =
+                    sheetRepository.findSheetEntities(filterRequest, filter, reader);
             response = PaginatedResponse.of(
-                    sheets.getData().stream().map(SheetMusicSearchResult::new).toList(),
-                    sheets.getPage(),
-                    sheets.getTotalCount());
+                    mapToSearchResults(sheets.data()), filterRequest.getPage(), sheets.totalCount());
         }
 
         if (filterRequest.getEnsemble() != null) {
@@ -238,24 +223,63 @@ public class SheetService {
                 .toList();
     }
 
-    private PaginatedResponse<SheetMusic> listSheets(
-            final SheetFilterRequest filterRequest,
-            final Map<String, Object> fieldValues,
-            final List<PartCountFilter> partCounts,
-            final SheetReader reader) {
-        PaginatedEntities<SheetMusicEntity> result = sheetRepository.findSheetEntities(
-                filterRequest,
-                fieldValues,
-                filterRequest.getTitleStartsWith(),
-                filterRequest.getTag(),
-                partCounts,
-                favoriteService.filter(filterRequest.getFavorite()),
-                reader);
+    private SheetFilter toFilter(final SheetFilterRequest request, final List<PartCountFilter> partCounts) {
+        final Set<CoverageStatus> coverage =
+                parseAll(CoverageStatus.class, "coverageStatus", request.getCoverageStatuses());
+        if (!coverage.isEmpty() && request.getEnsemble() == null) {
+            throw new ValidationException("coverageStatus needs an ensemble");
+        }
+        return SheetFilter.builder()
+                .title(request.getTitle())
+                .composer(request.getComposer())
+                .genre(parse(Genre.class, "genre", request.getGenre()))
+                .titleStartsWith(request.getTitleStartsWith())
+                .tags(withoutBlanks(request.getTags()))
+                .everyTag(parse(TagMatch.class, "tagMatch", request.getTagMatch()) == TagMatch.ALL)
+                .difficulties(parseAll(DifficultyLevel.class, "difficulty", request.getDifficulties()))
+                .minDuration(seconds(request.getDurationMin()))
+                .maxDuration(seconds(request.getDurationMax()))
+                .ensembleId(request.getEnsemble() == null ? null : UUID.fromString(request.getEnsemble()))
+                .coverage(coverage)
+                .hasIssues(request.getHasIssues())
+                .favorites(favoriteService.filter(request.getFavorite()))
+                .partCounts(partCounts)
+                .build();
+    }
 
-        return PaginatedResponse.of(
-                result.data().stream().map(sheetMusicMapper::toDto).toList(),
-                filterRequest.getPage(),
-                result.totalCount());
+    /** What the {@code tagMatch} query value says about several tags. */
+    private enum TagMatch {
+        ANY,
+        ALL
+    }
+
+    private static Duration seconds(final Integer seconds) {
+        return seconds == null ? null : Duration.ofSeconds(seconds);
+    }
+
+    private static Set<String> withoutBlanks(final List<String> values) {
+        return values == null
+                ? Set.of()
+                : values.stream().filter(value -> !value.isBlank()).collect(Collectors.toSet());
+    }
+
+    private static <E extends Enum<E>> Set<E> parseAll(
+            final Class<E> type, final String parameter, final List<String> values) {
+        return withoutBlanks(values).stream()
+                .map(value -> parse(type, parameter, value))
+                .collect(Collectors.toSet());
+    }
+
+    /** The constant a query value names, in any case; {@code null} for none, 400 for an unknown one. */
+    private static <E extends Enum<E>> E parse(final Class<E> type, final String parameter, final String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return Enum.valueOf(type, value.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new ValidationException("Unknown " + parameter + ": " + value, e);
+        }
     }
 
     /**
@@ -448,19 +472,17 @@ public class SheetService {
         return sheetRepository.listDistinctGenres();
     }
 
-    private static Genre parseGenre(final String genre) {
-        if (genre == null || genre.isBlank()) {
-            return null;
-        }
-        try {
-            return Genre.valueOf(genre.trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            throw new ValidationException("Unknown genre: " + genre, e);
-        }
+    /** The most tags {@link #getTags} hands out: more than anyone picks a filter from. */
+    private static final int MAX_TAGS = 500;
+
+    /** The tags of the sheets the caller reads, most used first. */
+    public List<TagCount> getTags() {
+        return sheetRepository.findTopTags(MAX_TAGS, sheetAccessPolicy.reader());
     }
 
     public List<String> getAvailableLetters(String genre) {
-        return sheetRepository.listAvailableFirstLetters(parseGenre(genre), sheetAccessPolicy.reader());
+        return sheetRepository.listAvailableFirstLetters(
+                parse(Genre.class, "genre", genre), sheetAccessPolicy.reader());
     }
 
     public void deleteSheet(final String sheetId) {

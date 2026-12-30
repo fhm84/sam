@@ -1,10 +1,13 @@
-import { AttachmentType, Clef, GemaReportable, Genre, NotationType, PhysicalCondition, RightsStatus, Style, Tonality } from '../model/datamodels';
+import { AttachmentType, Clef, CoverageStatus, GemaReportable, Genre, NotationType, PhysicalCondition, RightsStatus, Style, Tonality } from '../model/datamodels';
 
 /** DifficultyLevel enum values in grade order (grade = index + 1). */
 export const DIFFICULTY_LEVELS = [
   'VERY_EASY', 'EASY', 'MEDIUM', 'ADVANCED', 'DIFFICULT', 'VERY_DIFFICULT',
 ] as const;
 export type DifficultyLevelKey = (typeof DIFFICULTY_LEVELS)[number];
+
+/** How well an ensemble covers a sheet, best first. */
+export const COVERAGE_STATUSES = ['COMPLETE', 'PLAYABLE', 'INCOMPLETE'] as const satisfies readonly CoverageStatus[];
 
 /**
  * Page size used when fetching all items for dropdown/select lists. Over {@link PAGE_SIZE_LIMIT}, so

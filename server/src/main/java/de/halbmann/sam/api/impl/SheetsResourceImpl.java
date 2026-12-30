@@ -138,6 +138,11 @@ public class SheetsResourceImpl implements SheetsResource {
     }
 
     @Override
+    public List<TagCount> getTags() {
+        return sheetService.getTags();
+    }
+
+    @Override
     public List<String> getGenres() {
         return sheetService.getDistinctGenres();
     }

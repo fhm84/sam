@@ -21,24 +21,26 @@ import {
   CoverageSnapshotSummary,
   Ensemble,
   EnsembleCoverageStatus,
-  Genre,
   SheetMusic,
   SheetMusicSearchResult,
+  SortOrder,
+  TagCount,
 } from '../../model/datamodels';
 import { Dialog } from '@openng/optimus-ui/dialog';
 import { SheetDetail } from './sheet-detail';
 import { SheetCollections } from './sheet-collections';
 import { AuthService } from '../../core/auth/auth.service';
-import { PartCountRow, partCountParams } from './part-count-filter';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { SearchInput } from '../../shared/components/search-input/search-input';
 import { timeAgo } from '../../shared/utils/format.utils';
 import { SheetTable } from './sheet-list/sheet-table/sheet-table';
 import { SheetCards } from './sheet-list/sheet-cards/sheet-cards';
 import { SheetPage } from './sheet-list/sheet-list-view';
-import { fromQueryParams, ROWS_PER_PAGE, SheetListState, toQueryParams } from './sheet-list/sheet-list-params';
+import { fromQueryParams, ROWS_PER_PAGE, SHEET_SORTS, SheetListState, SheetSort, toQueryParams } from './sheet-list/sheet-list-params';
+import { activeFilters, filterRequest, NO_FILTERS, SheetFilters } from './sheet-list/sheet-filters';
 import { OPENED_IN_APP } from './opener';
 import { LetterFilter } from './sheet-list/letter-filter/letter-filter';
+import { ActiveFilters } from './sheet-list/active-filters/active-filters';
 import { SheetFilterPanel } from './sheet-list/sheet-filter-panel/sheet-filter-panel';
 
 @Component({
@@ -49,6 +51,7 @@ import { SheetFilterPanel } from './sheet-list/sheet-filter-panel/sheet-filter-p
     SheetTable,
     SheetCards,
     LetterFilter,
+    ActiveFilters,
     SheetFilterPanel,
     Button,
     SelectButton,
@@ -89,28 +92,20 @@ export class Sheets implements OnInit {
   protected readonly loading = signal(true);
   protected readonly viewMode = signal<'list' | 'cards'>('cards');
   protected readonly filterPanelOpen = signal(false);
-  protected readonly selectedGenre = signal<Genre | null>(null);
-  protected readonly selectedLetter = signal<string | null>(null);
+  protected readonly filters = signal<SheetFilters>(NO_FILTERS);
   protected readonly availableLetters = signal<string[]>([]);
-  /** A tag from the URL (`?tag=`), set by the Explore page's tag cloud. */
-  protected readonly tagFilter = signal<string | null>(null);
   /** Only the caller's own favourites (personal, ADR-0021). */
   protected readonly favoritesOnly = signal(false);
   protected readonly searchText = signal('');
   protected readonly hasTextSearch = computed(() => !!this.searchText());
   protected readonly debugMode = signal(false);
 
-  // ── Part count filter ─────────────────────────────────
   protected readonly instruments = this.instrumentCatalogue.instruments;
-  protected readonly partCountRows = signal<PartCountRow[]>([]);
-  private readonly partCounts = computed(() => partCountParams(this.partCountRows()));
-
-  protected readonly activeFilterCount = computed(
-    () => [this.selectedGenre(), this.selectedLetter()].filter(Boolean).length + this.partCounts().length,
-  );
+  protected readonly tags = signal<TagCount[]>([]);
+  protected readonly activeFilterCount = computed(() => activeFilters(this.filters()).length);
   /** An empty favourites view with nothing else narrowing it: the caller has no favourites yet. */
   protected readonly noFavoritesYet = computed(
-    () => this.favoritesOnly() && !this.searchText() && !this.tagFilter() && this.activeFilterCount() === 0,
+    () => this.favoritesOnly() && !this.searchText() && this.activeFilterCount() === 0,
   );
   protected readonly emptyKey = computed(() => (this.noFavoritesYet() ? 'sheets.emptyFavorites' : 'sheets.empty'));
 
@@ -133,28 +128,28 @@ export class Sheets implements OnInit {
     { icon: 'pi pi-list', value: 'list' },
   ];
 
+  protected readonly sort = signal<SheetSort>(SHEET_SORTS[0]);
+  protected readonly sortOptions = computed(() =>
+    SHEET_SORTS.map((sort) => ({ label: this.t.t(`sheets.sort.${sort}`), value: sort })),
+  );
+
   private readonly currentPage = signal(0);
   protected readonly rows = signal(ROWS_PER_PAGE[0]);
   protected readonly first = computed(() => this.currentPage() * this.rows());
-  private readonly partCountsEdited = new Subject<void>();
+  private readonly filtersTyped = new Subject<void>();
   private readonly loadRequests = new Subject<void>();
   /**
-   * Criteria of the latest data request, to skip reloads for edits that don't change them.
+   * Filters of the latest data request, to skip reloads for edits that don't change them.
    * null after a failed request, so the next edit always reloads.
    */
-  private requestedPartCounts: string | null = '';
+  private requestedFilters: string | null = null;
   /** The state last read from or written to the address, to tell a change from outside from an own one. */
   private addressState = '';
 
   ngOnInit(): void {
-    this.partCountsEdited
+    this.filtersTyped
       .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        if (this.partCounts().join('|') !== this.requestedPartCounts) {
-          this.currentPage.set(0);
-          this.loadData();
-        }
-      });
+      .subscribe(() => this.applyFilters());
 
     // switchMap: a newer request cancels the in-flight one, so a slow stale response can't overwrite it
     this.loadRequests
@@ -162,7 +157,7 @@ export class Sheets implements OnInit {
         switchMap(() =>
           this.fetchSheets().pipe(
             catchError(() => {
-              this.requestedPartCounts = null;
+              this.requestedFilters = null;
               return of(null);
             }),
           ),
@@ -197,11 +192,11 @@ export class Sheets implements OnInit {
     const state = fromQueryParams(params);
     this.addressState = JSON.stringify(toQueryParams(state));
     this.searchText.set(state.query);
-    this.tagFilter.set(state.tag);
-    this.selectedGenre.set(state.genre);
-    this.selectedLetter.set(state.letter);
+    this.filters.set(state.filters);
+    // The chip of a part count names its instrument
+    if (state.filters.partCountRows.length) this.instrumentCatalogue.load();
     this.favoritesOnly.set(state.favoritesOnly);
-    this.partCountRows.set(state.partCountRows);
+    this.sort.set(state.sort);
     this.currentPage.set(state.page);
     this.rows.set(state.rows);
     this.setEnsemble(state.ensembleId);
@@ -216,12 +211,10 @@ export class Sheets implements OnInit {
   private updateAddress(): void {
     const state: SheetListState = {
       query: this.searchText(),
-      tag: this.tagFilter(),
-      genre: this.selectedGenre(),
-      letter: this.selectedLetter(),
+      filters: this.filters(),
       ensembleId: this.ensembleId(),
       favoritesOnly: this.favoritesOnly(),
-      partCountRows: this.partCountRows(),
+      sort: this.sort(),
       page: this.currentPage(),
       rows: this.rows(),
       openSheetId: this.detailDrawerVisible() ? this.selectedSheetId() : null,
@@ -244,8 +237,14 @@ export class Sheets implements OnInit {
   protected onSearch(value: string): void {
     this.searchText.set(value);
     if (value) {
-      this.selectedLetter.set(null);
+      this.filters.update((filters) => ({ ...filters, letter: null }));
     }
+    this.currentPage.set(0);
+    this.loadData();
+  }
+
+  protected onSortChange(sort: SheetSort): void {
+    this.sort.set(sort);
     this.currentPage.set(0);
     this.loadData();
   }
@@ -260,12 +259,6 @@ export class Sheets implements OnInit {
     this.loadData();
   }
 
-  protected clearTagFilter(): void {
-    this.tagFilter.set(null);
-    this.currentPage.set(0);
-    this.loadData();
-  }
-
   protected toggleFavoritesOnly(): void {
     this.favoritesOnly.update((v) => !v);
     this.currentPage.set(0);
@@ -274,44 +267,55 @@ export class Sheets implements OnInit {
 
   protected toggleFilterPanel(): void {
     this.filterPanelOpen.update((v) => !v);
-    // Only the part count filter needs the instruments: loaded on the panel's first opening
+    // What only the panel offers to choose from: loaded when it opens
     if (this.filterPanelOpen()) {
       this.instrumentCatalogue.load();
+      this.api
+        .getTags()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({ next: (tags) => this.tags.set(tags), error: () => {} });
     }
   }
 
-  protected onGenreChange(genre: Genre | null): void {
-    this.selectedGenre.set(genre);
-    this.selectedLetter.set(null);
-    this.currentPage.set(0);
-    this.loadAvailableLetters();
-    this.loadData();
+  /** From the filter panel and the chips: typed numbers wait for a pause, choices apply at once. */
+  protected onFiltersChange(filters: SheetFilters): void {
+    const before = this.filters();
+    const genreChanged = filters.genre !== before.genre;
+    // The letters on offer are those of the genre's titles
+    this.filters.set(genreChanged ? { ...filters, letter: null } : filters);
+    if (genreChanged) this.loadAvailableLetters();
+    if (
+      filters.partCountRows !== before.partCountRows ||
+      filters.minutesFrom !== before.minutesFrom ||
+      filters.minutesTo !== before.minutesTo
+    ) {
+      this.filtersTyped.next();
+    } else {
+      this.applyFilters();
+    }
   }
 
   protected clearFilters(): void {
-    this.selectedGenre.set(null);
-    this.selectedLetter.set(null);
-    this.partCountRows.set([]);
-    this.currentPage.set(0);
+    this.filters.set(NO_FILTERS);
     this.loadAvailableLetters();
-    this.loadData();
-  }
-
-  /** Edits reload the list debounced; rows that aren't filled in yet don't change the request. */
-  protected onPartCountRowsChange(rows: PartCountRow[]): void {
-    this.partCountRows.set(rows);
-    this.partCountsEdited.next();
+    this.applyFilters();
   }
 
   protected onLetterSelect(letter: string): void {
-    this.selectedLetter.update((current) => (current === letter ? null : letter));
+    this.filters.update((filters) => ({ ...filters, letter: filters.letter === letter ? null : letter }));
+    this.applyFilters();
+  }
+
+  /** Loads the first page, unless the edit left the filters in effect as they were (a row not filled in yet). */
+  private applyFilters(): void {
+    if (JSON.stringify(filterRequest(this.filters())) === this.requestedFilters) return;
     this.currentPage.set(0);
     this.loadData();
   }
 
   private loadAvailableLetters(): void {
     this.api
-      .getAvailableLetters(this.selectedGenre() ?? undefined)
+      .getAvailableLetters(this.filters().genre ?? undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((letters) => this.availableLetters.set(letters));
   }
@@ -420,6 +424,8 @@ export class Sheets implements OnInit {
     this.coverageStatus.set(null);
     if (id) {
       this.loadCoverageStatus(id);
+    } else {
+      this.filters.update((filters) => ({ ...filters, coverage: [] }));
     }
   }
 
@@ -456,18 +462,23 @@ export class Sheets implements OnInit {
   }
 
   private fetchSheets() {
-    const partCounts = this.partCounts();
-    this.requestedPartCounts = partCounts.join('|');
+    const filters = filterRequest(this.filters());
+    this.requestedFilters = JSON.stringify(filters);
+    const query = this.searchText() || undefined;
+    const sort = this.sort();
     return this.api.find({
+      ...filters,
       page: this.currentPage(),
       size: this.rows(),
-      query: this.searchText() || undefined,
-      genre: this.selectedGenre() || undefined,
-      titleStartsWith: this.selectedLetter() || undefined,
+      query,
       ensemble: this.ensembleId() || undefined,
-      tag: this.tagFilter() || undefined,
       favorite: this.favoritesOnly() || undefined,
-      partCounts: partCounts.length ? partCounts : undefined,
+      // A text search has its own order, best match first
+      ...(!query &&
+        sort !== SHEET_SORTS[0] && {
+          sortBy: [sort.replace('-', '')],
+          sortOrder: (sort.startsWith('-') ? 'DESC' : 'ASC') as SortOrder,
+        }),
     });
   }
 }

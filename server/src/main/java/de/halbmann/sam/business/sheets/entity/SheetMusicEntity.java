@@ -17,9 +17,11 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 
 /**
  * Represents a piece of music.
@@ -67,6 +69,16 @@ public class SheetMusicEntity extends AbstractEntity {
      */
     @ManyToOne(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST, CascadeType.REFRESH})
     PersonEntity composer;
+
+    /**
+     * The composer's name as a trigger keeps it on this row (V1.0.1), for sorting and filtering without
+     * a join. Read by queries only: here it can be behind {@link #composer}; use {@link #composerName()}.
+     */
+    @NotAudited
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    @Column(name = "composer_name", columnDefinition = "text", insertable = false, updatable = false)
+    String composerName;
 
     /**
      * The arranger of the music sheet.

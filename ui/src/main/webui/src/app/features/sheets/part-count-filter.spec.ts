@@ -26,7 +26,7 @@ describe('partCountParams', () => {
 
 describe('PartCountFilter', () => {
   let component: PartCountFilter;
-  let emitted: PartCountRow[][];
+  let emitted: (readonly PartCountRow[])[];
 
   const rows = () => component.rows();
   const call = (method: string, ...args: unknown[]) => (component as any)[method](...args);

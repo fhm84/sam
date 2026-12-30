@@ -4,6 +4,7 @@ import de.halbmann.sam.api.entity.sheets.SheetMusic;
 import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.boundary.FavoriteRepository;
+import de.halbmann.sam.business.sheets.boundary.SheetFilter;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.security.CurrentUserService;
 import de.halbmann.sam.security.SheetAccessPolicy;
@@ -77,8 +78,8 @@ public class FavoriteService {
     public record Own(List<FavoriteRepository.FavoriteSheet> readable, int hidden) {}
 
     /** The list filter for {@code favorite} ({@code null}: no filter). */
-    public SheetRepository.FavoriteFilter filter(final Boolean favorite) {
-        return favorite == null ? null : new SheetRepository.FavoriteFilter(callerOrNull(), favorite);
+    public SheetFilter.FavoriteFilter filter(final Boolean favorite) {
+        return favorite == null ? null : new SheetFilter.FavoriteFilter(callerOrNull(), favorite);
     }
 
     /** Sets {@code favorite} on each sheet that is one of the caller's favourites. */

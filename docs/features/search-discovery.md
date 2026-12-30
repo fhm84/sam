@@ -20,8 +20,24 @@ Results are ranked by combined score. The UI debounces input and paginates resul
 |--------|-------------|
 | Genre | Dropdown (all distinct genres in the database) |
 | Letter | A–Z browser by title first letter (optionally pre-filtered by genre) |
-| Ensemble coverage | Filter by coverage status for a selected ensemble |
+| Difficulty | One or more of the six levels (`difficulty`, repeatable) |
+| Duration | From and to, both included, whole minutes in the page and seconds in the API (`durationMin`, `durationMax`); a sheet without a duration is out |
+| Tags | One or more, most used first; a sheet needs one of them or, with `tagMatch=ALL`, every one (`tag`, repeatable; `GET /sheets/tags` lists them) |
+| Ensemble coverage | One or more statuses for the selected ensemble (`coverageStatus`, repeatable, with `ensemble`; 400 without) |
+| Issues | Sheets with a part whose printed copy is damaged or lost or, with an ensemble selected, one it can't play (`hasIssues`) |
 | Parts per instrument | Rows of `<instrument> <comparison> <number>`, all of which must hold (see below) |
+
+All filters add up, and they narrow the full-text search the same way as the list
+(`SheetFilter` writes the conditions for both queries). The filters in effect show as chips above
+the list, also with the filter panel closed; a click on one takes it away. Substitutes and guests,
+who read only their own parts, get only these parts' issues and counts.
+
+## Order
+
+By title, composer, difficulty, duration or year, up or down: from the select beside the letters, or
+the column headers of the table. Whatever has no value comes last either way, and equal values are in
+title order. A text search has an order of its own, best match first. The composer's order goes by the
+name as it is stored ("Karl Komzák" under K for Karl).
 
 ### Part count filter
 

@@ -1,15 +1,14 @@
 import { convertToParamMap } from '@angular/router';
 
+import { NO_FILTERS } from './sheet-filters';
 import { fromQueryParams, SheetListState, toQueryParams } from './sheet-list-params';
 
 const DEFAULTS: SheetListState = {
   query: '',
-  tag: null,
-  genre: null,
-  letter: null,
+  filters: NO_FILTERS,
   ensembleId: null,
   favoritesOnly: false,
-  partCountRows: [],
+  sort: 'title',
   page: 0,
   rows: 20,
   openSheetId: null,
@@ -24,15 +23,24 @@ describe('sheet list address', () => {
   it('brings back everything it was made from', () => {
     const state: SheetListState = {
       query: 'radetzky',
-      tag: 'polka',
-      genre: 'MARCH',
-      letter: 'R',
+      filters: {
+        genre: 'MARCH',
+        letter: 'R',
+        difficulties: ['EASY', 'DIFFICULT'],
+        minutesFrom: 0,
+        minutesTo: 5,
+        tags: ['polka', 'advent'],
+        everyTag: true,
+        coverage: ['PLAYABLE', 'INCOMPLETE'],
+        issuesOnly: true,
+        partCountRows: [
+          { instrument: 'HORN_F', comparison: 'EQ', parts: 4 },
+          { instrument: 'OBOE', comparison: 'LTE', parts: 0 },
+        ],
+      },
       ensembleId: 'e1',
       favoritesOnly: true,
-      partCountRows: [
-        { instrument: 'HORN_F', comparison: 'EQ', parts: 4 },
-        { instrument: 'OBOE', comparison: 'LTE', parts: 0 },
-      ],
+      sort: '-composer',
       page: 2,
       rows: 50,
       openSheetId: 's1',
@@ -44,11 +52,12 @@ describe('sheet list address', () => {
 
   it('leaves out part count rows that are not filled in', () => {
     const partCountRows = [{ instrument: null, comparison: 'EQ' as const, parts: 1 }];
-    expect(toQueryParams({ ...DEFAULTS, partCountRows })).toEqual({});
+    expect(toQueryParams({ ...DEFAULTS, filters: { ...NO_FILTERS, partCountRows } })).toEqual({});
   });
 
   it('ignores values the list does not know', () => {
-    const params = { genre: 'NOISE', page: '-3', size: '7000', favorites: 'maybe', partCount: ['HORN', 'HORN:ABOUT:4'] };
+    const params = { genre: 'NOISE', page: '-3', size: '7000', favorites: 'maybe', partCount: ['HORN', 'HORN:ABOUT:4'],
+      difficulty: 'TRICKY', minutesFrom: '-1', minutesTo: '1e2', sort: 'publisher', issues: '1', tag: '', ensemble: '', coverage: 'COMPLETE' };
     expect(fromQueryParams(convertToParamMap(params))).toEqual(DEFAULTS);
     expect(fromQueryParams(convertToParamMap({ page: 'x' })).page).toBe(0);
   });

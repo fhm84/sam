@@ -9,6 +9,7 @@ import { SheetTable } from './sheet-table/sheet-table';
 import { SheetCards } from './sheet-cards/sheet-cards';
 import { LetterFilter } from './letter-filter/letter-filter';
 import { SheetPage } from './sheet-list-view';
+import { SheetSort } from './sheet-list-params';
 import { TranslationParams, TranslationService } from '../../../core/translation.service';
 import { provideAuthStub } from '../../../core/auth/auth.testing';
 import { SheetMusicSearchResult } from '../../../model/datamodels';
@@ -36,6 +37,8 @@ const WALTZ = { id: 's2', title: 'Waltz', favorite: true } as SheetMusicSearchRe
     } @else {
       <app-sheet-table
         [sheets]="sheets()"
+        [sort]="sort()"
+        (sortChange)="sorts.push($event)"
         [first]="first()"
         [rows]="20"
         [totalRecords]="45"
@@ -56,6 +59,8 @@ class Host {
   readonly sheets = signal([MARCH, WALTZ]);
   readonly first = signal(0);
   readonly showMatch = signal(false);
+  readonly sort = signal<SheetSort>('title');
+  readonly sorts: SheetSort[] = [];
   readonly pages: SheetPage[] = [];
   readonly events: string[] = [];
 }
@@ -158,6 +163,28 @@ describe('sheet list views', () => {
     (el.querySelector('.p-paginator-next') as HTMLElement).click();
     fixture.detectChanges();
     expect(host.pages).toEqual([{ first: 20, rows: 20 }]);
+  });
+
+  it('the table sorts by its headers, and shows the order it is given', () => {
+    const { host, fixture } = setup(false);
+    const header = (field: string) => fixture.nativeElement.querySelector(`th[psortablecolumn="${field}"]`) as HTMLElement;
+    host.first.set(20);
+    fixture.detectChanges();
+    header('composer').click();
+    expect(host.sorts).toEqual(['composer']);
+
+    host.sort.set('composer');
+    host.first.set(0);
+    fixture.detectChanges();
+    expect(header('composer').getAttribute('aria-sort')).toBe('ascending');
+    header('composer').click();
+    expect(host.sorts).toEqual(['composer', '-composer']);
+    expect(host.pages).toEqual([]);
+
+    // Best match first: nothing to sort by
+    host.showMatch.set(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('th[aria-sort]')).toBeNull();
   });
 
   it('a card opens from its title button, the keyboard way in, once', () => {
