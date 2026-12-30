@@ -109,11 +109,12 @@ function beside(words: readonly string[], start: number, step: 1 | -1): Beside {
       and = true;
     } else if (word === 'in' || word === 'flat' || word === 'solo' || word in CLEF_NAMES || FILLERS.has(word)) {
       continue;
-    } else if (!result.key && word in KEYS) {
-      const flat = fold(words[i + 1] ?? '') === 'flat';
-      result.key = KEYS[flat ? `${word[0]}b` : word];
     } else {
-      break;
+      // "E flat": the E alone is no key
+      const flat = word.length === 1 && fold(words[i + 1] ?? '') === 'flat';
+      const key = flat ? `${word}b` : word;
+      if (result.key || !(key in KEYS)) break;
+      result.key = KEYS[key];
     }
   }
   return result;
