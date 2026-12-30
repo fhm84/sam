@@ -53,18 +53,22 @@ public class InstrumentationService {
     @Inject
     SheetAccessPolicy sheetAccessPolicy;
 
-    /** The sheet's parts the caller reads: all, or for substitutes and guests their instruments'. */
+    /**
+     * The sheet's parts the caller reads: all, or for substitutes and guests their instruments',
+     * without a full score filed under them.
+     */
     public List<Instrumentation> getInstrumentations(final String sheetId) {
         SheetReader reader = sheetAccessPolicy.reader();
         return instrumentationRepository.findBySheet(UUID.fromString(sheetId)).stream()
                 .filter(reader::readsPart)
-                .map(instrumentationMapper::toDto)
+                .map(part -> reader.limit(instrumentationMapper.toDto(part)))
                 .toList();
     }
 
+    /** The part with the documents the caller reads; {@link #requireOnSheet} checks the part itself. */
     public Instrumentation getInstrumentation(final String instrumentationId) {
         final InstrumentationEntity entity = instrumentationRepository.require(instrumentationId);
-        return instrumentationMapper.toDto(entity);
+        return sheetAccessPolicy.reader().limit(instrumentationMapper.toDto(entity));
     }
 
     /**

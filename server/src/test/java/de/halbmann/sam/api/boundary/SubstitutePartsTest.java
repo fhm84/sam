@@ -249,7 +249,12 @@ class SubstitutePartsTest {
         given().get("/api/sheets/" + sheetId + "/instrumentations")
                 .then()
                 .statusCode(200)
-                .body("id", contains(trumpetPart));
+                .body("id", contains(trumpetPart))
+                .body("[0].attachments.id", contains(trumpetFile));
+        given().get("/api/sheets/" + sheetId + "/instrumentations/" + trumpetPart)
+                .then()
+                .statusCode(200)
+                .body("attachments.id", contains(trumpetFile));
         given().queryParam("titleStartsWith", tag)
                 .get("/api/sheets")
                 .then()
