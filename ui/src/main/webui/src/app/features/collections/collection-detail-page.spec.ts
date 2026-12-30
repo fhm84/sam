@@ -245,22 +245,30 @@ describe('CollectionDetailPage', () => {
 
   it('releasing asks first, naming the ensemble and the number of pieces, then releases', () => {
     (component as any).ensembleName.set('Concert Band');
-    (component as any).collection.set(
-      makeCollection({
-        visibility: 'ADMINS_ONLY',
-        ensembleId: 'ens-1' as any,
-        items: [{ type: 'SHEET' }, { type: 'TEXT' }, { type: 'SHEET' }] as any,
-      }),
-    );
+    const collection = { visibility: 'ADMINS_ONLY', ensembleId: 'ens-1' as any } as const;
+    (component as any).collection.set(makeCollection({ ...collection, items: [] }));
+    // Added since the page was opened
+    const items = [{ type: 'SHEET' }, { type: 'TEXT' }, { type: 'SHEET' }] as any;
+    collectionsApi.load.mockReturnValue(of(makeCollection({ ...collection, items })));
+    const translate = vi.spyOn(TestBed.inject(TranslationService), 't');
 
     const shown = confirmAndAccept(() => (component as any).confirmRelease());
 
     expect(shown.message).toBe('collections.release.confirm');
+    expect(translate).toHaveBeenCalledWith('collections.release.confirm', { ensemble: 'Concert Band', count: 2 });
     expect(collectionsApi.update).toHaveBeenCalledWith(
       'col-1',
       expect.objectContaining({ visibility: 'WHOLE_ENSEMBLE', ensembleId: 'ens-1' }),
     );
     expect(collectionsApi.update.mock.calls[0][1].items).toBeUndefined();
+  });
+
+  it('releasing a single piece says so', () => {
+    const collection = makeCollection({ ensembleId: 'ens-1' as any, items: [{ type: 'SHEET' }] as any });
+    (component as any).collection.set(collection);
+    collectionsApi.load.mockReturnValue(of(collection));
+
+    expect(confirmAndAccept(() => (component as any).confirmRelease()).message).toBe('collections.release.confirmOne');
   });
 
   it('releasing without an ensemble does nothing', () => {

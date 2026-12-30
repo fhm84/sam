@@ -140,4 +140,13 @@ describe('Collections', () => {
     expect(typeof result).toBe('string');
     expect(result.length).toBeGreaterThan(0);
   });
+
+  it('counts only pieces, not text blocks and intervals', () => {
+    const label = (...types: string[]) => (component as any).piecesLabel({ items: types.map((type) => ({ type })) });
+    const translate = vi.spyOn(TestBed.inject(TranslationService), 't');
+
+    expect(label('SHEET', 'TEXT')).toBe('collections.piecesOne');
+    expect(label('SHEET', 'TEXT', 'SHEET')).toBe('collections.pieces');
+    expect(translate).toHaveBeenLastCalledWith('collections.pieces', { count: 2 });
+  });
 });

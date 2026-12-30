@@ -31,6 +31,7 @@ import { catchError, EMPTY, filter, switchMap, take } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { MyAccessService } from '../../core/auth/my-access.service';
 import { mayEditCollection } from './collection-access';
+import { pieceCount } from './collection-pieces';
 
 
 @Component({
@@ -148,15 +149,24 @@ export class CollectionDetailPage implements OnInit {
 
   /**
    * Releasing to the ensemble is its own, confirmed step (ADR-0021): the dialog says who gets to
-   * see it and how many pieces that is.
+   * see it and how many pieces that is. It asks the server first: pieces may have been added since
+   * the page was opened.
    */
   protected confirmRelease(): void {
-    const col = this.collection();
-    if (!col?.ensembleId) return;
-    const pieces = (col.items ?? []).filter((item) => item.type === 'SHEET').length;
+    if (!this.collection()?.ensembleId) return;
+    this.api
+      .load(this.collectionId())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (col) => this.askToRelease(pieceCount(col)), error: () => {} });
+  }
+
+  private askToRelease(count: number): void {
     this.confirmationService.confirm({
       header: this.t.t('collections.release.confirmHeader'),
-      message: this.t.t('collections.release.confirm', { ensemble: this.ensembleName() ?? '', count: pieces }),
+      message: this.t.t(count === 1 ? 'collections.release.confirmOne' : 'collections.release.confirm', {
+        ensemble: this.ensembleName() ?? '',
+        count,
+      }),
       icon: 'pi pi-users',
       acceptLabel: this.t.t('collections.release.action'),
       rejectLabel: this.t.t('common.cancel'),

@@ -21,6 +21,7 @@ import { CollectionForm } from './collection-form';
 import { AuthService } from '../../core/auth/auth.service';
 import { MyAccessService } from '../../core/auth/my-access.service';
 import { mayEditCollection } from './collection-access';
+import { pieceCount } from './collection-pieces';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { SearchInput } from '../../shared/components/search-input/search-input';
 
@@ -113,4 +114,9 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
   }
 
   protected readonly formatDate = formatLocalDate;
+
+  protected piecesLabel(collection: SheetCollection): string {
+    const count = pieceCount(collection);
+    return this.t.t(count === 1 ? 'collections.piecesOne' : 'collections.pieces', { count });
+  }
 }

@@ -96,10 +96,8 @@ test('Notenwart: a piece with its parts and scans, a setlist, a member, a link',
     await page.getByTestId('btn-add-sheet').locator('button').click();
     await addPiece(page, NEW_PIECE);
     await expect(page.locator('[data-testid^="collection-item-row-"]')).toHaveCount(1);
-    // The question counts the pieces as they were when the page was opened
-    await page.reload();
     await page.getByTestId('collection-release').locator('button').click();
-    await expect(page.getByRole('alertdialog')).toContainText(ENSEMBLE);
+    await expect(page.getByRole('alertdialog')).toContainText(t('collections.release.confirmOne', { ensemble: ENSEMBLE }));
     await shot(page, 'librarian-release');
     await button(page.getByRole('alertdialog'), 'collections.release.action').click();
     await expect(page.getByTestId('collection-visibility')).toContainText(t('collections.release.badge', { ensemble: ENSEMBLE }));
