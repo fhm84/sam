@@ -771,6 +771,7 @@ star, personal to each login, shows for everyone); the server still answers 403 
 | Browse the upload inbox (`/documents/unlinked`) and open its documents by document ID (`/documents/{id}`); generate the GEMA setlist | ✅ | ✅ | ❌ (404) | ❌ |
 | View My Parts (own personalised view, if linked) | ✅ | ✅ | ✅ | ❌ |
 | Home page *Für Sie*, own and stand-in parts highlighted, "download my parts" of a collection (with an active seat) | ✅ | ✅ | ✅ | ❌ |
+| See the inbox on the start page: what waits, and what happened in the archive, without who did it (`/home/…`) | ✅ | ✅ | ❌ | ❌ |
 | View event log (`GET /api/event-logs`) | ✅ | ❌ | ❌ | ❌ |
 | Access exactly the resource named by a share token | n/a | n/a | n/a | ✅ |
 

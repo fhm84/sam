@@ -10,7 +10,7 @@ Not audited, on purpose: `shares` (never edited, only revoked) and `event_log` (
 
 ## Event log (reads)
 
-Read events (document downloads but not previews, exports, AI classification, share-link access) are tracked separately in the `event_log` table via `EventLogService` — Envers only covers writes.
+Read events (document downloads but not previews, exports, AI classification, share-link access) are tracked separately in the `event_log` table via `EventLogService` — Envers only covers writes. Members joining and leaving an ensemble are there too, since the audit trail only knows single seats.
 
 Share-link access is logged with `shareTokenId` set and `userId`/`username` as `null`. IP addresses are deliberately not stored here (see [ADR-0004](../decisions/adr-0004-no-ip-logging.md); the edge proxy's access log keeps them for at most 14 days, [ADR-0017](../decisions/adr-0017-edge-access-log.md)).
 

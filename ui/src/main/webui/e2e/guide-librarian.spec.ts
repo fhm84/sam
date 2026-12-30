@@ -4,7 +4,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { signIn } from './support/dev-stack';
-import { ENSEMBLE, NEW_PIECE, NEW_SETLIST, SCANS, SUBSTITUTE, UPLOADS, pdf, resetGuideData } from './support/guide-data';
+import { ENSEMBLE, NEW_PIECE, NEW_SETLIST, SCANS, SETLIST, SUBSTITUTE, UPLOADS, pdf, resetGuideData } from './support/guide-data';
 import { DESKTOP, addPiece, button, pick, shot, t } from './support/guide-shots';
 
 test.use(DESKTOP);
@@ -15,10 +15,15 @@ const file = (name: string) => ({ name, mimeType: 'application/pdf', buffer: pdf
 const NEXT_YEAR = new Date().getFullYear() + 1;
 
 test('Notenwart: a piece with its parts and scans, a setlist, a member, a link', async ({ page }) => {
-  await test.step('start page: next concert and coverage', async () => {
+  await test.step('start page: next concert, the inbox, and the coverage in its own tab', async () => {
     await signIn(page, 'librarian1');
-    await expect(page.getByTestId('home-coverage').getByTestId('coverage-gaps')).toContainText('Tuba');
+    await expect(page.getByTestId('home-next-concert')).toContainText(SETLIST);
+    await expect(page.getByTestId('inbox-stats')).toBeVisible();
+    await expect(page.getByTestId('inbox-activity')).toContainText(ENSEMBLE);
+    await page.getByTestId('inbox-activity').scrollIntoViewIfNeeded();
     await shot(page, 'librarian-home');
+    await page.getByRole('tab', { name: t('home.tabs.ensemble') }).click();
+    await expect(page.getByTestId('home-coverage').getByTestId('coverage-gaps')).toContainText('Tuba');
   });
 
   await test.step('a new piece: title, composer, genre', async () => {

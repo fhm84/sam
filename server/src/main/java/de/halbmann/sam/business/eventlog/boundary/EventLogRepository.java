@@ -1,6 +1,7 @@
 package de.halbmann.sam.business.eventlog.boundary;
 
 import de.halbmann.sam.api.entity.eventlog.EventLogFilterRequest;
+import de.halbmann.sam.api.entity.eventlog.EventType;
 import de.halbmann.sam.business.eventlog.entity.EventLogEntity;
 import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import io.quarkus.panache.common.Page;
@@ -8,9 +9,11 @@ import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @ApplicationScoped
 public class EventLogRepository implements UuidRepository<EventLogEntity> {
@@ -44,6 +47,16 @@ public class EventLogRepository implements UuidRepository<EventLogEntity> {
                 .page(Page.of(page, size))
                 .list();
         return new PagedResult(data, total);
+    }
+
+    /** The entries of these types that occurred since then, in no particular order. */
+    public List<EventLogEntity> findSince(final Collection<EventType> types, final OffsetDateTime since) {
+        return list("eventType in ?1 and occurredAt >= ?2", types, since);
+    }
+
+    /** Deletes the entries about this entity. */
+    public long deleteAbout(final String entityType, final UUID entityId) {
+        return delete("entityType = ?1 and entityId = ?2", entityType, entityId);
     }
 
     /**

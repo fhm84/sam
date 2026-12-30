@@ -21,6 +21,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.*;
 import java.util.function.Function;
@@ -391,6 +392,29 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
     public List<SheetMusicEntity> findRecentlyAdded(final int limit, final SheetReader reader) {
         LocalDateTime since = LocalDateTime.now(ZoneOffset.UTC).minusDays(RECENTLY_ADDED_WINDOW_DAYS);
         return shelf("created >= :since", "created desc", Map.of("since", since), limit, reader);
+    }
+
+    /** A sheet and when it was added ({@code created} is in UTC). */
+    public record AddedSheet(UUID id, LocalDateTime created) {}
+
+    /** The sheets added since then that {@code reader} may read, in no particular order. */
+    public List<AddedSheet> findAddedSince(final OffsetDateTime since, final SheetReader reader) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("since", since.withOffsetSameInstant(ZoneOffset.UTC).toLocalDateTime());
+        String readable = reader.condition("s.", params);
+        var query = getEntityManager()
+                .createQuery(
+                        "SELECT s.id, s.created FROM SheetMusicEntity s WHERE s.created >= :since" + and(readable),
+                        AddedSheet.class);
+        params.forEach(query::setParameter);
+        return query.getResultList();
+    }
+
+    /** The sheet's title, if it exists and {@code reader} may read it. */
+    public Optional<String> findTitle(final UUID sheetId, final SheetReader reader) {
+        return isReadable(sheetId, reader)
+                ? findByIdOptional(sheetId).map(SheetMusicEntity::getTitle)
+                : Optional.empty();
     }
 
     /** Up to {@code limit} sheets matching {@code where} that {@code reader} may read, in {@code orderBy}. */

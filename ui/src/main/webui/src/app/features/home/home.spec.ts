@@ -1,7 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { of, Subject } from 'rxjs';
+import { DocumentsApiService } from '../../core/api/documents-api.service';
+import { HomeApiService } from '../../core/api/home-api.service';
+import { DocumentUploadQueue } from '../../core/document-upload-queue';
 import { EnsemblesApiService } from '../../core/api/ensembles-api.service';
 import { CollectionsApiService } from '../../core/api/collections-api.service';
 import { MyAccessService } from '../../core/auth/my-access.service';
@@ -22,19 +26,31 @@ const collection = (id: string, trial = false, newPieceCount = 0): MyCollection 
 describe('Home (rendered per role)', () => {
   const listItems = vi.fn(() => of({ data: [] }));
   const coverageCounts = vi.fn((_id: string) => of({ total: 0 }));
-  beforeEach(() => coverageCounts.mockClear());
+  const inboxStats = vi.fn(() => of({ unassignedDocuments: 0, newSheets: 0 }));
+  beforeEach(() => [coverageCounts, inboxStats].forEach((mock) => mock.mockClear()));
+  beforeAll(() => {
+    // The tabs observe their size; the test DOM has no ResizeObserver
+    globalThis.ResizeObserver ??= class {
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    } as unknown as typeof ResizeObserver;
+  });
   function render(
     roles: string[],
     access: Partial<MyAccess> | null = { wholeArchive: true, activeSeat: false },
     myCollections: MyCollection[] = [],
     conductor = false,
     nextConcert: NextConcert | null = null,
+    tab?: string,
   ): HTMLElement {
     const accessSignal = signal(access as MyAccess | null);
     TestBed.configureTestingModule({
       imports: [Home],
       providers: [
         provideRouter([]),
+        provideNoopAnimations(),
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap(tab ? { tab } : {})) } },
         provideAuthStub(roles),
         {
           provide: MyAccessService,
@@ -59,6 +75,9 @@ describe('Home (rendered per role)', () => {
             nearCompleteSheets: () => of({ data: [], totalCount: 0 }),
           },
         },
+        { provide: HomeApiService, useValue: { inboxStats, activity: () => of([]) } },
+        { provide: DocumentsApiService, useValue: { forTopLevel: () => '/api/documents' } },
+        { provide: DocumentUploadQueue, useValue: { finished: new Subject(), uploadsTo: () => [] } },
         { provide: TranslationService, useValue: { t: (k: string) => k, locale: signal('de') } },
       ],
     });
@@ -90,23 +109,32 @@ describe('Home (rendered per role)', () => {
     expect(links).toEqual(['/user/my-data']);
   });
 
-  it('shows the music librarian the upload and management areas, not the admin pages', () => {
-    const links = linksOf(render([Roles.MUSIC_LIBRARIAN]));
+  it.each([Roles.MUSIC_LIBRARIAN, Roles.ADMIN])('shows the %s the inbox in place of the links the menu has too', (role) => {
+    const element = render([role]);
 
-    expect(links).toContain('/uploads');
-    expect(links).toContain('/shares');
-    expect(links).toContain('/admin/ensembles');
-    expect(links).toContain('/admin/instruments');
-    expect(links).not.toContain('/admin/configuration');
-    expect(links).not.toContain('/admin/event-logs');
+    expect(element.querySelector('app-inbox')).not.toBeNull();
+    expect(element.querySelector('app-ensemble-coverage')).toBeNull();
+    expect(coverageCounts).not.toHaveBeenCalled();
+    expect(linksOf(element)).not.toContain('/members');
   });
 
-  it('shows the admin every area', () => {
-    const links = linksOf(render([Roles.ADMIN]));
+  it('opens the tab named in the address, and puts the one picked there', () => {
+    const element = render([Roles.MUSIC_LIBRARIAN], undefined, [], false, null, 'ensemble');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
-    expect(links).toContain('/admin/configuration');
-    expect(links).toContain('/admin/event-logs');
-    expect(links).toContain('/uploads');
+    expect(element.querySelector('app-inbox')).toBeNull();
+    expect(element.querySelector('app-ensemble-coverage')).not.toBeNull();
+
+    element.querySelectorAll<HTMLElement>('[role="tab"]')[0].click();
+    expect(navigate.mock.lastCall![1]).toMatchObject({ queryParams: { tab: null } });
+  });
+
+  it('shows a musician and a conductor no tabs', () => {
+    expect(render([]).querySelector('[role="tab"]')).toBeNull();
+    TestBed.resetTestingModule();
+
+    expect(render([], { wholeArchive: true, activeSeat: true }, [], true).querySelector('[role="tab"]')).toBeNull();
+    expect(inboxStats).not.toHaveBeenCalled();
   });
 
   it('gives a member with a seat their collections, the trial collection and My Parts, without the archive browser', () => {
@@ -170,7 +198,7 @@ describe('Home (rendered per role)', () => {
   it('starts the coverage with the ensemble of the next concert', () => {
     const next = concert('concert');
     next.collection!.ensembleId = 'band';
-    render([Roles.MUSIC_LIBRARIAN], undefined, [], false, next);
+    render([Roles.MUSIC_LIBRARIAN], undefined, [], false, next, 'ensemble');
 
     expect(coverageCounts.mock.calls).toEqual([['band']]);
   });

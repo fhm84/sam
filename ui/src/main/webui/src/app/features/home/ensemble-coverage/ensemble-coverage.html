@@ -1,16 +1,17 @@
-@if (ensembles().length) {
+@if (ensembles(); as all) {
+@if (all.length) {
   <section class="coverage" aria-labelledby="home-coverage-title" data-testid="home-coverage">
     <header class="coverage-head">
       <h2 id="home-coverage-title" class="coverage-title">
         {{ 'home.coverage.title' | translate }}
-        @if (ensembles().length === 1) {
+        @if (all.length === 1) {
           <span class="coverage-ensemble">{{ ensembleName() }}</span>
         }
       </h2>
-      @if (ensembles().length > 1) {
+      @if (all.length > 1) {
         <p-select
           data-testid="coverage-ensemble"
-          [options]="ensembles()"
+          [options]="all"
           optionLabel="name"
           optionValue="id"
           [ariaLabel]="t.t('home.coverage.ensemble')"
@@ -128,4 +129,10 @@
       }
     }
   </section>
+} @else if (maySetUp()) {
+  <p class="coverage-empty" data-testid="coverage-no-ensemble">
+    {{ 'home.coverage.noEnsemble' | translate }}
+    <a class="coverage-link" routerLink="/admin/ensembles">{{ 'home.coverage.addEnsemble' | translate }}</a>
+  </p>
+}
 }

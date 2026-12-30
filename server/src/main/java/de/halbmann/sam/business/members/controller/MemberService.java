@@ -10,6 +10,7 @@ import de.halbmann.sam.api.entity.members.OwnMemberData;
 import de.halbmann.sam.api.entity.members.OwnSeat;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleMembershipRepository;
+import de.halbmann.sam.business.ensembles.controller.MembershipLog;
 import de.halbmann.sam.business.eventlog.boundary.EventLogRepository;
 import de.halbmann.sam.business.instruments.boundary.InstrumentRepository;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
@@ -64,6 +65,9 @@ public class MemberService {
 
     @Inject
     EventLogRepository eventLogRepository;
+
+    @Inject
+    MembershipLog membershipLog;
 
     @Inject
     FavoriteService favoriteService;
@@ -159,8 +163,19 @@ public class MemberService {
     /** Updates everything but the login link, which only the dedicated link endpoints change. */
     public void updateMember(final String memberId, final Member member) {
         final MemberEntity entity = find(memberId);
+        final boolean wasFormer = entity.getMembershipStatus() == MembershipStatus.FORMER;
         applyName(entity.getPerson(), member.getName());
         applyFields(entity, member);
+        final boolean isFormer = entity.getMembershipStatus() == MembershipStatus.FORMER;
+        if (isFormer && !wasFormer) {
+            membershipRepository
+                    .ensembleIdsOf(entity)
+                    .forEach(ensemble -> membershipLog.left(entity.getId(), ensemble));
+        } else if (wasFormer && !isFormer) {
+            membershipRepository
+                    .ensembleIdsOf(entity)
+                    .forEach(ensemble -> membershipLog.joined(entity.getId(), ensemble));
+        }
         applyInstruments(entity, member.getInstruments());
     }
 
@@ -179,14 +194,15 @@ public class MemberService {
     }
 
     /**
-     * Erases a member: the profile, its instruments and ensemble seats, and (after commit) their
-     * audit history. The person stays when it is credited on a sheet, since the credit is printed on
+     * Erases a member: the profile, its instruments and ensemble seats, what the event log says about
+     * them joining and leaving, and (after commit) their audit history. The person stays when it is credited on a sheet, since the credit is printed on
      * the music; otherwise it goes too.
      */
     public void deleteMember(final String memberId) {
         final MemberEntity entity = find(memberId);
         final PersonEntity person = entity.getPerson();
         endLogin(entity);
+        eventLogRepository.deleteAbout(MembershipLog.MEMBER, person.getId());
         membershipRepository.findByMember(entity).forEach(membershipRepository::delete);
         memberRepository.delete(entity);
         final boolean deletePerson = personService.countCredits(person) == 0;

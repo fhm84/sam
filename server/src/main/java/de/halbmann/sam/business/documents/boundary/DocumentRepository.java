@@ -35,6 +35,11 @@ public class DocumentRepository implements UuidRepository<DocumentEntity> {
         document.setRefCount(document.getRefCount() - 1);
     }
 
+    /** How many documents have no link. */
+    public long countUnlinked() {
+        return count("refCount = 0");
+    }
+
     /**
      * Documents without a link, the newest upload first unless {@code request} names a sort.
      *

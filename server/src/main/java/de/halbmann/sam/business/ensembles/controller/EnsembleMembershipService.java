@@ -3,6 +3,7 @@ package de.halbmann.sam.business.ensembles.controller;
 import de.halbmann.sam.api.entity.ensembles.CreateEnsembleMembership;
 import de.halbmann.sam.api.entity.ensembles.EnsembleMembership;
 import de.halbmann.sam.api.entity.ensembles.EnsembleRole;
+import de.halbmann.sam.api.entity.members.MembershipStatus;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleMembershipRepository;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleVoiceRepository;
@@ -50,6 +51,9 @@ public class EnsembleMembershipService {
     @Inject
     InstrumentRepository instrumentRepository;
 
+    @Inject
+    MembershipLog membershipLog;
+
     /**
      * Fails with 404 when the caller may not see this ensemble's roster (ADR-0021: with
      * released-only reading on, only the rosters of the caller's own ensembles).
@@ -71,6 +75,8 @@ public class EnsembleMembershipService {
 
         final MemberEntity member = memberRepository.require(dto.getMemberId());
 
+        final boolean joins = isInBand(member) && !membershipRepository.hasSeat(member, ensemble);
+
         final EnsembleMembershipEntity entity = membershipMapper.fromCreateDto(dto);
         entity.setEnsemble(ensemble);
         entity.setMember(member);
@@ -89,6 +95,9 @@ public class EnsembleMembershipService {
             otherVoiceSeats.forEach(EnsembleMembershipService::requireInstrument);
         }
         requireInstrument(entity);
+        if (joins) {
+            membershipLog.joined(member.getId(), ensemble.getId());
+        }
         return membershipMapper.toDto(entity);
     }
 
@@ -120,7 +129,18 @@ public class EnsembleMembershipService {
     }
 
     public void deleteMember(final String ensembleId, final String memberId) {
-        membershipRepository.delete(findSeat(ensembleId, memberId));
+        final EnsembleMembershipEntity seat = findSeat(ensembleId, memberId);
+        final MemberEntity member = seat.getMember();
+        final EnsembleEntity ensemble = seat.getEnsemble();
+        membershipRepository.delete(seat);
+        if (isInBand(member) && !membershipRepository.hasSeat(member, ensemble)) {
+            membershipLog.left(member.getId(), ensemble.getId());
+        }
+    }
+
+    /** A former member keeps their seats, but left with the band, not when a seat changes. */
+    private static boolean isInBand(final MemberEntity member) {
+        return member.getMembershipStatus() != MembershipStatus.FORMER;
     }
 
     /** The seat, if it belongs to the ensemble named in the path; a seat of another ensemble is a 404. */

@@ -249,7 +249,7 @@ the templates.
 ## Outlook: customisable dashboards
 
 Small, self-contained components are also what a configurable home page needs. The
-planned [home dashboard](../plans/home-dashboard.md) (#193) and the
+[home dashboard](../roadmap.md#home-dashboard--done) (#193) and the
 [archive dashboard](../roadmap.md#archive-dashboard--idea) idea are lists of cards (KPI
 row, activity feed, next concert, most-missing voices, one voice away). The
 [Explore view](../features/search-discovery.md#explore-view) already shows its shelves as

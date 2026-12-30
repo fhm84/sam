@@ -138,7 +138,7 @@ what a user can't use. `AuthService` re-reads the roles whenever the OIDC librar
 tokens (`NewAuthenticationResult`), so a group change in the provider shows up at the next
 silent refresh, without a reload.
 - Areas: `AREA_ROLES` in `core/auth/roles.ts` says who may open each restricted area. The
-  route guard, the menu and the home page read it, so change an area's roles only there.
+  route guard and the menu read it, so change an area's roles only there.
 - Route: `canMatch: [roleGuard(AREA_ROLES.x)]` (`canMatch`, so the lazy chunk isn't loaded
   for users without the role; runs below `authGuard`). Without the role → home page.
 - Menu: give an item in `app-menu.ts` `roles: AREA_ROLES.x`; `withRoles()` drops it, and a

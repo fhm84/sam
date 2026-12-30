@@ -71,11 +71,9 @@
     "cards": {
       "sheets": "Alle Stücke des Archivs durchsuchen und verwalten",
       "collections": "Stücke in Ordnern und Setlisten organisieren",
-      "uploads": "Dokumente verwalten, die noch keinem Stück zugeordnet sind",
       "members": "Die Mitglieder der Band: Kontakt, Instrumente und Login",
       "shares": "Geteilte Links zu Stücken, Stimmen und Sammlungen"
     },
-    "adminTitle": "Verwaltung",
     "disclaimer": "SAM dient ausschließlich der Archivierung und Verwaltung von Noten im Rahmen eurer rechtlichen Rahmenbedingungen. Die Vervielfältigung oder Weitergabe urheberrechtlich geschützter Noten ist nur mit den entsprechenden Rechten oder Lizenzen gestattet.",
     "noMusic": {
       "title": "Noch keine Noten freigegeben",
@@ -91,6 +89,47 @@
       "notReleased": "Noch nicht freigegeben",
       "complete": "Für alle Stücke ist jede Pflichtstimme da.",
       "incomplete": "{count} von {total} Stücken fehlt eine Pflichtstimme."
+    },
+    "tabs": {
+      "label": "Bereiche der Startseite",
+      "inbox": "Eingang",
+      "ensemble": "Ensemble"
+    },
+    "inbox": {
+      "waiting": "Nicht zugeordnet",
+      "waitingHint": "hochgeladene Dokumente ohne Stück",
+      "newSheets": "Neue Stücke",
+      "newSheetsHint": "in den letzten 7 Tagen",
+      "noLocation": "Ohne Archivort",
+      "noLocationHint": "Stimmen, bei denen der Ort fehlt",
+      "activity": "Aktivität",
+      "activityHint": "Was sich in den letzten 30 Tagen im Archiv getan hat",
+      "noActivity": "In den letzten 30 Tagen hat sich nichts getan.",
+      "upload": "Schnell hochladen",
+      "drop": "Dateien hierher ziehen",
+      "uploadHint": "Zuordnen kannst du sie danach unter Uploads.",
+      "toUploads": "Zu den Uploads",
+      "SHEETS_ADDED": {
+        "one": "„{name}“ ist neu im Archiv",
+        "many": "{count} neue Stücke im Archiv"
+      },
+      "DOCUMENTS_CLASSIFIED": {
+        "one": "Dokument mit KI zugeordnet: „{name}“",
+        "oneUnnamed": "1 Dokument mit KI zugeordnet",
+        "manyNamed": "{count} Dokumente mit KI zugeordnet: „{name}“",
+        "many": "{count} Dokumente mit KI zugeordnet"
+      },
+      "MEMBERS_JOINED": {
+        "one": "{name} ist neu bei {ensemble}",
+        "oneUnnamed": "1 neues Mitglied bei {ensemble}",
+        "many": "{count} neue Mitglieder bei {ensemble}"
+      },
+      "MEMBERS_LEFT": {
+        "one": "{name} hat {ensemble} verlassen",
+        "oneUnnamed": "1 Mitglied hat {ensemble} verlassen",
+        "many": "{count} Mitglieder haben {ensemble} verlassen"
+      },
+      "deletedEnsemble": "einem gelöschten Ensemble"
     },
     "coverage": {
       "title": "Abdeckung",
@@ -117,6 +156,8 @@
       "noNear": "Kein Stück, dem nur eine Pflichtstimme fehlt.",
       "more": "Weitere anzeigen",
       "allSheets": "Alle Stücke mit Abdeckung",
+      "noEnsemble": "Noch kein Ensemble angelegt.",
+      "addEnsemble": "Ensemble anlegen",
       "noVoices": "Noch keine Abdeckung: Dafür braucht das Ensemble Stimmen.",
       "setUp": "Stimmen anlegen"
     },
@@ -1353,7 +1394,9 @@
       "SHARE_ACCESSED": "Geteilter Link geöffnet",
       "SHARE_REVOKED": "Geteilter Link widerrufen",
       "SETLIST_AI_SUGGESTION_GENERATED": "KI-Setlist-Vorschläge",
-      "SETLIST_AI_TEXT_DRAFTED": "KI-Textentwurf"
+      "SETLIST_AI_TEXT_DRAFTED": "KI-Textentwurf",
+      "MEMBER_JOINED": "Mitglied einem Ensemble beigetreten",
+      "MEMBER_LEFT": "Mitglied hat ein Ensemble verlassen"
     }
   },
   "optimus": {

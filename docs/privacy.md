@@ -13,6 +13,7 @@ the final text.
 |---|---|---|
 | Members: name, email, mobile, notes, instruments, ensemble seats, link to their login | `members`, `persons` and seats | Until deleted, or 12 months after leaving (`SAM_MEMBERS_RETENTION_MONTHS`); see [Members](features/members.md#retention) |
 | Logins: name, email address, passkeys, groups | Login provider (Pocket ID or Keycloak) | Until an admin deletes the user there; deleting the member in SAM doesn't |
+| Joining and leaving an ensemble: who, when, and which login changed it | `event_log` | 12 months; deleted with the member |
 | Favourites | `user_favorites` | Until the member leaves |
 | Downloads, exports, AI use: who, what, when | `event_log` | 12 months; anonymised when the member leaves ([Event Log](features/event-log.md#retention)) |
 | **Changes: which login changed what, when** | `REVINFO.user_id` and the `_AUD` tables ([Audit](architecture/concepts/audit.md)) | **No limit.** Erasing a member deletes the history of their profile, but their user ID stays on the changes they made |
@@ -65,7 +66,8 @@ file, which doesn't pass it on by itself.
 > (user ID, username and email address at our login service), and the contact details, instruments
 > and ensemble seats the music librarian records. We store the sheets you mark as favourites,
 > visible only to you. When you download or export sheet music or use an AI feature, we log who did
-> it, what, and when (without IP addresses). When you change something in the archive, we record
+> it, what, and when (without IP addresses). We also log when you join or leave an ensemble. When you
+> change something in the archive, we record
 > your user ID with the change, so that mistakes can be traced and undone. To detect and investigate
 > attacks, the web server logs every request with your IP address, the time, the address requested
 > and your browser.
@@ -80,7 +82,7 @@ file, which doesn't pass it on by itself.
 > members.
 >
 > **How long we keep it.** Member data is deleted 12 months after you leave, favourites when you
-> leave. Log entries about downloads and exports are deleted after 12 months, and no longer carry
+> leave. Log entries are deleted after 12 months, and no longer carry
 > your name once you leave; the web server's entries are deleted after 14 days. The change history
 > stays with the archive, but only with your user ID. Backups are deleted after `<period>`; until
 > then they can still contain deleted data.

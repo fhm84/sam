@@ -3,6 +3,7 @@ package de.halbmann.sam.business.ensembles.boundary;
 import de.halbmann.sam.api.entity.ensembles.EnsembleRole;
 import de.halbmann.sam.api.entity.instruments.VoiceOptionType;
 import de.halbmann.sam.api.entity.members.MembershipStatus;
+import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.business.ensembles.entity.EnsembleMembershipEntity;
 import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.business.shared.boundary.UuidRepository;
@@ -97,6 +98,21 @@ public class EnsembleMembershipRepository implements UuidRepository<EnsembleMemb
     /** All seats of the member, in every ensemble. */
     public List<EnsembleMembershipEntity> findByMember(final MemberEntity member) {
         return list("member", member);
+    }
+
+    /** Whether the member has a seat in the ensemble, active or not. */
+    public boolean hasSeat(final MemberEntity member, final EnsembleEntity ensemble) {
+        return count("member = ?1 and ensemble = ?2", member, ensemble) > 0;
+    }
+
+    /** The ensembles the member has a seat in, each once. */
+    public List<UUID> ensembleIdsOf(final MemberEntity member) {
+        return getEntityManager()
+                .createQuery(
+                        "select distinct em.ensemble.id from EnsembleMembershipEntity em where em.member = :member",
+                        UUID.class)
+                .setParameter("member", member)
+                .getResultList();
     }
 
     /** The ensemble's seats, by member name. */

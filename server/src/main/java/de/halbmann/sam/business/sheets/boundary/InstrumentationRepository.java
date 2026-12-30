@@ -34,6 +34,14 @@ public class InstrumentationRepository implements UuidRepository<Instrumentation
                 .toList();
     }
 
+    /** How many parts of the archive have a physical location, and how many don't. */
+    public record LocationCount(long known, long missing) {}
+
+    public LocationCount countLocations() {
+        long known = count("trim(physicalLocation) <> ''");
+        return new LocationCount(known, count() - known);
+    }
+
     /** A part and in how many sheets it occurs with this clef; the label is "" for a part without one. */
     public record PartCount(InstrumentEntity instrument, String partLabel, Clef clef, long sheets) {}
 

@@ -71,11 +71,9 @@
     "cards": {
       "sheets": "Browse and manage all pieces in your archive",
       "collections": "Organise pieces into folders and setlists",
-      "uploads": "Manage documents not yet linked to a piece",
       "members": "The band's members: contact details, instruments and login",
       "shares": "Shared links to pieces, parts and collections"
     },
-    "adminTitle": "Administration",
     "disclaimer": "SAM is intended solely for archiving and managing sheet music within your legal environment. Reproducing or distributing copyrighted music is only permitted if you hold the appropriate rights or licences.",
     "noMusic": {
       "title": "No sheet music released to you yet",
@@ -91,6 +89,47 @@
       "notReleased": "Not released yet",
       "complete": "Every piece has all its required voices.",
       "incomplete": "{count} of {total} pieces lack a required voice."
+    },
+    "tabs": {
+      "label": "Sections of the start page",
+      "inbox": "Inbox",
+      "ensemble": "Ensemble"
+    },
+    "inbox": {
+      "waiting": "Not assigned",
+      "waitingHint": "uploaded documents without a piece",
+      "newSheets": "New pieces",
+      "newSheetsHint": "in the last 7 days",
+      "noLocation": "No archive location",
+      "noLocationHint": "parts whose place is missing",
+      "activity": "Activity",
+      "activityHint": "What happened in the archive in the last 30 days",
+      "noActivity": "Nothing happened in the last 30 days.",
+      "upload": "Quick upload",
+      "drop": "Drop files here",
+      "uploadHint": "You can assign them afterwards in Uploads.",
+      "toUploads": "Go to uploads",
+      "SHEETS_ADDED": {
+        "one": "“{name}” is new in the archive",
+        "many": "{count} new pieces in the archive"
+      },
+      "DOCUMENTS_CLASSIFIED": {
+        "one": "Document assigned with AI: “{name}”",
+        "oneUnnamed": "1 document assigned with AI",
+        "manyNamed": "{count} documents assigned with AI: “{name}”",
+        "many": "{count} documents assigned with AI"
+      },
+      "MEMBERS_JOINED": {
+        "one": "{name} joined {ensemble}",
+        "oneUnnamed": "1 new member in {ensemble}",
+        "many": "{count} new members in {ensemble}"
+      },
+      "MEMBERS_LEFT": {
+        "one": "{name} left {ensemble}",
+        "oneUnnamed": "1 member left {ensemble}",
+        "many": "{count} members left {ensemble}"
+      },
+      "deletedEnsemble": "a deleted ensemble"
     },
     "coverage": {
       "title": "Coverage",
@@ -117,6 +156,8 @@
       "noNear": "No piece lacks just one required voice.",
       "more": "Show more",
       "allSheets": "All pieces with coverage",
+      "noEnsemble": "There is no ensemble yet.",
+      "addEnsemble": "Add an ensemble",
       "noVoices": "No coverage yet: the ensemble needs voices for that.",
       "setUp": "Add voices"
     },
@@ -1353,7 +1394,9 @@
       "SHARE_ACCESSED": "Shared link opened",
       "SHARE_REVOKED": "Shared link revoked",
       "SETLIST_AI_SUGGESTION_GENERATED": "AI setlist suggestions",
-      "SETLIST_AI_TEXT_DRAFTED": "AI text draft"
+      "SETLIST_AI_TEXT_DRAFTED": "AI text draft",
+      "MEMBER_JOINED": "Member joined an ensemble",
+      "MEMBER_LEFT": "Member left an ensemble"
     }
   },
   "optimus": {

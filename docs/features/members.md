@@ -58,6 +58,9 @@ entries recorded under that login are anonymised: the user ID becomes `erased`, 
 goes, the entries stay so download counts stay right. The login's personal favourites are
 deleted. Unlinking a login by hand keeps both.
 
+That a member joined or left an ensemble is [in the event log](event-log.md#recorded-events) too, with
+their ID only; deleting the member deletes these entries.
+
 What stays after an erasure (the user ID on changes, backups): [Privacy](../privacy.md).
 
 ## Related

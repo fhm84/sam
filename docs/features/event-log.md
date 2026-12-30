@@ -19,6 +19,11 @@ A write-once access and activity log. Captures read events (downloads, exports) 
 | `SHARE_REVOKED` | Share token revoked by its creator or an admin |
 | `SETLIST_AI_SUGGESTION_GENERATED` | AI setlist assistant generated program suggestions |
 | `SETLIST_AI_TEXT_DRAFTED` | AI assistant drafted programme text for a TEXT item |
+| `MEMBER_JOINED` | A member got their first seat in an ensemble, or is back in the band (no longer `FORMER`) |
+| `MEMBER_LEFT` | A member lost their last seat in an ensemble, or left the band (`FORMER`, once per ensemble) |
+
+The two membership events hold the IDs of the member and the ensemble, no names: `entityId` is the
+member, `userId` whoever changed the seat. Deleting a member deletes these entries about them.
 
 A preview in the app is no download (`GET /documents/{id}?preview=true`): librarians look at many files
 while sorting scans, which would bury the real downloads. So the log doesn't show who only looked at a
@@ -43,6 +48,13 @@ IP addresses are not stored in the event log ([ADR-0004](../architecture/decisio
 `/admin/event-logs` — read-only page with filtering by event type (multi-select), user ID, and entity type. `GET /api/event-logs` is `admin` only.
 
 **My activity** (`/user/my-activity`, user menu next to My data) shows every user their own entries: `GET /api/me/event-logs` (paginated, newest first) returns only the entries whose `userId` is the caller's token subject, never share-link entries or other users' (GDPR Art. 15). A login without a subject gets an empty page, not the whole log.
+
+## Activity on the start page
+
+The librarian's [inbox](ui-personalisation.md#inbox) lists what happened in the last 30 days
+(`GET /api/home/activity`, librarian and admin). Of the event log it uses only the applied
+classifications and the two membership events, and it never says who did something: downloads,
+exports and share links show what single members do, and stay with the admin.
 
 ## Retention
 
