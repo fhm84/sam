@@ -73,7 +73,7 @@ own plan, and a guest could take them for fixed.
 ## Releasing
 
 Releasing a collection to its ensemble is its own step, not a field in the form: *Freigeben*
-on the collection's page (librarian, admin) asks for confirmation, naming the ensemble and how
+on the collection's page (librarian, admin and the ensemble's conductors) asks for confirmation, naming the ensemble and how
 many pieces its members will see, and sets the visibility to `WHOLE_ENSEMBLE`. *Freigabe
 zurückziehen* sets it back to `ADMINS_ONLY`. The form offers only "not released" and "draft";
 for a released collection it shows visibility and ensemble locked, so the audience can't change
