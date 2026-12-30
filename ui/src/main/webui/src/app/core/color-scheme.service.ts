@@ -1,5 +1,6 @@
 import { effect, inject, Injectable, signal } from '@angular/core';
-import { definePreset, Theme } from '@openng/optimus-ui-themes';
+import { Optimus } from '@openng/optimus-ui/config';
+import { definePreset } from '@openng/optimus-ui-themes';
 import Aura from '@openng/optimus-ui-themes/aura';
 import { applyFavicon } from './favicon';
 import { ThemeService } from './theme.service';
@@ -46,6 +47,7 @@ const PRESETS: Record<ColorSchemeKey, object> = Object.fromEntries(
 @Injectable({ providedIn: 'root' })
 export class ColorSchemeService {
   private readonly themeService = inject(ThemeService);
+  private readonly optimus = inject(Optimus);
 
   readonly configs = SCHEME_CONFIGS;
   readonly keys = COLOR_SCHEME_KEYS;
@@ -62,17 +64,25 @@ export class ColorSchemeService {
     const stored = localStorage.getItem(STORAGE_KEY) as ColorSchemeKey | null;
     const key = stored && COLOR_SCHEME_KEYS.includes(stored) ? stored : 'indigo';
     this.current.set(key);
-    Theme.setPreset(PRESETS[key]);
+    this.applyPreset(key);
     this.applyCssVars(key, this.themeService.dark());
     void applyFavicon(CSS_VARS[key].accentLight);
   }
 
   apply(key: ColorSchemeKey): void {
     this.current.set(key);
-    Theme.setPreset(PRESETS[key]);
+    this.applyPreset(key);
     localStorage.setItem(STORAGE_KEY, key);
     // The tab icon takes the scheme's colour, the same in light and dark mode
     void applyFavicon(CSS_VARS[key].accentLight);
+  }
+
+  /**
+   * Through Optimus' own configuration: it applies that once the app has started, so a preset set
+   * past it during startup would be replaced by the configured one.
+   */
+  private applyPreset(key: ColorSchemeKey): void {
+    this.optimus.theme.update((theme: object) => ({ ...theme, preset: PRESETS[key] }));
   }
 
   private applyCssVars(key: ColorSchemeKey, dark: boolean): void {

@@ -52,7 +52,6 @@
     <section class="inbox-card" aria-labelledby="inbox-upload-title" data-testid="inbox-upload">
       <h2 id="inbox-upload-title">{{ 'home.inbox.upload' | translate }}</h2>
       <p class="inbox-hint">{{ 'home.inbox.uploadHint' | translate }}</p>
-      <!-- Without this Optimus leaves the browser's autofocus on the button, and the page scrolls down to it -->
       <p-fileupload
         class="mt-2"
         mode="advanced"
@@ -61,7 +60,6 @@
         [customUpload]="true"
         [chooseLabel]="t.t('uploads.browse')"
         chooseIcon="pi pi-upload"
-        [chooseButtonProps]="{ autofocus: false }"
         [showUploadButton]="false"
         [showCancelButton]="false"
         (onSelect)="onSelect($event)"

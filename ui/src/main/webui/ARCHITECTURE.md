@@ -282,6 +282,10 @@ it at three different locations (top-level, under sheets, under instrumentations
 ## Theming
 
 - Optimus UI Aura theme with `darkModeSelector: '.dark'`
+- The user's colour scheme (`core/color-scheme.service.ts`) replaces the preset in the `Optimus` service's
+  `theme`. Don't call `Theme.setPreset()` at startup: Optimus applies its configured theme after that
+- `autofocus` only where a component sets it: `core/optimus-autofocus.ts`, called in `main.ts`, keeps
+  Optimus from marking every button and field, which made the browser focus the first one on a page
 - Custom design tokens via `--sam-*` CSS variables in `styles.scss`
 - Dark mode toggled by `ThemeService` (adds/removes `.dark` on `<html>`)
 - Colours: `--sam-*` tokens (`--sam-bg`, `--sam-surface`, `--sam-hover`, `--sam-border`, `--sam-text*`) or the

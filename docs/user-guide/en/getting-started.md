@@ -108,9 +108,9 @@ Below the part you see where the printed music is in the archive, if that has be
 Or from the piece:
 
 1. Tap a title in "My parts" or in a collection.
-2. The piece shows **only your parts** right away ("Only my parts" is green). Tapping it shows
+2. The piece shows **only your parts** right away ("Only my parts" is coloured). Tapping it shows
    every part of the piece.
-3. Tap the **green document icon** next to the part: the PDF opens or downloads.
+3. Tap the **document icon** next to the part: the PDF opens or downloads.
 
 <br clear="right">
 

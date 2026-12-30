@@ -117,9 +117,9 @@ Unter der Stimme steht, wo die gedruckten Noten im Archiv liegen, wenn das einge
 Oder über das Stück:
 
 1. In „Meine Stimmen“ oder in einer Sammlung auf den Titel tippen.
-2. Im Stück stehen gleich nur **deine Stimmen** („Nur meine Stimmen“ ist grün). Ein Tipp
+2. Im Stück stehen gleich nur **deine Stimmen** („Nur meine Stimmen“ ist farbig). Ein Tipp
    darauf zeigt alle Stimmen des Stücks.
-3. Auf das **grüne Dokument-Symbol** bei der Stimme tippen: Die PDF öffnet sich bzw. wird
+3. Auf das **Dokument-Symbol** bei der Stimme tippen: Die PDF öffnet sich bzw. wird
    heruntergeladen.
 
 <br clear="right">
