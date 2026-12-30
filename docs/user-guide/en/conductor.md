@@ -29,8 +29,9 @@ differently which voices are required, `<music librarian>` changes that in the e
 <img src="images/conductor-sheets.png" alt="Sheets with coverage per piece and the filters open" width="720">
 
 - **“Sheets”:** search, typos included. Choose your ensemble at the top, and every piece shows its
-  coverage. **“Filters”** narrows the list by genre and by **parts per instrument**, e.g. “Horn = 4” or
-  “Oboe = 0”.
+  coverage. **“Filters”** narrows the list by genre, difficulty, duration, tags, coverage and **parts per
+  instrument**, e.g. “Horn = 4” or “Oboe = 0”. What applies is shown above the list; a click on it takes
+  it away again. Next to the letters you choose the **sort order**, such as by composer or duration.
 - **A click on a piece** opens it at the side. **“Coverage”** shows which voice is missing.
 - **“Explore”:** ideas when you aren't looking for anything in particular, such as “Hidden gems” (never
   on a setlist so far), “Quick fillers” or “Big finishes”.

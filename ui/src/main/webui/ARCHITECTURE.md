@@ -246,7 +246,7 @@ features/sheets/
 │   └── sheet-documents.scss
 └── sheet-list/                # The list page's pieces: table and cards share a base
     ├── sheet-list-view.ts     #   directive (inputs and outputs once), sheet-table/, sheet-cards/
-    └── …                      #   letter-filter/, sheet-filter-panel/
+    └── …                      #   letter-filter/, sheet-filter-panel/, active-filters/ (sheet-filters.ts: their state)
 ```
 
 **Routes:** `<feature>.routes.ts` exports `<FEATURE>_ROUTES` and names its components directly.

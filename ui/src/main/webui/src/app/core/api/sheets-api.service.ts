@@ -10,6 +10,7 @@ import {
   SheetFilterRequest,
   SheetMusic,
   SheetMusicSearchResult,
+  TagCount,
 } from '../../model/datamodels';
 import { CONFLICT_SUMMARY } from '../error.interceptor';
 
@@ -29,9 +30,17 @@ export class SheetsApiService {
     if (filter.genre) params = params.set('genre', filter.genre);
     if (filter.titleStartsWith) params = params.set('titleStartsWith', filter.titleStartsWith);
     if (filter.ensemble) params = params.set('ensemble', filter.ensemble);
-    if (filter.tag) params = params.set('tag', filter.tag);
+    filter.tags?.forEach((tag) => (params = params.append('tag', tag)));
+    if (filter.tagMatch) params = params.set('tagMatch', filter.tagMatch);
+    filter.difficulties?.forEach((level) => (params = params.append('difficulty', level)));
+    if (filter.durationMin !== undefined) params = params.set('durationMin', filter.durationMin);
+    if (filter.durationMax !== undefined) params = params.set('durationMax', filter.durationMax);
+    filter.coverageStatuses?.forEach((status) => (params = params.append('coverageStatus', status)));
+    if (filter.hasIssues !== undefined) params = params.set('hasIssues', filter.hasIssues);
     if (filter.favorite !== undefined) params = params.set('favorite', filter.favorite);
     filter.partCounts?.forEach((value) => (params = params.append('partCount', value)));
+    filter.sortBy?.forEach((field) => (params = params.append('sortBy', field)));
+    if (filter.sortOrder) params = params.set('sortOrder', filter.sortOrder);
     return this.http.get<PaginatedResponse<SheetMusicSearchResult>>(this.baseUrl, { params });
   }
 
@@ -65,6 +74,11 @@ export class SheetsApiService {
 
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  /** The tags of the sheets the caller reads, most used first. */
+  getTags(): Observable<TagCount[]> {
+    return this.http.get<TagCount[]>(`${this.baseUrl}/tags`);
   }
 
   getGenres(): Observable<string[]> {

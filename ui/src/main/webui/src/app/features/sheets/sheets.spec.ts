@@ -9,6 +9,7 @@ import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 
 import { Sheets } from './sheets';
 import { PartCountRow } from './part-count-filter';
+import { NO_FILTERS, SheetFilters } from './sheet-list/sheet-filters';
 import { EnsemblesApiService, InstrumentsApiService, SheetsApiService } from '../../core/api';
 import { Locale, TranslationService } from '../../core/translation.service';
 import { LayoutPreferenceService } from '../../core/layout-preference.service';
@@ -20,17 +21,21 @@ function paginatedOf<T>(data: T[], totalCount = data.length) {
 
 describe('Sheets', () => {
   let component: Sheets;
-  let sheetsApi: { find: ReturnType<typeof vi.fn>; getAvailableLetters: ReturnType<typeof vi.fn> };
+  let sheetsApi: { find: ReturnType<typeof vi.fn>; getAvailableLetters: ReturnType<typeof vi.fn>; getTags: ReturnType<typeof vi.fn> };
   let ensemblesApi: { find: ReturnType<typeof vi.fn>; getCoverageStatus: ReturnType<typeof vi.fn>; computeCoverage: ReturnType<typeof vi.fn> };
   /** InstrumentsApiService.find, which only the part count filter needs. */
   let findInstruments: ReturnType<typeof vi.fn>;
   const locale = signal<Locale>('de');
+  const filters = (): SheetFilters => (component as any).filters();
+  /** An edit in the filter panel. */
+  const change = (part: Partial<SheetFilters>) => (component as any).onFiltersChange({ ...filters(), ...part });
 
   beforeEach(async () => {
     locale.set('de');
     sheetsApi = {
       find: vi.fn().mockReturnValue(paginatedOf([])),
       getAvailableLetters: vi.fn().mockReturnValue(of([])),
+      getTags: vi.fn().mockReturnValue(of([])),
     };
     ensemblesApi = {
       find: vi.fn().mockReturnValue(paginatedOf([])),
@@ -101,20 +106,10 @@ describe('Sheets', () => {
     expect((component as any).activeFilterCount()).toBe(0);
   });
 
-  it('activeFilterCount is 1 when genre is selected', () => {
-    (component as any).selectedGenre.set('CLASSICAL');
-    expect((component as any).activeFilterCount()).toBe(1);
-  });
-
-  it('activeFilterCount is 1 when letter is selected', () => {
-    (component as any).selectedLetter.set('A');
-    expect((component as any).activeFilterCount()).toBe(1);
-  });
-
-  it('activeFilterCount is 2 when both genre and letter are selected', () => {
-    (component as any).selectedGenre.set('CLASSICAL');
-    (component as any).selectedLetter.set('B');
-    expect((component as any).activeFilterCount()).toBe(2);
+  it('activeFilterCount counts every choice', () => {
+    change({ genre: 'MARCH' });
+    change({ letter: 'B', difficulties: ['EASY', 'MEDIUM'] });
+    expect((component as any).activeFilterCount()).toBe(4);
   });
 
   // ── onPageChange ───────────────────────────────────────
@@ -139,40 +134,75 @@ describe('Sheets', () => {
 
   // ── filter resets page ─────────────────────────────────
 
-  it('onGenreChange resets currentPage to 0', () => {
-    (component as any).currentPage.set(3);
-    (component as any).onGenreChange('JAZZ' as any);
-    expect((component as any).currentPage()).toBe(0);
-  });
-
-  it('onLetterSelect toggles off the same letter', () => {
-    (component as any).selectedLetter.set('C');
+  it('a new genre starts at page 1, without the letter, and with its own letters', () => {
     (component as any).onLetterSelect('C');
-    expect((component as any).selectedLetter()).toBeNull();
+    (component as any).currentPage.set(3);
+    change({ genre: 'JAZZ' });
+    expect((component as any).currentPage()).toBe(0);
+    expect(filters().letter).toBeNull();
+    expect(sheetsApi.getAvailableLetters).toHaveBeenLastCalledWith('JAZZ');
   });
 
-  it('onLetterSelect sets a new letter', () => {
+  it('onLetterSelect sets a letter, and toggles the same one off', () => {
     (component as any).onLetterSelect('D');
-    expect((component as any).selectedLetter()).toBe('D');
+    expect(filters().letter).toBe('D');
+    (component as any).onLetterSelect('D');
+    expect(filters().letter).toBeNull();
   });
 
-  it('clearFilters resets genre, letter and page', () => {
-    (component as any).selectedGenre.set('JAZZ' as any);
-    (component as any).selectedLetter.set('A');
+  it('clearFilters drops every filter and starts at page 1', () => {
+    change({ genre: 'JAZZ' });
+    change({ letter: 'A', tags: ['advent'], issuesOnly: true });
     (component as any).currentPage.set(2);
 
     (component as any).clearFilters();
 
-    expect((component as any).selectedGenre()).toBeNull();
-    expect((component as any).selectedLetter()).toBeNull();
+    expect(filters()).toEqual(NO_FILTERS);
     expect((component as any).currentPage()).toBe(0);
+  });
+
+  it('sends each filter as the server takes it', () => {
+    change({ difficulties: ['EASY'], tags: ['a', 'b'], everyTag: true, coverage: ['PLAYABLE'], issuesOnly: true });
+    expect(sheetsApi.find.mock.lastCall![0]).toMatchObject({
+      difficulties: ['EASY'], tags: ['a', 'b'], tagMatch: 'ALL', coverageStatuses: ['PLAYABLE'], hasIssues: true,
+    });
+  });
+
+  it('drops the coverage filter with the ensemble it is about', () => {
+    (component as any).onEnsembleChange({ id: 'e1', name: 'Band' });
+    change({ coverage: ['COMPLETE'], genre: 'MARCH' });
+    (component as any).onEnsembleChange(null);
+    expect(filters().coverage).toEqual([]);
+    expect(filters().genre).toBe('MARCH');
+    expect(sheetsApi.find.mock.lastCall![0].coverageStatuses).toBeUndefined();
+  });
+
+  it('sorts from page 1, and leaves a text search its own order', () => {
+    (component as any).currentPage.set(2);
+    (component as any).onSortChange('-composer');
+    expect(sheetsApi.find.mock.lastCall![0]).toMatchObject({ page: 0, sortBy: ['composer'], sortOrder: 'DESC' });
+
+    (component as any).onSearch('marsch');
+    expect(sheetsApi.find.mock.lastCall![0].sortBy).toBeUndefined();
+  });
+
+  it('waits for a pause while a duration is typed', () => {
+    vi.useFakeTimers();
+    sheetsApi.find.mockClear();
+    change({ minutesFrom: 1 });
+    change({ minutesFrom: 12 });
+    expect(sheetsApi.find).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(300);
+    expect(sheetsApi.find).toHaveBeenCalledOnce();
+    expect(sheetsApi.find.mock.lastCall![0]).toMatchObject({ durationMin: 720 });
+    vi.useRealTimers();
   });
 
   // ── part count filter ──────────────────────────────
 
   describe('part count filter', () => {
     const horns = (parts: number | null): PartCountRow => ({ instrument: 'HORN', comparison: 'EQ', parts });
-    const edit = (...rows: PartCountRow[]) => (component as any).onPartCountRowsChange(rows);
+    const edit = (...rows: PartCountRow[]) => change({ partCountRows: rows });
     const openOrClosePanel = () => (component as any).toggleFilterPanel();
     const requestedPartCounts = () => sheetsApi.find.mock.lastCall?.[0].partCounts;
 
@@ -253,44 +283,22 @@ describe('Sheets', () => {
 
       (component as any).clearFilters();
 
-      expect((component as any).partCountRows()).toEqual([]);
+      expect(filters().partCountRows).toEqual([]);
       expect(requestedPartCounts()).toBeUndefined();
     });
   });
 
   // ── Tag filter from the URL (set by the Explore page) ───
 
-  describe('tag filter', () => {
-    const lastTag = () => sheetsApi.find.mock.calls.at(-1)![0].tag;
+  it('follows the tag in the URL, and drops it from there with the filter', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/?tag=polka');
+    expect(sheetsApi.find.mock.lastCall![0].tags).toEqual(['polka']);
 
-    it('loads the list filtered by the tag in the URL', async () => {
-      await TestBed.inject(Router).navigateByUrl('/?tag=polka');
-      sheetsApi.find.mockClear();
-      const fixture = TestBed.createComponent(Sheets);
-      fixture.detectChanges();
-
-      expect(sheetsApi.find).toHaveBeenCalledTimes(1);
-      expect(lastTag()).toBe('polka');
-      expect((fixture.componentInstance as any).tagFilter()).toBe('polka');
-    });
-
-    it('follows a later change of the tag in the URL', async () => {
-      await TestBed.inject(Router).navigateByUrl('/?tag=marsch');
-
-      expect(lastTag()).toBe('marsch');
-      expect((component as any).tagFilter()).toBe('marsch');
-    });
-
-    it('clearing the tag drops it from the URL and reloads without it', async () => {
-      const router = TestBed.inject(Router);
-      await router.navigateByUrl('/?tag=polka');
-      (component as any).clearTagFilter();
-      await new Promise((resolve) => setTimeout(resolve));
-
-      expect(router.url).toBe('/');
-      expect((component as any).tagFilter()).toBeNull();
-      expect(lastTag()).toBeUndefined();
-    });
+    change({ tags: [] });
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(router.url).toBe('/');
+    expect(sheetsApi.find.mock.lastCall![0].tags).toBeUndefined();
   });
 
   // ── The list in the address ─────────────────────────────
@@ -311,7 +319,7 @@ describe('Sheets', () => {
       const navigate = vi.spyOn(router, 'navigate');
       const c = component as any;
       c.onSearch('marsch');
-      c.onGenreChange('MARCH');
+      change({ genre: 'MARCH' });
       c.toggleFavoritesOnly();
       c.onPageChange({ first: 50, rows: 50 });
       c.openDetail({ id: 's1' });

@@ -9,16 +9,28 @@
   [loading]="loading()"
   [rowsPerPageOptions]="rowsPerPageOptions"
   [scrollable]="true"
-  (onLazyLoad)="changePage($event)"
+  [sortField]="tableSort().field"
+  [sortOrder]="tableSort().order"
+  [resetPageOnSort]="false"
+  (onLazyLoad)="onLazyLoad($event)"
 >
   <ng-template #header>
     <tr>
       <th class="w-10 !pr-0"></th>
-      <th>{{ 'sheets.columns.title' | translate }}</th>
-      <th>{{ 'sheets.columns.composer' | translate }}</th>
+      @if (showMatch()) {
+        <th>{{ 'sheets.columns.title' | translate }}</th>
+        <th>{{ 'sheets.columns.composer' | translate }}</th>
+      } @else {
+        <th class="whitespace-nowrap" pSortableColumn="title">{{ 'sheets.columns.title' | translate }} <p-sortIcon field="title" /></th>
+        <th class="whitespace-nowrap" pSortableColumn="composer">{{ 'sheets.columns.composer' | translate }} <p-sortIcon field="composer" /></th>
+      }
       <th>{{ 'sheets.columns.genre' | translate }}</th>
       <th>{{ 'sheets.columns.style' | translate }}</th>
-      <th>{{ 'sheets.columns.year' | translate }}</th>
+      @if (showMatch()) {
+        <th>{{ 'sheets.columns.year' | translate }}</th>
+      } @else {
+        <th class="whitespace-nowrap" pSortableColumn="yearOfComposition">{{ 'sheets.columns.year' | translate }} <p-sortIcon field="yearOfComposition" /></th>
+      }
       <th class="w-12 !text-center" [pTooltip]="'sheets.columns.attachments' | translate" tooltipPosition="top"><i class="pi pi-paperclip"></i></th>
       @if (showMatch()) {
         <th class="w-20 !text-center">Match</th>

@@ -22,6 +22,7 @@ import de.halbmann.sam.api.entity.ensembles.EnsembleRole;
 import de.halbmann.sam.api.entity.members.Member;
 import de.halbmann.sam.api.entity.sheets.CreateInstrumentation;
 import de.halbmann.sam.api.entity.sheets.CreateSheetMusic;
+import de.halbmann.sam.api.entity.sheets.PhysicalCondition;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
@@ -37,6 +38,7 @@ import io.quarkus.test.security.TestSecurity;
 import io.quarkus.test.security.oidc.Claim;
 import io.quarkus.test.security.oidc.OidcSecurity;
 import io.restassured.http.ContentType;
+import io.restassured.response.ValidatableResponse;
 import jakarta.inject.Inject;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -150,6 +152,7 @@ class SubstitutePartsTest {
         tubaOnlyPart.setInstrumentId(TUBA);
         tubaOnlyPart.setNotationType(de.halbmann.sam.api.entity.sheets.NotationType.STANDARD);
         tubaOnlyPart.setClef(de.halbmann.sam.api.entity.instruments.Clef.TREBLE);
+        tubaOnlyPart.setPhysicalCondition(PhysicalCondition.LOST);
         instrumentationService.addInstrumentation(tubaOnlySheet, tubaOnlyPart);
 
         SheetCollection collection = new SheetCollection();
@@ -475,5 +478,34 @@ class SubstitutePartsTest {
                 .then()
                 .statusCode(200)
                 .body("data.id", containsInAnyOrder(sheetId, tubaOnlySheet));
+    }
+
+    /** The sheet's lost tuba part isn't theirs to read, so the filter must not tell of it. */
+    @Test
+    @TestSecurity(
+            user = "substitute1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = SUBSTITUTE))
+    void substitute_filtersByTheIssuesOfTheirOwnPartsOnly() {
+        issues(true).body("totalCount", equalTo(0));
+        issues(false).body("data.id", containsInAnyOrder(sheetId, tubaOnlySheet));
+    }
+
+    @Test
+    @TestSecurity(
+            user = "musician1",
+            roles = {})
+    @OidcSecurity(claims = @Claim(key = "sub", value = MEMBER))
+    void member_filtersByEveryPartsIssues() {
+        issues(true).body("data.id", contains(tubaOnlySheet));
+        issues(false).body("data.id", contains(sheetId));
+    }
+
+    private ValidatableResponse issues(boolean hasIssues) {
+        return given().queryParam("titleStartsWith", tag)
+                .queryParam("hasIssues", hasIssues)
+                .get("/api/sheets")
+                .then()
+                .statusCode(200);
     }
 }

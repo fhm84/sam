@@ -1,34 +1,53 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Checkbox } from '@openng/optimus-ui/checkbox';
+import { InputNumber } from '@openng/optimus-ui/inputnumber';
+import { MultiSelect } from '@openng/optimus-ui/multiselect';
 import { Select } from '@openng/optimus-ui/select';
+import { Tooltip } from '@openng/optimus-ui/tooltip';
 
 import { TranslationService } from '../../../../core/translation.service';
-import { Genre, Instrument } from '../../../../model/datamodels';
-import { GENRES } from '../../../../shared/constants';
+import { Instrument, TagCount } from '../../../../model/datamodels';
+import { COVERAGE_STATUSES, DIFFICULTY_LEVELS, GENRES } from '../../../../shared/constants';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
-import { PartCountFilter, PartCountRow } from '../../part-count-filter';
+import { PartCountFilter } from '../../part-count-filter';
+import { SheetFilters } from '../sheet-filters';
 
-/** The sheet list's extra filters: genre and part counts. The page holds their state and loads. */
+/** The sheet list's extra filters. The page holds their state and loads. */
 @Component({
   selector: 'app-sheet-filter-panel',
-  imports: [FormsModule, Select, PartCountFilter, TranslatePipe],
+  imports: [FormsModule, Checkbox, InputNumber, MultiSelect, Select, Tooltip, PartCountFilter, TranslatePipe],
   templateUrl: './sheet-filter-panel.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SheetFilterPanel {
   protected readonly t = inject(TranslationService);
 
-  readonly genre = input<Genre | null>(null);
+  readonly filters = input.required<SheetFilters>();
   readonly instruments = input<Instrument[]>([]);
-  readonly partCountRows = input<PartCountRow[]>([]);
-  /** Filters in effect, the letter included: "clear" shows when there is one. */
-  readonly activeFilterCount = input(0);
+  readonly tags = input<TagCount[]>([]);
+  /** An ensemble is chosen: its coverage can be filtered by. */
+  readonly hasEnsemble = input(false);
 
-  readonly genreChange = output<Genre | null>();
-  readonly partCountRowsChange = output<PartCountRow[]>();
-  readonly clear = output<void>();
+  readonly filtersChange = output<SheetFilters>();
 
   protected readonly genreOptions = computed(() =>
     GENRES.map((g) => ({ label: this.t.t(`sheets.genres.${g}`), value: g })),
   );
+  protected readonly difficultyOptions = computed(() =>
+    DIFFICULTY_LEVELS.map((d) => ({ label: this.t.t(`sheets.difficultyLevels.${d}`), value: d })),
+  );
+  protected readonly coverageOptions = computed(() =>
+    COVERAGE_STATUSES.map((c) => ({ label: this.t.t(`sheets.coverage.status.${c}`), value: c })),
+  );
+  /** The archive's tags, and those of the address that no sheet carries any more. */
+  protected readonly tagOptions = computed(() => {
+    const options = this.tags().map(({ tag, count }) => ({ label: `${tag} (${count})`, value: tag! }));
+    const unknown = this.filters().tags.filter((tag) => !options.some((o) => o.value === tag));
+    return [...unknown.map((tag) => ({ label: tag, value: tag })), ...options];
+  });
+
+  protected change(change: Partial<SheetFilters>): void {
+    this.filtersChange.emit({ ...this.filters(), ...change });
+  }
 }

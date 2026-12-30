@@ -767,12 +767,18 @@ export interface SheetEnrichment {
 
 export interface SheetFilterRequest extends PaginationRequest {
     composer?: string;
+    coverageStatuses?: CoverageStatus[];
+    difficulties?: string[];
+    durationMax?: number;
+    durationMin?: number;
     ensemble?: string;
     favorite?: boolean;
     genre?: string;
+    hasIssues?: boolean;
     partCounts?: string[];
     query?: string;
-    tag?: string;
+    tagMatch?: "ANY" | "ALL";
+    tags?: string[];
     title?: string;
     titleStartsWith?: string;
 }

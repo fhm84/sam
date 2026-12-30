@@ -11,12 +11,11 @@ import de.halbmann.sam.api.entity.sheets.SheetMatch;
 import de.halbmann.sam.api.entity.sheets.TagCount;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
-import de.halbmann.sam.business.shared.boundary.LikePatterns;
 import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.boundary.Paging;
 import de.halbmann.sam.business.shared.boundary.UuidRepository;
-import de.halbmann.sam.business.sheets.entity.PartCountFilter;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
+import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -33,8 +32,11 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
         return "SheetMusic";
     }
 
+    private static final String SORT_BY_COMPOSER = "composer";
+
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
             "title",
+            SORT_BY_COMPOSER,
             "subtitle",
             "publisher",
             "publisherIpi",
@@ -60,58 +62,6 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
     private static final int RECENTLY_ADDED_WINDOW_DAYS = 30;
 
     private static final int CROWD_PLEASER_WINDOW_MONTHS = 12;
-
-    /**
-     * Optional filters that narrow a full-text search, mirroring the non-search list filters.
-     * A {@code null} / blank value (or an empty criteria list) means "no restriction".
-     */
-    public record SearchFilters(
-            Genre genre,
-            String titleStartsWith,
-            String tag,
-            FavoriteFilter favorites,
-            String composer,
-            List<PartCountFilter> partCounts) {
-
-        public SearchFilters {
-            partCounts = partCounts == null ? List.of() : partCounts;
-        }
-    }
-
-    /**
-     * Only the sheets that are ({@code favorite}) or aren't the favourites of the login {@code userId}.
-     * Without a login, nothing is a favourite.
-     */
-    public record FavoriteFilter(String userId, boolean favorite) {
-
-        /** The condition on {@code sheetId} (a JPQL path or SQL column), or {@code null} for no restriction. */
-        String condition(final String sheetId, final String favorites, final Map<String, Object> params) {
-            if (userId == null) {
-                return favorite ? "1 = 0" : null;
-            }
-            params.put("favoriteUser", userId);
-            return sheetId + (favorite ? " IN " : " NOT IN ") + "(" + favorites + ")";
-        }
-
-        String jpql(final String sheetId, final Map<String, Object> params) {
-            return condition(sheetId, "SELECT f.sheetId FROM FavoriteEntity f WHERE f.userId = :favoriteUser", params);
-        }
-
-        String sql(final String sheetId, final Map<String, Object> params) {
-            return condition(sheetId, "SELECT f.sheetId FROM user_favorites f WHERE f.userId = :favoriteUser", params);
-        }
-    }
-
-    /**
-     * Number of parts the sheet {@code s} has for the instrument in the named parameter, in JPQL.
-     * {@code COUNT(*)}, not {@code COUNT(p)}: counting the id column would rule out an index-only scan.
-     */
-    private static final String PART_COUNT_JPQL =
-            "(SELECT COUNT(*) FROM InstrumentationEntity p WHERE p.sheet = s AND p.instrument.id = :%s)";
-
-    /** {@link #PART_COUNT_JPQL} as native SQL, for the full-text search query. */
-    private static final String PART_COUNT_SQL =
-            "(SELECT count(*) FROM instrumentations p WHERE p.sheet_id = s.id AND p.instrument_id = :%s)";
 
     private static final String SEARCH_CTE = """
             WITH q AS (
@@ -143,7 +93,7 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
 
     @SuppressWarnings("unchecked")
     public List<Object[]> searchSheets(
-            final String query, final SearchFilters filters, final SheetReader reader, final int page, final int size) {
+            final String query, final SheetFilter filter, final SheetReader reader, final int page, final int size) {
         Map<String, Object> params = new HashMap<>();
         String sql = SEARCH_CTE
                 + """
@@ -157,7 +107,7 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
                 """
                 + SEARCH_RANK + " AS final_rank\n"
                 + "FROM sheets s, q\n"
-                + searchWhere(filters, reader, params)
+                + searchWhere(filter, reader, params)
                 + "\nORDER BY " + SEARCH_RANK + " DESC, s.title, s.id";
 
         var nativeQuery = getEntityManager()
@@ -170,72 +120,24 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
     }
 
     /** Total number of matches for {@link #searchSheets} with the same query and filters. */
-    public long countSearchResults(final String query, final SearchFilters filters, final SheetReader reader) {
+    public long countSearchResults(final String query, final SheetFilter filter, final SheetReader reader) {
         Map<String, Object> params = new HashMap<>();
-        String sql = SEARCH_CTE + "SELECT count(*) FROM sheets s, q\n" + searchWhere(filters, reader, params);
+        String sql = SEARCH_CTE + "SELECT count(*) FROM sheets s, q\n" + searchWhere(filter, reader, params);
         var nativeQuery = getEntityManager().createNativeQuery(sql).setParameter("query", query);
         params.forEach(nativeQuery::setParameter);
         return ((Number) nativeQuery.getSingleResult()).longValue();
     }
 
-    /** Builds the WHERE clause from fixed SQL fragments; every value goes in as a bound parameter. */
     private static String searchWhere(
-            final SearchFilters filters, final SheetReader reader, final Map<String, Object> params) {
+            final SheetFilter filter, final SheetReader reader, final Map<String, Object> params) {
         List<String> conditions = new ArrayList<>();
         conditions.add(SEARCH_MATCH);
-        if (filters.genre() != null) {
-            conditions.add("s.genre = :genre");
-            params.put("genre", filters.genre().name());
-        }
-        if (filters.titleStartsWith() != null && !filters.titleStartsWith().isBlank()) {
-            conditions.add("lower(s.title) LIKE :titlePrefix" + LikePatterns.ESCAPE_CLAUSE);
-            params.put(
-                    "titlePrefix",
-                    LikePatterns.startsWith(filters.titleStartsWith().toLowerCase(Locale.ROOT)));
-        }
-        if (filters.tag() != null && !filters.tag().isBlank()) {
-            conditions.add(
-                    "EXISTS (SELECT 1 FROM sheet_music_tags t WHERE t.sheetMusicEntity_id = s.id AND t.tag = :tag)");
-            params.put("tag", filters.tag());
-        }
-        if (filters.favorites() != null) {
-            String favorites = filters.favorites().sql("s.id", params);
-            if (favorites != null) {
-                conditions.add(favorites);
-            }
-        }
-        if (filters.composer() != null && !filters.composer().isBlank()) {
-            // composer_name is kept in sync with persons.name by a trigger (V1.0.1)
-            conditions.add("s.composer_name = :composer");
-            params.put("composer", filters.composer());
-        }
-        conditions.addAll(partCountConditions(filters.partCounts(), PART_COUNT_SQL, params));
+        conditions.addAll(filter.sql(reader, params));
         String readable = reader.sqlCondition("s.id", params);
         if (readable != null) {
             conditions.add(readable);
         }
         return "WHERE " + String.join("\n  AND ", conditions);
-    }
-
-    /**
-     * One condition per filter: the correlated subquery {@code countTemplate} (with {@code %s} for
-     * the instrument parameter's name) compared with the filter's number of parts. Instrument and
-     * number go into {@code params}; only the operator, a fixed string, ends up in the query text.
-     */
-    private static List<String> partCountConditions(
-            final List<PartCountFilter> filters, final String countTemplate, final Map<String, Object> params) {
-        List<String> conditions = new ArrayList<>(filters.size());
-        int n = 0;
-        for (PartCountFilter filter : filters) {
-            String instrument = "partInstrument" + n;
-            String parts = "partNumber" + n;
-            n++;
-            params.put(instrument, filter.instrumentId());
-            params.put(parts, filter.parts());
-            conditions.add(countTemplate.formatted(instrument) + " "
-                    + filter.comparison().operator() + " :" + parts);
-        }
-        return conditions;
     }
 
     /** Whether {@code reader} may read the sheet; {@code false} also when it doesn't exist. */
@@ -307,59 +209,42 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
         return Arrays.stream(Genre.values()).map(Genre::name).toList();
     }
 
-    /**
-     * One page of sheets that match every given restriction: the non-null entries of
-     * {@code fieldValues} (entity path → required value), a title prefix, a tag, the part counts and
-     * the favourites ({@code null}: any). The query's root alias is {@code s}, which the part count
-     * subqueries refer to.
-     */
+    /** One page of the sheets that meet {@code filter}, in the requested order, else by title. */
     public PaginatedEntities<SheetMusicEntity> findSheetEntities(
-            final PaginationRequest paginationRequest,
-            final Map<String, Object> fieldValues,
-            final String titleStartsWith,
-            final String tag,
-            final List<PartCountFilter> partCounts,
-            final FavoriteFilter favorites,
-            final SheetReader reader) {
-        List<String> where = new ArrayList<>();
+            final PaginationRequest paginationRequest, final SheetFilter filter, final SheetReader reader) {
         Map<String, Object> params = new HashMap<>();
-
-        for (Map.Entry<String, Object> field : fieldValues.entrySet()) {
-            if (field.getValue() == null) {
-                continue;
-            }
-            // Paths such as composer.name aren't valid parameter names
-            String param = "field_" + field.getKey().replace('.', '_');
-            where.add("s." + field.getKey() + " = :" + param);
-            params.put(param, field.getValue());
-        }
-        if (titleStartsWith != null && !titleStartsWith.isBlank()) {
-            where.add("lower(s.title) like :titlePrefix" + LikePatterns.ESCAPE_CLAUSE);
-            params.put("titlePrefix", LikePatterns.startsWith(titleStartsWith.toLowerCase(Locale.ROOT)));
-        }
-        if (tag != null && !tag.isBlank()) {
-            where.add(":tag member of s.tags");
-            params.put("tag", tag);
-        }
-        if (partCounts != null) {
-            where.addAll(partCountConditions(partCounts, PART_COUNT_JPQL, params));
-        }
-        if (favorites != null) {
-            String favorite = favorites.jpql("s.id", params);
-            if (favorite != null) {
-                where.add(favorite);
-            }
-        }
+        List<String> conditions = filter.jpql(reader, params);
         String readable = reader.condition("s.", params);
         if (readable != null) {
-            where.add(readable);
+            conditions.add(readable);
         }
+        String jpql =
+                "FROM SheetMusicEntity s" + (conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions));
+        return Paging.page(find(jpql, sort(paginationRequest), params), paginationRequest);
+    }
 
-        String jpql = where.isEmpty()
-                ? "FROM SheetMusicEntity s"
-                : "FROM SheetMusicEntity s WHERE " + String.join(" AND ", where);
-        return Paging.page(
-                find(jpql, Paging.sort(paginationRequest, ALLOWED_SORT_FIELDS, "title"), params), paginationRequest);
+    /**
+     * The requested order, then title A to Z, unless it is part of the request. The composer is sorted
+     * by the name on the sheet's own row: through the person, a sheet without a composer would drop
+     * out of the list. What has no value comes last either way.
+     */
+    private static Sort sort(final PaginationRequest request) {
+        final List<Sort.Column> columns =
+                Paging.sort(request, ALLOWED_SORT_FIELDS, "title").getColumns();
+        final Sort sort = Sort.empty();
+        for (Sort.Column column : columns.subList(0, columns.size() - 1)) {
+            if ("title".equals(column.getName())) {
+                sort.and("title", column.getDirection());
+            } else {
+                String field = SORT_BY_COMPOSER.equals(column.getName()) ? "composerName" : column.getName();
+                sort.and(field, column.getDirection(), Sort.NullPrecedence.NULLS_LAST);
+            }
+        }
+        if (sort.getColumns().stream().noneMatch(column -> "title".equals(column.getName()))) {
+            sort.and("title", Sort.Direction.Ascending);
+        }
+        final Sort.Column id = columns.getLast();
+        return sort.and(id.getName(), id.getDirection());
     }
 
     /**
@@ -492,7 +377,7 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
         var query = getEntityManager()
                 .createNativeQuery("select t.tag, count(*) as cnt from sheet_music_tags t"
                         + where(readable)
-                        + " group by t.tag order by cnt desc limit :limit");
+                        + " group by t.tag order by cnt desc, t.tag limit :limit");
         params.forEach(query::setParameter);
         List<Object[]> rows = query.getResultList();
         return rows.stream()

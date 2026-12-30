@@ -50,7 +50,7 @@ unprioritised backlog.
 4. ~~Home dashboard~~ — [done](#home-dashboard--done) (2026-12) · [#193](https://github.com/fhm84/sam/issues/193).
    Its gap report was the first step of the [coverage breakdown enhancements](#coverage-breakdown-enhancements--planned)
    → [plan](plans/coverage-breakdown.md) · [#166](https://github.com/fhm84/sam/issues/166)
-5. [Sheets overview filter & bulk actions](#sheets-overview-filter--bulk-actions--planned) → [plan](plans/sheets-overview.md) · [#182](https://github.com/fhm84/sam/issues/182);
+5. [Sheets overview filter & bulk actions](#sheets-overview-filter--bulk-actions--in-progress) → [plan](plans/sheets-overview.md) · [#182](https://github.com/fhm84/sam/issues/182);
    after the dashboard since 2026-12-28, as the start page helps more people
 6. ~~Smoother document and part entry~~ — [done](#smoother-document-and-part-entry--done) (2026-12)
 7. [Virus scan of uploaded documents](#virus-scan-of-uploaded-documents--planned) → [plan](plans/virus-scan.md) · [#475](https://github.com/fhm84/sam/issues/475):
@@ -1459,20 +1459,14 @@ one instance serves one band; separate instances are the simpler way to host sev
 
 ## 7. UX & Discovery
 
-### Sheets overview filter & bulk actions — `planned`
+### Sheets overview filter & bulk actions — `in progress`
 
 Extend the sheet list API and Angular UI to match the filter toolbar and bulk actions
 shown in the design prototype. Task breakdown: [plan](plans/sheets-overview.md).
 
-**Missing filter dimensions** (to add to `SheetFilterRequest`):
-- Coverage status filter (COMPLETE / PLAYABLE / INCOMPLETE, per ensemble)
-- Difficulty level filter (multi-select)
-- Duration range filter (min/max)
-- Tags filter: multi-select, AND or OR (a single-tag `tag` filter already exists)
-- "Has issues" flag (sheets with DAMAGED/LOST parts or INCOMPLETE coverage)
-
-**Missing sort:**
-- Composer sort (not currently in `ALLOWED_SORT_FIELDS`)
+**Done (2026-12):** filters by coverage status, difficulty, duration, several tags (any or all) and
+issues (a damaged or lost part, or an incomplete coverage), shown as chips above the list; order by
+title, composer, difficulty, duration or year. Details: [filter dimensions](features/search-discovery.md#filter-dimensions).
 
 **Missing bulk actions** (new endpoints):
 - Bulk add to setlist (`POST /collections/{id}/items/bulk`)

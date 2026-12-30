@@ -1,0 +1,21 @@
+<ul class="flex flex-wrap items-center gap-2 list-none p-0 m-0" data-testid="active-filters" [attr.aria-label]="'sheets.filters.active' | translate">
+  @for (filter of active(); track filter.id) {
+    <li>
+      <button
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-solid border-[var(--sam-border)] [font-family:inherit] bg-[var(--sam-surface)] text-[0.85rem] text-[var(--sam-text)] cursor-pointer hover:border-[var(--p-primary-color)]"
+        [attr.data-testid]="'chip-' + filter.id"
+        [attr.aria-label]="'sheets.filters.remove' | translate: { filter: label(filter) }"
+        (click)="filtersChange.emit(filter.rest)"
+      >
+        {{ label(filter) }}
+        <i class="pi pi-times text-[0.7rem] text-[var(--sam-text-muted)]" aria-hidden="true"></i>
+      </button>
+    </li>
+  }
+  <li>
+    <button type="button" class="link-button text-[var(--p-primary-color)] text-[0.85rem]" data-testid="btn-clear-filters" (click)="clear.emit()">
+      {{ 'sheets.filters.clear' | translate }}
+    </button>
+  </li>
+</ul>

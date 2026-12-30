@@ -74,6 +74,7 @@ class ReadAccessTest {
             Map.entry("GET /sheets/explore/surprise", Access.ANY),
             Map.entry("GET /sheets/genres", Access.ANY),
             Map.entry("GET /sheets/letters", Access.ANY),
+            Map.entry("GET /sheets/tags", Access.ANY),
             Map.entry("GET " + SHEET, Access.ANY),
             Map.entry("GET " + SHEET + "/collections", Access.ANY),
             Map.entry("GET " + SHEET + "/coverage", Access.ANY),
