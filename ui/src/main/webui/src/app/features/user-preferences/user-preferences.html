@@ -45,6 +45,8 @@
           [style.background-color]="colorScheme.configs[key].swatch"
           [style.outline]="colorScheme.current() === key ? '2px solid var(--sam-text)' : 'none'"
           [style.outline-offset]="'3px'"
+          [attr.aria-label]="colorScheme.configs[key].label"
+          [attr.aria-pressed]="colorScheme.current() === key"
           [pTooltip]="colorScheme.configs[key].label"
           tooltipPosition="top"
         >
