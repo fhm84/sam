@@ -404,7 +404,8 @@ create and edit their ensemble's collections and share them, see
 **Precondition:** The ensemble has voices
 
 **Main flow**
-1. Opens *Sheets*, filters by ensemble and coverage status `INCOMPLETE`.
+1. Opens the start page: *Abdeckung* shows which voices are missing most often, and which pieces
+   lack only one required voice.
 2. Reviews the list of incomplete pieces.
 3. For each priority piece, opens the *Coverage* tab to see which voices are missing.
 4. Decides whether to commission new arrangements or acquire missing parts.
@@ -766,7 +767,7 @@ star, personal to each login, shows for everyone); the server still answers 403 
 | Create/edit/delete/merge persons, members & instruments (deleting a member erases their personal data and its history) | ✅ | ✅ | ❌ | ❌ |
 | See own member data (My data, `GET /api/me/member`) | ✅ | ✅ | ✅ (if linked) | ❌ |
 | See own activity (My activity, `GET /api/me/event-logs`) | ✅ | ✅ | ✅ | ❌ |
-| Create/edit/delete ensembles, voices, voice options, members; compute coverage | ✅ | ✅ | ❌ (a conductor computes their ensembles' coverage) | ❌ |
+| Create/edit/delete ensembles, voices, voice options, members; compute coverage, read its reports | ✅ | ✅ | ❌ (a conductor computes and reads their ensembles' coverage) | ❌ |
 | Link/unlink a `Member` to a login; search the login provider's users | ✅ | ❌ | ❌ | ❌ |
 | Run the storage integrity check (Configuration page) | ✅ | ❌ | ❌ | ❌ |
 | Create share tokens | ✅ | ✅ | ❌ (✅ for a conductor: to collections of ensembles they conduct) | ❌ |

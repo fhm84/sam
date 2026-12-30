@@ -115,6 +115,10 @@ class ReadAccessTest {
             Map.entry("GET /ensembles", Access.ANY),
             Map.entry("GET " + ENSEMBLE, Access.ANY),
             Map.entry("GET " + ENSEMBLE + "/coverage/status", Access.ANY),
+            // Also conductors, for the ensembles they conduct, see EnsembleCoverageReportTest
+            Map.entry("GET " + ENSEMBLE + "/coverage/counts", Access.LIBRARIAN),
+            Map.entry("GET " + ENSEMBLE + "/coverage/gaps", Access.LIBRARIAN),
+            Map.entry("GET " + ENSEMBLE + "/coverage/near-complete", Access.LIBRARIAN),
             Map.entry("GET " + ENSEMBLE + "/members", Access.ANY),
             Map.entry("GET " + ENSEMBLE + "/voices", Access.ANY),
             Map.entry("GET " + ENSEMBLE + "/voices/{voiceId}", Access.ANY),

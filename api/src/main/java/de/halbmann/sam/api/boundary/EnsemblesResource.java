@@ -1,13 +1,19 @@
 package de.halbmann.sam.api.boundary;
 
+import de.halbmann.sam.api.entity.ensembles.CoverageCounts;
 import de.halbmann.sam.api.entity.ensembles.CreateEnsemble;
 import de.halbmann.sam.api.entity.ensembles.Ensemble;
 import de.halbmann.sam.api.entity.ensembles.EnsembleCoverageStatus;
 import de.halbmann.sam.api.entity.ensembles.EnsembleFilterRequest;
+import de.halbmann.sam.api.entity.ensembles.NearCompleteSheet;
+import de.halbmann.sam.api.entity.ensembles.VoiceGap;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
+import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * RESTful API for managing ensemble definitions. An ensemble describes a target instrumentation
@@ -104,4 +110,40 @@ public interface EnsemblesResource {
     @GET
     @Path("{ensembleId}/coverage/status")
     EnsembleCoverageStatus getCoverageStatus(@PathParam("ensembleId") String ensembleId);
+
+    /**
+     * Counts the pieces of the archive by their coverage for the ensemble. For the librarian, the
+     * admin and the ensemble's conductors, like the two reports below.
+     *
+     * @param ensembleId the ID of the ensemble
+     * @return the counts, all 0 when the ensemble has no voices
+     */
+    @GET
+    @Path("{ensembleId}/coverage/counts")
+    CoverageCounts coverageCounts(@PathParam("ensembleId") String ensembleId);
+
+    /**
+     * In how many pieces each voice of the ensemble is missing, the most often missing first.
+     *
+     * @param ensembleId the ID of the ensemble
+     * @return every voice, also those missing nowhere
+     */
+    @GET
+    @Path("{ensembleId}/coverage/gaps")
+    List<VoiceGap> coverageGaps(@PathParam("ensembleId") String ensembleId);
+
+    /**
+     * The pieces that lack exactly one required voice, the otherwise best covered first.
+     *
+     * @param ensembleId the ID of the ensemble
+     * @param voiceId only the pieces that lack this voice; all of them when left out
+     * @param pagination page and size; the order is fixed
+     * @return the pieces with the voice each of them lacks
+     */
+    @GET
+    @Path("{ensembleId}/coverage/near-complete")
+    PaginatedResponse<NearCompleteSheet> nearCompleteSheets(
+            @PathParam("ensembleId") String ensembleId,
+            @QueryParam("voice") UUID voiceId,
+            @BeanParam PaginationRequest pagination);
 }

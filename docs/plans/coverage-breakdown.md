@@ -15,8 +15,8 @@ Breakdown`) shows richer annotations and two aggregate views that don't exist ye
 |---|------|--------|
 | 1 | **Condition/substitute annotations**: expose `conditionPenalty` and `substituteFactor` as named fields on `VoiceCoverageDetail` (already computed internally). | [#167](https://github.com/fhm84/sam/issues/167) |
 | 2 | **Multi-ensemble view**: make `ensemble` optional on `GET /sheets/{id}/coverage`, returning results for all ensembles when omitted (side-by-side panel). | [#168](https://github.com/fhm84/sam/issues/168) |
-| 3 | **Ensemble gap report**: `GET /ensembles/{id}/gaps`, the per-voice count of sheets missing that voice, sorted by prevalence. Shared with the [home dashboard](home-dashboard.md). | [#169](https://github.com/fhm84/sam/issues/169) |
-| 4 | **Recommendations**: which 1–2 voices, if added, would move the most sheets from INCOMPLETE to PLAYABLE. | [#170](https://github.com/fhm84/sam/issues/170) |
+| 3 | **Ensemble gap report**: `GET /ensembles/{id}/coverage/gaps`, the per-voice count of sheets missing that voice, sorted by prevalence. Shared with the [home dashboard](home-dashboard.md). | [#169](https://github.com/fhm84/sam/issues/169) |
+| 4 | **Recommendations**: which 1–2 voices, if added, would move the most sheets from INCOMPLETE to PLAYABLE. For a single voice the gap report's `onlyGapCount` says it already; pairs are left. | [#170](https://github.com/fhm84/sam/issues/170) |
 | 5 | **Angular**: penalty labels, multi-ensemble panel and recommendations in the sheet detail coverage view. | [#171](https://github.com/fhm84/sam/issues/171) |
 
 ## Key files

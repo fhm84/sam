@@ -18,6 +18,14 @@ dashboard tab (coverage KPIs, gap cards, next concert) for them.
 - **Collection venue**: a plain nullable `venue` string on `SheetCollectionEntity`.
 - **In three steps**: the next concert for everyone (tasks 1, 6, 13 and the members' part of
   10), then the Ensemble tab (7, 8, 9, 12), then the Inbox (2, 4, 5, 11).
+- **The Ensemble tab starts as a section** (2026-12-30): one tab alone makes no sense, so the
+  coverage stands below the next concert until the Inbox brings the second. Conductors see it for
+  their ensembles.
+- **"Near complete" is one missing required voice** (2026-12-30), not a percentage: whether a piece
+  is playable depends on its required voices, not on the score. With real data most of these pieces
+  lack the same voice, so the list can be limited to one.
+- **The reports are under `/ensembles/{id}/coverage/`** beside `compute` and `status`, for those who
+  manage the ensemble.
 - **The next concert is one endpoint for all roles** (2026-12-30), `GET /me/collections/next-concert`
   beside the member's collections. Those who write every collection get another ensemble's when
   their own have none. How many pieces lack a required voice goes only to those who manage the
@@ -43,9 +51,9 @@ dashboard tab (coverage KPIs, gap cards, next concert) for them.
 | 4 | `GET /home/inbox-stats`: to-classify count, instrumentations without archive location, stale ensembles, new sheets this week. | [#197](https://github.com/fhm84/sam/issues/197) |
 | 5 | `GET /home/activity`: recent event-log entries with display labels (respect the [read access by role](../features/api-surface.md#read-access-by-role): the event log is admin-only). | [#198](https://github.com/fhm84/sam/issues/198) |
 | 6 | `GET /me/collections/next-concert`: nearest upcoming `SETLIST` with venue, piece count, total duration, aggregate coverage. | [#199](https://github.com/fhm84/sam/issues/199) |
-| 7 | `GET /ensembles/{id}/dashboard`: complete / playable / incomplete counts + repertoire size. | [#200](https://github.com/fhm84/sam/issues/200) |
-| 8 | `GET /ensembles/{id}/gaps`: shared with [coverage breakdown](coverage-breakdown.md), task 3. | [#169](https://github.com/fhm84/sam/issues/169) |
-| 9 | `GET /ensembles/{id}/near-complete`: sheets within N% of the PLAYABLE threshold. | [#201](https://github.com/fhm84/sam/issues/201) |
+| 7 | `GET /ensembles/{id}/coverage/counts`: complete / playable / incomplete counts + repertoire size. | [#200](https://github.com/fhm84/sam/issues/200) |
+| 8 | `GET /ensembles/{id}/coverage/gaps`: shared with [coverage breakdown](coverage-breakdown.md), task 3. | [#169](https://github.com/fhm84/sam/issues/169) |
+| 9 | `GET /ensembles/{id}/coverage/near-complete`: sheets that lack exactly one required voice. | [#201](https://github.com/fhm84/sam/issues/201) |
 
 ## Angular
 

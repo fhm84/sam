@@ -56,6 +56,18 @@ Coverage is stored for every ensemble and piece as a **snapshot** and shown as a
 
 `POST /ensembles/{id}/coverage/compute` ("Recompute" on the Sheets page) rebuilds an ensemble's snapshots by hand; normal use doesn't need it. How it works: [Coverage evaluation](../architecture/concepts/coverage.md).
 
+## Coverage reports
+
+What the snapshots say about the whole archive, for the librarian and the admin, and for conductors
+about the ensembles they conduct (403 otherwise). The [start page](ui-personalisation.md#coverage)
+shows them.
+
+| `GET /ensembles/{id}/coverage/…` | Content |
+|----------------------------------|---------|
+| `counts` | How many pieces are complete, playable and incomplete, and how many there are; all 0 without voices |
+| `gaps` | Per voice, in how many pieces it is missing (`missingCount`: no part at all, or for a required voice less than its minimum), the most often missing first. `onlyGapCount` counts the pieces that would be playable with it: no other required voice is missing. `withoutOptions` marks a voice without an instrument, which no part can cover |
+| `near-complete` | The pieces that lack exactly one required voice, with that voice, the otherwise best covered first; `voice` limits them to one voice, `page` / `size` page them |
+
 ## Ensemble members
 
 Each ensemble has a **membership roster** — the seats of the [members](members.md) who play in it.

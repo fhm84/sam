@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
+  CoverageCounts,
   CreateEnsemble,
   CreateEnsembleMembership,
   CreateEnsembleVoice,
@@ -11,7 +12,9 @@ import {
   EnsembleFilterRequest,
   EnsembleMembership,
   EnsembleVoice,
+  NearCompleteSheet,
   PaginatedResponse,
+  VoiceGap,
   VoiceOption,
 } from '../../model/datamodels';
 import { SKIP_ERROR_TOAST } from '../error.interceptor';
@@ -61,6 +64,23 @@ export class EnsemblesApiService {
       `${this.baseUrl}/${ensembleId}/coverage/status`,
       { context: new HttpContext().set(SKIP_ERROR_TOAST, true) },
     );
+  }
+
+  /** How many pieces the ensemble can play; like the two below for those who manage the ensemble. */
+  coverageCounts(ensembleId: string): Observable<CoverageCounts> {
+    return this.http.get<CoverageCounts>(`${this.baseUrl}/${ensembleId}/coverage/counts`);
+  }
+
+  /** In how many pieces each voice is missing, the most often missing first. */
+  coverageGaps(ensembleId: string): Observable<VoiceGap[]> {
+    return this.http.get<VoiceGap[]>(`${this.baseUrl}/${ensembleId}/coverage/gaps`);
+  }
+
+  /** The first `size` pieces that lack exactly one required voice, with `voiceId` those that lack this one. */
+  nearCompleteSheets(ensembleId: string, size: number, voiceId?: string): Observable<PaginatedResponse<NearCompleteSheet>> {
+    return this.http.get<PaginatedResponse<NearCompleteSheet>>(`${this.baseUrl}/${ensembleId}/coverage/near-complete`, {
+      params: { size, ...(voiceId && { voice: voiceId }) },
+    });
   }
 
   // ── Voices ────────────────────────────────────────────

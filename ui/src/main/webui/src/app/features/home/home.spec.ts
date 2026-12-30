@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
+import { EnsemblesApiService } from '../../core/api/ensembles-api.service';
 import { CollectionsApiService } from '../../core/api/collections-api.service';
 import { MyAccessService } from '../../core/auth/my-access.service';
 import { provideAuthStub } from '../../core/auth/auth.testing';
@@ -20,6 +21,8 @@ const collection = (id: string, trial = false, newPieceCount = 0): MyCollection 
 
 describe('Home (rendered per role)', () => {
   const listItems = vi.fn(() => of({ data: [] }));
+  const coverageCounts = vi.fn((_id: string) => of({ total: 0 }));
+  beforeEach(() => coverageCounts.mockClear());
   function render(
     roles: string[],
     access: Partial<MyAccess> | null = { wholeArchive: true, activeSeat: false },
@@ -40,12 +43,22 @@ describe('Home (rendered per role)', () => {
             noMusic: signal(access !== null && !access.wholeArchive && !access.activeSeat),
             isConductor: signal(conductor),
             managesCollections: signal(conductor || roles.some((role) => role === Roles.MUSIC_LIBRARIAN || role === Roles.ADMIN)),
+            conductorOf: signal(new Set(conductor ? ['band'] : [])),
             hasOwnParts: signal(false),
             showsArchive: signal(access?.wholeArchive ?? true),
             load: () => of(access),
           },
         },
         { provide: CollectionsApiService, useValue: { myCollections: () => of(myCollections), nextConcert: () => of(nextConcert), listItems } },
+        {
+          provide: EnsemblesApiService,
+          useValue: {
+            find: () => of({ data: [{ id: 'other' }, { id: 'band' }] }),
+            coverageCounts,
+            coverageGaps: () => of([]),
+            nearCompleteSheets: () => of({ data: [], totalCount: 0 }),
+          },
+        },
         { provide: TranslationService, useValue: { t: (k: string) => k, locale: signal('de') } },
       ],
     });
@@ -143,6 +156,23 @@ describe('Home (rendered per role)', () => {
     const element = render([], { wholeArchive: false, activeSeat: true }, [collection('concert')], false, concert('concert'));
 
     expect(element.querySelector('[data-testid="home-no-collections"]')).toBeNull();
+  });
+
+  it('shows a member no coverage, a conductor that of their ensemble', () => {
+    expect(render([], { wholeArchive: false, activeSeat: true }).querySelector('[data-testid="home-coverage"]')).toBeNull();
+    expect(coverageCounts).not.toHaveBeenCalled();
+
+    TestBed.resetTestingModule();
+    expect(render([], { wholeArchive: true, activeSeat: true }, [], true).querySelector('[data-testid="home-coverage"]')).not.toBeNull();
+    expect(coverageCounts.mock.calls).toEqual([['band']]);
+  });
+
+  it('starts the coverage with the ensemble of the next concert', () => {
+    const next = concert('concert');
+    next.collection!.ensembleId = 'band';
+    render([Roles.MUSIC_LIBRARIAN], undefined, [], false, next);
+
+    expect(coverageCounts.mock.calls).toEqual([['band']]);
   });
 
   it('shows the librarian without a seat the next concert, but not its programme', () => {

@@ -1,0 +1,131 @@
+@if (ensembles().length) {
+  <section class="coverage" aria-labelledby="home-coverage-title" data-testid="home-coverage">
+    <header class="coverage-head">
+      <h2 id="home-coverage-title" class="coverage-title">
+        {{ 'home.coverage.title' | translate }}
+        @if (ensembles().length === 1) {
+          <span class="coverage-ensemble">{{ ensembleName() }}</span>
+        }
+      </h2>
+      @if (ensembles().length > 1) {
+        <p-select
+          data-testid="coverage-ensemble"
+          [options]="ensembles()"
+          optionLabel="name"
+          optionValue="id"
+          [ariaLabel]="t.t('home.coverage.ensemble')"
+          [ngModel]="ensembleId()"
+          (ngModelChange)="ensembleId.set($event)"
+          size="small"
+          appendTo="body"
+        />
+      }
+    </header>
+
+    @if (report(); as r) {
+      @if (!r.counts.total) {
+        <p class="coverage-empty" data-testid="coverage-no-voices">
+          {{ 'home.coverage.noVoices' | translate }}
+          @if (maySetUp()) {
+            <a class="coverage-link" [routerLink]="['/admin/ensembles', ensembleId()]">{{ 'home.coverage.setUp' | translate }}</a>
+          }
+        </p>
+      } @else {
+        <dl class="coverage-tiles" data-testid="coverage-counts">
+          <div class="coverage-tile">
+            <dt>{{ 'home.coverage.total' | translate }}</dt>
+            <dd class="coverage-number">{{ r.counts.total }}</dd>
+          </div>
+          @for (tile of tiles(); track tile.key) {
+            <div class="coverage-tile">
+              <dt><i class="pi {{ tile.icon }} coverage-icon--{{ tile.key }}" aria-hidden="true"></i> {{ 'home.coverage.' + tile.key | translate }}</dt>
+              <dd class="coverage-number">
+                {{ tile.count }} <span class="coverage-share">{{ tile.share }} %</span>
+              </dd>
+              <dd class="coverage-hint">{{ 'home.coverage.' + tile.key + 'Hint' | translate }}</dd>
+            </div>
+          }
+        </dl>
+
+        <div class="coverage-cards">
+          <section class="coverage-card" data-testid="coverage-gaps">
+            <h3>{{ 'home.coverage.gaps' | translate }}</h3>
+            <p class="coverage-hint">{{ 'home.coverage.gapsHint' | translate }}</p>
+            <ul>
+              @for (gap of gaps(); track gap.voiceId) {
+                <li class="coverage-gap">
+                  <span class="coverage-row">
+                    <span class="coverage-voice">{{ gap.voiceLabel }}</span>
+                    @if (gap.required) {
+                      <p-tag severity="secondary" [value]="t.t('home.coverage.required')" />
+                    }
+                    <span class="coverage-missing">{{ t.t('home.coverage.missingIn', { count: gap.missingCount! }) }}</span>
+                  </span>
+                  <span class="coverage-bar" aria-hidden="true"><span [style.width.%]="gap.share"></span></span>
+                  @if (gap.withoutOptions) {
+                    <span class="coverage-hint">{{ 'home.coverage.withoutOptions' | translate }}</span>
+                  } @else if (gap.onlyGapCount) {
+                    <button
+                      type="button"
+                      class="link-button coverage-link coverage-pick"
+                      [attr.aria-pressed]="pickedVoice()?.voiceId === gap.voiceId"
+                      (click)="pickVoice(gap)"
+                    >
+                      {{ gap.onlyGapCount === 1 ? t.t('home.coverage.onlyGapOne') : t.t('home.coverage.onlyGap', { count: gap.onlyGapCount }) }}
+                    </button>
+                  }
+                </li>
+              } @empty {
+                <li class="coverage-hint">{{ 'home.coverage.noGaps' | translate }}</li>
+              }
+            </ul>
+          </section>
+
+          <section class="coverage-card" data-testid="coverage-near">
+            <h3>
+              {{ 'home.coverage.near' | translate }}
+              @if (nearTotal()) {
+                <span class="coverage-share">{{ nearTotal() }}</span>
+              }
+            </h3>
+            @if (pickedVoice(); as voice) {
+              <p class="coverage-hint" data-testid="coverage-picked">
+                {{ t.t('home.coverage.nearVoice', { voice: voice.voiceLabel! }) }}
+                <button type="button" class="link-button coverage-link" (click)="pickVoice(null)">{{ 'home.coverage.allVoices' | translate }}</button>
+              </p>
+            } @else {
+              <p class="coverage-hint">{{ 'home.coverage.nearHint' | translate }}</p>
+            }
+            <ul>
+              @for (sheet of nearSheets(); track sheet.sheetId) {
+                <li>
+                  <a class="coverage-sheet" [routerLink]="['/sheets', sheet.sheetId]">
+                    <span class="flex-1 min-w-0">
+                      <span class="coverage-voice">{{ sheet.title }}</span>
+                      @if (credits(sheet); as names) {
+                        <span class="coverage-hint">{{ names }}</span>
+                      }
+                    </span>
+                    <p-tag severity="warn" [value]="sheet.voiceLabel" />
+                  </a>
+                </li>
+              } @empty {
+                <li class="coverage-hint">{{ 'home.coverage.noNear' | translate }}</li>
+              }
+            </ul>
+            <div class="coverage-foot">
+              @if (nearTotal() > nearSheets().length) {
+                <button type="button" class="link-button coverage-link" data-testid="coverage-more" (click)="showMore()">
+                  {{ 'home.coverage.more' | translate }}
+                </button>
+              }
+              <a class="coverage-link ml-auto" routerLink="/sheets" [queryParams]="{ ensemble: ensembleId() }">
+                {{ 'home.coverage.allSheets' | translate }} <i class="pi pi-arrow-right text-[0.6875rem]" aria-hidden="true"></i>
+              </a>
+            </div>
+          </section>
+        </div>
+      }
+    }
+  </section>
+}

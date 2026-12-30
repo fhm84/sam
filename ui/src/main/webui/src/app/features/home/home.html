@@ -76,6 +76,11 @@
       </section>
     }
 
+    <!-- Once the next concert is known: its ensemble comes first -->
+    @if (managesEnsembles() && collectionsLoaded()) {
+      <app-ensemble-coverage [preferredId]="nextConcert()?.collection?.ensembleId" />
+    }
+
     @if (noMusic()) {
       <!-- No seat yet: nothing is released to this login -->
       <section class="flex flex-col items-center gap-3 w-full max-w-[34rem] p-6 bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[14px] text-center" role="status">
