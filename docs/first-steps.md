@@ -23,4 +23,5 @@ from JSON files, instruments first. It can be repeated: it adds what is missing 
 ## Related
 
 - [Production Setup](architecture/production-setup.md) — the server
+- [Troubleshooting](troubleshooting.md) — when something doesn't work, for example a member who sees no music
 - [Glossary](glossary.md) — the terms, in German and English

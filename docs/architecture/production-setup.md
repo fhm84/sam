@@ -352,6 +352,7 @@ Check that the new backup opens with the new key ([Opening a backup by hand](#5-
 
 - [Deployment](deployment.md) — images, Caddy edge proxy, environment variables
 - [Updating and Rolling Back](updates-and-rollback.md) — new versions, and the way back
+- [Troubleshooting](../troubleshooting.md) — symptoms, causes and what to do
 - [First Steps in an Empty Archive](../first-steps.md) — what to set up in SAM itself, in which order
 - [Security](concepts/security.md) — OIDC providers, user search, API key rotation
 - [Storage encryption plan](../plans/storage-encryption.md) — the document keyset and its rotation (B5)
