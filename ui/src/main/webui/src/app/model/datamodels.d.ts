@@ -434,6 +434,16 @@ export interface VoiceGap {
     withoutOptions?: boolean;
 }
 
+export interface VoiceRecommendation {
+    playableCount?: number;
+    voices?: Voice[];
+}
+
+export interface Voice {
+    voiceId?: string;
+    voiceLabel?: string;
+}
+
 export interface EnsembleCoverageStatus {
     computedAt?: Date;
     sheetCount?: number;

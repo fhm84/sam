@@ -13,8 +13,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @ApplicationScoped
 public class CoverageSnapshotRepository implements UuidRepository<CoverageSnapshotEntity> {
@@ -127,6 +129,31 @@ public class CoverageSnapshotRepository implements UuidRepository<CoverageSnapsh
                 .collect(Collectors.toMap(
                         row -> (UUID) row[0],
                         row -> new VoiceGapCount(((Number) row[1]).longValue(), ((Number) row[2]).longValue())));
+    }
+
+    /** Sheets that lack exactly these required voices. */
+    public record BlockedSheets(Set<UUID> voiceIds, long sheets) {}
+
+    /** The sheets that lack one or two required voices, counted by which ones. */
+    public List<BlockedSheets> countBlockedByUpToTwo(final UUID ensembleId) {
+        List<Object[]> rows = getEntityManager()
+                .createNativeQuery(VOICES_CTE + """
+                        select first, second, count(*)
+                        from (
+                          select min(cast(voice_id as text)) as first, max(cast(voice_id as text)) as second
+                          from v where blocking group by sheet_id having count(*) <= 2
+                        ) blocked
+                        group by first, second
+                        """, Object[].class)
+                .setParameter("ensemble", ensembleId)
+                .getResultList();
+        return rows.stream()
+                .map(row -> new BlockedSheets(
+                        Stream.of(row[0], row[1])
+                                .map(id -> UUID.fromString((String) id))
+                                .collect(Collectors.toSet()),
+                        ((Number) row[2]).longValue()))
+                .toList();
     }
 
     /** Sheets with exactly one required voice missing, {@code voiceId} if given; best coverage score first. */

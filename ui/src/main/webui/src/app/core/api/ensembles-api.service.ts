@@ -15,6 +15,7 @@ import {
   NearCompleteSheet,
   PaginatedResponse,
   VoiceGap,
+  VoiceRecommendation,
   VoiceOption,
 } from '../../model/datamodels';
 import { SKIP_ERROR_TOAST } from '../error.interceptor';
@@ -74,6 +75,11 @@ export class EnsemblesApiService {
   /** In how many pieces each voice is missing, the most often missing first. */
   coverageGaps(ensembleId: string): Observable<VoiceGap[]> {
     return this.http.get<VoiceGap[]>(`${this.baseUrl}/${ensembleId}/coverage/gaps`);
+  }
+
+  /** The single voices, then the pairs of voices, that would make the most pieces playable. */
+  coverageRecommendations(ensembleId: string): Observable<VoiceRecommendation[]> {
+    return this.http.get<VoiceRecommendation[]>(`${this.baseUrl}/${ensembleId}/coverage/recommendations`);
   }
 
   /** The first `size` pieces that lack exactly one required voice, with `voiceId` those that lack this one. */

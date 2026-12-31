@@ -7,6 +7,7 @@ import de.halbmann.sam.api.entity.ensembles.EnsembleCoverageStatus;
 import de.halbmann.sam.api.entity.ensembles.EnsembleFilterRequest;
 import de.halbmann.sam.api.entity.ensembles.NearCompleteSheet;
 import de.halbmann.sam.api.entity.ensembles.VoiceGap;
+import de.halbmann.sam.api.entity.ensembles.VoiceRecommendation;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import jakarta.validation.Valid;
@@ -113,7 +114,7 @@ public interface EnsemblesResource {
 
     /**
      * Counts the pieces of the archive by their coverage for the ensemble. For the librarian, the
-     * admin and the ensemble's conductors, like the two reports below.
+     * admin and the ensemble's conductors, like the reports below.
      *
      * @param ensembleId the ID of the ensemble
      * @return the counts, all 0 when the ensemble has no voices
@@ -131,6 +132,16 @@ public interface EnsemblesResource {
     @GET
     @Path("{ensembleId}/coverage/gaps")
     List<VoiceGap> coverageGaps(@PathParam("ensembleId") String ensembleId);
+
+    /**
+     * The voices worth getting parts for: those that would make the most pieces playable.
+     *
+     * @param ensembleId the ID of the ensemble
+     * @return the best single voices, then the best pairs of voices, up to three each
+     */
+    @GET
+    @Path("{ensembleId}/coverage/recommendations")
+    List<VoiceRecommendation> coverageRecommendations(@PathParam("ensembleId") String ensembleId);
 
     /**
      * The pieces that lack exactly one required voice, the otherwise best covered first.
