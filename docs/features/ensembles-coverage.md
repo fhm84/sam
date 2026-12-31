@@ -74,6 +74,7 @@ shows them.
 |----------------------------------|---------|
 | `counts` | How many pieces are complete, playable and incomplete, and how many there are; all 0 without voices |
 | `gaps` | Per voice, in how many pieces it is missing (`missingCount`: no part at all, or for a required voice less than its minimum), the most often missing first. `onlyGapCount` counts the pieces that would be playable with it: no other required voice is missing. `withoutOptions` marks a voice without an instrument, which no part can cover |
+| `recommendations` | The voices worth getting parts for: up to three single voices and up to three pairs that would make the most pieces playable (`playableCount`: the pieces that lack no other required voice). A pair is left out when one of its voices does as much alone, and so is a voice without an instrument |
 | `near-complete` | The pieces that lack exactly one required voice, with that voice, the otherwise best covered first; `voice` limits them to one voice, `page` / `size` page them |
 
 ## Ensemble members
