@@ -8,6 +8,7 @@
 #   - Docker runs (the check doesn't start it; stop sam-check.timer for maintenance without it)
 #   - every service of the active profiles runs and isn't unhealthy (one-shot services, those
 #     without a restart policy, may have exited with 0)
+#   - with the virus scan on: ClamAV answers sam-server and has recent signatures
 #   - the app and the login host answer through Caddy, on this host's port 443
 #   - their certificates are trusted and valid for SAM_ALERT_CERT_DAYS more days (default 14;
 #     0 while Caddy issues them from its local CA: then TLS isn't verified at all)
@@ -99,6 +100,14 @@ else
         ;;
     esac
   done
+fi
+
+# The virus scan (up while it is off). Without an answer sam-server itself is the problem, which the
+# checks above and below report.
+well="$(timeout 20 "${COMPOSE[@]}" exec -T sam-server \
+  curl -s --max-time 15 http://localhost:9000/q/health/well 2>/dev/null)"
+if grep -q '"status": *"DOWN"' <<<"$well"; then
+  problem "virus scan: $(sed -n 's/.*"state": *"\([^"]*\)".*/\1/p' <<<"$well")"
 fi
 
 # Through Caddy, as a browser would reach it, but on this host. curl hands back the status, its
