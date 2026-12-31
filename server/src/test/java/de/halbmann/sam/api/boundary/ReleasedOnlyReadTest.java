@@ -244,6 +244,12 @@ class ReleasedOnlyReadTest {
         }) {
             given().get("/api/sheets/" + hidden + path).then().statusCode(404);
         }
+        given().contentType(ContentType.JSON)
+                .body("{\"format\":\"JSON\",\"sheetIds\":[\"" + hidden + "\",\"" + released + "\"]}")
+                .post("/api/sheets/bulk-export")
+                .then()
+                .statusCode(200)
+                .body("id", contains(released));
     }
 
     @Test

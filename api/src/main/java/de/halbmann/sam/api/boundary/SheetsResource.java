@@ -6,6 +6,7 @@ import de.halbmann.sam.api.entity.shared.PaginatedResponse;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.api.entity.sheets.*;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -120,6 +121,18 @@ public interface SheetsResource {
     @GET
     @Path("explore/surprise")
     Response getSurprisePick(@QueryParam("ensemble") String ensembleId);
+
+    /**
+     * Exports several sheets into one file: a ZIP with a folder per sheet, or their metadata as CSV or
+     * JSON. Sheets the caller doesn't read are left out, like unknown IDs.
+     *
+     * @param request the sheets and the format
+     * @return the file, or 204 when no sheet is left
+     */
+    @POST
+    @Path("bulk-export")
+    @Produces(MediaType.WILDCARD)
+    Response bulkExport(@Valid @NotNull SheetsExportRequest request);
 
     /**
      * Returns the tags of the sheets the caller reads, most used first, to choose a tag filter from.

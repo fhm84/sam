@@ -34,6 +34,7 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
             final PaginationRequest paginationRequest,
             final String nameFilter,
             final CollectionType typeFilter,
+            final boolean writableOnly,
             final CollectionReader reader) {
         Sort sort = Sort.ascending("name", "id");
         List<String> conditions = new ArrayList<>();
@@ -42,6 +43,10 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
         String visible = reader.condition("", params);
         if (visible != null) {
             conditions.add(visible);
+        }
+        String writable = writableOnly ? reader.writableCondition("", params) : null;
+        if (writable != null) {
+            conditions.add(writable);
         }
         if (nameFilter != null && !nameFilter.isEmpty()) {
             conditions.add("lower(name) like :name" + LikePatterns.ESCAPE_CLAUSE);

@@ -31,4 +31,11 @@ public class SheetCollectionFilterRequest extends PaginationRequest {
      */
     @QueryParam("type")
     private CollectionType type;
+
+    /**
+     * Only the collections the caller may change: for a conductor those of the ensembles they
+     * conduct and their own drafts without an ensemble. Changes nothing for the librarian.
+     */
+    @QueryParam("writable")
+    private boolean writable;
 }

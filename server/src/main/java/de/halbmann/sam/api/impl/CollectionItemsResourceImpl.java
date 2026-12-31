@@ -2,6 +2,8 @@ package de.halbmann.sam.api.impl;
 
 import de.halbmann.sam.api.boundary.CollectionItemsResource;
 import de.halbmann.sam.api.entity.assistant.DraftTextResult;
+import de.halbmann.sam.api.entity.collections.AddSheetsRequest;
+import de.halbmann.sam.api.entity.collections.AddSheetsResult;
 import de.halbmann.sam.api.entity.collections.CollectionItem;
 import de.halbmann.sam.api.entity.collections.CreateCollectionItem;
 import de.halbmann.sam.api.entity.documents.Attachment;
@@ -55,6 +57,13 @@ public class CollectionItemsResourceImpl implements CollectionItemsResource {
     public void addItem(final CreateCollectionItem createCollectionItem) {
         service.requireWritable(collectionId);
         service.addItem(collectionId, createCollectionItem);
+    }
+
+    @Override
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
+    public AddSheetsResult addSheets(final AddSheetsRequest request) {
+        service.requireWritable(collectionId);
+        return service.addSheets(collectionId, request.getSheetIds());
     }
 
     @Override

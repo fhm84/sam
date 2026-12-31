@@ -31,6 +31,7 @@ import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -183,6 +184,27 @@ public class SheetsResourceImpl implements SheetsResource {
             final String sheetId, final PaginationRequest paginationRequest) {
         sheetService.requireReadable(sheetId);
         return sheetCollectionService.findCollectionsForSheet(sheetId, paginationRequest);
+    }
+
+    @Override
+    public Response bulkExport(final SheetsExportRequest request) {
+        final ExportFormat format = request.getFormat() == null ? ExportFormat.ZIP : request.getFormat();
+        final Optional<ExportResult> result = sheetExportService.exportSheets(request.getSheetIds(), format);
+        if (result.isEmpty()) {
+            return Response.noContent().build();
+        }
+        eventLogService.log(
+                EventType.SHEET_EXPORT,
+                "sheet",
+                null,
+                Map.of(
+                        "format",
+                        format.name(),
+                        "filename",
+                        result.get().filename(),
+                        "requested",
+                        request.getSheetIds().size()));
+        return Downloads.attachment(result.get());
     }
 
     @Override
