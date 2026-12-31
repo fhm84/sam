@@ -477,6 +477,14 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
                 .firstResultOptional();
     }
 
+    /** The sheets this document is linked to directly (not through a part), by title. */
+    public List<SheetMusicEntity> findByDocument(final UUID documentId) {
+        return list(
+                "from SheetMusicEntity s where exists (select 1 from s.attachments a where a.document.id = ?1)"
+                        + " order by s.title, s.id",
+                documentId);
+    }
+
     /** The sheets crediting the person as composer or arranger, by title. */
     public List<SheetMusicEntity> findCrediting(final PersonEntity person) {
         return list("composer = ?1 or arranger = ?1 order by title", person);

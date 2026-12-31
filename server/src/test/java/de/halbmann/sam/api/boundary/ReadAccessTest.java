@@ -145,6 +145,7 @@ class ReadAccessTest {
             Map.entry("GET /event-logs", Access.ADMIN),
             Map.entry("GET /admin/access", Access.ADMIN),
             Map.entry("GET /admin/antivirus", Access.ADMIN),
+            Map.entry("GET /admin/antivirus/stored-files", Access.ADMIN),
             Map.entry("GET /admin/users", Access.ADMIN),
             Map.entry("GET /admin/users/directory", Access.ADMIN),
             Map.entry("GET /admin/users/{userId}", Access.ADMIN),
