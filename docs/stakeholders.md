@@ -763,6 +763,7 @@ star, personal to each login, shows for everyone); the server still answers 403 
 | Create/edit/delete ensembles, voices, voice options, members; compute coverage, read its reports | ✅ | ✅ | ❌ (a conductor computes and reads their ensembles' coverage) | ❌ |
 | Link/unlink a `Member` to a login; search the login provider's users | ✅ | ❌ | ❌ | ❌ |
 | See whether released-only reading is on (Configuration page) | ✅ | ❌ | ❌ | ❌ |
+| See whether uploads are scanned for viruses, and how the scanner is (Configuration page) | ✅ | ❌ | ❌ | ❌ |
 | Run the storage integrity check (Configuration page) | ✅ | ❌ | ❌ | ❌ |
 | Create share tokens | ✅ | ✅ | ❌ (✅ for a conductor: to collections of ensembles they conduct) | ❌ |
 | List/revoke **own** share tokens | ✅ | ✅ | ✅ | ❌ |

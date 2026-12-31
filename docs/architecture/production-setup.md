@@ -117,20 +117,21 @@ SAM_ANTIVIRUS_ENABLED=true                        # makes SAM use it
 ```
 
 Then `docker compose -f docker-compose.prod.yml up -d`. The compose file mounts ClamAV's settings
-from `docker/clamav/`, so that directory has to be next to it. `docker compose … logs sam-server | grep
-viruses` says whether SAM scans.
+from `docker/clamav/`, so that directory has to be next to it. *Admin → Configuration* in SAM shows
+whether uploads are scanned, whether ClamAV answers, and how old its signatures are.
 
 - **Set both or neither.** With the switch but without ClamAV, every upload is refused; with ClamAV
   but without the switch, nothing is scanned.
 - **An infected file** is refused with the name of what was found, and isn't stored. Check the
   computer it came from. If you are sure it is a false alarm, get the file from its source again or
   print it to a new PDF.
-- **Uploads fail with "couldn't be checked for viruses":** ClamAV isn't answering. Look at `docker
+- **"The virus scanner isn't answering":** all uploads are refused. Look at `docker
   compose … ps clamav` and its logs; after a start it needs up to a minute to load its signatures.
   Reading and downloading go on meanwhile.
 - **Signatures** update themselves once a day and need an outgoing HTTPS connection
-  (`database.clamav.net`). Uploads wait about 10 seconds while they load. They live on the volume
-  `clamav-data`, which needs no backup.
+  (`database.clamav.net`). Uploads wait about 10 seconds while they load. The Configuration
+  page and the [alerts](#6-logs-and-alerts) say so when they are older than a week. They live on
+  the volume `clamav-data`, which needs no backup.
 - **Larger uploads:** when you raise `QUARKUS_HTTP_LIMITS_MAX_BODY_SIZE`, raise the limits in
   `docker/clamav/clamd.conf` with it.
 - **Not covered:** files stored before you switched it on
@@ -301,7 +302,7 @@ docker compose -f docker-compose.prod.yml exec -T sam-ui sh -c 'zcat /var/log/ca
 
 **Alerts** — a server can't report its own outage, so alerts go through an outside service that expects regular reports and notifies you when one says *failed* or when they stop coming: a dead man's switch ([ADR-0018](decisions/adr-0018-alerts-dead-mans-switch.md)). The scripts in `scripts/alerts/` use the ping API of [Healthchecks](https://healthchecks.io) (the hosted free plan is enough; it can also be self-hosted elsewhere).
 
-- `sam-check.timer` runs `scripts/alerts/check.sh` every 5 minutes: every service of the active profiles runs and isn't unhealthy; the app (`/oidc-config.json`, through Caddy to `sam-server`) and the login host answer over HTTPS on the server; both certificates are trusted and valid for 14 more days (`SAM_ALERT_CERT_DAYS`); no filesystem is fuller than 85 % (`SAM_ALERT_DISK_PERCENT`); the clock is synchronised; Docker runs (the check never starts it, so stop `sam-check.timer` for maintenance without Docker). It reports a failure while at least 2 of the last 4 runs (20 minutes) found a problem: a single bad run, such as a restart, doesn't page you, a service that keeps failing and coming back does, and the alert clears after three good runs in a row. Every step has a time limit, and a setting that isn't a whole number is reported rather than switching a check off. The settings are read from the environment or `.env` as plain values (no `${...}`). It reports to `SAM_ALERT_CHECK_URL`.
+- `sam-check.timer` runs `scripts/alerts/check.sh` every 5 minutes: every service of the active profiles runs and isn't unhealthy; with the virus scan on, ClamAV answers and its signatures aren't older than a week; the app (`/oidc-config.json`, through Caddy to `sam-server`) and the login host answer over HTTPS on the server; both certificates are trusted and valid for 14 more days (`SAM_ALERT_CERT_DAYS`); no filesystem is fuller than 85 % (`SAM_ALERT_DISK_PERCENT`); the clock is synchronised; Docker runs (the check never starts it, so stop `sam-check.timer` for maintenance without Docker). It reports a failure while at least 2 of the last 4 runs (20 minutes) found a problem: a single bad run, such as a restart, doesn't page you, a service that keeps failing and coming back does, and the alert clears after three good runs in a row. Every step has a time limit, and a setting that isn't a whole number is reported rather than switching a check off. The settings are read from the environment or `.env` as plain values (no `${...}`). It reports to `SAM_ALERT_CHECK_URL`.
 - The nightly backup reports each run to `SAM_ALERT_BACKUP_URL`.
 - `scripts/alerts/report.sh` sends the run's log with each report, so a notification comes with the reason. Reports hold service and host names, disk usage and backup file sizes, no personal data.
 

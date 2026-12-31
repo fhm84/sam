@@ -21,6 +21,7 @@ A write-once access and activity log. Captures read events (downloads, exports) 
 | `SETLIST_AI_TEXT_DRAFTED` | AI assistant drafted programme text for a TEXT item |
 | `MEMBER_JOINED` | A member got their first seat in an ensemble, or is back in the band (no longer `FORMER`) |
 | `MEMBER_LEFT` | A member lost their last seat in an ensemble, or left the band (`FORMER`, once per ensemble) |
+| `UPLOAD_INFECTED` | An uploaded file was refused because the virus scanner found something in it: who uploaded it, the file name, the signature. An upload refused because the scanner didn't answer isn't logged here |
 
 The two membership events hold the IDs of the member and the ensemble, no names: `entityId` is the
 member, `userId` whoever changed the seat. Deleting a member deletes these entries about them.

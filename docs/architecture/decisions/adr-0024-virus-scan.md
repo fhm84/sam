@@ -31,7 +31,8 @@ file types doesn't help against a harmful PDF.
 - An upload takes longer: ClamAV needs about 4 seconds for 50 MB of scans. Once a day, uploads
   wait about 10 seconds more while ClamAV loads new signatures; loading them next to the old ones
   would avoid that, for twice the memory.
-- While ClamAV is down, nobody can upload. The restart policy brings it back when it dies.
+- While ClamAV is down, nobody can upload. The restart policy brings it back when it dies, and the
+  Configuration page and the alerts show it, as well as signatures that no longer update.
 - A scanner that knows signatures finds known malware, not a new, targeted attack. A PDF that needs
   a password to open can't be looked into and is accepted.
 - ClamAV's size limit has to stay above SAM's largest upload (`docker/clamav/clamd.conf`).

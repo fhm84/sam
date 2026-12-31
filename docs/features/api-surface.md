@@ -11,7 +11,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | Instrumentations | `/api/sheets/{id}/instrumentations` | Sub-resource; `POST` returns the created part, `POST /bulk` creates several at once; `GET /suggestions` lists parts to take over: the usual ones, or with `?fromSheet=` / `?fromEnsemble=` those of another sheet or an ensemble |
 | Sheet documents | `/api/sheets/{id}/documents` | Sub-resource |
 | Instrumentation documents | `/api/sheets/{sid}/instrumentations/{iid}/documents` | Sub-resource |
-| Global documents | `/api/documents` | Unlinked pool (`/unlinked`, newest first; `q` searches the file names, `sortBy` = `created`, `filename` or `size`), `/batch` download by attachment IDs (ZIP or merged PDF), `/assign` (link several documents to one sheet, its parts and new parts; all or none; one of the sheet's own files moves to its parts), `/{id}/link` (link, or move an attachment, also to another sheet; without a target, back to the unlinked pool), `/{id}/links` (link to several places of one sheet at once, moving none), `/{id}/classify`, `/{id}/apply`. With the virus scan on, every upload (here, on sheets, parts and text items) answers 422 for an infected file and 503 while nothing can be scanned |
+| Global documents | `/api/documents` | Unlinked pool (`/unlinked`, newest first; `q` searches the file names, `sortBy` = `created`, `filename` or `size`), `/batch` download by attachment IDs (ZIP or merged PDF), `/assign` (link several documents to one sheet, its parts and new parts; all or none; one of the sheet's own files moves to its parts), `/{id}/link` (link, or move an attachment, also to another sheet; without a target, back to the unlinked pool), `/{id}/links` (link to several places of one sheet at once, moving none), `/{id}/classify`, `/{id}/apply`. With the virus scan on, every upload (here, on sheets, parts and text items) answers 422 for an infected file and 503 when it couldn't be scanned; `code` in the error body says which (`INFECTED_FILE` with the signature as `subject`, `SCAN_UNAVAILABLE`, `SCAN_INCOMPLETE`) |
 | People | `/api/persons` | Name, years, IPI; writes for `music_librarian` / `admin`; a credited person or a member can't be deleted (409); `/{id}/credits` lists the sheets crediting the person; `POST /{id}/merge-into/{targetId}` merges a duplicate (librarian / admin) |
 | Members | `/api/members` | Contact details, linked login, last invite time, onboarding state and full archive access only for `music_librarian` / `admin`; `DELETE` erases the profile, seats and their audit history |
 | Instruments | `/api/instruments` | `DELETE` refuses with 409, naming the uses, while parts, voice options, ensemble seats or members' instruments still use the instrument, or an active share link is limited to it |
@@ -27,6 +27,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | Branding | `/api/public/branding`, `/api/public/branding/logo` | Unauthenticated; the band's name and logo version, and the logo file — see [Band Branding](branding.md) |
 | Admin storage | `/api/admin/storage/integrity-check` | `admin` only; `POST` re-hashes every stored file and reports damaged, missing, orphaned and leftover temp files (read-only) |
 | Admin access | `/api/admin/access` | `admin` only; whether released-only reading is on (`releasedOnly`), shown on the Configuration page |
+| Admin virus scan | `/api/admin/antivirus` | `admin` only; whether uploads are scanned, whether ClamAV answers, its version and the date of its signatures; shown on the Configuration page |
 | Admin users | `/api/admin/users` | `admin` only; user search for member–account linking through the OIDC provider (Pocket ID or Keycloak); `/directory` tells whether search is available (501 without a Pocket ID API key) |
 | Inbox | `/api/home/inbox-stats`, `/api/home/activity` | Read-only; librarian and admin, for the [start page](ui-personalisation.md#inbox) |
 | Event log | `/api/event-logs` | Read-only; `admin` only |
@@ -37,7 +38,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | My member data | `/api/me/member` | Authenticated; the caller's own member profile with personal data and seats (404 without a linked member) |
 | App info | `/q/info` | Unauthenticated; management port (`:9000`), not `/api`. Git branch/commit, build timestamp, Quarkus/Java/OS versions |
 | Metrics | `/q/metrics` | Unauthenticated; management port (`:9000`), not `/api`. Prometheus scrape endpoint |
-| Health | `/q/health`, `/q/health/ready`, `/q/health/live` | Unauthenticated; management port (`:9000`), not `/api`. Readiness: database and storage; used by the prod compose healthcheck ([ADR-0013](../architecture/decisions/adr-0013-readiness-gates-startup.md)) |
+| Health | `/q/health`, `/q/health/ready`, `/q/health/live`, `/q/health/well` | Unauthenticated; management port (`:9000`), not `/api`. Readiness: database and storage; used by the prod compose healthcheck ([ADR-0013](../architecture/decisions/adr-0013-readiness-gates-startup.md)). Wellness: the virus scan; used by the alert check |
 
 ## Access control
 
@@ -101,6 +102,7 @@ Endpoints not listed (writes) keep their `@RolesAllowed` as today, except the pe
 | `/home/inbox-stats`, `/home/activity` | librarian + admin | librarian + admin | done |
 | `/event-logs` | admin | admin | done |
 | `/admin/access` | admin | admin | |
+| `/admin/antivirus` | admin | admin | |
 | `/admin/users` | admin | admin | |
 | `/admin/storage/integrity-check` | admin | admin | |
 | `/oidc-config.json`, `/public/shares/{token}/…`, `/public/branding` | public | public | |
