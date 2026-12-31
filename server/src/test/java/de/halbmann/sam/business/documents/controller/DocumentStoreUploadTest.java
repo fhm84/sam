@@ -6,6 +6,9 @@ import static org.mockito.Mockito.*;
 
 import de.halbmann.sam.business.documents.boundary.DocumentRepository;
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
+import de.halbmann.sam.storage.malware.InfectedFileException;
+import de.halbmann.sam.storage.malware.ScanFailedException;
+import de.halbmann.sam.storage.malware.ScanResult;
 import de.halbmann.sam.storage.malware.VirusScanner;
 import de.halbmann.sam.storage.upload.UploadPolicy;
 import de.halbmann.storage.local.LocalFileSystemWrapper;
@@ -19,6 +22,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -58,7 +62,7 @@ class DocumentStoreUploadTest {
         when(documentRepository.findBySha256(anyString())).thenReturn(Optional.empty());
 
         virusScanner = mock(VirusScanner.class);
-        when(virusScanner.scan(any())).thenAnswer(inv -> inv.<InputStream>getArgument(0));
+        when(virusScanner.scan(any())).thenReturn(ScanResult.CLEAN);
 
         policy = mock(UploadPolicy.class);
         @SuppressWarnings("unchecked")
@@ -124,11 +128,40 @@ class DocumentStoreUploadTest {
     }
 
     @Test
-    void failedScan_deletesWhatWasWritten() throws Exception {
-        when(virusScanner.scan(any())).thenThrow(new IOException("scanner down"));
+    void scan_getsTheWholeStoredFile() throws Exception {
+        List<String> scanned = new ArrayList<>();
+        when(virusScanner.scan(any())).thenAnswer(inv -> {
+            scanned.add(new String(inv.<InputStream>getArgument(0).readAllBytes(), StandardCharsets.UTF_8));
+            return ScanResult.CLEAN;
+        });
 
-        assertThrows(IOException.class, () -> upload("scan0001.txt", "content"));
+        upload("scan0001.txt", "hello");
+
+        assertEquals(List.of("hello"), scanned);
+    }
+
+    @Test
+    void failedScan_deletesWhatWasWritten() throws Exception {
+        when(virusScanner.scan(any())).thenThrow(new ScanFailedException("scanner down"));
+
+        assertThrows(ScanFailedException.class, () -> upload("scan0001.txt", "content"));
         assertEquals(List.of(), storedFiles());
+        verify(documentRepository, never()).persist(any(DocumentEntity.class));
+    }
+
+    /** Also when the archive already has the file: its copy there may be older than the signature. */
+    @Test
+    void infectedUpload_isRefusedBeforeAnythingElseLooksAtIt() throws Exception {
+        when(documentRepository.findBySha256(anyString())).thenReturn(Optional.of(existingDocument()));
+        when(virusScanner.scan(any())).thenReturn(new ScanResult("Eicar-Test-Signature"));
+
+        InfectedFileException refused =
+                assertThrows(InfectedFileException.class, () -> upload("scan0001.txt", "content"));
+
+        assertEquals("Eicar-Test-Signature", refused.signature());
+        assertEquals(List.of(), storedFiles());
+        verify(policy, never()).verify(any());
+        verify(documentRepository, never()).findBySha256(anyString());
     }
 
     @Test
