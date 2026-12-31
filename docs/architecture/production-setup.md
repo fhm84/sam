@@ -124,9 +124,13 @@ whether uploads are scanned, whether ClamAV answers, and how old its signatures 
   but without the switch, nothing is scanned.
 - **Afterwards, scan what is already stored:** *Admin → Configuration → Stored files → Check files*.
   It runs in the background and needs about half a second for a file of 2 MB, so an archive of
-  thousands takes a while; after a restart of SAM, start it again. A finding is only reported, with
-  the pieces it is used in. Don't open such a file; delete it in SAM and get it from its source
-  again. Backups still hold it until they expire.
+  thousands takes a while; after a restart of SAM, start it again. From then on it runs by itself on
+  the 1st of each month at 01:30 (`SAM_ANTIVIRUS_STORED_FILES_CRON`), as new signatures find malware
+  in old files.
+- **An infected stored file** is only reported: on the Configuration page, with the pieces it is
+  used in, in the log, and as an [alert](#6-logs-and-alerts) until it is gone, for a week at most.
+  Don't open it; delete it in SAM and get it from its source again. Backups still hold it until they
+  expire. A file you keep as a false alarm is reported again after the next scan.
 - **An infected upload** is refused with the name of what was found, and isn't stored. Check the
   computer it came from. If you are sure it is a false alarm, get the file from its source again or
   print it to a new PDF.
@@ -139,7 +143,7 @@ whether uploads are scanned, whether ClamAV answers, and how old its signatures 
   the volume `clamav-data`, which needs no backup.
 - **Larger uploads:** when you raise `QUARKUS_HTTP_LIMITS_MAX_BODY_SIZE`, raise the limits in
   `docker/clamav/clamd.conf` with it.
-- **Not covered:** PDFs that need a password to open.
+- **Not covered:** PDFs that need a password to open. ClamAV can't look inside, so they are accepted.
 
 ### Mail and lost devices
 
@@ -306,7 +310,7 @@ docker compose -f docker-compose.prod.yml exec -T sam-ui sh -c 'zcat /var/log/ca
 
 **Alerts** — a server can't report its own outage, so alerts go through an outside service that expects regular reports and notifies you when one says *failed* or when they stop coming: a dead man's switch ([ADR-0018](decisions/adr-0018-alerts-dead-mans-switch.md)). The scripts in `scripts/alerts/` use the ping API of [Healthchecks](https://healthchecks.io) (the hosted free plan is enough; it can also be self-hosted elsewhere).
 
-- `sam-check.timer` runs `scripts/alerts/check.sh` every 5 minutes: every service of the active profiles runs and isn't unhealthy; with the virus scan on, ClamAV answers and its signatures aren't older than a week; the app (`/oidc-config.json`, through Caddy to `sam-server`) and the login host answer over HTTPS on the server; both certificates are trusted and valid for 14 more days (`SAM_ALERT_CERT_DAYS`); no filesystem is fuller than 85 % (`SAM_ALERT_DISK_PERCENT`); the clock is synchronised; Docker runs (the check never starts it, so stop `sam-check.timer` for maintenance without Docker). It reports a failure while at least 2 of the last 4 runs (20 minutes) found a problem: a single bad run, such as a restart, doesn't page you, a service that keeps failing and coming back does, and the alert clears after three good runs in a row. Every step has a time limit, and a setting that isn't a whole number is reported rather than switching a check off. The settings are read from the environment or `.env` as plain values (no `${...}`). It reports to `SAM_ALERT_CHECK_URL`.
+- `sam-check.timer` runs `scripts/alerts/check.sh` every 5 minutes: every service of the active profiles runs and isn't unhealthy; with the virus scan on, ClamAV answers its signatures aren't older than a week, and the last scan of the stored files found nothing that is still there; the app (`/oidc-config.json`, through Caddy to `sam-server`) and the login host answer over HTTPS on the server; both certificates are trusted and valid for 14 more days (`SAM_ALERT_CERT_DAYS`); no filesystem is fuller than 85 % (`SAM_ALERT_DISK_PERCENT`); the clock is synchronised; Docker runs (the check never starts it, so stop `sam-check.timer` for maintenance without Docker). It reports a failure while at least 2 of the last 4 runs (20 minutes) found a problem: a single bad run, such as a restart, doesn't page you, a service that keeps failing and coming back does, and the alert clears after three good runs in a row. Every step has a time limit, and a setting that isn't a whole number is reported rather than switching a check off. The settings are read from the environment or `.env` as plain values (no `${...}`). It reports to `SAM_ALERT_CHECK_URL`.
 - The nightly backup reports each run to `SAM_ALERT_BACKUP_URL`.
 - `scripts/alerts/report.sh` sends the run's log with each report, so a notification comes with the reason. Reports hold service and host names, disk usage and backup file sizes, no personal data.
 

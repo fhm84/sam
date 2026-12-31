@@ -53,8 +53,7 @@ unprioritised backlog.
 5. ~~Sheets overview filter & bulk actions~~ — [done](#sheets-overview-filter--bulk-actions--done) (2026-12) · [#182](https://github.com/fhm84/sam/issues/182).
    Next to it: [archiving past setlists](#archive-past-setlists--done), done as well
 6. ~~Smoother document and part entry~~ — [done](#smoother-document-and-part-entry--done) (2026-12)
-7. [Virus scan of uploaded documents](#virus-scan-of-uploaded-documents--in-progress) → [plan](plans/virus-scan.md) · [#475](https://github.com/fhm84/sam/issues/475):
-   ClamAV, fail closed, stored files scanned once
+7. ~~Virus scan of uploaded documents~~ — [done](#virus-scan-of-uploaded-documents--done) (2026-12) · [#475](https://github.com/fhm84/sam/issues/475)
 
 **Later**
 
@@ -1232,20 +1231,19 @@ protect against licence leaks by legitimate users; for that see
 
 ---
 
-### Virus scan of uploaded documents — `in progress`
+### Virus scan of uploaded documents — `done`
 
-Scan every uploaded document with ClamAV, so SAM doesn't hand an infected file (from a
-publisher's mail, a download) to musicians as a download or through a share link. ClamAV runs as
-its own container; the scan is opt-in, and once on it fails closed: an upload that couldn't be
-scanned is refused, while reading goes on. The stored file is scanned right after the write, so it
-works with S3 and encrypted storage; the files already stored are scanned once, and findings are
-reported to an admin rather than deleted. Both scans are in; open is whether to scan
-the stored files regularly, and whether to accept PDFs that need a password. Closes the "no virus scan" finding of the 2026-11
-security review.
+SAM can scan every uploaded document with ClamAV, so it doesn't hand an infected file (from a
+publisher's mail, a download) to musicians as a download or through a share link. The scan is
+opt-in; once on it fails closed: an upload that couldn't be scanned is refused, while reading goes
+on. The files already stored are scanned when an admin starts it, and by themselves once a month;
+findings are reported, not deleted. The Configuration page and the alerts show how the scanner is.
+This closed the "no virus scan" finding of the 2026-11 security review.
+See [ADR-0024](architecture/decisions/adr-0024-virus-scan.md) and the
+[setup](architecture/production-setup.md#virus-scan-optional).
 
 **Stakeholders:** S4 (Administrator), S1 (music librarian), S3 (musicians, who download the files)
 **Effort:** Medium
-→ [plan](plans/virus-scan.md) · [#475](https://github.com/fhm84/sam/issues/475)
 
 ---
 

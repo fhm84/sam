@@ -10,10 +10,11 @@ What SAM does without anyone clicking, and by which clock.
 | Coverage of one ensemble | After a change to its voices or their instruments | The same for one ensemble, one at a time | As above |
 | Event log retention (`EventLogRetention`) | 03:15 | Deletes entries older than 12 months ([details](../../features/event-log.md#retention)) | Logged; the next night catches up |
 | Member retention (`MemberRetention`) | 03:30 | Erases members who left over 12 months ago and old versions of profiles ([details](../../features/members.md#retention)) | Logged; the next night catches up |
+| Virus scan of the stored files (`StoredFilesVirusScan`) | 01:30 on the 1st of each month, while the virus scan is on | Scans every stored file again; reports infected ones, deletes nothing ([details](../concepts/storage-and-deduplication.md#document-storage)) | Logged; the next month catches up, or an admin starts it by hand |
 
 The coverage of a single piece isn't a background job: it is updated right after the change, before
-the answer ([Coverage](../concepts/coverage.md)). The two nightly jobs run inside `sam-server`: if it
-is down at that time, that night is skipped, and nothing is lost.
+the answer ([Coverage](../concepts/coverage.md)). The jobs at night run inside `sam-server`: if it
+is down at that time, that run is skipped, and nothing is lost.
 
 **On the host, not in SAM:** the backup (`sam-backup.timer`, 03:00) and the health check
 (`sam-check.timer`, every 5 minutes), see [Production Setup](../production-setup.md). They follow the
