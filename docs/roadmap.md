@@ -1092,10 +1092,10 @@ Can be implemented as an extension of the checkout/lending feature (Section 1) w
 Extend the coverage engine to match the design prototype's coverage breakdown.
 Task breakdown: [plan](plans/coverage-breakdown.md).
 
-- **Condition/substitute annotations** — surface `conditionPenalty` and
-  `substituteFactor` as named fields on `VoiceCoverageDetail` (values already computed)
-- **Multi-ensemble context view** — `GET /sheets/{id}/coverage` returns snapshots for
-  all ensembles at once, enabling side-by-side comparison
+- ~~**Condition/substitute annotations**~~ — done (2026-12) in the API: each part that covers a
+  voice says what it counts and why, and in what condition its printed copy is
+- ~~**Multi-ensemble context view**~~ — done (2026-12) in the API: `GET /sheets/{id}/coverage`
+  returns all ensembles at once; the side-by-side view comes with the Angular task
 - ~~**Ensemble gap report**~~ — done (2026-12): [coverage reports](features/ensembles-coverage.md#coverage-reports), `GET /ensembles/{id}/coverage/gaps` with per-voice missing count
   across the full repertoire; shared with home dashboard "most-missing voices" widget
 - **Recommendation solver** — which 1–2 voices, if added, would move the most sheets
