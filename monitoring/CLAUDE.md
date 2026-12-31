@@ -62,6 +62,8 @@ endpoints separate from the `@Authenticated`-by-default public API. See
   expose commit author/committer name+email or the build machine's hostname.
 - `GET :9000/q/health/ready` — readiness: database and writable storage. The prod compose
   healthcheck calls it and gates `sam-ui`'s start on it ([ADR-0013](../docs/architecture/decisions/adr-0013-readiness-gates-startup.md)).
+- `GET :9000/q/health/well` — wellness: ClamAV answers and its signatures are recent, or the virus
+  scan is off. Read by `scripts/alerts/check.sh`; not part of readiness ([ADR-0024](../docs/architecture/decisions/adr-0024-virus-scan.md)).
 - In prod, the Caddy edge proxy (`docker/Caddyfile`) answers `/q/*` with 404 — the
   management port is neither published nor proxied ([ADR-0010](../docs/architecture/decisions/adr-0010-caddy-edge-proxy.md)).
   Prometheus scrapes `sam-server:9000` over the internal network.
