@@ -4,23 +4,24 @@
 
 Each document's file lives at a **random path**, `<uuid[0:2]>/<uuid[2:4]>/<uuid>`, written once and never moved: the path says nothing about the content, and an encrypting store can bind the ciphertext to it ([ADR-0011](../decisions/adr-0011-stored-document-encryption.md)). Rows from before this change keep their content-addressed paths (`ab/cd/ef/<sha256>.<ext>`); both kinds are read the same way.
 
-**Deduplication stays on the content:** `DocumentStore.upload` streams the file through the virus scanner and a SHA-256 digest straight to its new path, detects the MIME type by reading it back through the wrapper, and runs the upload policies (`UploadContext`: file name, size, MIME type). If a document with the same `sha256` exists, the new copy is deleted and the existing document is returned; its reference count is raised by whoever attaches it. The `attachments` table links documents to sheets/instrumentations with typed metadata.
+**Deduplication stays on the content:** `DocumentStore.upload` streams the file through a SHA-256 digest straight to its new path, has it scanned for viruses (when that is switched on), detects the MIME type, both by reading it back through the wrapper, and runs the upload policies (`UploadContext`: file name, size, MIME type). If a document with the same `sha256` exists, the new copy is deleted and the existing document is returned; its reference count is raised by whoever attaches it. The `attachments` table links documents to sheets/instrumentations with typed metadata.
 
 ```mermaid
 sequenceDiagram
     participant C as Caller (upload endpoint)
     participant DS as DocumentStore
-    participant VS as VirusScanner
     participant FS as FileSystemWrapper (local / S3)
+    participant VS as VirusScanner (ClamAV)
     participant T as Tika
     participant P as UploadPolicy (each)
     participant R as DocumentRepository
 
     C->>DS: save(filename, stream)
-    DS->>VS: scan(stream)
-    VS-->>DS: scanned stream
     DS->>FS: openForWrite(new random path)
     Note over DS,FS: bytes pass through a SHA-256 digest and a byte counter
+    DS->>FS: openForRead(path)
+    DS->>VS: scan(content)
+    Note over DS,VS: infected or not scanned: throws, and the file is deleted
     DS->>FS: openForRead(path)
     DS->>T: detect MIME type (content, file name)
     DS->>P: verify(file name, size, MIME type)
@@ -37,7 +38,7 @@ sequenceDiagram
     end
 ```
 
-The virus scanner is only a hook so far: the one implementation, `NoOpVirusScanner`, lets every file through. A real scan is planned ([virus scan](../../plans/virus-scan.md)).
+**Virus scan** ([ADR-0024](../decisions/adr-0024-virus-scan.md)): `VirusScannerProducer` picks `ClamAvScanner` with `sam.antivirus.enabled`, otherwise `NoOpVirusScanner`, which lets every file through. `ClamAvScanner` sends the content to ClamAV's daemon over TCP (its `INSTREAM` command). Only the answer "OK" counts as clean: malware is refused with 422 and the signature's name (`InfectedFileException`), anything else (no connection, no answer within `sam.antivirus.timeout`, a limit of ClamAV) with 503 (`ScanFailedException`). Files stored before the scan was switched on aren't scanned yet ([plan](../../plans/virus-scan.md)).
 
 **Files follow the transaction** (`StoredFileCleanup`, a JTA synchronisation): a deleted document's file is removed only after the commit, so a rollback keeps row and file; a new file whose row rolls back is removed too. A delete that fails at that point is logged and leaves an orphan.
 

@@ -1,6 +1,6 @@
 # Plan: Virus Scan of Uploaded Documents
 
-Roadmap: [Virus scan of uploaded documents](../roadmap.md#virus-scan-of-uploaded-documents--planned)
+Roadmap: [Virus scan of uploaded documents](../roadmap.md#virus-scan-of-uploaded-documents--in-progress)
 · Tracking issue: [#475](https://github.com/fhm84/sam/issues/475) (milestone [Everyday use](https://github.com/fhm84/sam/milestone/2))
 · Feature: [Documents & attachments](../features/documents.md)
 
@@ -8,15 +8,18 @@ Roadmap: [Virus scan of uploaded documents](../roadmap.md#virus-scan-of-uploaded
 outside. It is an infected file from somewhere else (a publisher's mail, a download) that SAM then
 hands to musicians from the band's own address, as a download or through a share link. Uploads
 are already checked against an allow-list of the *detected* file type, and every response carries
-`X-Content-Type-Options: nosniff`; the virus scanner hook is still a no-op (`NoOpVirusScanner`).
+`X-Content-Type-Options: nosniff`.
 A signature scanner finds known malware, including many harmful PDFs and Office files; it doesn't
 find a new, targeted attack.
 
 ## Decisions
 
+Recorded in [ADR-0024](../architecture/decisions/adr-0024-virus-scan.md).
+
 - **ClamAV**, as its own container next to `sam-server`, reached only over an internal network
   (`clamd`'s `INSTREAM` command over TCP). Its signatures update themselves (`freshclam` in the
-  official image). It needs about 1–1.5 GB of memory, up to twice that while new signatures load.
+  official image). It needs about 1.1 GB of memory; new signatures replace the old ones in place, so
+  uploads wait about 10 seconds a day instead of ClamAV needing twice the memory.
 - **Opt-in:** without `sam.antivirus.enabled` the no-op scanner stays, so development, tests and
   small installations work as before.
 - **Fail closed:** once enabled, an upload that couldn't be scanned (ClamAV down, a timeout, a file
