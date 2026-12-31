@@ -107,9 +107,7 @@ public class CoverageSnapshotService {
             if (sheet == null) {
                 return 0;
             }
-            final List<EnsembleEntity> ensembles = ensembleRepository.listAll().stream()
-                    .filter(ensemble -> !ensemble.getVoices().isEmpty())
-                    .toList();
+            final List<EnsembleEntity> ensembles = ensembleRepository.findWithVoices();
             ensembles.forEach(ensemble -> store(sheet, ensemble));
             return ensembles.size();
         });

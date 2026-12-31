@@ -4,6 +4,7 @@ import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.halbmann.sam.api.entity.sheets.CreateInstrumentation;
 import de.halbmann.sam.business.ensembles.boundary.CoverageSnapshotRepository;
@@ -141,6 +142,19 @@ class AutomaticCoverageTest {
         given().get("/api/ensembles/{e}/coverage/status", ensemble).then().statusCode(404);
 
         assertNull(snapshot(createSheet()));
+    }
+
+    @Test
+    void conditionOfAPart_isInTheSnapshotAtOnce() {
+        String part = addPart(sheet, flute);
+        json().body(Map.of("instrumentId", flute, "physicalCondition", "WORN"))
+                .put("/api/sheets/{s}/instrumentations/{i}", sheet, part)
+                .then()
+                .statusCode(204);
+
+        assertEquals("COMPLETE", status(sheet));
+        String details = snapshot(sheet).getDetails();
+        assertTrue(details.contains("WORN"), details);
     }
 
     @Test

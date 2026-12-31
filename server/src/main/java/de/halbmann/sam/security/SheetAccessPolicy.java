@@ -7,6 +7,7 @@ import io.quarkus.arc.Arc;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.Collection;
+import java.util.List;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
@@ -57,8 +58,9 @@ public class SheetAccessPolicy {
     }
 
     /** Leaves out the per-voice details for callers who don't read every part (substitutes, guests). */
-    public CoverageResult limitCoverage(final CoverageResult coverage) {
-        reader().limit(coverage);
+    public List<CoverageResult> limitCoverage(final List<CoverageResult> coverage) {
+        final SheetReader reader = reader();
+        coverage.forEach(reader::limit);
         return coverage;
     }
 

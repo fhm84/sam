@@ -19,6 +19,8 @@ public class CoverageResult {
 
     private String ensembleId;
 
+    private String ensembleName;
+
     /**
      * Zeitstempel
      */

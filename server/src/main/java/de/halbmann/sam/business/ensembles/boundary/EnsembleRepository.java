@@ -5,6 +5,7 @@ import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.boundary.Paging;
 import de.halbmann.sam.business.shared.boundary.UuidRepository;
+import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.Collection;
 import java.util.List;
@@ -34,6 +35,11 @@ public class EnsembleRepository implements UuidRepository<EnsembleEntity> {
 
     public List<EnsembleEntity> findByTrialCollection(final UUID collectionId) {
         return list("trialCollectionId", collectionId);
+    }
+
+    /** The ensembles that can have coverage, by name. */
+    public List<EnsembleEntity> findWithVoices() {
+        return list("voices is not empty", Sort.by("name").and("id"));
     }
 
     public List<UUID> findAllIds() {

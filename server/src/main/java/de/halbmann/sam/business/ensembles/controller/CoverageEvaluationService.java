@@ -34,12 +34,30 @@ public class CoverageEvaluationService {
     @Inject
     MatchingService matchingService;
 
-    public CoverageResult evaluate(final String sheetId, final String ensembleId) {
+    /**
+     * How well the sheet covers the ensemble, or each ensemble when none is given: those that can play
+     * it first, then by score. An ensemble without voices has no coverage.
+     */
+    public List<CoverageResult> evaluate(final String sheetId, final String ensembleId) {
         final SheetMusicEntity sheet = sheetRepository.require(sheetId);
 
-        final EnsembleEntity ensemble = ensembleRepository.require(ensembleId);
+        final List<EnsembleEntity> ensembles = ensembleId == null
+                ? ensembleRepository.findWithVoices()
+                : List.of(ensembleRepository.require(ensembleId));
 
-        return evaluate(sheet, ensemble);
+        return ensembles.stream()
+                .filter(ensemble -> !ensemble.getVoices().isEmpty())
+                .map(ensemble -> {
+                    final CoverageResult result = evaluate(sheet, ensemble);
+                    result.setSheetMusicId(sheet.getId().toString());
+                    result.setEnsembleId(ensemble.getId().toString());
+                    result.setEnsembleName(ensemble.getName());
+                    return result;
+                })
+                .sorted(Comparator.comparing(CoverageResult::isMissingRequired)
+                        .thenComparing(Comparator.comparingDouble(CoverageResult::getCoverageScore)
+                                .reversed()))
+                .collect(Collectors.toList());
     }
 
     CoverageResult evaluate(SheetMusicEntity sheet, EnsembleEntity ensemble) {
@@ -103,6 +121,7 @@ public class CoverageEvaluationService {
                 }
 
                 double bestContribution = 0.0;
+                double bestMatchScore = 0.0;
                 VoiceOptionEntity bestOption = null;
 
                 for (VoiceOptionEntity option : voice.getOptions()) {
@@ -111,6 +130,7 @@ public class CoverageEvaluationService {
                         double contribution = matchScore * option.getFactor();
                         if (contribution > bestContribution) {
                             bestContribution = contribution;
+                            bestMatchScore = matchScore;
                             bestOption = option;
                             if (matchScore == 1.0 && option.getFactor() == 1.0) {
                                 break;
@@ -126,7 +146,10 @@ public class CoverageEvaluationService {
                             .add(new VoiceMatch(
                                     instrumentation.getInstrument().label(),
                                     instrumentation.getPartLabel(),
-                                    bestOption.getType()));
+                                    bestOption.getType(),
+                                    bestOption.getFactor(),
+                                    bestMatchScore,
+                                    instrumentation.getPhysicalCondition()));
                 }
             }
 
