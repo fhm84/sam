@@ -56,9 +56,11 @@ The production compose file splits the stack into networks, so a compromised edg
 | `edge` | sam-ui, sam-server, the OIDC provider, Prometheus | Has internet access (the AI provider, the provider's mail); `sam-server:9000` (health, metrics) stays reachable here |
 | `backend` | sam-server, database | Internal: no internet |
 | `keycloak-db` | Keycloak, its database | Internal; `keycloak` profile only |
+| `antivirus` | sam-server, ClamAV | Internal; `antivirus` profile only |
+| `antivirus-updates` | ClamAV | Its way to the internet, for new signatures; `antivirus` profile only |
 | `monitoring` | Prometheus, Grafana, node-exporter | Grafana's loopback port is published from here |
 
-Who talks to whom (default provider, with the `monitoring` profile):
+Who talks to whom (default provider, with the `antivirus` and `monitoring` profiles):
 
 ```mermaid
 flowchart LR
@@ -72,6 +74,9 @@ flowchart LR
     subgraph backend ["backend (no internet)"]
         db[("database")]
     end
+    subgraph antivirus ["antivirus (no internet)"]
+        clamav["ClamAV<br/>(also on antivirus-updates)"]
+    end
     subgraph monitoring ["monitoring"]
         prom["Prometheus<br/>(also on edge)"]
         grafana["Grafana"]
@@ -80,6 +85,7 @@ flowchart LR
     caddy --> server
     caddy --> oidc
     server --> db
+    server -->|"uploads"| clamav
     server -->|"user search"| oidc
     grafana --> prom
     prom -->|"scrapes"| server
@@ -87,6 +93,7 @@ flowchart LR
     prom -->|"scrapes"| nodeexp
     server -->|"AI provider"| internet(["Internet"])
     caddy -->|"Let's Encrypt"| internet
+    clamav -->|"signatures"| internet
 ```
 
 The one-shot helpers (`volume-init`, the backup's `backup-files` and `restore-files`) run without a network. Every long-running service runs with `no-new-privileges`, without any Linux capability, on a read-only root filesystem, as a user other than root, with a PID limit (a JVM's threads count) and rotated logs (`json-file`, 3 × 10 MB):
@@ -97,6 +104,7 @@ The one-shot helpers (`volume-init`, the backup's `backup-files` and `restore-fi
 | `sam-server` | 185, the base image's | volumes `sam-data` and `sam-tmp` (`/tmp`: uploads, PDF downloads and merges, classification; on disk, as a tmpfs would count towards the memory limit) |
 | `pocket-id` | 1000 (`user:`; the v3 image's own is 65532, the data is from v2) | volumes `pocket-id-data` and `pocket-id-cache` (downloads, and the one-time upgrade tool of a major update, which a noexec tmpfs couldn't run), tmpfs `/tmp` (the restore's import buffers its ZIP there) |
 | `database`, `keycloak-db` | 999 (`user:`) | their data volume, tmpfs for the socket and `/tmp` |
+| `clamav` | 1000 (`user:`, the image's `clamav`) | volume `clamav-data` (signatures), tmpfs `/tmp` (the files while it scans them) |
 | `prometheus`, `grafana`, `node-exporter` | the images' (nobody, 472, nobody) | their data volume; Grafana a tmpfs `/tmp` |
 | `keycloak` | 1000, the image's | its root filesystem, which stays writable: `start` rebuilds the server into `/opt/keycloak/lib` unless the image was built with `kc.sh build` |
 
@@ -140,6 +148,7 @@ Copy `.env.example` → `.env` and fill in before running `docker compose -f doc
 | `SAM_ACCESS_RELEASED_ONLY` | sam-server | `false` | `true`: members read only the collections released to their ensembles; admin, music librarian and conductors read the whole archive ([ADR-0021](decisions/adr-0021-access-model.md)). Switch it on once the repertoire is released in collections |
 | `SAM_EVENT_LOG_RETENTION_MONTHS` | sam-server | `12` | Months after which event-log entries are deleted (nightly, 03:15); `0` turns it off, a negative value stops startup. The prod compose file doesn't pass it on, so there it is always 12: to change it, add it to `sam-server`'s `environment` ([event log](../features/event-log.md#retention)) |
 | `SAM_BRANDING_NAME`, `SAM_BRANDING_LOGO`, `SAM_BRANDING_PRINT_LOGO`, `SAM_BRANDING_PRIVACY_URL`, `SAM_BRANDING_IMPRINT_URL` | sam-server | — | Optional: the band's name, logo files and links to its privacy policy and imprint ([Band Branding](../features/branding.md)) |
+| `SAM_ANTIVIRUS_ENABLED` | sam-server | `false` | `true`: every upload is scanned by ClamAV and refused when that isn't possible; needs the `antivirus` profile ([virus scan](production-setup.md#virus-scan-optional)). The prod compose file sets `SAM_ANTIVIRUS_HOST` to its `clamav` service |
 | `GRAFANA_ADMIN_PASSWORD` | grafana | — | `monitoring` profile only, required there: Grafana's admin password (first start only) |
 | `SAM_TIME_ZONE` | sam-server | `Europe/Berlin` | When a day starts and the nightly jobs run (the container's `TZ`); a name such as `Europe/Vienna` ([time zone](runtime/background-jobs.md#time-zone)) |
 | `SAM_IMAGE_TAG` | compose | `latest` | Image tag, e.g. a pinned `sha-<short>` or a version; pin it, or you can't tell what ran before ([updating](updates-and-rollback.md)) |

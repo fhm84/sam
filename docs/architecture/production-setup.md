@@ -94,15 +94,47 @@ Pocket ID takes its application settings from the compose file and `.env` (`UI_C
 | Pocket ID (default provider) | 256 MB | about 20 MB |
 | Keycloak (heap up to 768 MB; `keycloak` profile only) | 1.25 GB | about 600 MB |
 | Keycloak Postgres (`keycloak` profile only) | 384 MB | about 50 MB |
+| ClamAV (`antivirus` profile only) | 2 GB | about 1.1 GB |
 | Prometheus, Grafana, node-exporter (`monitoring` profile only) | 384 + 512 + 64 MB | about 30 + 220 + 10 MB |
 
-With Pocket ID the limits add up to about 2.8 GB (with Keycloak: about 4.2 GB), leaving the rest of an 8 GB host for the OS, page cache and the optional monitoring stack (another 0.7 GB; `monitoring` profile, see [Monitoring](../../monitoring/CLAUDE.md)). On a 4 GB host, lower the `sam-server` heap (`JAVA_TOOL_OPTIONS`) and skip the monitoring stack. `sam-server` exits on out-of-memory (`ExitOnOutOfMemoryError`) so the restart policy brings it back. Not yet load-tested: heavy PDF classification during a bulk import is the likeliest memory peak, so watch `docker stats` during the first imports.
+With Pocket ID the limits add up to about 2.8 GB (with Keycloak: about 4.2 GB), leaving the rest of an 8 GB host for the OS, page cache and the optional monitoring stack (another 0.7 GB; `monitoring` profile, see [Monitoring](../../monitoring/CLAUDE.md)) and the [virus scan](#virus-scan-optional) (another 2 GB). On a 4 GB host, lower the `sam-server` heap (`JAVA_TOOL_OPTIONS`) and skip both. `sam-server` exits on out-of-memory (`ExitOnOutOfMemoryError`) so the restart policy brings it back. Not yet load-tested: heavy PDF classification during a bulk import is the likeliest memory peak, so watch `docker stats` during the first imports.
 
 **Known gaps:**
 
 - Keycloak has no SMTP configured: its "forgot password" mails don't work, so admins set passwords in the console. (Pocket ID: see [Mail and lost devices](#mail-and-lost-devices).)
 - Keycloak's admin console: reach it through an SSH tunnel, for example a temporary `ports: ["127.0.0.1:8180:8080"]` on the `keycloak` service plus `ssh -L 8180:localhost:8180 <server>`, then `http://localhost:8180/admin`.
 - Verified locally: the Caddyfile validates; with internal certificates (`*.localhost`), Caddy's login host reaches Pocket ID and Keycloak (healthy; issuer `https://<LOGIN_DOMAIN>` and `…/realms/sam`) and answers `/admin` with 404; `sam-server` in production mode accepts Pocket ID user tokens (roles from userinfo) and the `cli` token, and searches users with the API key; backup and restore run with Pocket ID. Not verified: Caddy's certificate issuance and the full stack against real DNS.
+
+### Virus scan (optional)
+
+ClamAV can check every uploaded file, so SAM doesn't hand an infected one to the musicians
+([ADR-0024](decisions/adr-0024-virus-scan.md)). It needs about 1.1 GB of memory all the time, so an
+8 GB server. In `.env`:
+
+```bash
+COMPOSE_PROFILES=${SAM_OIDC_PROVIDER},antivirus   # starts ClamAV
+SAM_ANTIVIRUS_ENABLED=true                        # makes SAM use it
+```
+
+Then `docker compose -f docker-compose.prod.yml up -d`. The compose file mounts ClamAV's settings
+from `docker/clamav/`, so that directory has to be next to it. `docker compose … logs sam-server | grep
+viruses` says whether SAM scans.
+
+- **Set both or neither.** With the switch but without ClamAV, every upload is refused; with ClamAV
+  but without the switch, nothing is scanned.
+- **An infected file** is refused with the name of what was found, and isn't stored. Check the
+  computer it came from. If you are sure it is a false alarm, get the file from its source again or
+  print it to a new PDF.
+- **Uploads fail with "couldn't be checked for viruses":** ClamAV isn't answering. Look at `docker
+  compose … ps clamav` and its logs; after a start it needs up to a minute to load its signatures.
+  Reading and downloading go on meanwhile.
+- **Signatures** update themselves once a day and need an outgoing HTTPS connection
+  (`database.clamav.net`). Uploads wait about 10 seconds while they load. They live on the volume
+  `clamav-data`, which needs no backup.
+- **Larger uploads:** when you raise `QUARKUS_HTTP_LIMITS_MAX_BODY_SIZE`, raise the limits in
+  `docker/clamav/clamd.conf` with it.
+- **Not covered:** files stored before you switched it on
+  ([planned](../plans/virus-scan.md)), and PDFs that need a password to open.
 
 ### Mail and lost devices
 

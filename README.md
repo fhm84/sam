@@ -110,6 +110,7 @@ Most SAM-specific config keys are constants in `server/.../EnvConsts.java`; defa
 | `sam.files.types` | *(allow all)* | Optional file-type filter applied on upload. Whitelist: `pdf\|xml`; blacklist (prefix `^`): `^exe\|bat`. |
 | `sam.files.allowed-types` | PDF, common images, `audio/*`, MusicXML/XML, text documents (env `SAM_FILES_ALLOWED_TYPES`) | Content types an upload may have, detected from its content's signature (only content without a known signature takes its type from the name): `type/subtype`, `type/*`, or `*/*`. Web pages, SVG, programs and archives are refused; for MuseScore files (`.mscz`), add `application/x-musescore`. The full default list is in `application.properties`. |
 | `quarkus.http.limits.max-body-size` | `100M` (env `QUARKUS_HTTP_LIMITS_MAX_BODY_SIZE`) | Largest upload; a larger file is refused with 413. |
+| `sam.antivirus.enabled` | `false` (env `SAM_ANTIVIRUS_ENABLED`) | Scan every upload with ClamAV at `sam.antivirus.host` (`localhost`) and `sam.antivirus.port` (`3310`); one that can't be scanned within `sam.antivirus.timeout` (`45s`) is refused ([setup](docs/architecture/production-setup.md#virus-scan-optional)). |
 | `sam.oidc.provider` | `pocket-id` | Login provider, `pocket-id` or `keycloak` (env `SAM_OIDC_PROVIDER`). |
 | `sam.coverage.base-score` | `0.7` | Minimum score (0–1) awarded to an ensemble voice with any positive instrumentation match. |
 | `sam.classification.agentic` | `false` | Enable agentic LLM entity resolution pass after AI classification. |
