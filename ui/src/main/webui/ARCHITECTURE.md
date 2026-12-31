@@ -149,15 +149,15 @@ silent refresh, without a reload.
   for users without the role; runs below `authGuard`). Without the role → home page.
 - Menu: give an item in `app-menu.ts` `roles: AREA_ROLES.x`; `withRoles()` drops it, and a
   group left without items. `when: false` drops an item for another reason (the "Noten"
-  browser without the whole archive, "Meine Freigaben" for those who can't create share links);
-  the home page applies the same rules to its cards. Ask `MyAccessService` for them
-  (`showsArchive()`, `managesCollections()`) instead of repeating the rule.
+  browser without the whole archive, "Meine Freigaben" for those who can't create share links).
+  Ask `MyAccessService` for these rules
+  (`showsArchive()`, `managesCollections()`) instead of repeating them.
 - Actions: inject `AuthService` as `protected readonly auth` and wrap create/edit/delete,
   upload, share, AI and reorder controls in `@if (auth.canWrite())` (`isAdmin()` for
   admin-only). Reading, downloading, favourites and own shares stay visible to everyone.
 - Music access (ADR-0021): `MyAccessService` loads `/api/me/access` once per page load.
   Without a seat and without the whole archive (`noMusic()`), `musicGuard` (`canMatch` on the
-  music routes) sends the user home, where `Home` explains why instead of offering the cards,
+  music routes) sends the user home, where `Home` explains why,
   and the menu drops its `music: true` items and shows the `music: false` ones (own data). A
   failed load shows the full UI; the server returns nothing to them anyway. Specs stub it with
   `{ provide: MyAccessService, useValue: { noMusic: signal(false) } }`.

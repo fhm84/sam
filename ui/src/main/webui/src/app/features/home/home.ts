@@ -36,16 +36,10 @@ export class Home {
   /** With a seat: the personal section (their collections, "Zum Anspielen", My Parts) on top. */
   protected readonly hasSeat = computed(() => !!this.myAccess.access()?.activeSeat);
 
-  /** The archive browser, for those who read the whole archive (shown until access is known). */
-  protected readonly showArchive = this.myAccess.showsArchive;
-
-  /** Share links are created by the librarian, the admin and conductors: only they get "Freigaben". */
-  protected readonly canShare = this.myAccess.managesCollections;
-
-  /** The same people see how well their ensembles are covered. */
+  /** The librarian, the admin and conductors see how well their ensembles are covered. */
   protected readonly managesEnsembles = this.myAccess.managesCollections;
 
-  /** The librarian and the admin get the inbox and the ensembles in tabs, in place of the links to every area. */
+  /** The librarian and the admin get the inbox and the ensembles in tabs. */
   protected readonly showTabs = this.auth.canWrite;
   /** In the address, so that "back" from a piece leads to the same tab. */
   protected readonly tab = toSignal(
@@ -55,6 +49,12 @@ export class Home {
 
   private readonly myCollections = signal<MyCollection[] | null>(null);
   protected readonly collectionsLoaded = computed(() => this.myCollections() !== null);
+  /**
+   * Links to the main areas only for those the page has nothing else for, e.g. a login with full
+   * archive access but no seat; the menu has them for everyone. Once access is known, so they
+   * don't show up and vanish again.
+   */
+  protected readonly showLinks = computed(() => this.collectionsLoaded() && !this.hasSeat() && !this.managesEnsembles());
   protected readonly trialCollections = computed(() => (this.myCollections() ?? []).filter((c) => c.trial));
   /** The coming concert stands on top on its own, so it isn't listed again. */
   protected readonly nextConcert = signal<Concert | null>(null);

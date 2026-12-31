@@ -55,7 +55,7 @@ active link is limited to can't be deleted (409; no cascade: that would widen th
 part); revoke the link first. Revoked and expired links don't block the delete, they only lose
 the instrument from their limit. The shares list shows the instruments under the resource.
 
-The Angular **shares** page ("Meine geteilten Links" / "My shared links"; in the menu and on the home page only for those
+The Angular **shares** page ("Meine geteilten Links" / "My shared links"; in the menu only for those
 who can create links: librarian, admin, conductors) lists all tokens created by the current user, showing resource label, creation date, expiry, and status. Admins switch between *Mine* and *All*, which adds a *Created by* column. Actions: **copy link** (copies the public URL to clipboard), **revoke** (immediately invalidates the token).
 
 ## Public access (unauthenticated)

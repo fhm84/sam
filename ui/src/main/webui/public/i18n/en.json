@@ -71,8 +71,7 @@
     "cards": {
       "sheets": "Browse and manage all pieces in your archive",
       "collections": "Organise pieces into folders and setlists",
-      "members": "The band's members: contact details, instruments and login",
-      "shares": "Shared links to pieces, parts and collections"
+      "members": "The band's members: contact details, instruments and login"
     },
     "disclaimer": "SAM is intended solely for archiving and managing sheet music within your legal environment. Reproducing or distributing copyrighted music is only permitted if you hold the appropriate rights or licences.",
     "noMusic": {

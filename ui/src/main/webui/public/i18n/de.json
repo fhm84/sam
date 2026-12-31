@@ -71,8 +71,7 @@
     "cards": {
       "sheets": "Alle Stücke des Archivs durchsuchen und verwalten",
       "collections": "Stücke in Ordnern und Setlisten organisieren",
-      "members": "Die Mitglieder der Band: Kontakt, Instrumente und Login",
-      "shares": "Geteilte Links zu Stücken, Stimmen und Sammlungen"
+      "members": "Die Mitglieder der Band: Kontakt, Instrumente und Login"
     },
     "disclaimer": "SAM dient ausschließlich der Archivierung und Verwaltung von Noten im Rahmen eurer rechtlichen Rahmenbedingungen. Die Vervielfältigung oder Weitergabe urheberrechtlich geschützter Noten ist nur mit den entsprechenden Rechten oder Lizenzen gestattet.",
     "noMusic": {
