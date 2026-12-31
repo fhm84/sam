@@ -33,6 +33,12 @@ public class EventLogService {
         log(eventType, entityType, entityId, metadata, null);
     }
 
+    /** For something that was refused: the entry stays when the caller's transaction rolls back. */
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    public void logRefusal(EventType eventType, String entityType, Map<String, Object> metadata) {
+        log(eventType, entityType, null, metadata, null);
+    }
+
     @Transactional
     public void log(
             EventType eventType, String entityType, UUID entityId, Map<String, Object> metadata, UUID shareTokenId) {

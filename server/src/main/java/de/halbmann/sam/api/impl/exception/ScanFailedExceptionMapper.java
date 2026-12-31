@@ -1,5 +1,7 @@
 package de.halbmann.sam.api.impl.exception;
 
+import de.halbmann.sam.api.entity.shared.ErrorCode;
+import de.halbmann.sam.api.entity.shared.ErrorResponse;
 import de.halbmann.sam.storage.malware.ScanFailedException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -17,6 +19,12 @@ public class ScanFailedExceptionMapper implements ExceptionMapper<ScanFailedExce
     @Override
     public Response toResponse(ScanFailedException exception) {
         log.atWarn().setCause(exception).log("Upload refused: not scanned for viruses");
-        return ErrorResponses.of(Response.Status.SERVICE_UNAVAILABLE, exception.getMessage());
+        Response.Status status = Response.Status.SERVICE_UNAVAILABLE;
+        return ErrorResponses.of(new ErrorResponse(
+                status.getStatusCode(),
+                status.getReasonPhrase(),
+                exception.getMessage(),
+                exception.fileTooComplex() ? ErrorCode.SCAN_INCOMPLETE : ErrorCode.SCAN_UNAVAILABLE,
+                null));
     }
 }

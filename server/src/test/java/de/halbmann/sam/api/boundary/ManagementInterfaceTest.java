@@ -4,6 +4,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItems;
+import static org.hamcrest.Matchers.not;
 
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -40,6 +41,17 @@ class ManagementInterfaceTest {
                 .statusCode(200)
                 .body("status", equalTo("UP"))
                 .body("checks.name", hasItems("storage", "Database connections health check"));
+    }
+
+    /** Not part of readiness: without the scanner, reading goes on (ADR-0024). */
+    @Test
+    void qHealthWell_onManagementPort_checksTheVirusScan() {
+        given().port(managementPort)
+                .get("/q/health/well")
+                .then()
+                .statusCode(200)
+                .body("checks.name", hasItems("virus scan"));
+        given().port(managementPort).get("/q/health/ready").then().body("checks.name", not(hasItems("virus scan")));
     }
 
     @Test

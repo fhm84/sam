@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+import de.halbmann.sam.api.entity.eventlog.EventType;
 import de.halbmann.sam.business.documents.boundary.DocumentRepository;
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
+import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.storage.malware.InfectedFileException;
 import de.halbmann.sam.storage.malware.ScanFailedException;
 import de.halbmann.sam.storage.malware.ScanResult;
@@ -24,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -56,6 +59,8 @@ class DocumentStoreUploadTest {
 
     UploadPolicy policy;
 
+    EventLogService eventLog;
+
     @BeforeEach
     void setUp() throws IOException {
         documentRepository = mock(DocumentRepository.class);
@@ -64,6 +69,7 @@ class DocumentStoreUploadTest {
         virusScanner = mock(VirusScanner.class);
         when(virusScanner.scan(any())).thenReturn(ScanResult.CLEAN);
 
+        eventLog = mock(EventLogService.class);
         policy = mock(UploadPolicy.class);
         @SuppressWarnings("unchecked")
         Instance<UploadPolicy> policies = mock(Instance.class);
@@ -79,6 +85,7 @@ class DocumentStoreUploadTest {
         documentStore.filesystem = filesystem;
         documentStore.storedFiles = storedFiles;
         documentStore.virusScanner = virusScanner;
+        documentStore.eventLog = eventLog;
         documentStore.policies = policies;
         documentStore.documentRepository = documentRepository;
     }
@@ -142,7 +149,7 @@ class DocumentStoreUploadTest {
 
     @Test
     void failedScan_deletesWhatWasWritten() throws Exception {
-        when(virusScanner.scan(any())).thenThrow(new ScanFailedException("scanner down"));
+        when(virusScanner.scan(any())).thenThrow(ScanFailedException.unavailable(null));
 
         assertThrows(ScanFailedException.class, () -> upload("scan0001.txt", "content"));
         assertEquals(List.of(), storedFiles());
@@ -162,6 +169,11 @@ class DocumentStoreUploadTest {
         assertEquals(List.of(), storedFiles());
         verify(policy, never()).verify(any());
         verify(documentRepository, never()).findBySha256(anyString());
+        verify(eventLog)
+                .logRefusal(
+                        EventType.UPLOAD_INFECTED,
+                        "document",
+                        Map.of("filename", "scan0001.txt", "signature", "Eicar-Test-Signature"));
     }
 
     @Test

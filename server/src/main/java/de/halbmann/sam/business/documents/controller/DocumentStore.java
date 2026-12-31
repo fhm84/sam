@@ -1,10 +1,12 @@
 package de.halbmann.sam.business.documents.controller;
 
 import de.halbmann.sam.api.entity.documents.*;
+import de.halbmann.sam.api.entity.eventlog.EventType;
 import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
 import de.halbmann.sam.business.documents.boundary.DocumentRepository;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
+import de.halbmann.sam.business.eventlog.controller.EventLogService;
 import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.exception.ConflictException;
 import de.halbmann.sam.business.shared.exception.StorageException;
@@ -27,6 +29,7 @@ import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
@@ -53,6 +56,9 @@ public class DocumentStore {
 
     @Inject
     VirusScanner virusScanner;
+
+    @Inject
+    EventLogService eventLog;
 
     @Inject
     Instance<UploadPolicy> policies;
@@ -228,6 +234,10 @@ public class DocumentStore {
         }
         if (result.infected()) {
             log.warn("Upload refused: {} found in '{}'", result.signature(), filename);
+            eventLog.logRefusal(
+                    EventType.UPLOAD_INFECTED,
+                    "document",
+                    Map.of("filename", String.valueOf(filename), "signature", result.signature()));
             throw new InfectedFileException(result.signature());
         }
     }

@@ -24,14 +24,14 @@ class CliErrorReporterTest {
 
     @Test
     void refusedRequest_showsTheServersMessage() {
-        final var e = refused(new ErrorResponse(409, "Conflict", "Person is credited on 2 sheets"));
+        final var e = refused(ErrorResponse.of(409, "Conflict", "Person is credited on 2 sheets"));
         assertEquals("HTTP 409 – Person is credited on 2 sheets", CliErrorReporter.detail(e));
     }
 
     @Test
     void wrappedRefusal_isFoundInTheCauses() {
         final var e = new ProcessingException(
-                "import failed", refused(new ErrorResponse(409, "Conflict", "Name already taken")));
+                "import failed", refused(ErrorResponse.of(409, "Conflict", "Name already taken")));
         assertEquals("HTTP 409 – Name already taken", CliErrorReporter.detail(e));
     }
 

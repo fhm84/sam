@@ -3,7 +3,8 @@ package de.halbmann.sam.api.entity.eventlog;
 /**
  * Business event types recorded in the event log. Mostly read-side access events that are not
  * captured by the Hibernate Envers audit trail (which only tracks data mutations), and members
- * joining and leaving an ensemble, which the single seats in the audit trail don't tell.
+ * joining and leaving an ensemble, which the single seats in the audit trail don't tell. An upload
+ * refused as infected leaves no data at all, so it is recorded here, too.
  */
 public enum EventType {
 
@@ -51,4 +52,7 @@ public enum EventType {
 
     /** A member left an ensemble: lost their last seat in it, or left the band. */
     MEMBER_LEFT,
+
+    /** An uploaded file was refused because the virus scanner found malware in it. */
+    UPLOAD_INFECTED,
 }
