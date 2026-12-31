@@ -109,7 +109,7 @@ UI routes, enforced by `roleGuard` and the menu's `roles` (sheet create/edit for
 
 | Route | Who |
 |---|---|
-| `sheets`, `explore`, `collections`, `my-parts`, `shares`, `members`, `persons` | any with music access (`musicGuard`): with released-only reading on, a login without an active seat and without the whole archive goes home instead. The menu and home page leave out the archive browser (`sheets`, `explore`) for those who don't read the whole archive, and `shares` for everyone but librarian, admin and conductors |
+| `sheets`, `explore`, `collections`, `my-parts`, `shares`, `members`, `persons` | any with music access (`musicGuard`): with released-only reading on, a login without an active seat and without the whole archive goes home instead. The menu leaves out the archive browser (`sheets`, `explore`) for those who don't read the whole archive, and `shares` for everyone but librarian, admin and conductors |
 | `user/preferences`, `user/my-data`, `user/my-activity` | any |
 | `uploads`, `admin/ensembles`, `admin/instruments` | librarian + admin |
 | `admin/configuration`, `admin/event-logs` | admin |

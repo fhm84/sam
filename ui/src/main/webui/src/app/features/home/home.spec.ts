@@ -91,16 +91,23 @@ describe('Home (rendered per role)', () => {
     return Array.from(anchors, (a) => a.getAttribute('href') ?? '');
   }
 
-  it('shows a plain musician the reading areas, not share links they cannot create', () => {
+  const areaLinks = (element: HTMLElement) => element.querySelector('[data-testid="home-links"]');
+
+  it('links the reading areas for a login that reads the archive without a seat', () => {
     const links = linksOf(render([]));
 
     expect(links).toEqual(['/sheets', '/collections', '/members']);
   });
 
-  it('shows a conductor the share links', () => {
-    const links = linksOf(render([], { wholeArchive: true, activeSeat: true }, [], true));
+  it('links them as well when the access could not be loaded', () => {
+    expect(areaLinks(render([], null))).not.toBeNull();
+  });
 
-    expect(links).toContain('/shares');
+  it('leaves the areas to the menu for a member and a conductor, whose page has its own content', () => {
+    expect(areaLinks(render([], { wholeArchive: true, activeSeat: true }))).toBeNull();
+
+    TestBed.resetTestingModule();
+    expect(areaLinks(render([], { wholeArchive: true, activeSeat: true }, [], true))).toBeNull();
   });
 
   it('shows a login without a seat only the way to their own data', () => {
@@ -109,7 +116,7 @@ describe('Home (rendered per role)', () => {
     expect(links).toEqual(['/user/my-data']);
   });
 
-  it.each([Roles.MUSIC_LIBRARIAN, Roles.ADMIN])('shows the %s the inbox in place of the links the menu has too', (role) => {
+  it.each([Roles.MUSIC_LIBRARIAN, Roles.ADMIN])('shows the %s the inbox, not the links the menu has too', (role) => {
     const element = render([role]);
 
     expect(element.querySelector('app-inbox')).not.toBeNull();

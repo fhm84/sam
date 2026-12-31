@@ -24,9 +24,12 @@ The Sakai-based layout supports three sidebar modes (persisted in `localStorage`
 
 ## Home page
 
-The home page links the areas the user can open. The librarian and the admin have these links in the
-menu only; their page has two tabs instead, [Eingang](#inbox) and [Ensemble](#coverage). The tab is
-in the address (`/?tab=ensemble`), so that "back" leads to the same one.
+The home page shows what concerns the user; the way to every area is the menu. For the librarian
+and the admin it has two tabs, [Eingang](#inbox) and [Ensemble](#coverage). The tab is in the
+address (`/?tab=ensemble`), so that "back" leads to the same one. Only a login that reads the
+archive without a seat, for whom there is nothing of their own to show, gets links to the sheets,
+collections and members.
+
 A login with an active seat also gets a **"Für Sie"** section on top (access model task 17):
 
 - **Zum Anspielen** — a card per ensemble with a trial collection, with the number of pieces
@@ -87,7 +90,7 @@ ensemble; with several ensembles there is a choice.
 An ensemble without voices has no coverage; the section says so and leads to its voices. The next
 concert stays above the tabs.
 
-Areas the user can't use are left out, on the home page and in the menu: the "Noten" archive
+Areas the user can't use are left out of the menu: the "Noten" archive
 browser for those who don't read the whole archive (the sheet page stays reachable from
 collections), "Meine Freigaben" for everyone but the librarian, the admin and conductors (only
 they create share links). A login without a seat sees only the way to their own data.
