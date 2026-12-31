@@ -8,6 +8,8 @@ import de.halbmann.sam.business.documents.entity.DocumentEntity;
 import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.exception.ConflictException;
 import de.halbmann.sam.business.shared.exception.StorageException;
+import de.halbmann.sam.storage.malware.InfectedFileException;
+import de.halbmann.sam.storage.malware.ScanResult;
 import de.halbmann.sam.storage.malware.VirusScanner;
 import de.halbmann.sam.storage.upload.UploadContext;
 import de.halbmann.sam.storage.upload.UploadPolicy;
@@ -168,15 +170,16 @@ public class DocumentStore {
 
         try {
             long fileSize;
-            try (InputStream scanned = virusScanner.scan(uploadStream);
-                    DigestInputStream digestIn = new DigestInputStream(scanned, sha256Digest);
+            try (DigestInputStream digestIn = new DigestInputStream(uploadStream, sha256Digest);
                     OutputStream rawOut = filesystem.openForWrite(path);
                     CountingOutputStream countingOut = new CountingOutputStream(rawOut)) {
                 digestIn.transferTo(countingOut);
                 fileSize = countingOut.getBytesWritten();
             }
 
-            // Read back through the wrapper (not a local file) so this also works for S3
+            // Both read the file back through the wrapper (not a local file), so this also works for S3
+            requireClean(path, filename);
+
             String mimeType;
             try (InputStream in = new BufferedInputStream(filesystem.openForRead(path))) {
                 mimeType = TIKA.detect(in, filename);
@@ -211,6 +214,21 @@ public class DocumentStore {
             if (!kept) {
                 storedFiles.deleteQuietly(path);
             }
+        }
+    }
+
+    /**
+     * Before anything else opens the file. The scanner answers only once it has all of it, so
+     * scanning the upload on its way in would gain nothing.
+     */
+    private void requireClean(String path, String filename) throws IOException {
+        ScanResult result;
+        try (InputStream in = filesystem.openForRead(path)) {
+            result = virusScanner.scan(in);
+        }
+        if (result.infected()) {
+            log.warn("Upload refused: {} found in '{}'", result.signature(), filename);
+            throw new InfectedFileException(result.signature());
         }
     }
 

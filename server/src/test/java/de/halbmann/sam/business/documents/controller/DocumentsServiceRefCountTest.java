@@ -9,6 +9,7 @@ import de.halbmann.sam.business.documents.boundary.AttachmentRepository;
 import de.halbmann.sam.business.documents.boundary.DocumentRepository;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.documents.entity.DocumentEntity;
+import de.halbmann.sam.storage.malware.ScanResult;
 import de.halbmann.sam.storage.malware.VirusScanner;
 import de.halbmann.sam.storage.upload.UploadPolicy;
 import de.halbmann.storage.api.FileSystemWrapper;
@@ -83,7 +84,7 @@ class DocumentsServiceRefCountTest {
      */
     private void stubUploadInfrastructure() throws IOException {
         Path tempFile = tempDir.resolve("upload.tmp");
-        when(virusScanner.scan(any())).thenAnswer(inv -> inv.<InputStream>getArgument(0));
+        when(virusScanner.scan(any())).thenReturn(ScanResult.CLEAN);
         when(filesystem.openForWrite(anyString())).thenReturn(Files.newOutputStream(tempFile));
         when(filesystem.openForRead(anyString())).thenAnswer(inv -> Files.newInputStream(tempFile));
         when(policies.iterator()).thenReturn(Collections.emptyIterator());
