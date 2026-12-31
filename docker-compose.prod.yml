@@ -265,6 +265,9 @@ services:
       SAM_MEMBERS_RETENTION_MONTHS: ${SAM_MEMBERS_RETENTION_MONTHS:-12}
       # Members read only the collections released to their ensembles (ADR-0021); off until set
       SAM_ACCESS_RELEASED_ONLY: ${SAM_ACCESS_RELEASED_ONLY:-false}
+      # Virus scan of uploads by the clamav service (profile antivirus, ADR-0024); off until set
+      SAM_ANTIVIRUS_ENABLED: ${SAM_ANTIVIRUS_ENABLED:-false}
+      SAM_ANTIVIRUS_HOST: clamav
       # Decides when a day starts (release dates, seats) and when the nightly jobs run; without it: UTC.
       # Stored timestamps are UTC either way.
       TZ: ${SAM_TIME_ZONE:-Europe/Berlin}
@@ -287,10 +290,12 @@ services:
       - sam-tmp:/tmp
       # The band's logo files (SAM_BRANDING_LOGO=/branding/…); may stay empty
       - ./branding:/branding:ro
-    # edge: the proxy, the login provider and the internet (AI provider); backend: the database
+    # edge: the proxy, the login provider and the internet (AI provider); backend: the database;
+    # antivirus: ClamAV. Not in depends_on: without ClamAV only uploads are refused
     networks:
       - edge
       - backend
+      - antivirus
     <<: *hardening
     # A JVM: one process, but every thread counts towards the limit
     pids_limit: 1000
@@ -347,6 +352,50 @@ services:
       - /tmp:uid=999,gid=999,mode=1777
     # One process per connection (max_connections=50) plus the background workers
     pids_limit: 200
+    restart: unless-stopped
+
+  # ClamAV (opt-in: add `antivirus` to COMPOSE_PROFILES and set SAM_ANTIVIRUS_ENABLED=true): scans
+  # uploads for sam-server. The image brings signatures, which a new volume starts with; freshclam
+  # updates them once a day.
+  clamav:
+    # The Debian variant: also for arm64. The plain version tag, so Dependabot can bump it
+    image: clamav/clamav-debian:1.5.5
+    profiles: ["antivirus"]
+    # Instead of the image's start script, which keeps the container running when clamd has died:
+    # here clamd is the main process, so the restart policy brings it back. A volume without
+    # signatures (clamd refuses to start on one) gets them first.
+    init: true
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        ls /var/lib/clamav/main.c?d >/dev/null 2>&1 || freshclam --foreground --stdout;
+        freshclam --daemon --foreground --stdout --checks=1 &
+        exec clamd --foreground
+    volumes:
+      - ./docker/clamav/clamd.conf:/etc/clamav/clamd.conf:ro
+      - ./docker/clamav/freshclam.conf:/etc/clamav/freshclam.conf:ro
+      # Signatures only, no backup needed
+      - clamav-data:/var/lib/clamav
+    # antivirus: sam-server only; antivirus-updates: the internet, for the signatures
+    networks:
+      - antivirus
+      - antivirus-updates
+    <<: *hardening
+    user: "1000:1000" # the image's clamav user
+    tmpfs:
+      # clamd's socket and the files while it scans them, up to four of 100 MB; counts towards mem_limit
+      - /tmp:uid=1000,gid=1000,mode=1777
+    pids_limit: 100
+    # The signatures alone take about 1.1 GB
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 20s # it doesn't answer while it loads new signatures
+      retries: 3
+      start_period: 300s
+      start_interval: 5s
     restart: unless-stopped
 
   # Monitoring (opt-in: add `monitoring` to COMPOSE_PROFILES). Prometheus collects the metrics of
@@ -463,7 +512,8 @@ services:
 # Who reaches whom. edge: the internet-facing proxy, the API and the login provider (and
 # Prometheus, which scrapes the first two). backend and keycloak-db: each database with its one
 # client only, internal (no internet). monitoring: Grafana and the host exporter meet Prometheus
-# only. The proxy thus reaches neither a database nor Grafana; sam-server's management port
+# only. antivirus: sam-server and ClamAV, internal; antivirus-updates: ClamAV's way to its signatures.
+# The proxy thus reaches neither a database nor Grafana nor ClamAV; sam-server's management port
 # (9000, health and metrics) stays reachable on the edge network.
 networks:
   edge:
@@ -471,6 +521,9 @@ networks:
     internal: true
   keycloak-db:
     internal: true
+  antivirus:
+    internal: true
+  antivirus-updates:
   monitoring:
 
 volumes:
@@ -483,5 +536,6 @@ volumes:
   caddy-data:
   caddy-config:
   caddy-logs:
+  clamav-data:
   prometheus-data:
   grafana-data:

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Tests the hardening of docker-compose.prod.yml on a throwaway stack with the profiles pocket-id
-# and monitoring, under its own project name and with its own volumes: every service starts, none
+# Tests the hardening of docker-compose.prod.yml on a throwaway stack with the profiles pocket-id,
+# antivirus and monitoring, under its own project name and with its own volumes: every service starts, none
 # runs a process as root or keeps a capability, every root filesystem is read-only, and the stack
-# still works (the SPA and the API through Caddy, the login host, Grafana, Prometheus' targets).
+# still works (the SPA and the API through Caddy, the login host, ClamAV, Grafana, Prometheus'
+# targets).
 # Also checks that volume-init hands volumes written by root to their service. With user
 # namespaces (dockerd's userns-remap; EXPECT_USERNS=yes requires them), "root" is the namespace's
 # root. Everything is removed afterwards. Run by CI (.github/workflows/scripts.yml).
@@ -49,7 +50,7 @@ ACME_EMAIL=test@example.org
 DB_PASS=test-$RANDOM$RANDOM
 OPENAI_API_KEY=unused
 SAM_OIDC_PROVIDER=pocket-id
-COMPOSE_PROFILES=pocket-id,monitoring
+COMPOSE_PROFILES=pocket-id,antivirus,monitoring
 POCKET_ID_ENCRYPTION_KEY=$(head -c 32 /dev/urandom | base64)
 GRAFANA_ADMIN_PASSWORD=test-$RANDOM$RANDOM
 SAM_IMAGE_TAG=${SAM_IMAGE_TAG:-latest}
@@ -92,6 +93,16 @@ returns() { # <text> <command...>: the command's output contains the text
   shift
   "$@" | grep -qF -- "$text"
 }
+clamav_answers() { # <service> <text to scan> <answer>: scanned from that service's container
+  # clamd's INSTREAM: the length in four bytes, the content, a length of 0
+  local answer
+  answer="$("${COMPOSE[@]}" exec -T "$1" bash -c '
+    exec 3<>/dev/tcp/clamav/3310 &&
+    printf "zINSTREAM\\0\\0\\0\\0\\x$(printf %02x "${#1}")%s\\0\\0\\0\\0" "$1" >&3 &&
+    timeout 30 tr -d "\\0" <&3' _ "$2")"
+  echo "$answer"
+  [ "$answer" = "$3" ]
+}
 targets_up() { # Prometheus has scraped every target, and each one is up
   local targets
   targets="$("${COMPOSE[@]}" exec -T prometheus wget -qO- http://127.0.0.1:9090/api/v1/targets)"
@@ -127,7 +138,7 @@ fi
 
 echo "Every service"
 running="$("${COMPOSE[@]}" ps --status running --services | sort | tr '\n' ' ')"
-is "all run" "$running" "database grafana node-exporter pocket-id prometheus sam-server sam-ui "
+is "all run" "$running" "clamav database grafana node-exporter pocket-id prometheus sam-server sam-ui "
 init="$("${COMPOSE[@]}" ps -aq volume-init)"
 is "volume-init finished" "$(docker inspect -f '{{.State.Status}} {{.State.ExitCode}}' "$init")" "exited 0"
 for s in $running; do
@@ -155,6 +166,16 @@ expect "the API through Caddy" ok returns '"clientId":"sam-ui"' edge sam.localho
 expect "the login host (Pocket ID)" ok returns '"issuer":"https://login.localhost"' \
   edge login.localhost /.well-known/openid-configuration
 expect "Caddy logs these requests" ok "${COMPOSE[@]}" exec -T sam-ui test -s /var/log/caddy/access.log
+# ClamAV knows the EICAR test file, a harmless text every scanner reports; in two parts, so no
+# scanner reports this script
+eicar='X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-'
+eicar+='ANTIVIRUS-TEST-FILE!$H+H*'
+expect "ClamAV finds a test virus sent by sam-server" ok \
+  clamav_answers sam-server "$eicar" "stream: Eicar-Test-Signature FOUND"
+expect "ClamAV passes a clean file" ok clamav_answers sam-server "a march" "stream: OK"
+expect "ClamAV has signatures to update" ok "${COMPOSE[@]}" exec -T clamav \
+  sh -c 'touch /var/lib/clamav/x && rm /var/lib/clamav/x && ls /var/lib/clamav/main.c?d'
+expect "Caddy can't reach ClamAV" fail "${COMPOSE[@]}" exec -T sam-ui nc -z -w 3 clamav 3310
 expect "Grafana" ok returns '"database": "ok"' curl -fsS --max-time 10 http://127.0.0.1:3000/api/health
 is "sam-server runs on German time" "$("${COMPOSE[@]}" exec -T sam-server date +%z)" "$(TZ=Europe/Berlin date +%z)"
 # Prometheus scrapes every 15 seconds; its first round may still be running
