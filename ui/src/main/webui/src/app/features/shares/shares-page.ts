@@ -7,7 +7,6 @@ import {
   signal,
   DestroyRef,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
@@ -15,6 +14,7 @@ import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { LocalDatePipe } from '../../shared/pipes/format.pipes';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { SharesApiService } from '../../core/api/shares-api.service';
@@ -37,7 +37,7 @@ type ShareScope = 'mine' | 'all';
     FormsModule,
     RowActions,
     TranslatePipe,
-    DatePipe,
+    LocalDatePipe,
   ],
   templateUrl: './shares-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

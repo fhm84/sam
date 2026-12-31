@@ -6,6 +6,7 @@ import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { FormsModule } from '@angular/forms';
 import { DocumentPreviewDialog } from '../../shared/components/document-preview-dialog/document-preview-dialog';
 import { UploadProgressList } from '../../shared/components/upload-progress/upload-progress';
+import { FileSizePipe } from '../../shared/pipes/format.pipes';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { partDocumentType } from '../../shared/utils/part.utils';
 import { DocumentHandler } from './document-handler';
@@ -25,7 +26,7 @@ export interface DocsLoadedEvent {
 
 @Component({
   selector: 'app-instrumentation-documents',
-  imports: [Button, DocumentPreviewDialog, Tooltip, Checkbox, FormsModule, TranslatePipe, UploadProgressList],
+  imports: [Button, DocumentPreviewDialog, Tooltip, Checkbox, FormsModule, TranslatePipe, FileSizePipe, UploadProgressList],
   templateUrl: './instrumentation-documents.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './instrumentation-documents.scss',

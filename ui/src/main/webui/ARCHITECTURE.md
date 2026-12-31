@@ -354,8 +354,14 @@ it at three different locations (top-level, under sheets, under instrumentations
   `LocalDate` typed `Date` but sent as `2027-03-31`, a `Duration` typed `long` but sent as an
   ISO string — disable the rule on that line and say why.
 - **Dates:** a server `LocalDate` goes through `shared/utils/date.utils`:
-  `fromLocalDateString` for a date picker, `formatLocalDate` for display, `toLocalDateString`
-  back. Never `new Date(value)`: that is UTC midnight, the day before west of UTC.
+  `fromLocalDateString` for a date picker, `toLocalDateString` back. Never `new Date(value)`:
+  that is UTC midnight, the day before west of UTC.
+- **Formats** follow the language chosen in SAM, British for English: the pipes `localDate`,
+  `localDateTime` and `fileSize` (`shared/pipes/format.pipes`) in templates, in code
+  `TranslationService.formatLocale()` for the functions behind them and for any `Intl` call.
+  Date pickers take theirs from the `optimus` block of the language files. So no date pattern in a
+  template, no `dateFormat` on a date picker, and not Angular's `date` and `number` pipes: they
+  know only American formats here and don't follow a switch of the language.
 - **Read access** is the server's job ([access control](../../../../docs/architecture/concepts/access-control.md));
   the UI only hides what a user can't use, through `AuthService` and `MyAccessService`.
 - **Change detection:** every component is `OnPush` (ESLint rejects `Eager`). A field that a

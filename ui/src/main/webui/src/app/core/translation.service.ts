@@ -5,6 +5,11 @@ import { firstValueFrom } from 'rxjs';
 
 export type Locale = 'en' | 'de';
 
+/** The region whose formats a language gets; plain `en` would be the American ones. */
+export type FormatLocale = 'en-GB' | 'de-DE';
+
+const FORMAT_LOCALES: Record<Locale, FormatLocale> = { en: 'en-GB', de: 'de-DE' };
+
 /** Values for a text's `{name}` placeholders. */
 export type TranslationParams = Record<string, string | number>;
 
@@ -25,6 +30,8 @@ export class TranslationService {
   private readonly optimus = inject(Optimus);
 
   readonly locale = signal<Locale>(detectLocale());
+  /** For everything that formats a date or a number: the chosen language's, not the browser's. */
+  readonly formatLocale = computed(() => FORMAT_LOCALES[this.locale()]);
   private readonly translations = signal<Record<string, unknown>>({});
 
   /** Version counter that bumps on every locale load to invalidate pipes */

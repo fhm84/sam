@@ -462,7 +462,7 @@ export class Sheets implements OnInit {
 
   protected formatComputedAt(date: Date | string | null | undefined): string {
     if (!date) return '';
-    return timeAgo(new Date(date), this.t.locale()) ?? this.t.t('sheets.coverage.justNow');
+    return timeAgo(new Date(date), this.t.formatLocale()) ?? this.t.t('sheets.coverage.justNow');
   }
 
   private loadData(): void {

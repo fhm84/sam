@@ -42,7 +42,7 @@
         <p class="m-0 text-sm text-[var(--sam-text-muted)]">
           {{ version }}
           @if (antivirus()?.signaturesFrom; as from) {
-            · {{ 'configuration.antivirus.signatures' | translate }} {{ from | date: 'dd.MM.yyyy' }}
+            · {{ 'configuration.antivirus.signatures' | translate }} {{ from | localDate }}
           }
         </p>
       }

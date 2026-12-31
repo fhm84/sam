@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { formatLocalDate } from '../../shared/utils/date.utils';
 import { RouterLink } from '@angular/router';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Dialog } from '@openng/optimus-ui/dialog';
@@ -13,6 +12,7 @@ import { Tag } from '@openng/optimus-ui/tag';
 import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { MenuItem } from '@openng/optimus-ui/api';
 import { FormsModule } from '@angular/forms';
+import { LocalDatePipe } from '../../shared/pipes/format.pipes';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { LayoutPreferenceService } from '../../core/layout-preference.service';
 import { CollectionsApiService } from '../../core/api';
@@ -46,6 +46,7 @@ import { SearchInput } from '../../shared/components/search-input/search-input';
     Checkbox,
     FormsModule,
     TranslatePipe,
+    LocalDatePipe,
     CollectionForm,
     Tag,
   ],
@@ -163,7 +164,6 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
     this.loadData();
   }
 
-  protected readonly formatDate = formatLocalDate;
   protected readonly pieceCount = pieceCount;
   protected readonly emptyKey = computed(() => (this.archivedOnly() ? 'collections.archive.empty' : 'collections.empty'));
 

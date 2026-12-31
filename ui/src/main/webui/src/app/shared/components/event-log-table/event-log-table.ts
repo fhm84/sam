@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { DatePipe, JsonPipe } from '@angular/common';
+import { JsonPipe } from '@angular/common';
 import { TableModule, TablePageEvent } from '@openng/optimus-ui/table';
 import { Tag } from '@openng/optimus-ui/tag';
+import { LocalDateTimePipe } from '../../pipes/format.pipes';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { EventLogEntry, EventType } from '../../../model/datamodels';
 
@@ -11,7 +12,7 @@ import { EventLogEntry, EventType } from '../../../model/datamodels';
  */
 @Component({
   selector: 'app-event-log-table',
-  imports: [TableModule, Tag, TranslatePipe, DatePipe, JsonPipe],
+  imports: [TableModule, Tag, TranslatePipe, LocalDateTimePipe, JsonPipe],
   templateUrl: './event-log-table.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

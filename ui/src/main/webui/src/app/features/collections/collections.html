@@ -100,7 +100,7 @@
               <p-tag [value]="'collections.types.' + collection.type | translate" severity="secondary" />
             }
           </td>
-          <td>{{ formatDate(collection.date) }}</td>
+          <td>{{ collection.date | localDate }}</td>
           <td>{{ pieceCount(collection) }}</td>
           @if (canCreate()) {
             <td pFrozenColumn alignFrozen="right">
@@ -211,7 +211,7 @@
               }
               @if (collection.date) {
                 <span class="flex items-center gap-1.5 [&_i]:text-[0.8rem]">
-                  <i class="pi pi-calendar"></i> {{ formatDate(collection.date) }}
+                  <i class="pi pi-calendar"></i> {{ collection.date | localDate }}
                 </span>
               }
               <span class="flex items-center gap-1.5 [&_i]:text-[0.8rem]">

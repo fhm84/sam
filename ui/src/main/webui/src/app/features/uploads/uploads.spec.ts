@@ -35,7 +35,7 @@ describe('Uploads', () => {
           { provide: DocumentsApiService, useValue: documentsApi },
           { provide: DocumentUploadQueue, useValue: queue },
           { provide: Router, useValue: { navigate: vi.fn() } },
-          { provide: TranslationService, useValue: { t: (k: string) => k } },
+          { provide: TranslationService, useValue: { t: (k: string) => k, formatLocale: () => 'de-DE' } },
         ],
       })
       .compileComponents();

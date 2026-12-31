@@ -4,7 +4,6 @@ import { AuthService } from '../../core/auth/auth.service';
 import { TranslationService } from '../../core/translation.service';
 import { DocumentsApiService } from '../../core/api/documents-api.service';
 import { Attachment, AttachmentType, DocumentDownload } from '../../model/datamodels';
-import { formatSize } from '../../shared/utils/format.utils';
 import { asDocument, canPreview } from '../../shared/utils/document.utils';
 import { saveDownload } from '../../shared/utils/download.utils';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -29,7 +28,6 @@ export abstract class DocumentHandler {
   /** The document in the preview dialog. */
   protected readonly previewDoc = signal<DocumentDownload | null>(null);
 
-  protected formatSize = formatSize;
   protected canPreview = canPreview;
 
   protected abstract getDocumentBasePath(): string;

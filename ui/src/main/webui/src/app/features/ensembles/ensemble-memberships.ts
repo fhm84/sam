@@ -46,7 +46,7 @@ const instrumentForRole: ValidatorFn = (group: AbstractControl): ValidationError
     : null;
 import { FETCH_ALL_SIZE } from '../../shared/constants';
 import { InstrumentSelect } from '../../shared/components/instrument-select/instrument-select';
-import { fromLocalDateString, toLocalDateString, todayLocalDateString, formatLocalDate } from '../../shared/utils/date.utils';
+import { fromLocalDateString, toLocalDateString, todayLocalDateString, formatDate } from '../../shared/utils/date.utils';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -341,7 +341,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
 
   /** "until 31.03.2027", or "ended 31.03.2027" once the seat no longer counts; empty when open-ended. */
   protected untilLabel(member: EnsembleMembership): string | null {
-    const formatted = formatLocalDate(member.activeUntil, this.t.locale() === 'de' ? 'de-DE' : 'en-GB');
+    const formatted = formatDate(member.activeUntil, this.t.formatLocale());
     if (!formatted) return null;
     return this.t.t(this.hasEnded(member) ? 'ensembles.members.ended' : 'ensembles.members.until', { date: formatted });
   }

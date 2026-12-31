@@ -36,8 +36,8 @@ export class NextConcert {
   readonly showProgramme = input(false);
 
   protected readonly setlist = computed(() => this.concert().collection!);
-  protected readonly soon = computed(() => daysUntil(this.setlist().date!, this.t.locale()));
-  protected readonly day = computed(() => formatEventDay(this.setlist().date, this.t.locale()));
+  protected readonly soon = computed(() => daysUntil(this.setlist().date!, this.t.formatLocale()));
+  protected readonly day = computed(() => formatEventDay(this.setlist().date, this.t.formatLocale()));
   /** "19:30", with a known length "19:30 – 21:05"; the end is marked as a guess when a length is missing. */
   protected readonly time = computed(() => {
     const { endsAt, piecesWithoutDuration } = this.concert();

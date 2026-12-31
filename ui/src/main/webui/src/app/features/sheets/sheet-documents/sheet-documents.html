@@ -31,7 +31,7 @@
               @if (doc.type) {
                 <span class="text-xs text-[var(--sam-text-muted)] bg-[var(--sam-border)] rounded px-[0.4rem] py-[0.1rem] whitespace-nowrap shrink-0">{{ 'uploads.attachmentTypes.' + doc.type | translate }}</span>
               }
-              <span class="text-[0.8rem] text-[var(--sam-text-muted)] whitespace-nowrap">{{ formatSize(doc.fileSize) }}</span>
+              <span class="text-[0.8rem] text-[var(--sam-text-muted)] whitespace-nowrap">{{ doc.fileSize | fileSize }}</span>
               <div class="flex gap-0.5">
                 @if (canPreview(doc.mimeType)) {
                   <p-button

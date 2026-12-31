@@ -23,7 +23,7 @@
   </ng-template>
   <ng-template #body let-entry>
     <tr>
-      <td>{{ entry.occurredAt | date: 'short' }}</td>
+      <td>{{ entry.occurredAt | localDateTime }}</td>
       <td>
         <p-tag
           [value]="eventTypeLabel(entry.eventType) | translate"

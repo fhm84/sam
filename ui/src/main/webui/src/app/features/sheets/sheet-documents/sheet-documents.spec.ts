@@ -32,7 +32,7 @@ describe('SheetDocuments', () => {
         ConfirmationService,
         MessageService,
         { provide: DocumentsApiService, useValue: documentsApi },
-        { provide: TranslationService, useValue: { t: (k: string, p?: { name: string }) => (p ? `${k} ${p.name}` : k) } },
+        { provide: TranslationService, useValue: { t: (k: string, p?: { name: string }) => (p ? `${k} ${p.name}` : k), formatLocale: () => 'de-DE' } },
       ],
     });
     const fixture = TestBed.createComponent(SheetDocuments);

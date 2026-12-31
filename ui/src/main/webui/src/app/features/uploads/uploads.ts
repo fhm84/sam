@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
@@ -9,6 +8,7 @@ import { Button } from '@openng/optimus-ui/button';
 import { FileUpload, FileSelectEvent } from '@openng/optimus-ui/fileupload';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import { FileSizePipe, LocalDateTimePipe } from '../../shared/pipes/format.pipes';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { DocumentsApiService } from '../../core/api/documents-api.service';
@@ -18,7 +18,6 @@ import { ClassificationAppliedEvent, ClassificationDialog } from './classificati
 import { BulkAssignDialog } from '../../shared/components/bulk-assign-dialog/bulk-assign-dialog';
 import { DocumentPreviewDialog } from '../../shared/components/document-preview-dialog/document-preview-dialog';
 import { SheetTargetDialog, UploadTarget } from './sheet-target-dialog/sheet-target-dialog';
-import { formatSize } from '../../shared/utils/format.utils';
 import { canPreview } from '../../shared/utils/document.utils';
 import { saveDownload } from '../../shared/utils/download.utils';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
@@ -29,7 +28,8 @@ import { PageHeader } from '../../shared/components/page-header/page-header';
 @Component({
   selector: 'app-uploads',
   imports: [
-    DatePipe,
+    LocalDateTimePipe,
+    FileSizePipe,
     PageHeader,
     SearchInput,
     TableModule,
@@ -253,8 +253,6 @@ export class Uploads {
       this.onRemoved(id);
     }
   }
-
-  protected formatSize = formatSize;
 
   protected loadDocuments(): void {
     this.loading.set(true);

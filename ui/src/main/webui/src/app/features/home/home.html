@@ -57,7 +57,7 @@
                 <span class="home-collection-name">{{ mine.collection!.name }}</span>
                 <span class="home-collection-meta">
                   @if (mine.collection!.date) {
-                    <span><i class="pi pi-calendar"></i> {{ formatDate(mine.collection!.date) }}</span>
+                    <span><i class="pi pi-calendar"></i> {{ mine.collection!.date | localDate }}</span>
                   }
                   <span>{{ mine.pieceCount }} {{ (mine.pieceCount === 1 ? 'home.forYou.piece' : 'home.forYou.pieces') | translate }}</span>
                   @if (mine.newPieceCount) {

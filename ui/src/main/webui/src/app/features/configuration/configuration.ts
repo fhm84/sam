@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Button } from '@openng/optimus-ui/button';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Tag } from '@openng/optimus-ui/tag';
+import { LocalDatePipe } from '../../shared/pipes/format.pipes';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { AdminAccessApiService, AdminAntivirusApiService, AdminStorageApiService } from '../../core/api';
 import { AccessStatus, AntivirusStatus, StorageIntegrityReport } from '../../model/datamodels';
@@ -23,7 +23,7 @@ const ANTIVIRUS_TAGS: Record<AntivirusState, { severity: 'secondary' | 'danger' 
  */
 @Component({
   selector: 'app-configuration',
-  imports: [Button, DatePipe, TableModule, Tag, TranslatePipe],
+  imports: [Button, LocalDatePipe, TableModule, Tag, TranslatePipe],
   templateUrl: './configuration.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

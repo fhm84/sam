@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 
 import { Configuration } from './configuration';
+import { TranslationService } from '../../core/translation.service';
 import { AdminAccessApiService, AdminAntivirusApiService, AdminStorageApiService } from '../../core/api';
 import { AccessStatus, AntivirusStatus, StorageIntegrityReport } from '../../model/datamodels';
 
@@ -130,6 +131,7 @@ describe('Configuration, virus scan', () => {
         { provide: AdminAntivirusApiService, useValue: { status: () => status } },
       ],
     }).compileComponents();
+    TestBed.inject(TranslationService).locale.set('de');
     const fixture = TestBed.createComponent(Configuration);
     fixture.detectChanges();
     return fixture.nativeElement.textContent;
