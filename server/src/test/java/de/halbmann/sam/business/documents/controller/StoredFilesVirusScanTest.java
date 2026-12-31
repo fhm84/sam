@@ -53,6 +53,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.stream.Collectors;
+import org.eclipse.microprofile.health.HealthCheckResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -358,6 +359,41 @@ class StoredFilesVirusScanTest {
         assertEquals(first.startedAt(), ended.startedAt());
         assertEquals(State.FINISHED, ended.state());
         assertEquals(Map.of(), unscanned(ended));
+    }
+
+    /** The alerts say so until the file is gone, for a week at most: it may be a false alarm. */
+    @Test
+    void finding_isReportedToTheAlerts_untilTheFileIsDeleted() throws Exception {
+        UUID infected = upload("infected");
+        scan();
+        int reported = storedFilesScan.unresolvedFindings(Instant.now());
+
+        assertTrue(reported >= 1);
+        assertEquals(
+                HealthCheckResponse.Status.DOWN,
+                new StoredFilesHealthCheck(storedFilesScan).call().getStatus());
+        assertEquals(0, storedFilesScan.unresolvedFindings(Instant.now().plus(Duration.ofDays(8))));
+
+        QuarkusTransaction.requiringNew().run(() -> documentStore.deleteIfUnlinked(infected));
+
+        assertEquals(reported - 1, storedFilesScan.unresolvedFindings(Instant.now()));
+    }
+
+    @Test
+    void monthlyScan_runsOnlyWithAScanner() throws Exception {
+        UUID infected = upload("infected");
+        scanner.knowsMalware = true;
+        Instant before = Instant.now();
+
+        scanner.enabled = false;
+        storedFilesScan.monthly();
+        Instant last = storedFilesScan.current().startedAt();
+        assertTrue(last == null || last.isBefore(before), "started without a scanner");
+
+        scanner.enabled = true;
+        storedFilesScan.monthly();
+        waitForTheEnd();
+        assertEquals(infected, infected(current()).getFirst().documentId());
     }
 
     @Test

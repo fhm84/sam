@@ -50,7 +50,7 @@ class ManagementInterfaceTest {
                 .get("/q/health/well")
                 .then()
                 .statusCode(200)
-                .body("checks.name", hasItems("virus scan"));
+                .body("checks.name", hasItems("virus scan", "stored files"));
         given().port(managementPort).get("/q/health/ready").then().body("checks.name", not(hasItems("virus scan")));
     }
 
