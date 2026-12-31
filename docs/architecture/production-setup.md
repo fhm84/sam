@@ -122,7 +122,12 @@ whether uploads are scanned, whether ClamAV answers, and how old its signatures 
 
 - **Set both or neither.** With the switch but without ClamAV, every upload is refused; with ClamAV
   but without the switch, nothing is scanned.
-- **An infected file** is refused with the name of what was found, and isn't stored. Check the
+- **Afterwards, scan what is already stored:** *Admin → Configuration → Stored files → Check files*.
+  It runs in the background and needs about half a second for a file of 2 MB, so an archive of
+  thousands takes a while; after a restart of SAM, start it again. A finding is only reported, with
+  the pieces it is used in. Don't open such a file; delete it in SAM and get it from its source
+  again. Backups still hold it until they expire.
+- **An infected upload** is refused with the name of what was found, and isn't stored. Check the
   computer it came from. If you are sure it is a false alarm, get the file from its source again or
   print it to a new PDF.
 - **"The virus scanner isn't answering":** all uploads are refused. Look at `docker
@@ -134,8 +139,7 @@ whether uploads are scanned, whether ClamAV answers, and how old its signatures 
   the volume `clamav-data`, which needs no backup.
 - **Larger uploads:** when you raise `QUARKUS_HTTP_LIMITS_MAX_BODY_SIZE`, raise the limits in
   `docker/clamav/clamd.conf` with it.
-- **Not covered:** files stored before you switched it on
-  ([planned](../plans/virus-scan.md)), and PDFs that need a password to open.
+- **Not covered:** PDFs that need a password to open.
 
 ### Mail and lost devices
 

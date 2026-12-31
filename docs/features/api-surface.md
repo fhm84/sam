@@ -25,6 +25,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 | Shares | `/api/shares` | Authenticated share management (create, list, revoke) |
 | Public share | `/api/public/shares/{token}` | Unauthenticated; token-validated (`/download`, `/toc`, `/download/{instrumentationId}`, `/sheet/{attachmentId}`) — see [Shares](shares.md) |
 | Branding | `/api/public/branding`, `/api/public/branding/logo` | Unauthenticated; the band's name and logo version, and the logo file — see [Band Branding](branding.md) |
+| Admin virus scan of the stored files | `/api/admin/antivirus/stored-files` | `admin` only; `POST` starts scanning every stored file in the background (409 while the virus scan is off; a running scan goes on), `GET` says how far it is and lists infected files with the pieces, parts and collections they are used in, and files without a result (read-only) |
 | Admin storage | `/api/admin/storage/integrity-check` | `admin` only; `POST` re-hashes every stored file and reports damaged, missing, orphaned and leftover temp files (read-only) |
 | Admin access | `/api/admin/access` | `admin` only; whether released-only reading is on (`releasedOnly`), shown on the Configuration page |
 | Admin virus scan | `/api/admin/antivirus` | `admin` only; whether uploads are scanned, whether ClamAV answers, its version and the date of its signatures; shown on the Configuration page |
@@ -103,6 +104,7 @@ Endpoints not listed (writes) keep their `@RolesAllowed` as today, except the pe
 | `/event-logs` | admin | admin | done |
 | `/admin/access` | admin | admin | |
 | `/admin/antivirus` | admin | admin | |
+| `/admin/antivirus/stored-files` | admin | admin | |
 | `/admin/users` | admin | admin | |
 | `/admin/storage/integrity-check` | admin | admin | |
 | `/oidc-config.json`, `/public/shares/{token}/…`, `/public/branding` | public | public | |

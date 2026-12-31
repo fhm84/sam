@@ -646,7 +646,7 @@
       },
       "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "lastNotNull"] } }
     },
-    { "type": "row", "id": 70, "title": "Virus Scan of Uploads", "collapsed": false, "gridPos": { "x": 0, "y": 63, "w": 24, "h": 1 } },
+    { "type": "row", "id": 70, "title": "Virus Scan", "collapsed": false, "gridPos": { "x": 0, "y": 63, "w": 24, "h": 1 } },
     {
       "type": "timeseries",
       "id": 71,

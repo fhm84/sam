@@ -765,6 +765,7 @@ star, personal to each login, shows for everyone); the server still answers 403 
 | See whether released-only reading is on (Configuration page) | ✅ | ❌ | ❌ | ❌ |
 | See whether uploads are scanned for viruses, and how the scanner is (Configuration page) | ✅ | ❌ | ❌ | ❌ |
 | Run the storage integrity check (Configuration page) | ✅ | ❌ | ❌ | ❌ |
+| Scan the stored files for viruses (Configuration page) | ✅ | ❌ | ❌ | ❌ |
 | Create share tokens | ✅ | ✅ | ❌ (✅ for a conductor: to collections of ensembles they conduct) | ❌ |
 | List/revoke **own** share tokens | ✅ | ✅ | ✅ | ❌ |
 | List/revoke **everyone's** share tokens | ✅ | ❌ | ❌ | ❌ |
