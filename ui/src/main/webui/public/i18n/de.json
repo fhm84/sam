@@ -1405,6 +1405,14 @@
   },
   "configuration": {
     "title": "Konfiguration",
+    "access": {
+      "title": "Zugriff auf die Noten",
+      "on": "Eingeschränkt",
+      "off": "Offen für jede Anmeldung",
+      "onDescription": "Mitglieder lesen nur die Sammlungen, die für ihre Ensembles freigegeben sind, Aushilfen nur die Stimmen ihrer eigenen Instrumente.",
+      "offDescription": "Wer sich anmelden kann, liest jedes Stück im Archiv, ob freigegeben oder nicht. Erst die Sammlungen für ihre Ensembles freigeben, dann auf dem Server SAM_ACCESS_RELEASED_ONLY=true setzen und ihn neu starten.",
+      "failed": "Es ließ sich nicht feststellen, ob der Zugriff eingeschränkt ist."
+    },
     "storage": {
       "title": "Integrität des Speichers",
       "description": "Liest jede gespeicherte Datei einmal, vergleicht sie mit der Prüfsumme in der Datenbank und listet Dateien, auf die kein Dokument verweist. Die Prüfung meldet nur und ändert nichts. Bei einem großen Archiv dauert sie eine Weile; am besten, wenn niemand hochlädt.",

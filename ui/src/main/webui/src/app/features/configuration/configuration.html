@@ -3,6 +3,26 @@
     <h1 class="font-[var(--sam-font-display)] text-2xl font-bold text-[var(--sam-text)] mt-0 mb-1">{{ 'configuration.title' | translate }}</h1>
   </div>
 
+  <div class="bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[10px] p-6 flex flex-col gap-2">
+    <div class="flex flex-wrap items-center gap-3">
+      <h2 class="font-[var(--sam-font-display)] text-base font-semibold text-[var(--sam-text)] m-0">{{ 'configuration.access.title' | translate }}</h2>
+      @if (access(); as a) {
+        @if (a.releasedOnly) {
+          <p-tag severity="success" icon="pi pi-lock" [value]="'configuration.access.on' | translate" />
+        } @else {
+          <p-tag severity="warn" icon="pi pi-exclamation-triangle" [value]="'configuration.access.off' | translate" />
+        }
+      }
+    </div>
+    @if (access(); as a) {
+      <p class="m-0 text-sm text-[var(--sam-text-muted)] max-w-[48rem] break-words">
+        {{ (a.releasedOnly ? 'configuration.access.onDescription' : 'configuration.access.offDescription') | translate }}
+      </p>
+    } @else if (accessFailed()) {
+      <p class="m-0 text-sm text-[var(--p-red-500)]">{{ 'configuration.access.failed' | translate }}</p>
+    }
+  </div>
+
   <div class="bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[10px] p-6 flex flex-col gap-4">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="flex flex-col gap-1 max-w-[48rem]">

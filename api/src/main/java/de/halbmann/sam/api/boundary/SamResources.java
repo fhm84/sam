@@ -76,4 +76,8 @@ public interface SamResources {
     /** {@return the admin-only sub-resource for maintaining the document file store} */
     @Path("admin/storage")
     AdminStorageResource adminStorage();
+
+    /** {@return the admin-only sub-resource that shows how reading is restricted} */
+    @Path("admin/access")
+    AdminAccessResource adminAccess();
 }

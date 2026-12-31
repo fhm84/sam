@@ -1405,6 +1405,14 @@
   },
   "configuration": {
     "title": "Configuration",
+    "access": {
+      "title": "Access to the music",
+      "on": "Restricted",
+      "off": "Open to every login",
+      "onDescription": "Members read only the collections released to their ensembles, and substitutes only their own instruments' parts.",
+      "offDescription": "Every login reads every piece in the archive, released or not. Release the collections to their ensembles first, then set SAM_ACCESS_RELEASED_ONLY=true on the server and restart it.",
+      "failed": "Couldn't find out whether access is restricted."
+    },
     "storage": {
       "title": "Storage integrity",
       "description": "Reads every stored file once, compares it with the checksum in the database, and lists files no document points to. It only reports and changes nothing. With a large archive it takes a while; run it when nobody is uploading.",

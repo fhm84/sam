@@ -4,10 +4,10 @@ import { Button } from '@openng/optimus-ui/button';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Tag } from '@openng/optimus-ui/tag';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
-import { AdminStorageApiService } from '../../core/api';
-import { StorageIntegrityReport } from '../../model/datamodels';
+import { AdminAccessApiService, AdminStorageApiService } from '../../core/api';
+import { AccessStatus, StorageIntegrityReport } from '../../model/datamodels';
 
-/** Admin maintenance page; for now the storage integrity check. */
+/** Admin page: whether reading is restricted to released music, and the storage integrity check. */
 @Component({
   selector: 'app-configuration',
   imports: [Button, TableModule, Tag, TranslatePipe],
@@ -15,8 +15,12 @@ import { StorageIntegrityReport } from '../../model/datamodels';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Configuration {
+  private readonly accessApi = inject(AdminAccessApiService);
   private readonly storageApi = inject(AdminStorageApiService);
   private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly access = signal<AccessStatus | null>(null);
+  protected readonly accessFailed = signal(false);
 
   protected readonly running = signal(false);
   protected readonly report = signal<StorageIntegrityReport | null>(null);
@@ -38,6 +42,16 @@ export class Configuration {
       !r.leftoverTempFiles?.length
     );
   });
+
+  constructor() {
+    this.accessApi
+      .status()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (status) => this.access.set(status),
+        error: () => this.accessFailed.set(true),
+      });
+  }
 
   protected runCheck(): void {
     this.running.set(true);

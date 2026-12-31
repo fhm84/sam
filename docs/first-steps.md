@@ -12,7 +12,7 @@ each step needs the one before. The server is running and you can sign in
 | 4 | **Members**, and their seats | *Members*, then the ensemble | The seat decides which parts are "my parts" and what is released to someone ([Members](features/members.md)) |
 | 5 | **A few pieces**, complete with parts and scans | *Sheets*, *Uploads* | Try the whole way with three or four before entering hundreds, step by step in the [librarian's guide](user-guide/en/music-librarian.md) |
 | 6 | **Collections**: the repertoire, the next concert | *Collections* | Release each to its ensemble; until then members don't see it with released-only reading ([Releasing](features/collections.md#releasing)) |
-| 7 | **Released-only reading on** | `SAM_ACCESS_RELEASED_ONLY=true` in `.env`, `up -d` | Without it, every login reads the whole archive |
+| 7 | **Released-only reading on** | `SAM_ACCESS_RELEASED_ONLY=true` in `.env`, `up -d` | Without it, every login reads the whole archive. *Admin → Configuration* shows whether it is on |
 | 8 | **Privacy policy** | [Privacy](privacy.md) | Before the first member signs in |
 | 9 | **Try it as a musician** | A login without a role, linked to a member | Do the right parts show up on the start page, and nothing else? |
 | 10 | **Invite the members** | Login codes by the login provider, with the [guide](user-guide/README.md) for their role | Link each login to its member, or "my parts" stays empty |

@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 
 import { Configuration } from './configuration';
-import { AdminStorageApiService } from '../../core/api';
-import { StorageIntegrityReport } from '../../model/datamodels';
+import { AdminAccessApiService, AdminStorageApiService } from '../../core/api';
+import { AccessStatus, StorageIntegrityReport } from '../../model/datamodels';
 
 function report(overrides: Partial<StorageIntegrityReport> = {}): StorageIntegrityReport {
   return {
@@ -20,14 +20,19 @@ function report(overrides: Partial<StorageIntegrityReport> = {}): StorageIntegri
 describe('Configuration', () => {
   let component: Configuration;
   let api: { checkIntegrity: ReturnType<typeof vi.fn> };
+  let accessApi: { status: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     api = { checkIntegrity: vi.fn().mockReturnValue(of(report())) };
+    accessApi = { status: vi.fn().mockReturnValue(of({ releasedOnly: true })) };
 
     await TestBed.overrideComponent(Configuration, { set: { imports: [], template: '<div></div>' } })
       .configureTestingModule({
         imports: [Configuration],
-        providers: [{ provide: AdminStorageApiService, useValue: api }],
+        providers: [
+          { provide: AdminStorageApiService, useValue: api },
+          { provide: AdminAccessApiService, useValue: accessApi },
+        ],
       })
       .compileComponents();
 
@@ -73,5 +78,42 @@ describe('Configuration', () => {
     expect((component as any).failed()).toBe(true);
     expect((component as any).running()).toBe(false);
     expect((component as any).report()).toBeNull();
+  });
+});
+
+describe('Configuration, access to the music', () => {
+  async function render(status: Observable<AccessStatus>): Promise<string> {
+    await TestBed.configureTestingModule({
+      imports: [Configuration],
+      providers: [
+        { provide: AdminStorageApiService, useValue: { checkIntegrity: vi.fn() } },
+        { provide: AdminAccessApiService, useValue: { status: () => status } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(Configuration);
+    fixture.detectChanges();
+    return fixture.nativeElement.textContent;
+  }
+
+  it('says that reading is restricted', async () => {
+    const text = await render(of({ releasedOnly: true }));
+
+    expect(text).toContain('configuration.access.onDescription');
+    expect(text).not.toContain('configuration.access.off');
+  });
+
+  it('warns while every login reads everything', async () => {
+    const text = await render(of({ releasedOnly: false }));
+
+    expect(text).toContain('configuration.access.offDescription');
+    expect(text).not.toContain('configuration.access.on');
+  });
+
+  it('claims neither when the status is unknown', async () => {
+    const text = await render(throwError(() => new Error('500')));
+
+    expect(text).toContain('configuration.access.failed');
+    expect(text).not.toContain('configuration.access.on');
+    expect(text).not.toContain('configuration.access.off');
   });
 });

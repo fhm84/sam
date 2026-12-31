@@ -49,7 +49,8 @@ flowchart LR
   checked against its own sheet, not the one in the URL, and before the ETag answers 304.
 - **Released-only reading is a switch** (`sam.access.released-only`, `SAM_ACCESS_RELEASED_ONLY`).
   Off, `SheetAccessPolicy` and `MemberAccessPolicy` return readers that read everything; members
-  and substitutes are limited only when it is on.
+  and substitutes are limited only when it is on. The Configuration page shows the admin its state,
+  with a warning while it is off (`GET /api/admin/access`).
 - **Without a request** (startup, background jobs) there is no caller: the policies fail rather
   than guess, and a job that needs everything says so with `SheetReader.WHOLE_ARCHIVE` /
   `MemberReader.ALL`, which only the policies use otherwise. Personal data and favourites answer
@@ -79,6 +80,7 @@ flowchart LR
 | `ReadAccessTest` | every GET endpoint has an entry saying who may call it, and answers that way |
 | `RoleEnforcementTest` | every role-restricted write answers 403 without the role |
 | `SheetAccessPolicyTest`, `SheetReaderTest`, `CollectionReaderTest` | which sheets and collections each tier reads; JPQL and SQL forms agree; parameter names don't clash |
+| `ReleasedOnlyWalkthroughTest` | with the switch on, a member, a substitute and a conductor get from the start page to their part and its file; a login without a seat gets empty answers |
 | `SubstitutePartsTest`, `OwnPartsTest`, `MyCollectionsTest` | substitutes' parts and documents; own and stand-in parts; the member home |
 | `ArchitectureTest` | queries only in repositories; sheets out through `forCaller`; only the policies read everything; role checks and request-context checks only in `security` |
 
