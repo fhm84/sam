@@ -56,6 +56,9 @@ npm run guide:screenshots                               # in a third
   nothing from the dev database (it adds the five instruments if missing, and leaves them) and
   removes the data again afterwards, the uploaded files too; `GUIDE_KEEP_DATA=1` keeps it for a look
   around. Everything is found by name, so a run also clears what an aborted one left behind.
+- **Take them on an empty database:** the list of pieces and the coverage show the whole archive, so
+  with real data in the dev database its titles end up in the pictures. Point the server at a new
+  one (`createdb`, then `-Dquarkus.datasource.jdbc.url=…`); Flyway fills in the schema.
 - **Logins:** one-time links from the dev Pocket ID (its static API key), as
   `docker compose run --rm pocket-id-seed login-link` makes them.
 - **What it checks**, beyond taking pictures: the member view (released-only, no export of
