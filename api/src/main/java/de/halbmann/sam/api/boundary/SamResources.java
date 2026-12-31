@@ -4,8 +4,16 @@ import jakarta.ws.rs.Path;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
 /**
- * Root JAX-RS entry point for the SAM REST API. Each method returns a sub-resource interface that
- * groups the endpoints for one domain. Used as a MicroProfile REST client by the CLI module.
+ * Entry point of the REST client for the SAM API, used by the {@code cli} module. Each method returns
+ * the interface that groups the endpoints for one domain.
+ *
+ * <p>The server doesn't implement this interface. There, every returned interface is a root resource
+ * of its own, through the {@code @Path} on the interface. That is why each path is written twice, here
+ * for the client and on the interface for the server, and both must be identical.
+ *
+ * <p>Don't remove the {@code @Path} from the interfaces to make this the server's root as well: while
+ * it is a {@code @RegisterRestClient}, Quarkus doesn't register the resources its methods return, and
+ * every endpoint answers 405.
  */
 @Path("/")
 @RegisterRestClient(configKey = "sam-api")
