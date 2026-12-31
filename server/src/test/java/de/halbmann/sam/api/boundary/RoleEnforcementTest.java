@@ -53,6 +53,7 @@ class RoleEnforcementTest {
                 "GET " + COLLECTION + "/gema-setlist",
                 "POST " + COLLECTION + "/ai/suggest-items",
                 "POST " + COLLECTION + "/items",
+                "POST " + COLLECTION + "/items/bulk",
                 "PUT " + COLLECTION + "/items/" + ID,
                 "DELETE " + COLLECTION + "/items/" + ID,
                 "DELETE " + COLLECTION + "/items/" + ID + "/attachment",

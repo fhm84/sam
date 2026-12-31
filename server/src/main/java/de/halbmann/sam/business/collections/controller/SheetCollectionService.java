@@ -1,5 +1,6 @@
 package de.halbmann.sam.business.collections.controller;
 
+import de.halbmann.sam.api.entity.collections.AddSheetsResult;
 import de.halbmann.sam.api.entity.collections.CollectionInstrument;
 import de.halbmann.sam.api.entity.collections.CollectionItem;
 import de.halbmann.sam.api.entity.collections.CollectionItemType;
@@ -53,6 +54,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -163,7 +165,7 @@ public class SheetCollectionService {
             return;
         }
         SheetCollectionEntity entity = repository.findById(UUID.fromString(id));
-        if (!conductorMayHave(entity.getEnsembleId(), entity.getVisibility(), entity.getCreatedBy())) {
+        if (!reader().mayWrite(entity.getEnsembleId(), entity.getVisibility(), entity.getCreatedBy())) {
             throw new ForbiddenException("Only collections of ensembles you conduct");
         }
     }
@@ -187,21 +189,9 @@ public class SheetCollectionService {
         if (visibility == null) {
             visibility = CollectionVisibility.ADMINS_ONLY;
         }
-        if (!conductorMayHave(dto.getEnsembleId(), visibility, createdBy)) {
+        if (!reader().mayWrite(dto.getEnsembleId(), visibility, createdBy)) {
             throw new ForbiddenException("Only collections of ensembles you conduct");
         }
-    }
-
-    /**
-     * A collection a conductor may write: one of an ensemble they conduct, or their own draft
-     * ({@code PRIVATE}) without an ensemble.
-     */
-    private boolean conductorMayHave(
-            final UUID ensembleId, final CollectionVisibility visibility, final String createdBy) {
-        if (ensembleId != null) {
-            return access.conductorOf().contains(ensembleId);
-        }
-        return visibility == CollectionVisibility.PRIVATE && createdBy != null && createdBy.equals(access.userId());
     }
 
     /** Whether the attachment belongs to a text item of a collection. */
@@ -221,7 +211,7 @@ public class SheetCollectionService {
 
     public PaginatedResponse<SheetCollection> findCollections(final SheetCollectionFilterRequest filter) {
         PaginatedEntities<SheetCollectionEntity> result =
-                repository.findCollections(filter, filter.getName(), filter.getType(), reader());
+                repository.findCollections(filter, filter.getName(), filter.getType(), filter.isWritable(), reader());
         return PaginatedResponse.of(
                 result.data().stream().map(mapper::toDto).toList(), filter.getPage(), result.totalCount());
     }
@@ -382,6 +372,35 @@ public class SheetCollectionService {
 
         collectionItemRepository.persistAndFlush(itemEntity);
         collection.getItems().add(itemEntity);
+    }
+
+    /** Adds the sheets at the end, in this order; one that is already in the collection is left out. */
+    public AddSheetsResult addSheets(final String collectionId, final List<UUID> sheetIds) {
+        final SheetCollectionEntity collection = repository.require(collectionId);
+        final Set<UUID> requested = new LinkedHashSet<>(sheetIds);
+        final Set<UUID> missing = new LinkedHashSet<>(requested);
+        collection.getItems().stream()
+                .filter(SheetCollectionItemEntity.class::isInstance)
+                .map(item -> ((SheetCollectionItemEntity) item).getSheet().getId())
+                .forEach(missing::remove);
+        for (SheetMusicEntity sheet : requireSheets(missing)) {
+            final SheetCollectionItemEntity item = new SheetCollectionItemEntity();
+            item.setSheet(sheet);
+            collectionItemRepository.persist(item);
+            collection.getItems().add(item);
+        }
+        return new AddSheetsResult(missing.size(), requested.size() - missing.size());
+    }
+
+    /** The sheets in this order; fails with 404 when one of them doesn't exist. */
+    private List<SheetMusicEntity> requireSheets(final Set<UUID> ids) {
+        final List<SheetMusicEntity> sheets = sheetRepository.findInOrder(List.copyOf(ids), SheetMusicEntity::getId);
+        final Set<UUID> unknown = new LinkedHashSet<>(ids);
+        sheets.forEach(sheet -> unknown.remove(sheet.getId()));
+        if (!unknown.isEmpty()) {
+            throw new EntityNotFoundException("SheetMusic", unknown.iterator().next());
+        }
+        return sheets;
     }
 
     public void updateItem(final String collectionId, final String itemId, final CollectionItem dto) {

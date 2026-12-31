@@ -178,6 +178,11 @@ class ConductorAccessTest {
                 .post("/api/sheet-collections/" + ownCollection + "/items")
                 .then()
                 .statusCode(204);
+        given().contentType(ContentType.JSON)
+                .body("{\"sheetIds\":[\"" + sheetId + "\"]}")
+                .post("/api/sheet-collections/" + ownCollection + "/items/bulk")
+                .then()
+                .statusCode(200);
         // Move it to another ensemble: no
         given().contentType(ContentType.JSON)
                 .body(json(tag + " own", other, "ADMINS_ONLY"))
@@ -194,6 +199,11 @@ class ConductorAccessTest {
         given().contentType(ContentType.JSON)
                 .body("{\"type\":\"SHEET\",\"sheetId\":\"" + sheetId + "\"}")
                 .post("/api/sheet-collections/" + otherReleased + "/items")
+                .then()
+                .statusCode(403);
+        given().contentType(ContentType.JSON)
+                .body("{\"sheetIds\":[\"" + sheetId + "\"]}")
+                .post("/api/sheet-collections/" + otherReleased + "/items/bulk")
                 .then()
                 .statusCode(403);
         given().delete("/api/sheet-collections/" + otherReleased).then().statusCode(403);

@@ -67,6 +67,21 @@ public record CollectionReader(
         return (creator != null && creator.equals(userId)) || (creator == null && librarian);
     }
 
+    /**
+     * Whether the reader may change a collection with these values: the librarian and the admin any,
+     * conductors those of ensembles they conduct, and their own drafts ({@code PRIVATE}) without an
+     * ensemble. Says nothing about seeing it. {@link #writableCondition} states the same in JPQL.
+     */
+    public boolean mayWrite(final UUID ensembleId, final CollectionVisibility visibility, final String createdBy) {
+        if (admin || librarian) {
+            return true;
+        }
+        if (ensembleId != null) {
+            return conductorOf.contains(ensembleId);
+        }
+        return visibility == CollectionVisibility.PRIVATE && createdBy != null && createdBy.equals(userId);
+    }
+
     private boolean withinWindow(final SheetCollectionEntity collection) {
         LocalDate from = collection.getVisibleFrom();
         LocalDate until = collection.getVisibleUntil();
@@ -142,5 +157,24 @@ public record CollectionReader(
         }
 
         return visible.isEmpty() ? "1 = 0" : "(" + String.join(" or ", visible) + ")";
+    }
+
+    /** JPQL condition for {@link #mayWrite}, or {@code null} when the reader may change all of them. */
+    String writableCondition(final String path, final Map<String, Object> params) {
+        if (admin || librarian) {
+            return null;
+        }
+        List<String> writable = new ArrayList<>();
+        if (!conductorOf.isEmpty()) {
+            params.put("writableEnsembles", conductorOf);
+            writable.add(path + "ensembleId in :writableEnsembles");
+        }
+        if (userId != null) {
+            params.put("writableVisibility", CollectionVisibility.PRIVATE);
+            params.put("writer", userId);
+            writable.add("(" + path + "ensembleId is null and " + path + "visibility = :writableVisibility and " + path
+                    + "createdBy = :writer)");
+        }
+        return writable.isEmpty() ? "1 = 0" : "(" + String.join(" or ", writable) + ")";
     }
 }

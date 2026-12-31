@@ -357,6 +357,14 @@ class SubstitutePartsTest {
             assertTrue(entries.stream().noneMatch(e -> e.contains("untyped")), entries.toString());
             assertTrue(entries.stream().noneMatch(e -> e.contains("part-score")), entries.toString());
         }
+        List<String> bulk = zipEntries(given().contentType(ContentType.JSON)
+                .body("{\"sheetIds\":[\"" + sheetId + "\"]}")
+                .post("/api/sheets/bulk-export")
+                .then()
+                .statusCode(200)
+                .extract()
+                .asByteArray());
+        assertHoldsExactly(bulk.stream().filter(e -> e.contains("/documents/")).toList(), "trumpet-part", "recording");
     }
 
     @Test

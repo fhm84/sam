@@ -6,7 +6,6 @@ import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.shared.controller.ExportResult;
 import de.halbmann.sam.business.shared.controller.FilenameUtils;
-import de.halbmann.sam.business.shared.controller.StreamWriter;
 import de.halbmann.sam.business.shared.controller.Zips;
 import de.halbmann.storage.api.FileSystemWrapper;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -17,6 +16,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -48,32 +48,75 @@ public class SheetExportService {
         String safeName = FilenameUtils.safeName(sheet.getTitle(), "sheet");
 
         if (format == ExportFormat.JSON) {
-            String json = jsonb.toJson(sheet);
-            return new ExportResult(
-                    out -> out.write(json.getBytes(StandardCharsets.UTF_8)), safeName + ".json", "application/json");
+            return text(jsonb.toJson(sheet), safeName + ".json", "application/json");
         }
 
         if (format == ExportFormat.CSV) {
-            String csv = buildCsv(List.of(sheet));
-            return new ExportResult(
-                    out -> out.write(csv.getBytes(StandardCharsets.UTF_8)),
-                    safeName + ".csv",
-                    "text/csv; charset=UTF-8");
+            return text(buildCsv(List.of(sheet)), safeName + ".csv", "text/csv; charset=UTF-8");
         }
 
         // Pre-load within transaction so the lambda only needs file I/O
         String metadataJson = jsonb.toJson(sheet);
         List<AttachmentEntity> attachments = collectSheetAttachments(sheetId);
-        return new ExportResult(buildSheetZip(metadataJson, attachments), safeName + ".zip", "application/zip");
+        return new ExportResult(
+                Zips.of(zip -> writeSheetToZip(zip, "", metadataJson, attachments)),
+                safeName + ".zip",
+                "application/zip");
+    }
+
+    /** The sheets the caller reads of these in one file, each once; empty when they read none. */
+    public Optional<ExportResult> exportSheets(List<UUID> sheetIds, ExportFormat format) {
+        List<SheetMusic> sheets = sheetService.getReadableSheetsForCaller(
+                sheetIds.stream().distinct().toList());
+        if (sheets.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(
+                switch (format) {
+                    case JSON -> text(jsonb.toJson(sheets), "sheets.json", "application/json");
+                    case CSV -> text(buildCsv(sheets), "sheets.csv", "text/csv; charset=UTF-8");
+                    case ZIP -> {
+                        List<SheetFolder> folders = sheets.stream()
+                                .map(sheet -> sheetFolder(FilenameUtils.safeName(sheet.getTitle(), "sheet"), sheet))
+                                .toList();
+                        yield new ExportResult(
+                                Zips.of(zip -> writeFoldersToZip(zip, folders)), "sheets.zip", "application/zip");
+                    }
+                });
+    }
+
+    private static ExportResult text(String content, String filename, String contentType) {
+        return new ExportResult(out -> out.write(content.getBytes(StandardCharsets.UTF_8)), filename, contentType);
     }
 
     // ── ZIP builders ─────────────────────────────────────────────────────────
 
-    private StreamWriter buildSheetZip(String metadataJson, List<AttachmentEntity> attachments) {
-        return Zips.of(zip -> {
-            Zips.add(zip, "sheet.json", metadataJson);
-            writeAttachmentsToZip(zip, "documents/", attachments);
-        });
+    /** A sheet's folder in a ZIP of several, loaded: writing it only takes file I/O. */
+    public record SheetFolder(String name, String metadataJson, List<AttachmentEntity> attachments) {}
+
+    /** The folder {@code name} for a sheet, with the files the caller reads. Needs the transaction. */
+    public SheetFolder sheetFolder(String name, SheetMusic sheet) {
+        return new SheetFolder(
+                name, jsonb.toJson(sheet), collectSheetAttachments(sheet.getId().toString()));
+    }
+
+    /** Writes a folder per sheet, numbering names that repeat. */
+    public void writeFoldersToZip(ZipOutputStream zip, List<SheetFolder> folders) throws IOException {
+        Set<String> usedNames = new LinkedHashSet<>();
+        for (SheetFolder folder : folders) {
+            writeSheetToZip(
+                    zip,
+                    FilenameUtils.uniqueZipName(folder.name(), usedNames) + "/",
+                    folder.metadataJson(),
+                    folder.attachments());
+        }
+    }
+
+    private void writeSheetToZip(
+            ZipOutputStream zip, String prefix, String metadataJson, List<AttachmentEntity> attachments)
+            throws IOException {
+        Zips.add(zip, prefix + "sheet.json", metadataJson);
+        writeAttachmentsToZip(zip, prefix + "documents/", attachments);
     }
 
     /** Writes the files into {@code prefix} in the ZIP, numbering names that repeat. */

@@ -156,6 +156,7 @@ class ReadAccessTest {
     /** Reads that aren't GET requests, and resources of the server that have no api interface. */
     private static final Map<String, Access> OTHER_READS = Map.of(
             "POST /documents/batch", Access.ANY,
+            "POST /sheets/bulk-export", Access.ANY,
             "GET /oidc-config.json", Access.PUBLIC,
             "GET /public/branding", Access.PUBLIC);
 

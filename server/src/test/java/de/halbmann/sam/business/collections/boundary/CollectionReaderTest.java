@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -100,19 +101,31 @@ class CollectionReaderTest {
 
     /** The test's collections the reader sees, by the query and by {@code maySee} (must agree). */
     private Set<String> seen(CollectionReader reader) {
+        return found(reader, false, reader::maySee);
+    }
+
+    /** The ones the reader sees and may change, by the query and by {@code mayWrite} (must agree). */
+    private Set<String> writable(CollectionReader reader) {
+        return found(
+                reader,
+                true,
+                c -> reader.maySee(c) && reader.mayWrite(c.getEnsembleId(), c.getVisibility(), c.getCreatedBy()));
+    }
+
+    private Set<String> found(CollectionReader reader, boolean writableOnly, Predicate<SheetCollectionEntity> rule) {
         return QuarkusTransaction.requiringNew().call(() -> {
             PaginationRequest page = new PaginationRequest();
             page.setSize(100);
-            Set<String> byQuery = repository.findCollections(page, tag, null, reader).data().stream()
+            Set<String> byQuery = repository.findCollections(page, tag, null, writableOnly, reader).data().stream()
                     .map(c -> c.getId().toString())
                     .collect(Collectors.toCollection(TreeSet::new));
             Set<String> byJava = collections.stream()
                     .map(id -> repository.findById(UUID.fromString(id)))
-                    .filter(reader::maySee)
+                    .filter(rule)
                     .map(SheetCollectionEntity::getId)
                     .map(UUID::toString)
                     .collect(Collectors.toCollection(TreeSet::new));
-            assertEquals(byJava, byQuery, "maySee and the query disagree");
+            assertEquals(byJava, byQuery, "The rule in Java and the query disagree");
             return byQuery;
         });
     }
@@ -148,6 +161,19 @@ class CollectionReaderTest {
         assertEquals(
                 setOf(ownReleased, otherReleased, ownNotReleased, otherNotReleased, myDraft),
                 seen(reader(true, false, Set.of(), Set.of())));
+    }
+
+    @Test
+    void conductor_changesTheirEnsemblesCollections_andTheirDrafts() {
+        assertEquals(
+                setOf(otherReleased, otherNotReleased, myDraft),
+                writable(reader(false, true, Set.of(other), Set.of(other))));
+    }
+
+    @Test
+    void librarian_changesAllTheySee() {
+        CollectionReader librarian = reader(true, false, Set.of(), Set.of());
+        assertEquals(seen(librarian), writable(librarian));
     }
 
     @Test

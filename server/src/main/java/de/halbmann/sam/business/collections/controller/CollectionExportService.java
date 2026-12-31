@@ -6,12 +6,12 @@ import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.sheets.ExportFormat;
 import de.halbmann.sam.api.entity.sheets.SheetMusic;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService.TextItemAttachment;
-import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.shared.controller.ExportResult;
 import de.halbmann.sam.business.shared.controller.FilenameUtils;
 import de.halbmann.sam.business.shared.controller.StreamWriter;
 import de.halbmann.sam.business.shared.controller.Zips;
 import de.halbmann.sam.business.sheets.controller.SheetExportService;
+import de.halbmann.sam.business.sheets.controller.SheetExportService.SheetFolder;
 import de.halbmann.sam.business.sheets.controller.SheetService;
 import de.halbmann.storage.api.FileSystemWrapper;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -111,10 +111,8 @@ public class CollectionExportService {
 
     private StreamWriter buildCollectionZip(
             SheetCollection collection, Map<UUID, SheetMusic> sheets, List<TextItemAttachment> textAttachments) {
-        record SheetExport(String folder, String metadataJson, List<AttachmentEntity> attachments) {}
-
         String collectionJson = jsonb.toJson(collection);
-        List<SheetExport> exports = new ArrayList<>();
+        List<SheetFolder> folders = new ArrayList<>();
         int index = 1;
         for (CollectionItem cs : collection.getItems()) {
             if (cs.getType() != CollectionItemType.SHEET) {
@@ -126,21 +124,14 @@ public class CollectionExportService {
                             ? cs.getIdentifier()
                             : String.format("%02d", index);
             String folder = FilenameUtils.safeName(identifier + " - " + sheet.getTitle(), identifier);
-            List<AttachmentEntity> attachments =
-                    sheetExportService.collectSheetAttachments(cs.getSheetId().toString());
-            exports.add(new SheetExport(folder, jsonb.toJson(sheet), attachments));
+            folders.add(sheetExportService.sheetFolder(folder, sheet));
             index++;
         }
 
         return Zips.of(zip -> {
             Zips.add(zip, "collection.json", collectionJson);
 
-            Set<String> usedFolders = new LinkedHashSet<>();
-            for (SheetExport se : exports) {
-                String folder = FilenameUtils.uniqueZipName(se.folder(), usedFolders) + "/";
-                Zips.add(zip, folder + "sheet.json", se.metadataJson());
-                sheetExportService.writeAttachmentsToZip(zip, folder + "documents/", se.attachments());
-            }
+            sheetExportService.writeFoldersToZip(zip, folders);
 
             if (!textAttachments.isEmpty()) {
                 Set<String> usedNames = new LinkedHashSet<>();
