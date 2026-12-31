@@ -2,6 +2,8 @@ package de.halbmann.sam.api.impl;
 
 import de.halbmann.sam.api.boundary.AdminAntivirusResource;
 import de.halbmann.sam.api.entity.admin.AntivirusStatus;
+import de.halbmann.sam.api.entity.admin.StoredFilesScan;
+import de.halbmann.sam.business.documents.controller.StoredFilesVirusScan;
 import de.halbmann.sam.security.Roles;
 import de.halbmann.sam.storage.malware.ScannerState;
 import de.halbmann.sam.storage.malware.VirusScanner;
@@ -18,6 +20,9 @@ public class AdminAntivirusResourceImpl implements AdminAntivirusResource {
     @Inject
     VirusScanner virusScanner;
 
+    @Inject
+    StoredFilesVirusScan storedFilesScan;
+
     @Override
     @RolesAllowed(Roles.ADMIN)
     public AntivirusStatus status() {
@@ -28,5 +33,17 @@ public class AdminAntivirusResourceImpl implements AdminAntivirusResource {
                 state.version(),
                 state.signaturesFrom(),
                 state.signaturesOutdated(Instant.now()));
+    }
+
+    @Override
+    @RolesAllowed(Roles.ADMIN)
+    public StoredFilesScan storedFiles() {
+        return storedFilesScan.current();
+    }
+
+    @Override
+    @RolesAllowed(Roles.ADMIN)
+    public StoredFilesScan scanStoredFiles() {
+        return storedFilesScan.start();
     }
 }

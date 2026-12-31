@@ -111,6 +111,19 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
                 .getResultList();
     }
 
+    /** The collections with a text item this document is linked to, by name. */
+    public List<SheetCollectionEntity> findByTextItemDocument(final UUID documentId) {
+        return getEntityManager()
+                .createQuery(
+                        "SELECT DISTINCT sc FROM SheetCollectionEntity sc JOIN sc.items cs"
+                                + " WHERE TYPE(cs) = TextCollectionItemEntity"
+                                + " AND TREAT(cs AS TextCollectionItemEntity).attachment.document.id = :documentId"
+                                + " ORDER BY sc.name, sc.id",
+                        SheetCollectionEntity.class)
+                .setParameter("documentId", documentId)
+                .getResultList();
+    }
+
     /** The collections released (visibility {@code WHOLE_ENSEMBLE}) to this ensemble. */
     public List<SheetCollectionEntity> findReleasedTo(final UUID ensembleId) {
         return list("ensembleId = ?1 and visibility = ?2", ensembleId, CollectionVisibility.WHOLE_ENSEMBLE);

@@ -93,6 +93,8 @@ class RoleEnforcementTest {
                 "GET /api/event-logs",
                 "GET /api/admin/access",
                 "GET /api/admin/antivirus",
+                "GET /api/admin/antivirus/stored-files",
+                "POST /api/admin/antivirus/stored-files",
                 "GET /api/admin/users",
                 "GET /api/admin/users/directory",
                 "GET /api/admin/users/some-user",

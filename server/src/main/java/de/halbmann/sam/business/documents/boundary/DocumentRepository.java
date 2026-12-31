@@ -8,9 +8,11 @@ import de.halbmann.sam.business.shared.boundary.Paging;
 import de.halbmann.sam.business.shared.boundary.UuidRepository;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 @ApplicationScoped
 public class DocumentRepository implements UuidRepository<DocumentEntity> {
@@ -33,6 +35,18 @@ public class DocumentRepository implements UuidRepository<DocumentEntity> {
 
     public void decrementRefCount(DocumentEntity document) {
         document.setRefCount(document.getRefCount() - 1);
+    }
+
+    /** What it takes to read a document's file. */
+    public record StoredFile(UUID id, String filename, String path) {}
+
+    /** Every document's file, the oldest first. */
+    public List<StoredFile> findStoredFiles() {
+        return getEntityManager()
+                .createQuery(
+                        "SELECT d.id, d.filename, d.path FROM DocumentEntity d ORDER BY d.created, d.id",
+                        StoredFile.class)
+                .getResultList();
     }
 
     /** How many documents have no link. */

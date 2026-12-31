@@ -80,6 +80,14 @@ public class InstrumentationRepository implements UuidRepository<Instrumentation
                 .firstResultOptional();
     }
 
+    /** The parts this document is linked to, by the title of their sheet. */
+    public List<InstrumentationEntity> findByDocument(final UUID documentId) {
+        return list(
+                "from InstrumentationEntity i where exists (select 1 from i.attachments a where a.document.id = ?1)"
+                        + " order by i.sheet.title, i.id",
+                documentId);
+    }
+
     /** How many parts use the instrument. */
     public long countByInstrument(final String instrumentId) {
         return count("instrument.id = ?1", instrumentId);
