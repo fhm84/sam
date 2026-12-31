@@ -118,7 +118,7 @@ new one ([Shares](features/shares.md)).
 | *Files of type '…' can't be uploaded* | The type isn't on the list. The content counts, not the file name | Export as PDF, or extend the list ([Documents](features/documents.md#upload)) |
 | *File extension does not match detected PDF type* | A PDF without `.pdf` at the end | Rename it |
 | *The virus scanner isn't answering right now* | The virus scan is on, but ClamAV isn't there or still starting | *Admin → Configuration* shows its state. `dc ps -a clamav` and its log; after a start it loads its signatures first ([virus scan](architecture/production-setup.md#virus-scan-optional)) |
-| *The virus scanner found "…" in it* | ClamAV found malware in the file. The event log has who uploaded it, and when | Don't pass the file on; get it from its source again |
+| *The virus scanner found "…" in the file* | ClamAV found malware in the file. The event log has who uploaded it, and when | Don't pass the file on; get it from its source again |
 | *The virus scanner couldn't check the whole file* | The file reached one of ClamAV's limits | Split the file, or raise the limits in `docker/clamav/clamd.conf` |
 | Other uploads fail | Often a full disk | `df -h`, then the log of `sam-server` |
 | The AI analysis fails | The key is wrong or revoked, the account has no credit left, or the provider is down | The log of `sam-server`, and the provider's account page. A wrong key shows only here, not at the start. Everything can be entered by hand meanwhile |

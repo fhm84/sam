@@ -1416,7 +1416,7 @@
     "requestFailed": "Anfrage fehlgeschlagen",
     "fileTooLarge": "Datei ist zu groß",
     "codes": {
-      "INFECTED_FILE": "Der Virenscanner hat darin „{subject}“ gefunden. Die Datei wurde nicht gespeichert.",
+      "INFECTED_FILE": "Der Virenscanner hat in der Datei „{subject}“ gefunden. Sie wurde nicht gespeichert.",
       "SCAN_UNAVAILABLE": "Der Virenscanner antwortet gerade nicht, deshalb wurde die Datei nicht gespeichert. Bitte versuche es später noch einmal.",
       "SCAN_INCOMPLETE": "Der Virenscanner konnte die Datei nicht ganz prüfen, weil sie zu groß oder zu verschachtelt ist. Sie wurde nicht gespeichert."
     },
