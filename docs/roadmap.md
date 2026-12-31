@@ -1098,8 +1098,9 @@ Task breakdown: [plan](plans/coverage-breakdown.md).
   returns all ensembles at once; the side-by-side view comes with the Angular task
 - ~~**Ensemble gap report**~~ — done (2026-12): [coverage reports](features/ensembles-coverage.md#coverage-reports), `GET /ensembles/{id}/coverage/gaps` with per-voice missing count
   across the full repertoire; shared with home dashboard "most-missing voices" widget
-- **Recommendation solver** — which 1–2 voices, if added, would move the most sheets
-  from INCOMPLETE → PLAYABLE
+- ~~**Recommendations**~~ — done (2026-12) in the API: which 1–2 voices, if added, would move the
+  most sheets from INCOMPLETE → PLAYABLE, `GET /ensembles/{id}/coverage/recommendations`
+- **Angular view** — shows all of this in the sheet's coverage tab
 
 **Stakeholders:** S2 (Dirigent), S1 (music librarian)
 **Effort:** Medium
