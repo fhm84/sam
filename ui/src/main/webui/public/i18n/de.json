@@ -1449,6 +1449,35 @@
       "signatures": "Signaturen vom",
       "failed": "Es ließ sich nicht feststellen, ob Uploads auf Viren geprüft werden."
     },
+    "storedFiles": {
+      "title": "Gespeicherte Dateien",
+      "description": "Prüft jede Datei im Archiv einmal: für Dateien aus der Zeit vor der Virenprüfung und für Schadsoftware, die ClamAV beim Hochladen noch nicht kannte. Die Prüfung meldet nur und löscht nichts.",
+      "run": "Dateien prüfen",
+      "progress": "{scanned} von {files} Dateien geprüft",
+      "goesOn": "· läuft auf dem Server weiter, auch wenn du die Seite verlässt.",
+      "failed": "Der Stand der Prüfung ließ sich nicht abrufen.",
+      "result": {
+        "infected": "Viren gefunden",
+        "clean": "Keine Viren gefunden",
+        "incomplete": "Keine Viren gefunden, aber nicht alles geprüft",
+        "stopped": "Abgebrochen"
+      },
+      "stoppedHint": "ClamAV hat nicht mehr geantwortet. Die übrigen Dateien sind nicht geprüft; starte die Prüfung noch einmal.",
+      "infected": "Befallene Dateien",
+      "infectedHint": "Öffne sie nicht. Lösche sie dort, wo sie verwendet werden, und hole sie neu von der Quelle. Im Zweifel hilft eine zweite Meinung: Virenscanner schlagen manchmal falschen Alarm.",
+      "unassigned": "Nicht zugeordnet (Uploads)",
+      "columns": {
+        "filename": "Datei",
+        "signature": "Gefunden",
+        "uses": "Verwendet in"
+      },
+      "unscanned": "Dateien ohne Ergebnis",
+      "reasons": {
+        "SCAN_INCOMPLETE": "zu groß oder zu verschachtelt für den Virenscanner",
+        "NO_RESULT": "der Virenscanner hat dafür nicht geantwortet",
+        "UNREADABLE": "fehlt im Speicher oder ist nicht lesbar"
+      }
+    },
     "storage": {
       "title": "Integrität des Speichers",
       "description": "Liest jede gespeicherte Datei einmal, vergleicht sie mit der Prüfsumme in der Datenbank und listet Dateien, auf die kein Dokument verweist. Die Prüfung meldet nur und ändert nichts. Bei einem großen Archiv dauert sie eine Weile; am besten, wenn niemand hochlädt.",

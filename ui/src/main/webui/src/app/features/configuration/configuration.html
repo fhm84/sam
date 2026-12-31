@@ -46,6 +46,9 @@
           }
         </p>
       }
+      @if (state !== 'off') {
+        <app-stored-files-scan [scannerReady]="state !== 'unreachable'" />
+      }
     } @else if (antivirusFailed()) {
       <p class="m-0 text-sm text-[var(--p-red-500)]">{{ 'configuration.antivirus.failed' | translate }}</p>
     }

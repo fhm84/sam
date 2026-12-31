@@ -4,6 +4,7 @@ import { Button } from '@openng/optimus-ui/button';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Tag } from '@openng/optimus-ui/tag';
 import { LocalDatePipe } from '../../shared/pipes/format.pipes';
+import { StoredFilesScanPanel } from './stored-files-scan/stored-files-scan';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { AdminAccessApiService, AdminAntivirusApiService, AdminStorageApiService } from '../../core/api';
 import { AccessStatus, AntivirusStatus, StorageIntegrityReport } from '../../model/datamodels';
@@ -18,12 +19,12 @@ const ANTIVIRUS_TAGS: Record<AntivirusState, { severity: 'secondary' | 'danger' 
 };
 
 /**
- * Admin page: whether reading is restricted to released music, how the virus scan of uploads is, and
- * the storage integrity check.
+ * Admin page: whether reading is restricted to released music, how the virus scan of uploads is (and
+ * a scan of the stored files), and the storage integrity check.
  */
 @Component({
   selector: 'app-configuration',
-  imports: [Button, LocalDatePipe, TableModule, Tag, TranslatePipe],
+  imports: [Button, LocalDatePipe, StoredFilesScanPanel, TableModule, Tag, TranslatePipe],
   templateUrl: './configuration.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

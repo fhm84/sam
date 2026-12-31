@@ -33,7 +33,7 @@ describe('Configuration', () => {
         providers: [
           { provide: AdminStorageApiService, useValue: api },
           { provide: AdminAccessApiService, useValue: accessApi },
-          { provide: AdminAntivirusApiService, useValue: { status: () => of({ enabled: false }) } },
+          { provide: AdminAntivirusApiService, useValue: { status: () => of({ enabled: false }), storedFiles: () => of({ state: 'NONE' }) } },
         ],
       })
       .compileComponents();
@@ -90,7 +90,7 @@ describe('Configuration, access to the music', () => {
       providers: [
         { provide: AdminStorageApiService, useValue: { checkIntegrity: vi.fn() } },
         { provide: AdminAccessApiService, useValue: { status: () => status } },
-        { provide: AdminAntivirusApiService, useValue: { status: () => of({ enabled: false }) } },
+        { provide: AdminAntivirusApiService, useValue: { status: () => of({ enabled: false }), storedFiles: () => of({ state: 'NONE' }) } },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(Configuration);
@@ -128,7 +128,7 @@ describe('Configuration, virus scan', () => {
       providers: [
         { provide: AdminStorageApiService, useValue: { checkIntegrity: vi.fn() } },
         { provide: AdminAccessApiService, useValue: { status: () => of({ releasedOnly: true }) } },
-        { provide: AdminAntivirusApiService, useValue: { status: () => status } },
+        { provide: AdminAntivirusApiService, useValue: { status: () => status, storedFiles: () => of({ state: 'NONE' }) } },
       ],
     }).compileComponents();
     TestBed.inject(TranslationService).locale.set('de');
@@ -155,6 +155,12 @@ describe('Configuration, virus scan', () => {
 
     const described = ['off', 'unreachable', 'outdated', 'ok'].filter((s) => text.includes(`configuration.antivirus.${s}Description`));
     expect(described).toEqual([state]);
+  });
+
+  it('offers the scan of the stored files only where there is a scanner', async () => {
+    expect(await render(of(running))).toContain('configuration.storedFiles.title');
+    TestBed.resetTestingModule();
+    expect(await render(of({ enabled: false }))).not.toContain('configuration.storedFiles.title');
   });
 
   it('shows how old the signatures are', async () => {

@@ -1,0 +1,108 @@
+<div class="flex flex-col gap-3 border-t border-[var(--sam-border)] pt-4 mt-2" data-testid="stored-files-scan">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="flex flex-col gap-1 max-w-[48rem]">
+      <h3 class="m-0 text-sm font-semibold text-[var(--sam-text)]">{{ 'configuration.storedFiles.title' | translate }}</h3>
+      <p class="m-0 text-sm text-[var(--sam-text-muted)]">{{ 'configuration.storedFiles.description' | translate }}</p>
+    </div>
+    <p-button
+      icon="pi pi-shield"
+      data-testid="btn-scan-stored-files"
+      [label]="'configuration.storedFiles.run' | translate"
+      [loading]="starting() || running()"
+      [disabled]="!scannerReady()"
+      (onClick)="start()"
+    />
+  </div>
+
+  @if (failed()) {
+    <p class="m-0 text-sm text-[var(--p-red-500)]">{{ 'configuration.storedFiles.failed' | translate }}</p>
+  }
+
+  @if (scan(); as s) {
+    @if (running()) {
+      <div class="flex flex-col gap-1">
+        <p-progressbar [value]="percent()" [showValue]="false" [style]="{ height: '0.4rem' }" />
+        <p class="m-0 text-sm text-[var(--sam-text-muted)]">
+          {{ 'configuration.storedFiles.progress' | translate: counts() }} {{ 'configuration.storedFiles.goesOn' | translate }}
+        </p>
+      </div>
+    }
+
+    @if (result(); as r) {
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        @switch (r) {
+          @case ('infected') {
+            <p-tag severity="danger" icon="pi pi-times-circle" [value]="'configuration.storedFiles.result.infected' | translate" />
+          }
+          @case ('clean') {
+            <p-tag severity="success" icon="pi pi-check" [value]="'configuration.storedFiles.result.clean' | translate" />
+          }
+          @default {
+            <p-tag severity="warn" icon="pi pi-exclamation-triangle" [value]="'configuration.storedFiles.result.' + r | translate" />
+          }
+        }
+        @if (!running()) {
+          <span class="text-[var(--sam-text-muted)]">
+            {{ 'configuration.storedFiles.progress' | translate: counts() }} · {{ s.finishedAt | localDateTime }}
+          </span>
+        }
+      </div>
+    }
+
+    @if (s.state === 'STOPPED') {
+      <p class="m-0 text-sm text-[var(--sam-text-muted)] max-w-[48rem]">{{ 'configuration.storedFiles.stoppedHint' | translate }}</p>
+    }
+
+    @if (s.infected?.length) {
+      <div class="flex flex-col gap-2">
+        <h4 class="m-0 text-sm font-semibold text-[var(--sam-text)]">
+          {{ 'configuration.storedFiles.infected' | translate }} ({{ s.infected!.length }})
+        </h4>
+        <p class="m-0 text-sm text-[var(--sam-text-muted)] max-w-[48rem]">{{ 'configuration.storedFiles.infectedHint' | translate }}</p>
+        <p-table [value]="s.infected!" styleClass="p-datatable-sm" data-testid="infected-files">
+          <ng-template #header>
+            <tr>
+              <th>{{ 'configuration.storedFiles.columns.filename' | translate }}</th>
+              <th>{{ 'configuration.storedFiles.columns.signature' | translate }}</th>
+              <th>{{ 'configuration.storedFiles.columns.uses' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-file>
+            <tr>
+              <td class="break-words">{{ file.filename }}</td>
+              <td class="break-words">{{ file.signature }}</td>
+              <td>
+                @for (use of file.uses; track $index) {
+                  <a
+                    class="block text-[var(--p-primary-color)] no-underline hover:underline"
+                    [routerLink]="use.collectionId ? ['/collections', use.collectionId] : ['/sheets', use.sheetId]"
+                    >{{ use.title }}{{ use.part ? ' – ' + use.part : '' }}</a
+                  >
+                } @empty {
+                  <a class="text-[var(--p-primary-color)] no-underline hover:underline" routerLink="/uploads">{{
+                    'configuration.storedFiles.unassigned' | translate
+                  }}</a>
+                }
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    }
+
+    @if (s.unscanned?.length) {
+      <div class="flex flex-col gap-2">
+        <h4 class="m-0 text-sm font-semibold text-[var(--sam-text)]">
+          {{ 'configuration.storedFiles.unscanned' | translate }} ({{ s.unscanned!.length }})
+        </h4>
+        <ul class="m-0 pl-5 text-sm">
+          @for (file of s.unscanned; track file.documentId) {
+            <li class="break-words">
+              {{ file.filename }}: <span class="text-[var(--sam-text-muted)]">{{ 'configuration.storedFiles.reasons.' + file.reason | translate }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  }
+</div>

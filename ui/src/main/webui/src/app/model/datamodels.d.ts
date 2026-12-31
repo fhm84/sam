@@ -14,6 +14,40 @@ export interface AntivirusStatus {
     version?: string;
 }
 
+export type StoredFilesScanState = "NONE" | "RUNNING" | "FINISHED" | "STOPPED";
+
+export type UnscannedReason = "SCAN_INCOMPLETE" | "NO_RESULT" | "UNREADABLE";
+
+export interface StoredFilesScan {
+    state?: StoredFilesScanState;
+    startedAt?: Date;
+    finishedAt?: Date;
+    files?: number;
+    scanned?: number;
+    infected?: InfectedFile[];
+    unscanned?: UnscannedFile[];
+}
+
+export interface InfectedFile {
+    documentId?: string;
+    filename?: string;
+    signature?: string;
+    uses?: FileUse[];
+}
+
+export interface FileUse {
+    sheetId?: string;
+    collectionId?: string;
+    title?: string;
+    part?: string;
+}
+
+export interface UnscannedFile {
+    documentId?: string;
+    filename?: string;
+    reason?: UnscannedReason;
+}
+
 export interface StorageIntegrityReport {
     checkedDocuments?: number;
     leftoverTempFiles?: string[];
