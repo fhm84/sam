@@ -207,6 +207,20 @@ class EnsembleCoverageReportTest {
     @TestSecurity(
             user = "librarian1",
             roles = {"music_librarian"})
+    void recommendations_nameTheVoicesThatMakeTheMostPiecesPlayable() {
+        int total = report("counts").getInt("total");
+
+        JsonPath recommendations = report("recommendations");
+
+        // The horn isn't required, so it keeps no piece from being playable
+        assertEquals(List.of(List.of("Tuba"), List.of("Flute", "Tuba")), recommendations.getList("voices.voiceLabel"));
+        assertEquals(List.of(2, total - 2), recommendations.getList("playableCount"));
+    }
+
+    @Test
+    @TestSecurity(
+            user = "librarian1",
+            roles = {"music_librarian"})
     void nearComplete_listsPiecesThatLackOneRequiredVoice_bestCoveredFirst() {
         given().get("/api/ensembles/{e}/coverage/near-complete", ensemble)
                 .then()
@@ -239,7 +253,7 @@ class EnsembleCoverageReportTest {
                 .then()
                 .statusCode(200)
                 .body("total", equalTo(0));
-        for (String report : List.of("counts", "gaps", "near-complete")) {
+        for (String report : List.of("counts", "gaps", "recommendations", "near-complete")) {
             given().get("/api/ensembles/{e}/coverage/" + report, UUID.randomUUID())
                     .then()
                     .statusCode(404);
@@ -253,7 +267,7 @@ class EnsembleCoverageReportTest {
             augmentors = ConductorRoleAugmentor.class)
     @OidcSecurity(claims = @Claim(key = "sub", value = CONDUCTOR))
     void conductor_getsTheirEnsemblesReports_only() {
-        for (String report : List.of("counts", "gaps", "near-complete")) {
+        for (String report : List.of("counts", "gaps", "recommendations", "near-complete")) {
             given().get("/api/ensembles/{e}/coverage/" + report, ensemble)
                     .then()
                     .statusCode(200);

@@ -10,6 +10,7 @@ import de.halbmann.sam.api.entity.ensembles.EnsembleCoverageStatus;
 import de.halbmann.sam.api.entity.ensembles.EnsembleFilterRequest;
 import de.halbmann.sam.api.entity.ensembles.NearCompleteSheet;
 import de.halbmann.sam.api.entity.ensembles.VoiceGap;
+import de.halbmann.sam.api.entity.ensembles.VoiceRecommendation;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.business.ensembles.controller.CoverageReportService;
@@ -111,6 +112,13 @@ public class EnsemblesResourceImpl implements EnsemblesResource {
     public List<VoiceGap> coverageGaps(final String ensembleId) {
         requireManaged(ensembleId);
         return coverageReportService.gaps(ensembleId);
+    }
+
+    @Override
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
+    public List<VoiceRecommendation> coverageRecommendations(final String ensembleId) {
+        requireManaged(ensembleId);
+        return coverageReportService.recommendations(ensembleId);
     }
 
     @Override
