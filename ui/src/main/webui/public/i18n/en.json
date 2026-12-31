@@ -1416,7 +1416,7 @@
     "requestFailed": "Request failed",
     "fileTooLarge": "File is too large",
     "codes": {
-      "INFECTED_FILE": "The virus scanner found “{subject}” in it. The file wasn’t saved.",
+      "INFECTED_FILE": "The virus scanner found “{subject}” in the file. It wasn’t saved.",
       "SCAN_UNAVAILABLE": "The virus scanner isn’t answering right now, so the file wasn’t saved. Please try again later.",
       "SCAN_INCOMPLETE": "The virus scanner couldn’t check the whole file because it is too large or nested too deeply. It wasn’t saved."
     },
