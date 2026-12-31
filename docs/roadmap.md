@@ -61,7 +61,7 @@ unprioritised backlog.
 - [Performance history](#performance-history--idea), which unblocks the date-range
   [GEMA reporting export](#gema-reporting-export--in-progress)
 - [Checkout / lending tracking](#checkout--lending-tracking--idea),
-  [QR codes](#qr-codes-on-physical-folders--idea) +
+  [QR codes](#qr-codes--idea) +
   [mobile quick-lookup view](#mobile-first-quick-lookup-view--idea),
   [thumbnail preview](#thumbnail-preview--idea)
 - Attachment kind and versioning → [plan](plans/attachment-metadata.md)
@@ -138,18 +138,44 @@ usable.
 
 ---
 
-### QR codes on physical folders — `idea`
+### QR codes — `idea`
 
-Each instrumentation entry gets a dedicated URL. The music librarian can generate a QR code
-for that URL and print it as a label for the physical folder. A musician scans the
-label → SAM opens the instrumentation detail with archive location, condition, and
+A QR code is a printed link, so the same few lines of code serve several places.
+
+**On the folder of a part.** Each instrumentation entry gets a dedicated URL. The music
+librarian can generate a QR code for that URL and print it as a label for the physical folder.
+A musician scans the label → SAM opens the instrumentation detail with archive location, condition, and
 attached documents.
 
 No new data model needed — just a QR generation endpoint (e.g.
 `GET /api/instrumentations/{id}/qr`) returning a PNG or SVG.
 
-**Stakeholders:** S1 (music librarian), S3 (Musiker)
-**Effort:** Low
+**For collections**, folders as well as setlists, in this order:
+
+1. **Share dialog, on screen:** the [share link](features/shares.md) as a code, so that a
+   substitute scans it from the librarian's phone at the rehearsal. No login, limited by the
+   link's expiry and instruments. The smallest step, without a data model change.
+2. **Contents PDF and labels:** a code on the table of contents PDF of any collection, and as a
+   label for its physical folder or binder, opens the collection in SAM. The contents PDF that
+   guests get through a share link has no code, as they have no login.
+3. **Is this printout still current?** The code on the contents PDF also carries the state it was
+   printed from, and the page says what changed since: pieces added, removed or moved. Most
+   useful for folders, which are in use for years while pieces come and go. Shares the list of
+   changes with [notifications](#notifications--digest--idea).
+
+Rules for all of them:
+
+- **Printed codes open the normal page behind the login**, with the reader's usual access. A
+  share link lets in everyone who has it, so its code is for the screen and never put on a
+  printout by default.
+- **Printed codes last for years:** the addresses must stay stable, and a change of domain needs
+  a redirect from the old one.
+- **A scan can lead to a collection the reader doesn't see**, e.g. outside its
+  [visibility window](features/collections.md#releasing). The page then says "not available to
+  you at the moment", in the same words whether or not the collection exists.
+
+**Stakeholders:** S1 (music librarian), S3 (Musiker), S3b (Guest musician)
+**Effort:** Low (codes for parts, share links and collections), Medium (what changed since the printout)
 
 ---
 
@@ -188,11 +214,34 @@ improves contrast, combines the pages into one PDF, and hands it straight to the
 That makes digitising the physical archive something any member can help with in spare
 minutes, not only whoever sits at the flatbed scanner. Image clean-up can run in the
 browser (e.g. OpenCV.js) or server-side next to the existing PDF rendering in
-`DocumentUtils`. Pairs well with [QR codes on physical folders](#qr-codes-on-physical-folders--idea):
+`DocumentUtils`. Pairs well with [QR codes on physical folders](#qr-codes--idea):
 scan the folder's QR code, then capture its parts.
 
 **Stakeholders:** S1 (music librarian), S3 (Musiker helping with digitisation)
 **Effort:** Medium
+
+---
+
+### Splitting and cleaning up scans — `idea`
+
+Whoever scans a whole set in one go ends up with one long PDF, which today has to be cut into
+parts outside SAM before the upload.
+
+- **Split by part:** upload the combined PDF once; SAM suggests where each part begins (text on
+  the page first, AI only where there is none) and which part it is. The librarian corrects the
+  cuts and the parts in a page overview, and all parts are saved together.
+- **Clean up pages:** straighten, crop, rotate and leave out pages, and cut an A4 scan with two
+  A5 pages into two.
+
+The suggestion is never applied without a look: old scans are read wrongly often enough. The
+suggested part can reuse the matching that already compares file names with a piece's parts
+([Documents](features/documents.md#document-features)). Page clean-up is the same work as in
+[mobile part capture](#mobile-part-capture--idea), so build it once for both.
+
+To decide first: whether the uploaded original is kept next to the parts cut from it.
+
+**Stakeholders:** S1 (music librarian)
+**Effort:** Medium (splitting by hand), Medium–High (with suggestions and clean-up)
 
 ---
 
@@ -261,8 +310,34 @@ The music librarian sees a queue and tracks status:
 
 When a piece transitions to `archived`, it links to the newly created sheet entry.
 
+**Extension: suggestions for a concert.** A request can name the setlist it is meant for, so that
+members suggest pieces while a programme is being planned, both from the archive and to buy. The
+conductor sees them next to the setlist, with what the new pieces would cost together (see
+[cost tracking](#cost-tracking-per-acquisition--idea)), and takes them over or declines.
+
 **Stakeholders:** S2 (Dirigent), S3 (Musiker), S1 (music librarian)
 **Effort:** Low–Medium
+
+---
+
+### Placeholder for a piece not in the archive — `idea`
+
+A setlist entry is either a piece from the archive or a text, so a programme can't contain a piece
+the band is still thinking of buying. A placeholder holds title, composer, length and estimated
+price:
+
+- It counts in the [running order](features/collections.md#running-order) and in the programme's
+  costs, and is marked as "not in the archive yet".
+- It can come from an [acquisition request](#acquisition-wish-list--idea) or start one.
+- Once the piece is in the archive, one click replaces the placeholder and keeps its position.
+- Members see it only as a title, as there are no parts; coverage leaves it out and says so.
+- Releasing a setlist with placeholders asks first.
+
+This keeps planning in the setlist, instead of a separate concert planner that would drift apart
+from it.
+
+**Stakeholders:** S2 (Dirigent), S1 (music librarian)
+**Effort:** Low–Medium (a third item type, running order, exports)
 
 ---
 
@@ -515,6 +590,55 @@ remaining work" below.
 
 ---
 
+### Preferred part per seat — `idea`
+
+SAM matches parts by instrument only, so every Bb trumpeter gets the 1st, 2nd and 3rd trumpet,
+in [My Parts](features/my-parts.md) as well as in "Download my parts". That is on purpose, as
+small bands swap parts freely, but somebody who always plays 2nd trumpet has to pick it out of
+every piece.
+
+- An optional, ordered list per seat, e.g. "2nd, else 3rd, else 1st", set by the librarian and,
+  if wanted, by the members themselves.
+- The first part of the list that a piece has is *the* part: shown first and used for "Download
+  my parts" and the [next concert](features/ui-personalisation.md#next-concert). The other parts
+  of the instrument stay one tap away.
+- Without a list, everything stays as it is today.
+- It only sorts and preselects. Who may read what doesn't change
+  ([ADR-0021](architecture/decisions/adr-0021-access-model.md)).
+
+To decide first: how a preference finds its part, as part labels are free text ("1.", "1st
+Trumpet", "Solo") and voices have no part number.
+
+The [personal concert folder](#personal-concert-folder--idea), the
+[part distribution list](#part-distribution-list--idea) and the
+[print run](#print-run-for-missing-copies--idea) would all use it.
+
+**Stakeholders:** S3 (Musiker), S1 (music librarian)
+**Effort:** Medium
+**Depends on:** [Musician–instrument assignment](#musicianinstrument-assignment-within-ensemble--done) (done)
+
+---
+
+### Checklist for a new member — `idea`
+
+Several steps in different places make a new member ready to play, and a forgotten one shows up as
+an empty "My parts". A checklist on the member's page, for the librarian and the admin, shows what
+is done and links to what isn't:
+
+- has a seat with an instrument in an ensemble
+- invited, and login linked (the [onboarding state](features/members.md) exists already)
+- [preferred part](#preferred-part-per-seat--idea) set, if the instrument has several
+- current collections [handed out](#personal-concert-folder--idea), digitally or on paper
+
+Everything is derived from existing data, nothing is ticked by hand; the last two lines appear once
+those features exist. Members who play from paper don't need a login, so that line is optional for
+them.
+
+**Stakeholders:** S1 (music librarian), S4 (Administrator)
+**Effort:** Low
+
+---
+
 ### Mobile-first quick-lookup view — `idea`
 
 A stripped-down, mobile-optimised page showing only what a musician needs while standing
@@ -549,6 +673,29 @@ Output: a simple printed checklist or PDF.
 
 ---
 
+### Print run for missing copies — `idea`
+
+Handing out a piece on paper means counting what is in the folder and printing the rest, part by
+part. SAM could do the counting:
+
+- Per part, it suggests how many copies the ensemble needs, from its active seats. The librarian
+  enters how many are there and can change both numbers.
+- The result is one PDF with only the missing copies, each part as often as it is needed, in
+  [score order](features/instruments.md#score-order), ready to send to the printer.
+- For duplex printing, a part with an odd number of pages gets a blank page, so that no part
+  starts on the back of another.
+- Parts without a file are listed, as they can't be printed.
+
+The paper counterpart of the [part distribution list](#part-distribution-list--idea), and the
+merged PDF exists already. How many players share a part is a guess without a
+[preferred part per seat](#preferred-part-per-seat--idea). Pieces whose
+[rights status](features/sheets.md#rights-status) doesn't allow copies need a warning.
+
+**Stakeholders:** S1 (music librarian)
+**Effort:** Low–Medium
+
+---
+
 ### Personal concert folder — `idea`
 
 The digital counterpart of the part distribution list above. One click on a setlist
@@ -557,6 +704,34 @@ table of contents, page numbers and the setlist's
 [conductor markings](#rehearsal-notes-per-setlist-entry--idea). Two layouts: a
 print-ready booklet (duplex, page-turn friendly) and a tablet version. Delivered in My
 Parts, or as a share link for guest players.
+
+**Handing out a collection** is one decision with two ways to deliver it:
+
+1. **Who plays what.** For a collection, SAM suggests a part per member and piece, from their
+   seat and their [preferred part](#preferred-part-per-seat--idea); the librarian or the
+   conductor corrects it ("Anna plays 3rd in this one"). Only the corrections are stored, so the
+   rest follows when a seat or a part changes. It works for the whole ensemble, for one member
+   (somebody new), or for an instrument without a member (a substitute).
+2. **Digital:** nothing is sent. Once the collection is released, the assigned part is the one
+   shown first in My Parts, the collection and the next concert, and the one in "Download my
+   parts", in any of its formats.
+3. **On paper:** a print job for one member or for all who play from paper, sorted by member (a
+   stack per folder) or by part, with the contents page in front of each stack.
+
+A setting per member, paper, digital or both, decides who is in the print job. Members without a
+login count as paper.
+
+Assigning a part gives no access: releasing the collection stays the only way to do that
+([ADR-0021](architecture/decisions/adr-0021-access-model.md)). To decide first: what happens when
+the assigned part is one the member may not read, e.g. another instrument's for a substitute.
+
+**Change sheet:** when a collection changes after it was handed out, those with paper get one page
+("take out no. 7, put the new march in after no. 12") and only the new parts. Uses the same list
+of changes as [notifications](#notifications--digest--idea) and the [QR code](#qr-codes--idea) on
+the contents page, and needs the date and state of the last hand-out per member.
+
+Suggested order: the print job for one member or instrument (a librarian can't get anybody else's
+parts as one file today), then the stored corrections, the print job for all, and the change sheet.
 
 Most building blocks exist: My Parts already resolves who plays which instrumentation,
 the batch download already merges PDFs, and setlist items have an order. What's new is
@@ -616,6 +791,10 @@ Link one or more reference recordings to a sheet: a YouTube/Spotify link (found 
 search helper) or an uploaded audio file, for example the band's own concert recording.
 In My Parts, a musician sees their part next to the recording and can practise along.
 A later step could add slow-down playback and loop sections.
+
+Recordings can already be stored as `AUDIO` attachments, but only be downloaded. A player on the
+sheet's page, in My Parts and in the setlist is therefore a useful first step on its own, so
+that a musician can listen to a whole programme on the phone.
 
 Uploaded recordings use the existing storage layer. Recordings of the band's own
 performances need a rights check before being shared outside the band.
@@ -1208,7 +1387,8 @@ and creates sheets in bulk. Most ensembles currently maintain their catalogue in
 Features:
 - Column mapping UI (match spreadsheet columns to SAM fields)
 - Validation with per-row error reporting before committing
-- Conflict detection: flag rows where a sheet with the same title + composer already exists
+- Conflict detection: flag rows where a sheet with the same title + composer already exists, also
+  with a slightly different spelling (the check of [duplicate detection](#duplicate-detection-on-create--idea))
 - Dry-run mode: preview what would be created without committing
 
 The CLI already supports batch import via REST, but requires technical setup. A
@@ -1287,6 +1467,7 @@ periodic digest. Examples:
 | Event | Audience |
 |-------|----------|
 | New part uploaded for a piece you play | S3 (Musiker) |
+| Released setlist changed: pieces added, removed or moved, and which of your own parts are new or no longer needed | S3 (Musiker) |
 | Borrowed part overdue for return | S1 (music librarian) |
 | New sheets added to the archive this week | S2 (Dirigent), S3 |
 | Coverage dropped to INCOMPLETE after a voice change | S2 (Dirigent) |
@@ -1294,6 +1475,10 @@ periodic digest. Examples:
 
 A weekly digest ("what's new in the archive") is a low-friction starting point before
 building a full real-time notification system.
+
+The changed setlist matters most to musicians, as a folder or tablet that was filled once goes out
+of date unnoticed. Several changes in a short time should become one message, sent only for
+released collections inside their visibility window, and each member can turn it off.
 
 Requires auth (to know who to notify and how). Email delivery via a configurable SMTP
 provider; in-app notifications as a second phase.
