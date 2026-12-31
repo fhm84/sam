@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { MenuItem } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
+import { Checkbox } from '@openng/optimus-ui/checkbox';
 import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 
@@ -13,7 +15,7 @@ import { SheetListView } from '../sheet-list-view';
 /** The sheet list as a table, one row per sheet, paged on the server. */
 @Component({
   selector: 'app-sheet-table',
-  imports: [TableModule, Button, Tooltip, RowActions, TranslatePipe],
+  imports: [TableModule, Button, Checkbox, FormsModule, Tooltip, RowActions, TranslatePipe],
   templateUrl: './sheet-table.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -10,6 +10,7 @@ import { SheetCards } from './sheet-cards/sheet-cards';
 import { LetterFilter } from './letter-filter/letter-filter';
 import { SheetPage } from './sheet-list-view';
 import { SheetSort } from './sheet-list-params';
+import { SheetSelection } from './sheet-selection';
 import { TranslationParams, TranslationService } from '../../../core/translation.service';
 import { provideAuthStub } from '../../../core/auth/auth.testing';
 import { SheetMusicSearchResult } from '../../../model/datamodels';
@@ -27,6 +28,7 @@ const WALTZ = { id: 's2', title: 'Waltz', favorite: true } as SheetMusicSearchRe
         [rows]="20"
         [totalRecords]="45"
         [showMatch]="showMatch()"
+        [selection]="selection()"
         (pageChange)="pages.push($event)"
         (sheetOpen)="events.push('open ' + $event.id)"
         (favoriteToggle)="events.push('favorite ' + $event.id)"
@@ -43,6 +45,7 @@ const WALTZ = { id: 's2', title: 'Waltz', favorite: true } as SheetMusicSearchRe
         [rows]="20"
         [totalRecords]="45"
         [showMatch]="showMatch()"
+        [selection]="selection()"
         (pageChange)="pages.push($event)"
         (sheetOpen)="events.push('open ' + $event.id)"
         (favoriteToggle)="events.push('favorite ' + $event.id)"
@@ -63,6 +66,7 @@ class Host {
   readonly sorts: SheetSort[] = [];
   readonly pages: SheetPage[] = [];
   readonly events: string[] = [];
+  readonly selection = signal<SheetSelection | null>(null);
 }
 
 function setup(cards: boolean) {
@@ -115,6 +119,22 @@ describe('sheet list views', () => {
         expect(host.events).toEqual(['open s1', 'favorite s1', 'collection s1', 'edit s1', 'remove s1']);
       });
 
+      it('chooses sheets for a bulk action without opening them, and only where that is offered', () => {
+        const { fixture, host, el } = setup(cards);
+        const box = () => el.querySelector<HTMLInputElement>('[data-testid="select-sheet-s1"] input');
+        expect(box()).toBeNull();
+
+        const selection = new SheetSelection();
+        host.selection.set(selection);
+        fixture.detectChanges();
+        box()!.click();
+        fixture.detectChanges();
+
+        expect(selection.ids()).toEqual(['s1']);
+        expect(el.querySelector(`[data-testid="${rowId}"]`)?.classList).toContain('row-selected');
+        expect(host.events).toEqual([]);
+      });
+
       it('counts the attachments in the tooltip', () => {
         const { fixture, host } = setup(cards);
         host.sheets.set([{ ...MARCH, attachments: [{}, {}] } as SheetMusicSearchResult]);
@@ -157,6 +177,22 @@ describe('sheet list views', () => {
       });
     });
   }
+
+  it('the table chooses the whole page from its header, and none of it again', () => {
+    const { fixture, host, el } = setup(false);
+    const selection = new SheetSelection();
+    host.selection.set(selection);
+    selection.toggle(WALTZ);
+    fixture.detectChanges();
+    const box = el.querySelector<HTMLInputElement>('[data-testid="select-page"] input')!;
+
+    box.click();
+    fixture.detectChanges();
+    expect(selection.ids()).toEqual(['s2', 's1']);
+
+    box.click();
+    expect(selection.count()).toBe(0);
+  });
 
   it('the table goes to the next page from its paginator', () => {
     const { fixture, host, el } = setup(false);

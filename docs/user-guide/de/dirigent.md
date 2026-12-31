@@ -49,6 +49,8 @@ Stimmen Pflicht sind, ändert das `<Notenwart>` am Ensemble.
 3. **Beginn** eintragen und die **Zeit zwischen zwei Stücken**, z. B. 60 Sekunden.
 4. Speichern, öffnen und mit **„Stück hinzufügen“** füllen. Mit dem Haken bei **„Weiteres
    hinzufügen“** bleibt das Fenster offen.
+   Oder du hakst unter **„Noten“** mehrere Stücke an, auch aus verschiedenen Suchen, und nimmst
+   unten **„Zu Sammlung hinzufügen“**.
 5. **„Pause hinzufügen“** und **„Textblock hinzufügen“** für Ansagen, beides mit Minuten.
 6. Die Reihenfolge änderst du durch Ziehen an den drei Strichen.
 

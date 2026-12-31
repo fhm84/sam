@@ -47,6 +47,8 @@ differently which voices are required, `<music librarian>` changes that in the e
    missing music.
 3. Enter the **start time** and the **time between two pieces**, e.g. 60 seconds.
 4. Save, open it and fill it with **“Add piece”**. Tick **“Add another”** to keep the window open.
+   Or tick several pieces under **“Sheets”**, from different searches if you like, and choose
+   **“Add to collection”** at the bottom.
 5. **“Add interval”**, and **“Add text block”** for announcements, both with minutes.
 6. Drag the three lines to change the order.
 

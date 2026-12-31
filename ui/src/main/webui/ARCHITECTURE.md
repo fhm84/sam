@@ -246,6 +246,7 @@ features/sheets/
 │   └── sheet-documents.scss
 └── sheet-list/                # The list page's pieces: table and cards share a base
     ├── sheet-list-view.ts     #   directive (inputs and outputs once), sheet-table/, sheet-cards/
+    ├── sheet-selection.ts     #   the sheets chosen for a bulk action; selection-bar/ acts on them
     └── …                      #   letter-filter/, sheet-filter-panel/, active-filters/ (sheet-filters.ts: their state)
 ```
 

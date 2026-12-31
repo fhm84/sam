@@ -1,9 +1,3 @@
-// ─── Search row selected state — color-mix() cannot be Tailwind ──────────────
-
-.search-row--selected td {
-  background: color-mix(in srgb, var(--p-primary-color) 12%, transparent) !important;
-}
-
 // ─── Selected block — color-mix() cannot be Tailwind ─────────────────────────
 
 .selected-block {

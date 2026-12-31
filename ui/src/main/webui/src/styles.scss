@@ -507,6 +507,14 @@ body.blocked-scroll {
   text-decoration: underline;
 }
 
+// ─── Chosen for a bulk action: a table row or a card ───────────────
+
+tr.row-selected > td,
+.row-selected {
+  // Opaque: the frozen actions column covers what scrolls under it
+  background: color-mix(in srgb, var(--p-primary-color) 10%, var(--sam-surface)) !important;
+}
+
 // ─── Shared card utilities ─────────────────────────────────────────
 
 .card-actions {

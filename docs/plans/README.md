@@ -41,7 +41,6 @@ for musicians and conductors that have an issue each and no plan page:
 | Plan | Roadmap item | Issue |
 |---|---|---|
 | [Coverage breakdown enhancements](coverage-breakdown.md) | Coverage breakdown enhancements | [#166](https://github.com/fhm84/sam/issues/166) |
-| [Sheets overview filters & bulk actions](sheets-overview.md) | Sheets overview filter & bulk actions | [#182](https://github.com/fhm84/sam/issues/182) |
 | [Virus scan of uploaded documents](virus-scan.md) | Virus scan of uploaded documents | [#475](https://github.com/fhm84/sam/issues/475) |
 
 ## Later

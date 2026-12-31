@@ -8,7 +8,7 @@ A write-once access and activity log. Captures read events (downloads, exports) 
 |------------|---------|
 | `DOCUMENT_DOWNLOAD` | Single document downloaded; not its [preview](documents.md#preview) |
 | `DOCUMENT_BATCH_DOWNLOAD` | ZIP or merged-PDF batch download |
-| `SHEET_EXPORT` | Sheet exported as JSON, CSV, or ZIP |
+| `SHEET_EXPORT` | Sheet exported as JSON, CSV, or ZIP; for several at once without a sheet, with the number asked for |
 | `COLLECTION_EXPORT` | Collection exported |
 | `COLLECTION_TOC_GENERATED` | Collection table of contents PDF generated |
 | `GEMA_SETLIST_GENERATED` | GEMA setlist xlsx generated |

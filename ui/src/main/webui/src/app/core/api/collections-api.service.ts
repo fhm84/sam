@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
+  AddSheetsResult,
   Attachment,
   CollectionInstrument,
   CollectionItem,
@@ -35,6 +36,7 @@ export class CollectionsApiService {
     if (filter.name) params = params.set('name', filter.name);
     if (filter.query) params = params.set('query', filter.query);
     if (filter.type) params = params.set('type', filter.type);
+    if (filter.writable) params = params.set('writable', true);
     return this.http.get<PaginatedResponse<SheetCollection>>(this.baseUrl, { params });
   }
 
@@ -92,6 +94,11 @@ export class CollectionsApiService {
 
   addItem(collectionId: string, data: CreateCollectionItem): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${collectionId}/items`, data);
+  }
+
+  /** Adds the sheets at the end, in this order; those already in the collection are left out. */
+  addSheets(collectionId: string, sheetIds: string[]): Observable<AddSheetsResult> {
+    return this.http.post<AddSheetsResult>(`${this.baseUrl}/${collectionId}/items/bulk`, { sheetIds });
   }
 
   updateItem(collectionId: string, itemId: string, data: CollectionItem): Observable<void> {

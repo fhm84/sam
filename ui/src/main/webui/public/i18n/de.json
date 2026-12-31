@@ -641,6 +641,18 @@
     "search": "Stücke suchen",
     "empty": "Keine Stücke gefunden",
     "emptyFavorites": "Noch keine Favoriten: markiere Stücke mit dem Stern, um sie hier wiederzufinden.",
+    "selection": {
+      "label": "Auswahl",
+      "count": "{count} ausgewählt",
+      "sheet": "„{title}“ auswählen",
+      "page": "Alle auf dieser Seite auswählen",
+      "wholePage": "Ganze Seite",
+      "clear": "Aufheben",
+      "tooMany": "Höchstens {max} Stücke auf einmal",
+      "addTitle": "Ausgewählte Stücke hinzufügen ({count})",
+      "added": "Zu „{name}“ hinzugefügt: {count}",
+      "alreadyThere": "Schon enthalten: {count}"
+    },
     "export": {
       "zip": "Als ZIP exportieren",
       "error": "Export fehlgeschlagen"

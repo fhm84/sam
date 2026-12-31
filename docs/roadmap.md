@@ -50,8 +50,8 @@ unprioritised backlog.
 4. ~~Home dashboard~~ — [done](#home-dashboard--done) (2026-12) · [#193](https://github.com/fhm84/sam/issues/193).
    Its gap report was the first step of the [coverage breakdown enhancements](#coverage-breakdown-enhancements--planned)
    → [plan](plans/coverage-breakdown.md) · [#166](https://github.com/fhm84/sam/issues/166)
-5. [Sheets overview filter & bulk actions](#sheets-overview-filter--bulk-actions--in-progress) → [plan](plans/sheets-overview.md) · [#182](https://github.com/fhm84/sam/issues/182);
-   after the dashboard since 2026-12-28, as the start page helps more people
+5. ~~Sheets overview filter & bulk actions~~ — [done](#sheets-overview-filter--bulk-actions--done) (2026-12) · [#182](https://github.com/fhm84/sam/issues/182).
+   Next to it: [archiving past setlists](#archive-past-setlists--planned)
 6. ~~Smoother document and part entry~~ — [done](#smoother-document-and-part-entry--done) (2026-12)
 7. [Virus scan of uploaded documents](#virus-scan-of-uploaded-documents--planned) → [plan](plans/virus-scan.md) · [#475](https://github.com/fhm84/sam/issues/475):
    ClamAV, fail closed, stored files scanned once
@@ -376,15 +376,15 @@ piece and section to decide what to rehearse next.
 
 ---
 
-### Archive past setlists — `idea`
+### Archive past setlists — `planned`
 
 After a few seasons the collection list mixes last year's concerts with the coming ones; it
 filters only by name and type. Keep past setlists out of the way without deleting them, since
 they are the record of what was played.
 
-- **First step:** an "upcoming / past" filter on the setlist's date, no new field. Folders and
-  setlists without a date always stay in the list.
-- **If that isn't enough:** an "archived" flag set by hand, which also covers folders.
+**Decided (2026-12-31):** collections and setlists get an "archived" flag, set by hand, so it covers
+folders and setlists without a date as well. Archived ones are left out of the list and the search
+unless its "archived" filter is on. Sheets have no such flag: all of them stay in the archive's list.
 
 This is not the [visibility window](features/collections.md#releasing): `visibleUntil` ends the
 members' access, while the librarian and conductors keep seeing the setlist in the list.
@@ -1459,19 +1459,19 @@ one instance serves one band; separate instances are the simpler way to host sev
 
 ## 7. UX & Discovery
 
-### Sheets overview filter & bulk actions — `in progress`
+### Sheets overview filter & bulk actions — `done`
 
-Extend the sheet list API and Angular UI to match the filter toolbar and bulk actions
-shown in the design prototype. Task breakdown: [plan](plans/sheets-overview.md).
+The sheet list has the filter toolbar and bulk actions shown in the design prototype.
 
-**Done (2026-12):** filters by coverage status, difficulty, duration, several tags (any or all) and
+**Filters (2026-12):** filters by coverage status, difficulty, duration, several tags (any or all) and
 issues (a damaged or lost part, or an incomplete coverage), shown as chips above the list; order by
 title, composer, difficulty, duration or year. Details: [filter dimensions](features/search-discovery.md#filter-dimensions).
 
-**Missing bulk actions** (new endpoints):
-- Bulk add to setlist (`POST /collections/{id}/items/bulk`)
-- Bulk archive (`POST /sheets/bulk-archive`)
-- Bulk export (`POST /sheets/bulk-export`)
+**Bulk actions (2026-12):** pieces chosen in the table or on the cards, also over several searches,
+are added to a collection or exported together. Details: [bulk actions](features/search-discovery.md#bulk-actions).
+
+**Decided against (2026-12-31): archiving sheets.** SAM is the archive, so every sheet belongs in the
+list. What loses interest over time are past concerts: [archive past setlists](#archive-past-setlists--planned).
 
 **Stakeholders:** S1 (music librarian), S2 (Dirigent)
 **Effort:** Medium
@@ -1637,7 +1637,7 @@ task, the plan decides the scope.
 | Classify, all fields | [classification form](#classification-form-enhancements--done) |
 | Start · Inbox; Musician's phone · My concert | [home dashboard](#home-dashboard--done) |
 | Sheets · Coverage breakdown | [coverage breakdown](plans/coverage-breakdown.md) |
-| Sheets · List | [sheets overview](plans/sheets-overview.md) |
+| Sheets · List | [sheets overview](#sheets-overview-filter--bulk-actions--done) |
 | Classify, one card at a time | [classification queue](plans/classification-queue.md) (Later) |
 
 **Left out until someone asks for it:** a reader for playing from the screen (a sheet music

@@ -124,4 +124,13 @@ export class SheetsApiService {
       observe: 'response',
     });
   }
+
+  /** Several sheets in one file, in this order. */
+  exportSheets(sheetIds: string[], format: 'ZIP' | 'JSON' | 'CSV' = 'ZIP'): Observable<HttpResponse<Blob>> {
+    return this.http.post(
+      `${this.baseUrl}/bulk-export`,
+      { sheetIds, format },
+      { responseType: 'blob', observe: 'response' },
+    );
+  }
 }

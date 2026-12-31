@@ -72,6 +72,21 @@ from an edit show the same list, and the link can be shared. "Noten" in the menu
 Saving or cancelling an edit leads back to where it was opened: the list with its side panel, the
 piece's page or Entdecken; opened by a link, to the piece's page.
 
+## Bulk actions
+
+A box on each row and card chooses pieces; the table's header chooses the page. The pieces stay
+chosen on other pages, under other filters and in another search (not after a reload), so a
+programme can be put together from several searches. While any are chosen, a bar at the bottom offers:
+
+- **Add to a collection or setlist** (`POST /sheet-collections/{id}/items/bulk`), for librarians, admins
+  and conductors: at the end, in the order they were chosen, all or none. A piece already in it is left
+  out, and the message says how many were. The dialog lists only collections the user may change
+  (`GET /sheet-collections?writable=true`).
+- **Export** (`POST /sheets/bulk-export`): a ZIP with a folder per piece, or the metadata as CSV or JSON.
+  Offered to those who get a sheet's full export; pieces the caller doesn't read are left out.
+
+Both take up to 200 pieces at a time. Sheets can't be archived: SAM is the archive.
+
 ## Explore view
 
 A query-less discovery page of its own, **Entdecken** (`/explore`) in the sidebar right

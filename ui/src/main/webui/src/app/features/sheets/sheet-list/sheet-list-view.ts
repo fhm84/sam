@@ -1,9 +1,10 @@
-import { Directive, inject, input, output } from '@angular/core';
+import { computed, Directive, inject, input, output } from '@angular/core';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { TranslationService } from '../../../core/translation.service';
 import { SheetMusicSearchResult } from '../../../model/datamodels';
 import { ROWS_PER_PAGE } from './sheet-list-params';
+import { SheetSelection } from './sheet-selection';
 import {
   attachmentTooltip,
   coverageIcon,
@@ -42,6 +43,15 @@ export abstract class SheetListView {
   readonly showCoverage = input(false);
   /** Translation key of the text shown for no sheets. */
   readonly emptyKey = input('sheets.empty');
+  /** The sheets chosen for a bulk action; `null` when the user has none to choose for. */
+  readonly selection = input<SheetSelection | null>(null);
+
+  /** How much of the page is chosen, for the box that stands for all of it. */
+  protected readonly pageSelected = computed<'all' | 'some' | 'none'>(() => {
+    const chosen = this.sheets().filter((sheet) => this.selection()?.has(sheet)).length;
+    if (chosen === 0) return 'none';
+    return chosen === this.sheets().length ? 'all' : 'some';
+  });
 
   readonly pageChange = output<SheetPage>();
   readonly sheetOpen = output<SheetMusicSearchResult>();
