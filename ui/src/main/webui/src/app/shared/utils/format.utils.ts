@@ -1,3 +1,5 @@
+import type { FormatLocale } from '../../core/translation.service';
+
 /** Builds a human-readable instrument label including transposition when present. */
 export function instrumentLabel(i: { name: string; displayName?: string; transposition?: string }): string {
   const name = i.displayName || i.name;
@@ -21,7 +23,7 @@ export function withPartLabel(instrument: string | undefined, label: string | un
 }
 
 /** The time since `date` in words, e.g. "vor 2 Tagen" / "2 days ago"; `null` within the first minute. */
-export function timeAgo(date: Date, locale: string): string | null {
+export function timeAgo(date: Date, locale: FormatLocale): string | null {
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
   if (seconds < 60) return null;
   const words = new Intl.RelativeTimeFormat(locale);
@@ -30,11 +32,17 @@ export function timeAgo(date: Date, locale: string): string | null {
   return words.format(-Math.floor(seconds / 86400), 'day');
 }
 
-export function formatSize(bytes?: number): string {
+/** A file's size, e.g. "1,5 MB" or "1.5 MB". Templates use the `fileSize` pipe. */
+export function formatSize(bytes: number | null | undefined, locale: FormatLocale): string {
   if (bytes == null || bytes === 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB'];
   const i = Math.floor(Math.log(bytes) / Math.log(1024));
-  return (bytes / Math.pow(1024, i)).toFixed(i > 0 ? 1 : 0) + ' ' + units[i];
+  const digits = i > 0 ? 1 : 0;
+  const size = (bytes / Math.pow(1024, i)).toLocaleString(locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+  return `${size} ${units[i]}`;
 }
 
 /** Formats an ISO 8601 duration string (e.g. "PT3M30S") as "3:30" / "1:03:30". */

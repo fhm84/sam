@@ -42,7 +42,7 @@ describe('uploading several files', () => {
         ConfirmationService,
         MessageService,
         { provide: DocumentsApiService, useValue: documentsApi },
-        { provide: TranslationService, useValue: { t: (k: string) => k } },
+        { provide: TranslationService, useValue: { t: (k: string) => k, formatLocale: () => 'de-DE' } },
       ],
     });
   });

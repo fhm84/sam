@@ -77,7 +77,7 @@ describe('CollectionDetailPage', () => {
           { provide: EnsemblesApiService, useValue: { load: () => of({ name: 'Concert Band' }) } },
           {
             provide: TranslationService,
-            useValue: { t: (k: string, p?: { app?: string }) => (p?.app ? `${k}:${p.app}` : k), version: { subscribe: () => {} } },
+            useValue: { t: (k: string, p?: { app?: string }) => (p?.app ? `${k}:${p.app}` : k), formatLocale: () => 'de-DE', version: { subscribe: () => {} } },
           },
         ],
       })

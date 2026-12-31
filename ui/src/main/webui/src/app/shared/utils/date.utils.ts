@@ -1,3 +1,5 @@
+import type { FormatLocale } from '../../core/translation.service';
+
 /** A date picker's value as the server's `LocalDate` (`2027-03-31`), in the browser's own time zone. */
 export function toLocalDateString(date: Date): string {
   const y = date.getFullYear();
@@ -17,12 +19,33 @@ export function fromLocalDateString(value: Date | string | null | undefined): Da
   return new Date(y, m - 1, d);
 }
 
+/** A `LocalDate` or a point in time (`Instant`, `2027-03-31T13:11:00Z`) from the server as a date. */
+function fromServer(value: Date | string | null | undefined): Date | null {
+  return typeof value === 'string' && value.includes('T') ? new Date(value) : fromLocalDateString(value);
+}
+
 /**
- * A `LocalDate` from the server for display, e.g. "31.3.2027" (in `locale`, else the browser's);
- * empty for none. Not `new Date(value)`, which reads it as UTC midnight: the day before west of UTC.
+ * The day of a `LocalDate` or a point in time, e.g. "31.03.2027" or "31/03/2027"; empty for none.
+ * Templates use the `localDate` pipe.
  */
-export function formatLocalDate(value: Date | string | null | undefined, locale?: string): string {
-  return fromLocalDateString(value)?.toLocaleDateString(locale) ?? '';
+export function formatDate(value: Date | string | null | undefined, locale: FormatLocale): string {
+  return fromServer(value)?.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) ?? '';
+}
+
+/**
+ * A point in time with its time of day, e.g. "31.03.2027, 15:11" or "31/03/2027, 15:11"; empty for
+ * none. Templates use the `localDateTime` pipe.
+ */
+export function formatDateTime(value: Date | string | null | undefined, locale: FormatLocale): string {
+  return (
+    fromServer(value)?.toLocaleString(locale, {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }) ?? ''
+  );
 }
 
 /** A time picker's value as the server's `LocalTime` (`19:30`), in the browser's own time zone. */
@@ -50,7 +73,7 @@ export function todayLocalDateString(): string {
 }
 
 /** A day as in a programme: "Sa., 14. März", with the year when it isn't this one; empty for none. */
-export function formatEventDay(value: Date | string | null | undefined, locale: string): string {
+export function formatEventDay(value: Date | string | null | undefined, locale: FormatLocale): string {
   const day = fromLocalDateString(value);
   if (!day) return '';
   const year = day.getFullYear() === new Date().getFullYear() ? undefined : 'numeric';
@@ -58,7 +81,7 @@ export function formatEventDay(value: Date | string | null | undefined, locale: 
 }
 
 /** How far away a coming day is, e.g. "morgen", "in 11 Tagen", "in 6 Wochen", "in 3 Monaten". */
-export function daysUntil(value: Date | string, locale: string): string {
+export function daysUntil(value: Date | string, locale: FormatLocale): string {
   const words = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   const today = fromLocalDateString(todayLocalDateString())!;
   // Rounded: a change of the clocks in between makes a day shorter or longer

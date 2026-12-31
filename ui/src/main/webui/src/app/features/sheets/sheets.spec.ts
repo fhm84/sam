@@ -65,7 +65,7 @@ describe('Sheets', () => {
           { provide: InstrumentsApiService, useValue: { find: findInstruments } },
           {
             provide: TranslationService,
-            useValue: { t: (k: string) => k, locale, version: { subscribe: () => {} } },
+            useValue: { t: (k: string) => k, formatLocale: () => (locale() === 'de' ? 'de-DE' : 'en-GB'), version: { subscribe: () => {} } },
           },
           {
             provide: LayoutPreferenceService,

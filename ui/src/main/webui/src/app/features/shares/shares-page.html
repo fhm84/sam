@@ -68,11 +68,11 @@
           </td>
         }
         <td>
-          <span class="text-sm text-[var(--sam-text-secondary)]">{{ share.createdAt | date: 'dd.MM.yyyy' }}</span>
+          <span class="text-sm text-[var(--sam-text-secondary)]">{{ share.createdAt | localDate }}</span>
         </td>
         <td>
           <span class="text-sm text-[var(--sam-text-secondary)]">
-            {{ share.expiresAt ? (share.expiresAt | date: 'dd.MM.yyyy') : ('shares.page.noExpiry' | translate) }}
+            {{ share.expiresAt ? (share.expiresAt | localDate) : ('shares.page.noExpiry' | translate) }}
           </span>
         </td>
         <td>

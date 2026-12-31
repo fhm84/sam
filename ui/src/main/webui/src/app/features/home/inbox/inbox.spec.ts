@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
@@ -42,7 +41,7 @@ describe('Inbox', () => {
           provide: TranslationService,
           useValue: {
             t: (k: string, p?: object) => [k.replace('home.inbox.', ''), ...Object.values(p ?? {})].join('|'),
-            locale: signal('de'),
+            formatLocale: () => 'de-DE',
           },
         },
       ],

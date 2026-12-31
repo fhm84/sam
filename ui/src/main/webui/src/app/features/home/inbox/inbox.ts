@@ -47,7 +47,7 @@ export class Inbox {
       icon: ICONS[entry.type!],
       text: this.textOf(entry),
       link: linkOf(entry),
-      day: daysUntil(entry.day!, this.t.locale()),
+      day: daysUntil(entry.day!, this.t.formatLocale()),
     })),
   );
 

@@ -132,8 +132,8 @@
       <tr>
         <td><p-tableCheckbox [value]="doc" [ariaLabel]="t.t('uploads.bulk.select', { name: doc.filename })" /></td>
         <td>{{ doc.filename }}</td>
-        <td class="whitespace-nowrap">{{ doc.uploadedAt | date: 'dd.MM.yyyy HH:mm' }}</td>
-        <td>{{ formatSize(doc.size) }}</td>
+        <td class="whitespace-nowrap">{{ doc.uploadedAt | localDateTime }}</td>
+        <td>{{ doc.size | fileSize }}</td>
         <td>{{ doc.mimeType }}</td>
         <td pFrozenColumn alignFrozen="right">
           <app-row-actions [items]="rowMenuItems(doc)">

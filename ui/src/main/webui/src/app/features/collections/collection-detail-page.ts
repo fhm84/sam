@@ -1,5 +1,5 @@
 import { saveDownload } from '../../shared/utils/download.utils';
-import { formatLocalDate, formatLocalTime } from '../../shared/utils/date.utils';
+import { formatDate, formatLocalTime } from '../../shared/utils/date.utils';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,6 +18,7 @@ import { Dialog } from '@openng/optimus-ui/dialog';
 import { SplitButton } from '@openng/optimus-ui/splitbutton';
 import { Tag } from '@openng/optimus-ui/tag';
 import { Toolbar } from '@openng/optimus-ui/toolbar';
+import { LocalDatePipe } from '../../shared/pipes/format.pipes';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { CollectionsApiService, EnsemblesApiService } from '../../core/api';
@@ -36,7 +37,7 @@ import { pieceCount } from './collection-pieces';
 
 @Component({
   selector: 'app-collection-detail-page',
-  imports: [TranslatePipe, Button, SplitButton, Dialog, Tag, Tooltip, CollectionForm, CollectionSheets, Toolbar, ShareDialogComponent],
+  imports: [TranslatePipe, LocalDatePipe, Button, SplitButton, Dialog, Tag, Tooltip, CollectionForm, CollectionSheets, Toolbar, ShareDialogComponent],
   templateUrl: './collection-detail-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -222,8 +223,8 @@ export class CollectionDetailPage implements OnInit {
 
   /** The visibility window for the badge, e.g. "01.12.2026 – 20.12.2026"; empty without one. */
   protected windowLabel(col: SheetCollection): string {
-    const from = col.visibleFrom ? this.formatDate(col.visibleFrom) : null;
-    const until = col.visibleUntil ? this.formatDate(col.visibleUntil) : null;
+    const from = col.visibleFrom ? formatDate(col.visibleFrom, this.t.formatLocale()) : null;
+    const until = col.visibleUntil ? formatDate(col.visibleUntil, this.t.formatLocale()) : null;
     if (from && until) return this.t.t('collections.release.window', { from, until });
     if (from) return this.t.t('collections.release.windowFrom', { from });
     if (until) return this.t.t('collections.release.windowUntil', { until });
@@ -260,7 +261,6 @@ export class CollectionDetailPage implements OnInit {
     });
   }
 
-  protected readonly formatDate = formatLocalDate;
   protected readonly formatTime = formatLocalTime;
 
   protected exportCollection(format: 'ZIP' | 'JSON' | 'CSV', includeTextAttachments = false): void {

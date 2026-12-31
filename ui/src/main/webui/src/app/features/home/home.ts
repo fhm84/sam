@@ -7,8 +7,8 @@ import { CollectionsApiService } from '../../core/api/collections-api.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { MyAccessService } from '../../core/auth/my-access.service';
 import { MyCollection, NextConcert as Concert } from '../../model/datamodels';
+import { LocalDatePipe } from '../../shared/pipes/format.pipes';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
-import { formatLocalDate } from '../../shared/utils/date.utils';
 import { EnsembleCoverage } from './ensemble-coverage/ensemble-coverage';
 import { Inbox } from './inbox/inbox';
 import { NextConcert } from './next-concert/next-concert';
@@ -18,7 +18,7 @@ const SHOWN_COLLECTIONS = 6;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Tabs, TabList, Tab, TabPanels, TabPanel, TranslatePipe, EnsembleCoverage, Inbox, NextConcert],
+  imports: [RouterLink, Tabs, TabList, Tab, TabPanels, TabPanel, TranslatePipe, LocalDatePipe, EnsembleCoverage, Inbox, NextConcert],
   templateUrl: './home.html',
   styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -90,6 +90,4 @@ export class Home {
       replaceUrl: true,
     });
   }
-
-  protected readonly formatDate = formatLocalDate;
 }

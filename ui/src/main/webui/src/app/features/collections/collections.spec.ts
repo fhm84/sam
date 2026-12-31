@@ -49,7 +49,7 @@ describe('Collections', () => {
           { provide: LayoutPreferenceService, useValue: layoutPref },
           {
             provide: TranslationService,
-            useValue: { t: (k: string) => k, version: { subscribe: () => {} } },
+            useValue: { t: (k: string) => k, formatLocale: () => 'de-DE', version: { subscribe: () => {} } },
           },
         ],
       })
@@ -165,19 +165,6 @@ describe('Collections', () => {
   it('onPageChange updates rows', () => {
     (component as any).onPageChange({ first: 0, rows: 50 });
     expect((component as any).rows()).toBe(50);
-  });
-
-  // ── formatDate ─────────────────────────────────────────
-
-  it('formatDate returns empty string for falsy value', () => {
-    expect((component as any).formatDate(undefined)).toBe('');
-    expect((component as any).formatDate(null)).toBe('');
-  });
-
-  it('formatDate returns a non-empty string for a valid date', () => {
-    const result = (component as any).formatDate(new Date('2024-06-15'));
-    expect(typeof result).toBe('string');
-    expect(result.length).toBeGreaterThan(0);
   });
 
   it('counts only pieces, not text blocks and intervals', () => {

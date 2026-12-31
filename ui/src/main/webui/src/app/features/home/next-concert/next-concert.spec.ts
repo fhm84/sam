@@ -29,7 +29,7 @@ describe('NextConcert', () => {
         { provide: MyAccessService, useValue: { hasOwnParts: signal(hasOwnParts) } },
         {
           provide: TranslationService,
-          useValue: { t: (k: string, p?: object) => [k, ...Object.values(p ?? {})].join(' '), locale: signal('de'), version: signal(0) },
+          useValue: { t: (k: string, p?: object) => [k, ...Object.values(p ?? {})].join(' '), formatLocale: () => 'de-DE', version: signal(0) },
         },
       ],
     });

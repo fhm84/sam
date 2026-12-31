@@ -78,7 +78,7 @@ describe('Home (rendered per role)', () => {
         { provide: HomeApiService, useValue: { inboxStats, activity: () => of([]) } },
         { provide: DocumentsApiService, useValue: { forTopLevel: () => '/api/documents' } },
         { provide: DocumentUploadQueue, useValue: { finished: new Subject(), uploadsTo: () => [] } },
-        { provide: TranslationService, useValue: { t: (k: string) => k, locale: signal('de') } },
+        { provide: TranslationService, useValue: { t: (k: string) => k, formatLocale: () => 'de-DE' } },
       ],
     });
     const fixture = TestBed.createComponent(Home);

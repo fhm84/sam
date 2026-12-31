@@ -41,30 +41,34 @@ describe('partLabel', () => {
 });
 
 describe('formatSize', () => {
+  it('uses the decimal separator of the language', () => {
+    expect(formatSize(1536, 'de-DE')).toBe('1,5 KB');
+  });
+
   it('returns "0 B" for undefined', () => {
-    expect(formatSize(undefined)).toBe('0 B');
+    expect(formatSize(undefined, 'en-GB')).toBe('0 B');
   });
 
   it('returns "0 B" for 0', () => {
-    expect(formatSize(0)).toBe('0 B');
+    expect(formatSize(0, 'en-GB')).toBe('0 B');
   });
 
   it('formats bytes without decimal', () => {
-    expect(formatSize(512)).toBe('512 B');
+    expect(formatSize(512, 'en-GB')).toBe('512 B');
   });
 
   it('formats kilobytes with one decimal', () => {
-    expect(formatSize(1024)).toBe('1.0 KB');
-    expect(formatSize(1536)).toBe('1.5 KB');
+    expect(formatSize(1024, 'en-GB')).toBe('1.0 KB');
+    expect(formatSize(1536, 'en-GB')).toBe('1.5 KB');
   });
 
   it('formats megabytes with one decimal', () => {
-    expect(formatSize(1024 * 1024)).toBe('1.0 MB');
-    expect(formatSize(1024 * 1024 * 2.5)).toBe('2.5 MB');
+    expect(formatSize(1024 * 1024, 'en-GB')).toBe('1.0 MB');
+    expect(formatSize(1024 * 1024 * 2.5, 'en-GB')).toBe('2.5 MB');
   });
 
   it('formats gigabytes with one decimal', () => {
-    expect(formatSize(1024 * 1024 * 1024)).toBe('1.0 GB');
+    expect(formatSize(1024 * 1024 * 1024, 'en-GB')).toBe('1.0 GB');
   });
 });
 
