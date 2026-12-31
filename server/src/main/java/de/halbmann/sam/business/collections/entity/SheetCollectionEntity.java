@@ -64,6 +64,10 @@ public class SheetCollectionEntity extends AbstractEntity {
     /** Last day (inclusive) it is visible to them; {@code null}: until the release is withdrawn. */
     LocalDate visibleUntil;
 
+    /** Put aside: left out of lists unless asked for. Doesn't change who may see it. */
+    @Column(nullable = false)
+    boolean archived;
+
     /**
      * OIDC subject of the login that created the collection, so a {@code PRIVATE} collection can
      * be its creator's draft. {@code null} for collections created before it was recorded.

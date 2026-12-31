@@ -73,6 +73,25 @@ public interface SheetCollectionsResource {
     void delete(@PathParam("collectionId") String collectionId);
 
     /**
+     * Archives a collection: lists leave it out unless asked for archived ones. Nothing else changes,
+     * least of all who may see it. Fails with 409 for an ensemble's collection for trying out pieces.
+     *
+     * @param collectionId the collection ID
+     */
+    @POST
+    @Path("{collectionId}/archive")
+    void archive(@PathParam("collectionId") String collectionId);
+
+    /**
+     * Brings an archived collection back into the lists.
+     *
+     * @param collectionId the collection ID
+     */
+    @DELETE
+    @Path("{collectionId}/archive")
+    void unarchive(@PathParam("collectionId") String collectionId);
+
+    /**
      * When each item of the collection comes up and when it ends, from its start time, the pieces'
      * lengths and the text items' minutes. Always over all items, in their order.
      *

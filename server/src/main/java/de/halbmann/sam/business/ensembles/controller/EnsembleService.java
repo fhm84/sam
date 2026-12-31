@@ -68,11 +68,12 @@ public class EnsembleService {
         checkTrialCollection(entity);
     }
 
-    /** The trial collection must be one of the ensemble's own collections. */
+    /** The trial collection must be one of the ensemble's own collections, and not archived. */
     private void checkTrialCollection(final EnsembleEntity entity) {
         UUID trial = entity.getTrialCollectionId();
-        if (trial != null && !collectionService.belongsTo(trial, entity.getId())) {
-            throw new ValidationException("The collection for trying out pieces must belong to this ensemble");
+        if (trial != null && !collectionService.mayBeTrialOf(trial, entity.getId())) {
+            throw new ValidationException(
+                    "The collection for trying out pieces must belong to this ensemble and not be archived");
         }
     }
 

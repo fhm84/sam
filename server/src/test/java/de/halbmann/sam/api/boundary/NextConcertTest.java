@@ -107,6 +107,7 @@ class NextConcertTest {
         setlist(own, today, null, c -> c.setType(CollectionType.FOLDER));
         setlist(own, today, null, c -> c.setVisibility(CollectionVisibility.PRIVATE));
         setlist(own, today.plusDays(1), null, c -> c.setVisibleFrom(today.plusDays(1)));
+        collectionService.archive(setlist(own, today, null, c -> c.setName(tag + " Archived")));
         setlist(other, today, LocalTime.MIDNIGHT, c -> {});
     }
 

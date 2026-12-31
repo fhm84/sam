@@ -43,6 +43,7 @@ from this page; a new term gets a row here first.
 | Pause | interval | `TextCollectionItemEntity` with a `duration` | A text block that takes minutes |
 | Zeit zwischen zwei Stücken | time between two pieces | `SheetCollectionEntity.changeover` | For applause and changing sheets; counted in the setlist's clock times |
 | freigeben, freigegeben | release, released | `CollectionVisibility.WHOLE_ENSEMBLE` | A collection the members of its ensemble see. Members see only pieces in released collections ([ADR-0021](architecture/decisions/adr-0021-access-model.md)) |
+| archivieren, archiviert | archive, archived | `SheetCollectionEntity.archived` | Take a collection out of the lists without deleting it. Only collections: a piece is in the archive either way |
 | Freigabe zurückziehen | withdraw release | `CollectionVisibility.ADMINS_ONLY` | Make it invisible to the members again |
 | Nicht freigegeben | not released | `CollectionVisibility.ADMINS_ONLY` | Seen by the music librarian, the admin and the ensemble's conductors; the default |
 | Entwurf | draft | `CollectionVisibility.PRIVATE` | Seen only by its creator (and the admin) |

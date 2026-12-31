@@ -202,6 +202,24 @@ export class CollectionDetailPage implements OnInit {
       });
   }
 
+  protected setArchived(archived: boolean): void {
+    this.api
+      .setArchived(this.collectionId(), archived)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.messageService.add({
+            severity: 'success',
+            summary: this.t.t(archived ? 'collections.archive.archived' : 'collections.archive.restored', {
+              name: this.collection()?.name ?? '',
+            }),
+          });
+          this.collection.update((collection) => collection && { ...collection, archived });
+        },
+        error: () => {},
+      });
+  }
+
   /** The visibility window for the badge, e.g. "01.12.2026 – 20.12.2026"; empty without one. */
   protected windowLabel(col: SheetCollection): string {
     const from = col.visibleFrom ? this.formatDate(col.visibleFrom) : null;

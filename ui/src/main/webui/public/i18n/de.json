@@ -873,6 +873,17 @@
       "createAnother": "Weiteres hinzufügen",
       "new": "neu"
     },
+    "archive": {
+      "action": "Archivieren",
+      "restore": "Zurückholen",
+      "filter": "Nur archivierte",
+      "badge": "Archiviert",
+      "hint": "Archivierte Sammlungen stehen nicht mehr in den Listen, nur noch unter dem Filter „Nur archivierte“. Wer sie sehen darf, ändert sich nicht.",
+      "archived": "„{name}“ archiviert",
+      "restored": "„{name}“ steht wieder in der Liste",
+      "empty": "Keine archivierten Sammlungen gefunden",
+      "isTrial": "Die Sammlung zum Anspielen lässt sich nicht archivieren"
+    },
     "release": {
       "action": "Freigeben",
       "withdraw": "Freigabe zurückziehen",

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { formatLocalDate } from '../../shared/utils/date.utils';
 import { RouterLink } from '@angular/router';
 import { TableModule } from '@openng/optimus-ui/table';
@@ -9,6 +10,8 @@ import { Select } from '@openng/optimus-ui/select';
 import { SelectButton } from '@openng/optimus-ui/selectbutton';
 import { Paginator } from '@openng/optimus-ui/paginator';
 import { Tag } from '@openng/optimus-ui/tag';
+import { Checkbox } from '@openng/optimus-ui/checkbox';
+import { MenuItem } from '@openng/optimus-ui/api';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { LayoutPreferenceService } from '../../core/layout-preference.service';
@@ -40,6 +43,7 @@ import { SearchInput } from '../../shared/components/search-input/search-input';
     Select,
     SelectButton,
     Paginator,
+    Checkbox,
     FormsModule,
     TranslatePipe,
     CollectionForm,
@@ -49,7 +53,8 @@ import { SearchInput } from '../../shared/components/search-input/search-input';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFilterRequest> {
-  api: CrudApi<SheetCollection, SheetCollectionFilterRequest> = inject(CollectionsApiService);
+  private readonly collectionsApi = inject(CollectionsApiService);
+  api: CrudApi<SheetCollection, SheetCollectionFilterRequest> = this.collectionsApi;
   protected readonly auth = inject(AuthService);
   private readonly myAccess = inject(MyAccessService);
 
@@ -70,11 +75,15 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
     { value: 'SETLIST' },
   ];
 
+  /** The archived collections instead of the others. */
+  protected readonly archivedOnly = signal(false);
+
   buildFilter = (): SheetCollectionFilterRequest => ({
     page: this.currentPage(),
     size: this.rows(),
     name: this.nameFilter || undefined,
     type: this.typeFilter() ?? undefined,
+    archived: this.archivedOnly() || undefined,
   });
 
   protected readonly viewMode = signal<'list' | 'cards'>('cards');
@@ -101,8 +110,49 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
     this.loadData();
   }
 
+  protected onArchivedOnlyChange(value: boolean): void {
+    this.archivedOnly.set(value);
+    this.currentPage.set(0);
+    this.loadData();
+  }
+
+  protected setArchived(collection: SheetCollection, archived: boolean): void {
+    this.collectionsApi
+      .setArchived(collection.id!, archived)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.messageService.add({
+            severity: 'success',
+            summary: this.t.t(archived ? 'collections.archive.archived' : 'collections.archive.restored', {
+              name: collection.name,
+            }),
+          });
+          // It was the last one on its page
+          if (this.items().length === 1 && this.currentPage() > 0) this.currentPage.update((page) => page - 1);
+          this.loadData();
+        },
+        error: () => {},
+      });
+  }
+
+  protected override rowMenuItems(collection: SheetCollection): MenuItem[] {
+    const [edit, remove] = super.rowMenuItems(collection);
+    const archived = !!collection.archived;
+    return [
+      edit,
+      {
+        label: this.t.t(archived ? 'collections.archive.restore' : 'collections.archive.action'),
+        icon: archived ? 'pi pi-undo' : 'pi pi-box',
+        command: () => this.setArchived(collection, !archived),
+      },
+      remove,
+    ];
+  }
+
   protected clearFilters(): void {
     this.typeFilter.set(null);
+    this.archivedOnly.set(false);
     this.currentPage.set(0);
     this.loadData();
   }
@@ -114,6 +164,8 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
   }
 
   protected readonly formatDate = formatLocalDate;
+  protected readonly pieceCount = pieceCount;
+  protected readonly emptyKey = computed(() => (this.archivedOnly() ? 'collections.archive.empty' : 'collections.empty'));
 
   protected piecesLabel(collection: SheetCollection): string {
     const count = pieceCount(collection);

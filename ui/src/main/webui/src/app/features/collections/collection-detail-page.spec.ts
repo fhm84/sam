@@ -25,6 +25,7 @@ describe('CollectionDetailPage', () => {
     downloadGemaSetlist: ReturnType<typeof vi.fn>;
     export: ReturnType<typeof vi.fn>;
     update: ReturnType<typeof vi.fn>;
+    setArchived: ReturnType<typeof vi.fn>;
     partsFormats: ReturnType<typeof vi.fn>;
     downloadMyParts: ReturnType<typeof vi.fn>;
   };
@@ -40,6 +41,7 @@ describe('CollectionDetailPage', () => {
       downloadGemaSetlist: vi.fn().mockReturnValue(of(fakeBlobResponse)),
       export: vi.fn().mockReturnValue(of(fakeBlobResponse)),
       update: vi.fn().mockReturnValue(of(undefined)),
+      setArchived: vi.fn().mockReturnValue(of(undefined)),
       partsFormats: vi.fn().mockReturnValue(
         of([
           { id: 'ZIP', label: 'ZIP', experimental: false },
@@ -287,5 +289,21 @@ describe('CollectionDetailPage', () => {
     confirmAndAccept(() => (component as any).confirmWithdraw());
 
     expect(collectionsApi.update).toHaveBeenCalledWith('col-1', expect.objectContaining({ visibility: 'ADMINS_ONLY' }));
+  });
+
+  it('archiving marks the page, bringing it back removes the mark', () => {
+    (component as any).collection.set(makeCollection());
+    (component as any).setArchived(true);
+    expect(collectionsApi.setArchived).toHaveBeenCalledWith('col-1', true);
+    expect((component as any).collection().archived).toBe(true);
+    (component as any).setArchived(false);
+    expect((component as any).collection().archived).toBe(false);
+  });
+
+  it('stays unarchived when the server refuses', () => {
+    (component as any).collection.set(makeCollection());
+    collectionsApi.setArchived.mockReturnValue(throwError(() => new Error('409')));
+    (component as any).setArchived(true);
+    expect((component as any).collection().archived).toBeUndefined();
   });
 });

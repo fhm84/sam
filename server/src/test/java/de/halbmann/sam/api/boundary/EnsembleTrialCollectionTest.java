@@ -98,6 +98,29 @@ class EnsembleTrialCollectionTest {
     }
 
     @Test
+    void trialCollection_andArchive_excludeEachOther() {
+        given().contentType(ContentType.JSON)
+                .body(ensembleJson(tag + " own", ownCollection))
+                .put("/api/ensembles/" + ensemble)
+                .then()
+                .statusCode(204);
+        given().contentType(ContentType.JSON)
+                .post("/api/sheet-collections/" + ownCollection + "/archive")
+                .then()
+                .statusCode(409);
+
+        given().contentType(ContentType.JSON)
+                .post("/api/sheet-collections/" + otherCollection + "/archive")
+                .then()
+                .statusCode(204);
+        given().contentType(ContentType.JSON)
+                .body(ensembleJson(tag + " other", otherCollection))
+                .put("/api/ensembles/" + other)
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
     void deletingTheTrialCollection_clearsIt() {
         given().contentType(ContentType.JSON)
                 .body(ensembleJson(tag + " own", ownCollection))

@@ -17,13 +17,14 @@ function paginatedOf<T>(data: T[], totalCount = data.length) {
 
 describe('Collections', () => {
   let component: Collections;
-  let collectionsApi: { find: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
+  let collectionsApi: Record<'find' | 'delete' | 'setArchived', ReturnType<typeof vi.fn>>;
   let layoutPref: { getViewMode: ReturnType<typeof vi.fn>; setViewMode: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     collectionsApi = {
       find: vi.fn().mockReturnValue(paginatedOf([])),
       delete: vi.fn().mockReturnValue(of(undefined)),
+      setArchived: vi.fn().mockReturnValue(of(undefined)),
     };
     layoutPref = {
       getViewMode: vi.fn().mockReturnValue('cards'),
@@ -100,6 +101,44 @@ describe('Collections', () => {
     (component as any).typeFilter.set('SETLIST');
     (component as any).onTypeFilterChange(null);
     expect((component as any).typeFilter()).toBeNull();
+  });
+
+  // ── archive ────────────────────────────────────────────
+
+  it('asks for archived collections only with the filter on', () => {
+    expect((component as any).buildFilter().archived).toBeUndefined();
+    (component as any).currentPage.set(3);
+    collectionsApi.find.mockClear();
+
+    (component as any).onArchivedOnlyChange(true);
+
+    expect(collectionsApi.find).toHaveBeenCalledWith(expect.objectContaining({ archived: true, page: 0 }));
+    expect((component as any).emptyKey()).toBe('collections.archive.empty');
+
+    (component as any).clearFilters();
+    expect((component as any).buildFilter().archived).toBeUndefined();
+  });
+
+  it('archives a collection and loads the list again', () => {
+    collectionsApi.find.mockClear();
+    (component as any).setArchived({ id: 'c1', name: 'Spring' }, true);
+    expect(collectionsApi.setArchived).toHaveBeenCalledWith('c1', true);
+    expect(collectionsApi.find).toHaveBeenCalledOnce();
+  });
+
+  it('goes back a page when the last one on it was archived', () => {
+    (component as any).items.set([{ id: 'c1', name: 'Spring' }]);
+    (component as any).currentPage.set(2);
+    (component as any).setArchived({ id: 'c1', name: 'Spring' }, true);
+    expect((component as any).currentPage()).toBe(1);
+  });
+
+  it('offers to bring back what is archived in the row menu', () => {
+    const second = (archived: boolean) => (component as any).rowMenuItems({ id: 'c1', name: 'Spring', archived })[1];
+    expect(second(false).label).toBe('collections.archive.action');
+    expect(second(true).label).toBe('collections.archive.restore');
+    second(true).command();
+    expect(collectionsApi.setArchived).toHaveBeenCalledWith('c1', false);
   });
 
   // ── clearFilters ───────────────────────────────────────

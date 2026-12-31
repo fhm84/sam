@@ -94,5 +94,7 @@ you don't see the icon, `<music librarian>` hasn't set up such a collection for 
 ## 8. Good to know
 
 - You can change only collections of the ensembles you conduct, and your own drafts.
+- When a concert is over, **“Archive”** takes its setlist out of the list; the filter **“Archived
+  only”** shows it again.
 - Something wrong with a piece, or a part missing: tell **`<music librarian>`**, ideally with the title.
 - Questions? **`<music librarian, contact>`**

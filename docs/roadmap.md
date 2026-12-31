@@ -51,7 +51,7 @@ unprioritised backlog.
    Its gap report was the first step of the [coverage breakdown enhancements](#coverage-breakdown-enhancements--planned)
    → [plan](plans/coverage-breakdown.md) · [#166](https://github.com/fhm84/sam/issues/166)
 5. ~~Sheets overview filter & bulk actions~~ — [done](#sheets-overview-filter--bulk-actions--done) (2026-12) · [#182](https://github.com/fhm84/sam/issues/182).
-   Next to it: [archiving past setlists](#archive-past-setlists--planned)
+   Next to it: [archiving past setlists](#archive-past-setlists--done), done as well
 6. ~~Smoother document and part entry~~ — [done](#smoother-document-and-part-entry--done) (2026-12)
 7. [Virus scan of uploaded documents](#virus-scan-of-uploaded-documents--planned) → [plan](plans/virus-scan.md) · [#475](https://github.com/fhm84/sam/issues/475):
    ClamAV, fail closed, stored files scanned once
@@ -451,15 +451,13 @@ piece and section to decide what to rehearse next.
 
 ---
 
-### Archive past setlists — `planned`
+### Archive past setlists — `done`
 
-After a few seasons the collection list mixes last year's concerts with the coming ones; it
-filters only by name and type. Keep past setlists out of the way without deleting them, since
-they are the record of what was played.
-
-**Decided (2026-12-31):** collections and setlists get an "archived" flag, set by hand, so it covers
-folders and setlists without a date as well. Archived ones are left out of the list and the search
-unless its "archived" filter is on. Sheets have no such flag: all of them stay in the archive's list.
+Past setlists can be put out of the way without deleting them, since they are the record of what
+was played: whoever may change a collection can archive it, by hand, so it covers folders and
+setlists without a date as well. Archived ones are left out of the list and the search unless the
+"Archived only" filter is on. Sheets have no such flag: all of them stay in the archive's list.
+See [Archiving](features/collections.md#archiving).
 
 This is not the [visibility window](features/collections.md#releasing): `visibleUntil` ends the
 members' access, while the librarian and conductors keep seeing the setlist in the list.
@@ -1656,7 +1654,7 @@ title, composer, difficulty, duration or year. Details: [filter dimensions](feat
 are added to a collection or exported together. Details: [bulk actions](features/search-discovery.md#bulk-actions).
 
 **Decided against (2026-12-31): archiving sheets.** SAM is the archive, so every sheet belongs in the
-list. What loses interest over time are past concerts: [archive past setlists](#archive-past-setlists--planned).
+list. What loses interest over time are past concerts: those can be [archived](#archive-past-setlists--done).
 
 **Stakeholders:** S1 (music librarian), S2 (Dirigent)
 **Effort:** Medium

@@ -50,6 +50,8 @@ class RoleEnforcementTest {
                 "POST /api/sheet-collections",
                 "PUT " + COLLECTION,
                 "DELETE " + COLLECTION,
+                "POST " + COLLECTION + "/archive",
+                "DELETE " + COLLECTION + "/archive",
                 "GET " + COLLECTION + "/gema-setlist",
                 "POST " + COLLECTION + "/ai/suggest-items",
                 "POST " + COLLECTION + "/items",

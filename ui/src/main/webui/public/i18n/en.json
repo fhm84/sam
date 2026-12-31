@@ -873,6 +873,17 @@
       "createAnother": "Add another",
       "new": "new"
     },
+    "archive": {
+      "action": "Archive",
+      "restore": "Bring back",
+      "filter": "Archived only",
+      "badge": "Archived",
+      "hint": "Archived collections are no longer in the lists, only under the “Archived only” filter. Who may see them stays the same.",
+      "archived": "“{name}” archived",
+      "restored": "“{name}” is back in the list",
+      "empty": "No archived collections found",
+      "isTrial": "The collection for trying out pieces can’t be archived"
+    },
     "release": {
       "action": "Release",
       "withdraw": "Withdraw release",

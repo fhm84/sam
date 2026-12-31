@@ -120,6 +120,20 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
     }
 
     @Override
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
+    public void archive(final String collectionId) {
+        service.requireWritable(collectionId);
+        service.archive(collectionId);
+    }
+
+    @Override
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
+    public void unarchive(final String collectionId) {
+        service.requireWritable(collectionId);
+        service.unarchive(collectionId);
+    }
+
+    @Override
     public Response generateToc(final String collectionId, final boolean includeTextItems) {
         service.requireVisible(collectionId);
         byte[] pdf = tocService.generateToc(collectionId, includeTextItems);
