@@ -34,6 +34,8 @@ Coverage is always computed from the current data; stored snapshots (below) are 
   ```
   where `baseScore` (default **0.7**, configurable via `sam.coverage.base-score`) ensures any positive match immediately scores at least 70% of the voice’s contribution.
 
+  The condition of the printed copy (`GOOD`, `WORN`, `DAMAGED`, `LOST`) is named with the part but changes no score: coverage answers whether the parts exist for the line-up, and a worn or lost copy can often be printed again from its scan.
+
   Overall:
   ```
   coverageScore = Σ(countScore × voice.weight) / Σ(voice.weight)
@@ -62,7 +64,7 @@ Coverage is always computed from the current data; stored snapshots (below) are 
   The changing service only fires an event (`SheetPartsChanged`, `InstrumentChanged`, `EnsembleVoicesChanged`); `CoverageUpdates` observes them. An update that fails is logged and doesn't undo the change. An ensemble without voices has no snapshots. `POST /api/ensembles/{id}/coverage/compute` rebuilds one ensemble by hand; normal use doesn't need it.
 
 - **Coverage details**
-  Evaluation results include a per-voice breakdown with effective part count, normalised score, and the parts that cover the voice (`VoiceMatch`: instrument, part label, option type). The server sends no texts; the UI words them in the user's language.
+  Evaluation results include a per-voice breakdown with effective part count, normalised score, and the parts that cover the voice (`VoiceMatch`: instrument, part label, option type, the two factors that make up its count, and the condition of the printed copy). The server sends no texts; the UI words them in the user's language.
 
 ## Related
 

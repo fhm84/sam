@@ -33,10 +33,18 @@ Each option has a **factor** (0.0–1.0): 1.0 = ideal, lower values downweight s
 
 ## Coverage evaluation
 
-`GET /sheets/{id}/coverage?ensemble={ensembleId}` evaluates the piece on-demand and
-returns an overall coverage score, a status, and a per-voice breakdown showing which
-instrumentations were matched and whether as a stand-in, and the effective part count.
-The UI puts it into words, in the user's language.
+`GET /sheets/{id}/coverage` evaluates the piece on demand for every ensemble that has voices: those
+that can play it first, then by score. `?ensemble={ensembleId}` limits the list to that one. Each
+result has an overall score, a status and a per-voice breakdown with the effective part count and the
+parts that cover the voice. Each part says what it counts and why:
+
+| Field of a part | Meaning |
+|-----------------|---------|
+| `optionType`, `substituteFactor` | Whether the voice's own instrument or a stand-in plays it, and the factor of that voice option |
+| `notationFactor` | What clef and notation take off (1.0 = nothing) |
+| `condition` | The state of the printed copy, if known. Only information: it doesn't change the score |
+
+The API sends no texts; the UI words them in the user's language.
 
 How the score is computed — voice priority, greedy instrumentation allocation, the
 base score, clef/notation modifiers, and the exact status thresholds — is documented
