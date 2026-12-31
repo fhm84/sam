@@ -346,6 +346,7 @@ export interface CoverageResult {
     coverageScore?: number;
     details?: VoiceCoverageDetail[];
     ensembleId?: string;
+    ensembleName?: string;
     evaluatedAt?: Date;
     missingRequired?: boolean;
     missingRequiredCount?: number;
@@ -480,9 +481,12 @@ export interface VoiceCoverageDetail {
 }
 
 export interface VoiceMatch {
+    condition?: PhysicalCondition;
     instrument?: string;
+    notationFactor?: number;
     optionType?: VoiceOptionType;
     partLabel?: string;
+    substituteFactor?: number;
 }
 
 export interface EventLogEntry {

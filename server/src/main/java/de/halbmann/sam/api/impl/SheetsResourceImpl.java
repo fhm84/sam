@@ -166,7 +166,7 @@ public class SheetsResourceImpl implements SheetsResource {
     }
 
     @Override
-    public CoverageResult coverage(final String sheetId, final String ensembleId) {
+    public List<CoverageResult> coverage(final String sheetId, final String ensembleId) {
         sheetService.requireReadable(sheetId);
         return sheetAccessPolicy.limitCoverage(coverageEvaluationService.evaluate(sheetId, ensembleId));
     }

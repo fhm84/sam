@@ -193,15 +193,16 @@ public interface SheetsResource {
     DocumentsResource documents(@PathParam("sheetId") String sheetId);
 
     /**
-     * Evaluates the coverage of a sheet music's instrumentations against an ensemble definition.
+     * Evaluates how well a sheet music's instrumentations cover the ensembles.
      *
      * @param sheetId    the ID of the sheet music
-     * @param ensembleId the ID of the ensemble to evaluate against
-     * @return the coverage result with per-voice breakdown
+     * @param ensembleId only this ensemble; all of them when omitted
+     * @return one result with per-voice breakdown for each ensemble, the best covered first; none for
+     *     an ensemble without voices
      */
     @GET
     @Path("{sheetId}/coverage")
-    CoverageResult coverage(@PathParam("sheetId") String sheetId, @QueryParam("ensemble") String ensembleId);
+    List<CoverageResult> coverage(@PathParam("sheetId") String sheetId, @QueryParam("ensemble") String ensembleId);
 
     /**
      * Runs AI-powered data enrichment on an existing sheet music entry and returns suggestions

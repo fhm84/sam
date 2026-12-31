@@ -91,9 +91,11 @@ export class SheetsApiService {
     return this.http.get<string[]>(`${this.baseUrl}/letters`, { params });
   }
 
-  getCoverage(sheetId: string, ensembleId: string): Observable<CoverageResult> {
-    const params = new HttpParams().set('ensemble', ensembleId);
-    return this.http.get<CoverageResult>(`${this.baseUrl}/${sheetId}/coverage`, { params });
+  /** How well the sheet covers each ensemble, the best covered first, or only the given one. */
+  getCoverage(sheetId: string, ensembleId?: string): Observable<CoverageResult[]> {
+    let params = new HttpParams();
+    if (ensembleId) params = params.set('ensemble', ensembleId);
+    return this.http.get<CoverageResult[]>(`${this.baseUrl}/${sheetId}/coverage`, { params });
   }
 
   favorite(id: string): Observable<void> {

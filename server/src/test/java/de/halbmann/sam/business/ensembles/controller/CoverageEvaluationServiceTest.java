@@ -7,6 +7,8 @@ import de.halbmann.sam.api.entity.ensembles.CoverageResult;
 import de.halbmann.sam.api.entity.ensembles.CoverageStatus;
 import de.halbmann.sam.api.entity.ensembles.VoiceCoverageDetail;
 import de.halbmann.sam.api.entity.ensembles.VoiceMatch;
+import de.halbmann.sam.api.entity.sheets.NotationType;
+import de.halbmann.sam.api.entity.sheets.PhysicalCondition;
 import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.business.ensembles.entity.EnsembleVoiceEntity;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
@@ -88,6 +90,39 @@ class CoverageEvaluationServiceTest {
         assertTrue(match.getInstrument().startsWith("Trompete"), match.getInstrument());
         assertEquals("1.", match.getPartLabel());
         assertEquals(trumpet.getOptions().get(0).getType(), match.getOptionType());
+    }
+
+    @Test
+    void saysWhatAPartCountsAndWhy() {
+        EnsembleVoiceEntity tenorhorn = voiceWithOption(
+                "TENORHORN_BB_TREBLE", 0, 1, option("TENORHORN_BB_TREBLE", 1.0), option("BARITONE_BB_TREBLE", 0.85));
+        InstrumentationEntity part = instrumentation("BARITONE_BB_TREBLE");
+        part.setNotationType(NotationType.TABLATURE);
+
+        VoiceCoverageDetail detail = service.evaluate(sheetWith(part), ensembleWith(tenorhorn))
+                .getDetails()
+                .get(0);
+
+        VoiceMatch match = detail.getMatches().get(0);
+        assertEquals(0.85, match.getSubstituteFactor());
+        assertEquals(0.7, match.getNotationFactor());
+        assertNull(match.getCondition());
+        assertEquals(match.getSubstituteFactor() * match.getNotationFactor(), detail.getEffectiveCount(), 1e-9);
+    }
+
+    @Test
+    void conditionIsNamedButDoesNotChangeTheScore() {
+        EnsembleVoiceEntity trumpet = voice("TRUMPET_BB_TREBLE", true, 1, 1, 1.0);
+        for (PhysicalCondition condition : PhysicalCondition.values()) {
+            InstrumentationEntity part = instrumentation("TRUMPET_BB_TREBLE");
+            part.setPhysicalCondition(condition);
+
+            CoverageResult result = service.evaluate(sheetWith(part), ensembleWith(trumpet));
+
+            assertEquals(1.0, result.getCoverageScore(), condition.name());
+            assertEquals(
+                    condition, result.getDetails().get(0).getMatches().get(0).getCondition());
+        }
     }
 
     @Test

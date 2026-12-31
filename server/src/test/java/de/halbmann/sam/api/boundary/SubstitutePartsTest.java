@@ -453,7 +453,14 @@ class SubstitutePartsTest {
                     .get("/api/sheets/" + sheetId + "/coverage")
                     .then()
                     .statusCode(200)
-                    .body("details", empty());
+                    .body("ensembleId", hasItem(ensembleId))
+                    .body("details.flatten()", empty());
+            // Nor from the coverage for all ensembles
+            given().get("/api/sheets/" + sheetId + "/coverage")
+                    .then()
+                    .statusCode(200)
+                    .body("ensembleId", hasItem(ensembleId))
+                    .body("details.flatten()", empty());
         } finally {
             voiceService.deleteVoice(voiceId);
         }
