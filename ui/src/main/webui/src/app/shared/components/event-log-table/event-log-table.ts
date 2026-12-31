@@ -33,7 +33,7 @@ export class EventLogTable {
     this.pageChange.emit(Math.floor(event.first / event.rows));
   }
 
-  protected tagSeverity(eventType: EventType | undefined): 'info' | 'warn' | 'success' | 'secondary' {
+  protected tagSeverity(eventType: EventType | undefined): 'info' | 'warn' | 'success' | 'secondary' | 'danger' {
     switch (eventType) {
       case 'DOCUMENT_DOWNLOAD':
         return 'info';
@@ -55,6 +55,8 @@ export class EventLogTable {
         return 'info';
       case 'SHARE_REVOKED':
         return 'warn';
+      case 'UPLOAD_INFECTED':
+        return 'danger';
       default:
         return 'info';
     }

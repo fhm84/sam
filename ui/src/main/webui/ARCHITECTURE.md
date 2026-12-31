@@ -103,7 +103,9 @@ the instruments page does so on save and delete, the classification dialog after
 Don't fetch the catalogue in a page: read this service or use `<app-instrument-select>`.
 
 **Error toasts** (`core/error.interceptor.ts`): every failed request shows "Request failed",
-with the server's `message` as detail for a 400 or 409 (e.g. why a delete was refused). A
+with the server's `message` as detail for a 400 or 409 (e.g. why a delete was refused). Where
+the error body has a `code` (the virus scan), or for a 413, the detail is the app's own text
+(`refusalReason`, texts under `errors.codes`), which the upload queue uses, too. A
 request whose error the page explains itself (an expected 404) sets
 `new HttpContext().set(SKIP_ERROR_TOAST, true)`. A 401 from our own API means the login has
 expired: the interceptor reports it to `LoginExpiryService` and `LoginExpiredDialog` (in the

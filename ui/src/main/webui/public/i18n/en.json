@@ -251,9 +251,17 @@
       "tags": "Tags",
       "tagsTooltip": "Free-form labels to help find and group pieces, e.g. 'outdoor', 'christmas', 'easy'. Separate with Enter or comma.",
       "groups": {
-        "edition": { "title": "Edition and performance", "fields": "Subtitle, duration, tempo, key …" },
-        "rights": { "title": "Rights and GEMA", "fields": "Rights status, work number, ISWC …" },
-        "notes": { "title": "Tags and notes" }
+        "edition": {
+          "title": "Edition and performance",
+          "fields": "Subtitle, duration, tempo, key …"
+        },
+        "rights": {
+          "title": "Rights and GEMA",
+          "fields": "Rights status, work number, ISWC …"
+        },
+        "notes": {
+          "title": "Tags and notes"
+        }
       },
       "rightsStatus": "Rights status",
       "rightsStatusTooltip": "Legal status with respect to archiving, digitisation, and distribution.",
@@ -353,7 +361,6 @@
       "uploadsComplete": "{count} files uploaded",
       "uploadFailed": "Upload failed",
       "uploadsIncomplete": "{failed} of {count} files not uploaded",
-      "fileTooLarge": "File is too large",
       "dropFiles": "Drop files here or click to browse",
       "backToList": "Back to list"
     },
@@ -1407,6 +1414,12 @@
   },
   "errors": {
     "requestFailed": "Request failed",
+    "fileTooLarge": "File is too large",
+    "codes": {
+      "INFECTED_FILE": "The virus scanner found “{subject}” in it. The file wasn’t saved.",
+      "SCAN_UNAVAILABLE": "The virus scanner isn’t answering right now, so the file wasn’t saved. Please try again later.",
+      "SCAN_INCOMPLETE": "The virus scanner couldn’t check the whole file because it is too large or nested too deeply. It wasn’t saved."
+    },
     "loginExpired": {
       "title": "Login expired",
       "message": "Your login has expired. Sign in again to continue on this page. Unsaved input will be lost: close this message if you want to copy it first.",
@@ -1422,6 +1435,19 @@
       "onDescription": "Members read only the collections released to their ensembles, and substitutes only their own instruments' parts.",
       "offDescription": "Every login reads every piece in the archive, released or not. Release the collections to their ensembles first, then set SAM_ACCESS_RELEASED_ONLY=true on the server and restart it.",
       "failed": "Couldn't find out whether access is restricted."
+    },
+    "antivirus": {
+      "title": "Virus scan of uploads",
+      "off": "Off",
+      "ok": "Active",
+      "unreachable": "Not answering",
+      "outdated": "Signatures outdated",
+      "offDescription": "Uploaded files aren’t checked for viruses. To switch it on, start the virus scanner ClamAV on the server and set SAM_ANTIVIRUS_ENABLED=true.",
+      "okDescription": "Every uploaded file is checked with ClamAV. Infected files are refused.",
+      "unreachableDescription": "ClamAV isn’t answering. Until it does, all uploads are refused; reading and downloading go on. This is normal shortly after a start, and once a day while new signatures load. Otherwise, look at ClamAV’s log.",
+      "outdatedDescription": "Uploads are checked, but new malware may go unnoticed: the signatures should update every day. ClamAV’s log on the server shows what is wrong.",
+      "signatures": "Signatures from",
+      "failed": "Couldn’t find out whether uploads are checked for viruses."
     },
     "storage": {
       "title": "Storage integrity",
@@ -1479,7 +1505,8 @@
       "SETLIST_AI_SUGGESTION_GENERATED": "AI setlist suggestions",
       "SETLIST_AI_TEXT_DRAFTED": "AI text draft",
       "MEMBER_JOINED": "Member joined an ensemble",
-      "MEMBER_LEFT": "Member left an ensemble"
+      "MEMBER_LEFT": "Member left an ensemble",
+      "UPLOAD_INFECTED": "Virus found in an upload"
     }
   },
   "optimus": {

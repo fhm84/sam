@@ -4,13 +4,13 @@ import { TestBed } from '@angular/core/testing';
 import { MessageService } from '@openng/optimus-ui/api';
 import { vi } from 'vitest';
 import { LoginExpiryService } from './auth/login-expiry.service';
-import { CONFLICT_SUMMARY, SKIP_ERROR_TOAST, errorInterceptor, serverMessage } from './error.interceptor';
+import { CONFLICT_SUMMARY, SKIP_ERROR_TOAST, errorInterceptor, refusalReason, serverMessage } from './error.interceptor';
 import { TranslationService } from './translation.service';
 
 describe('errorInterceptor', () => {
   let toast: ReturnType<typeof vi.fn>;
 
-  function fail(url: string, status: number, context = new HttpContext()): LoginExpiryService {
+  function fail(url: string, status: number, context = new HttpContext(), body: object | null = null): LoginExpiryService {
     toast = vi.fn();
     TestBed.configureTestingModule({
       providers: [
@@ -22,7 +22,7 @@ describe('errorInterceptor', () => {
     });
     const failed = vi.fn();
     TestBed.inject(HttpClient).get(url, { context }).subscribe({ error: failed });
-    TestBed.inject(HttpTestingController).expectOne(url).flush(null, { status, statusText: 'Error' });
+    TestBed.inject(HttpTestingController).expectOne(url).flush(body, { status, statusText: 'Error' });
     expect(failed).toHaveBeenCalledOnce();
     return TestBed.inject(LoginExpiryService);
   }
@@ -49,6 +49,14 @@ describe('errorInterceptor', () => {
     expect(toast).toHaveBeenCalledOnce();
   });
 
+  it('keeps a virus on the screen, other refusals for a moment', () => {
+    fail('/api/x/attachment', 422, undefined, { code: 'INFECTED_FILE', subject: 'Eicar-Test-Signature' });
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ detail: 'errors.codes.INFECTED_FILE', sticky: true }));
+    TestBed.resetTestingModule();
+    fail('/api/x/attachment', 503, undefined, { code: 'SCAN_UNAVAILABLE' });
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ detail: 'errors.codes.SCAN_UNAVAILABLE', sticky: false }));
+  });
+
   it('says what a conflict means where the request names it, but only for a conflict', () => {
     const context = () => new HttpContext().set(CONFLICT_SUMMARY, 'sheets.messages.duplicate');
     fail('/api/sheets', 409, context());
@@ -56,6 +64,24 @@ describe('errorInterceptor', () => {
     TestBed.resetTestingModule();
     fail('/api/sheets', 500, context());
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ summary: 'errors.requestFailed' }));
+  });
+});
+
+describe('refusalReason', () => {
+  const t = { t: (key: string, params?: object) => (params ? `${key} ${JSON.stringify(params)}` : key) } as TranslationService;
+  const reason = (status: number, error: unknown) => refusalReason(new HttpErrorResponse({ status, error }), t);
+
+  it('uses the app’s own words where the server names the case', () => {
+    expect(reason(422, { message: 'The virus scanner found …', code: 'INFECTED_FILE', subject: 'Eicar-Test-Signature' }))
+      .toBe('errors.codes.INFECTED_FILE {"subject":"Eicar-Test-Signature"}');
+    expect(reason(503, { message: 'Please try again later', code: 'SCAN_UNAVAILABLE' })).toContain('errors.codes.SCAN_UNAVAILABLE');
+    expect(reason(413, null)).toBe('errors.fileTooLarge');
+  });
+
+  it('falls back to the server’s message, or nothing', () => {
+    expect(reason(400, { message: 'Uploaded file is empty' })).toBe('Uploaded file is empty');
+    expect(reason(503, null)).toBeUndefined();
+    expect(reason(502, '<html>Bad gateway</html>')).toBeUndefined();
   });
 });
 

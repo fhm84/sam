@@ -251,9 +251,17 @@
       "tags": "Tags",
       "tagsTooltip": "Frei vergebene Schlagwörter zum schnellen Finden und Gruppieren von Stücken, z.B. 'outdoor', 'weihnachten', 'leicht'. Mit Enter oder Komma trennen.",
       "groups": {
-        "edition": { "title": "Ausgabe und Aufführung", "fields": "Untertitel, Dauer, Tempo, Tonart …" },
-        "rights": { "title": "Rechte und GEMA", "fields": "Rechtestatus, Werknummer, ISWC …" },
-        "notes": { "title": "Tags und Anmerkungen" }
+        "edition": {
+          "title": "Ausgabe und Aufführung",
+          "fields": "Untertitel, Dauer, Tempo, Tonart …"
+        },
+        "rights": {
+          "title": "Rechte und GEMA",
+          "fields": "Rechtestatus, Werknummer, ISWC …"
+        },
+        "notes": {
+          "title": "Tags und Anmerkungen"
+        }
       },
       "rightsStatus": "Rechtestatus",
       "rightsStatusTooltip": "Rechtlicher Status hinsichtlich Archivierung, Digitalisierung und Weitergabe.",
@@ -353,7 +361,6 @@
       "uploadsComplete": "{count} Dateien hochgeladen",
       "uploadFailed": "Upload fehlgeschlagen",
       "uploadsIncomplete": "{failed} von {count} Dateien nicht hochgeladen",
-      "fileTooLarge": "Datei ist zu groß",
       "dropFiles": "Dateien hierher ziehen oder klicken zum Durchsuchen",
       "backToList": "Zurück zur Liste"
     },
@@ -1407,6 +1414,12 @@
   },
   "errors": {
     "requestFailed": "Anfrage fehlgeschlagen",
+    "fileTooLarge": "Datei ist zu groß",
+    "codes": {
+      "INFECTED_FILE": "Der Virenscanner hat darin „{subject}“ gefunden. Die Datei wurde nicht gespeichert.",
+      "SCAN_UNAVAILABLE": "Der Virenscanner antwortet gerade nicht, deshalb wurde die Datei nicht gespeichert. Bitte versuche es später noch einmal.",
+      "SCAN_INCOMPLETE": "Der Virenscanner konnte die Datei nicht ganz prüfen, weil sie zu groß oder zu verschachtelt ist. Sie wurde nicht gespeichert."
+    },
     "loginExpired": {
       "title": "Anmeldung abgelaufen",
       "message": "Deine Anmeldung ist abgelaufen. Melde dich neu an, dann geht es auf dieser Seite weiter. Nicht gespeicherte Eingaben gehen dabei verloren: Schließe diese Meldung, wenn du sie vorher kopieren möchtest.",
@@ -1422,6 +1435,19 @@
       "onDescription": "Mitglieder lesen nur die Sammlungen, die für ihre Ensembles freigegeben sind, Aushilfen nur die Stimmen ihrer eigenen Instrumente.",
       "offDescription": "Wer sich anmelden kann, liest jedes Stück im Archiv, ob freigegeben oder nicht. Erst die Sammlungen für ihre Ensembles freigeben, dann auf dem Server SAM_ACCESS_RELEASED_ONLY=true setzen und ihn neu starten.",
       "failed": "Es ließ sich nicht feststellen, ob der Zugriff eingeschränkt ist."
+    },
+    "antivirus": {
+      "title": "Virenprüfung der Uploads",
+      "off": "Aus",
+      "ok": "Aktiv",
+      "unreachable": "Antwortet nicht",
+      "outdated": "Signaturen veraltet",
+      "offDescription": "Hochgeladene Dateien werden nicht auf Viren geprüft. Zum Einschalten den Virenscanner ClamAV auf dem Server starten und SAM_ANTIVIRUS_ENABLED=true setzen.",
+      "okDescription": "Jede hochgeladene Datei wird mit ClamAV geprüft. Befallene Dateien werden abgelehnt.",
+      "unreachableDescription": "ClamAV antwortet nicht. Solange werden alle Uploads abgelehnt; Lesen und Herunterladen gehen weiter. Kurz nach einem Start und einmal am Tag beim Laden neuer Signaturen ist das normal, sonst hilft ein Blick ins Log von ClamAV.",
+      "outdatedDescription": "Uploads werden geprüft, aber neue Schadsoftware wird womöglich nicht erkannt: Die Signaturen sollten sich täglich aktualisieren. Das Log von ClamAV auf dem Server zeigt, woran es liegt.",
+      "signatures": "Signaturen vom",
+      "failed": "Es ließ sich nicht feststellen, ob Uploads auf Viren geprüft werden."
     },
     "storage": {
       "title": "Integrität des Speichers",
@@ -1479,7 +1505,8 @@
       "SETLIST_AI_SUGGESTION_GENERATED": "KI-Setlist-Vorschläge",
       "SETLIST_AI_TEXT_DRAFTED": "KI-Textentwurf",
       "MEMBER_JOINED": "Mitglied einem Ensemble beigetreten",
-      "MEMBER_LEFT": "Mitglied hat ein Ensemble verlassen"
+      "MEMBER_LEFT": "Mitglied hat ein Ensemble verlassen",
+      "UPLOAD_INFECTED": "Virus in Upload gefunden"
     }
   },
   "optimus": {

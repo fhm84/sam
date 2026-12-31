@@ -41,6 +41,10 @@ describe('DocumentUploadQueue', () => {
     requests[i].reply.complete();
   }
 
+  function refuseWithCode(i: number, status: number, code: string, subject?: string): void {
+    requests[i].reply.error(new HttpErrorResponse({ status, error: { message: 'English', code, subject } }));
+  }
+
   function refuse(i: number, status: number, message?: string): void {
     requests[i].reply.error(new HttpErrorResponse({ status, error: message ? { message } : null }));
   }
@@ -86,7 +90,18 @@ describe('DocumentUploadQueue', () => {
   it('says when a file is too large, which the server answers without a message', () => {
     queue.add('/sheet', [file('scan.pdf')]);
     refuse(0, 413);
-    expect(messages[0].detail).toBe('scan.pdf: sheets.detail.fileTooLarge');
+    expect(messages[0].detail).toBe('scan.pdf: errors.fileTooLarge');
+  });
+
+  it('names each file the virus scan refused, and why', () => {
+    queue.add('/sheet', [file('a.pdf'), file('b.pdf')]);
+    refuseWithCode(0, 422, 'INFECTED_FILE', 'Eicar-Test-Signature');
+    refuseWithCode(1, 503, 'SCAN_UNAVAILABLE');
+
+    expect(messages[0].detail.split('\n')).toEqual([
+      'a.pdf: errors.codes.INFECTED_FILE {"subject":"Eicar-Test-Signature"}',
+      'b.pdf: errors.codes.SCAN_UNAVAILABLE {"subject":""}',
+    ]);
   });
 
   it('says so briefly for a single file', () => {
