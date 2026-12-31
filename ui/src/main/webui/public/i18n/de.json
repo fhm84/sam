@@ -1451,7 +1451,7 @@
     },
     "storedFiles": {
       "title": "Gespeicherte Dateien",
-      "description": "Prüft jede Datei im Archiv einmal: für Dateien aus der Zeit vor der Virenprüfung und für Schadsoftware, die ClamAV beim Hochladen noch nicht kannte. Die Prüfung meldet nur und löscht nichts.",
+      "description": "Prüft jede Datei im Archiv einmal: für Dateien aus der Zeit vor der Virenprüfung und für Schadsoftware, die ClamAV beim Hochladen noch nicht kannte. Einmal im Monat läuft die Prüfung nachts von selbst. Sie meldet nur und löscht nichts.",
       "run": "Dateien prüfen",
       "progress": "{scanned} von {files} Dateien geprüft",
       "goesOn": "· läuft auf dem Server weiter, auch wenn du die Seite verlässt.",

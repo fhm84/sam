@@ -268,6 +268,8 @@ services:
       # Virus scan of uploads by the clamav service (profile antivirus, ADR-0024); off until set
       SAM_ANTIVIRUS_ENABLED: ${SAM_ANTIVIRUS_ENABLED:-false}
       SAM_ANTIVIRUS_HOST: clamav
+      # When the stored files are scanned again: the 1st of each month at 01:30; "off" for never
+      SAM_ANTIVIRUS_STORED_FILES_CRON: ${SAM_ANTIVIRUS_STORED_FILES_CRON:-0 30 1 1 * ?}
       # Decides when a day starts (release dates, seats) and when the nightly jobs run; without it: UTC.
       # Stored timestamps are UTC either way.
       TZ: ${SAM_TIME_ZONE:-Europe/Berlin}

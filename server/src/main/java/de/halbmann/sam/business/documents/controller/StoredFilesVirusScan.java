@@ -19,6 +19,7 @@ import de.halbmann.sam.storage.malware.VirusScanner;
 import de.halbmann.storage.api.FileSystemWrapper;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.runtime.ShutdownEvent;
+import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
@@ -37,8 +38,8 @@ import org.eclipse.microprofile.context.ManagedExecutor;
 
 /**
  * Scans the files that are already stored: uploads are scanned on their way in, but not what came
- * before the scan was switched on, or before ClamAV knew the malware (ADR-0024). Read-only: an admin
- * decides about a finding.
+ * before the scan was switched on, or before ClamAV knew the malware (ADR-0024). An admin
+ * starts it, and it runs by itself once a month. Read-only: an admin decides about a finding.
  *
  * <p>One file after the other in the background, for the whole archive takes longer than a request
  * should; no transaction is open meanwhile. The state is kept in memory: a restart ends the scan and
@@ -49,6 +50,9 @@ import org.eclipse.microprofile.context.ManagedExecutor;
 public class StoredFilesVirusScan {
 
     private static final int ATTEMPTS = 3;
+
+    /** How long a finding is reported to the health check, and so to the alerts. */
+    private static final Duration REMINDER = Duration.ofDays(7);
 
     /** Between two attempts: long enough altogether for ClamAV to come back after a restart. */
     Duration retryPause = Duration.ofSeconds(20);
@@ -110,6 +114,10 @@ public class StoredFilesVirusScan {
             finishedAt = Instant.now();
         }
 
+        private synchronized boolean startedBefore(Instant time) {
+            return startedAt != null && startedAt.isBefore(time);
+        }
+
         private synchronized boolean running() {
             return state == State.RUNNING;
         }
@@ -128,6 +136,34 @@ public class StoredFilesVirusScan {
 
     void onShutdown(@Observes ShutdownEvent event) {
         shutdown.countDown();
+    }
+
+    /** Once a month at night, while the virus scan is switched on. */
+    @Scheduled(cron = "{sam.antivirus.stored-files-cron}", identity = "stored-files-virus-scan")
+    void monthly() {
+        if (virusScanner.state().enabled()) {
+            start();
+        }
+    }
+
+    /**
+     * How many infected files there are to look at: those the last scan found that are still there.
+     * After a week it no longer counts them: an admin may have kept one as a false alarm.
+     */
+    int unresolvedFindings(Instant now) {
+        Run last;
+        synchronized (this) {
+            last = run;
+        }
+        List<Finding> findings = last.findings();
+        if (findings.isEmpty() || last.startedBefore(now.minus(REMINDER))) {
+            return 0;
+        }
+        return (int) QuarkusTransaction.requiringNew()
+                .call(() -> findings.stream()
+                        .filter(finding -> exists(finding.documentId()))
+                        .count())
+                .longValue();
     }
 
     /** The scan that runs, or else the last one, with the links its findings have now. */

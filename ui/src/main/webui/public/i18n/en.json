@@ -1451,7 +1451,7 @@
     },
     "storedFiles": {
       "title": "Stored files",
-      "description": "Checks every file in the archive once: for files from before the virus scan, and for malware ClamAV didn’t know yet when they were uploaded. It only reports and deletes nothing.",
+      "description": "Checks every file in the archive once: for files from before the virus scan, and for malware ClamAV didn’t know yet when they were uploaded. Once a month the check runs by itself at night. It only reports and deletes nothing.",
       "run": "Check files",
       "progress": "{scanned} of {files} files checked",
       "goesOn": "· keeps running on the server if you leave the page.",
