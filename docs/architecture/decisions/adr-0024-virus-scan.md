@@ -26,6 +26,12 @@ file types doesn't help against a harmful PDF.
 - **Files that are already stored are never deleted automatically.** An admin
   can have them scanned; a finding is reported, and the admin decides: scanners raise false alarms,
   and the file may be the only copy.
+- **The stored files are scanned again once a month,** at night: new signatures find malware in old
+  files, and nobody would think of the button. A finding raises an alert for a week at most, so that
+  a file kept as a false alarm doesn't hide other problems.
+- **PDFs that need a password to open are accepted.** ClamAV can't look inside, but refusing them
+  (`AlertEncrypted`) would turn away legitimate files. A password that only forbids printing or
+  copying doesn't get in ClamAV's way.
 
 ## Consequences
 
@@ -34,8 +40,8 @@ file types doesn't help against a harmful PDF.
   would avoid that, for twice the memory.
 - While ClamAV is down, nobody can upload. The restart policy brings it back when it dies, and the
   Configuration page and the alerts show it, as well as signatures that no longer update.
-- A scanner that knows signatures finds known malware, not a new, targeted attack. A PDF that needs
-  a password to open can't be looked into and is accepted.
+- A scanner that knows signatures finds known malware, not a new, targeted attack. Nor
+  does it find anything in a PDF that needs a password to open.
 - ClamAV's size limit has to stay above SAM's largest upload (`docker/clamav/clamd.conf`).
 
 Set up: [Production Setup](../production-setup.md#virus-scan-optional). How an upload runs:
