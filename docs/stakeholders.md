@@ -762,6 +762,7 @@ star, personal to each login, shows for everyone); the server still answers 403 
 | See own activity (My activity, `GET /api/me/event-logs`) | ✅ | ✅ | ✅ | ❌ |
 | Create/edit/delete ensembles, voices, voice options, members; compute coverage, read its reports | ✅ | ✅ | ❌ (a conductor computes and reads their ensembles' coverage) | ❌ |
 | Link/unlink a `Member` to a login; search the login provider's users | ✅ | ❌ | ❌ | ❌ |
+| See whether released-only reading is on (Configuration page) | ✅ | ❌ | ❌ | ❌ |
 | Run the storage integrity check (Configuration page) | ✅ | ❌ | ❌ | ❌ |
 | Create share tokens | ✅ | ✅ | ❌ (✅ for a conductor: to collections of ensembles they conduct) | ❌ |
 | List/revoke **own** share tokens | ✅ | ✅ | ✅ | ❌ |

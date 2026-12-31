@@ -89,6 +89,7 @@ class RoleEnforcementTest {
     static Stream<String> adminEndpoints() {
         return Stream.of(
                 "GET /api/event-logs",
+                "GET /api/admin/access",
                 "GET /api/admin/users",
                 "GET /api/admin/users/directory",
                 "GET /api/admin/users/some-user",

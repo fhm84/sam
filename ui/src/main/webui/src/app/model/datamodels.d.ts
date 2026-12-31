@@ -2,6 +2,10 @@
 /* eslint-disable */
 // Generated using typescript-generator version 4.2.1 on 2026-12-26 00:11:04.
 
+export interface AccessStatus {
+    releasedOnly?: boolean;
+}
+
 export interface StorageIntegrityReport {
     checkedDocuments?: number;
     leftoverTempFiles?: string[];
