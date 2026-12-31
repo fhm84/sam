@@ -1449,6 +1449,35 @@
       "signatures": "Signatures from",
       "failed": "Couldn’t find out whether uploads are checked for viruses."
     },
+    "storedFiles": {
+      "title": "Stored files",
+      "description": "Checks every file in the archive once: for files from before the virus scan, and for malware ClamAV didn’t know yet when they were uploaded. It only reports and deletes nothing.",
+      "run": "Check files",
+      "progress": "{scanned} of {files} files checked",
+      "goesOn": "· keeps running on the server if you leave the page.",
+      "failed": "Couldn’t get the state of the check.",
+      "result": {
+        "infected": "Viruses found",
+        "clean": "No viruses found",
+        "incomplete": "No viruses found, but not everything was checked",
+        "stopped": "Stopped early"
+      },
+      "stoppedHint": "ClamAV no longer answered. The remaining files aren’t checked; start the check again.",
+      "infected": "Infected files",
+      "infectedHint": "Don’t open them. Delete them where they are used and get them from their source again. If in doubt, get a second opinion: virus scanners sometimes raise a false alarm.",
+      "unassigned": "Not assigned (Uploads)",
+      "columns": {
+        "filename": "File",
+        "signature": "Found",
+        "uses": "Used in"
+      },
+      "unscanned": "Files without a result",
+      "reasons": {
+        "SCAN_INCOMPLETE": "too large or nested too deeply for the virus scanner",
+        "NO_RESULT": "the virus scanner didn’t answer for it",
+        "UNREADABLE": "missing in the storage or can’t be read"
+      }
+    },
     "storage": {
       "title": "Storage integrity",
       "description": "Reads every stored file once, compares it with the checksum in the database, and lists files no document points to. It only reports and changes nothing. With a large archive it takes a while; run it when nobody is uploading.",
