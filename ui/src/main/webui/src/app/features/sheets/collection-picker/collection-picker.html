@@ -1,0 +1,65 @@
+<div class="flex flex-col gap-4">
+  <p-iconfield class="w-full">
+    <p-inputicon styleClass="pi pi-search" />
+    <input
+      pInputText
+      type="text"
+      class="w-full"
+      data-testid="input-search-collection"
+      [placeholder]="t.t('sheets.collections.searchPlaceholder')"
+      (input)="onSearchInput($event)"
+    />
+  </p-iconfield>
+
+  <!-- Results table -->
+  <p-table
+    data-testid="collection-search-results"
+    [value]="collections()"
+    [lazy]="true"
+    [paginator]="true"
+    [first]="page() * rows()"
+    [rows]="rows()"
+    [totalRecords]="total()"
+    [loading]="loading()"
+    [rowsPerPageOptions]="[10, 25]"
+    [rowHover]="true"
+    styleClass="search-results-table"
+    (onLazyLoad)="onLazyLoad($event)"
+  >
+    <ng-template #header>
+      <tr>
+        <th>{{ 'collections.columns.name' | translate }}</th>
+        <th class="w-36">{{ 'collections.columns.type' | translate }}</th>
+        <th class="w-36">{{ 'collections.columns.date' | translate }}</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-col>
+      <tr
+        class="search-row cursor-pointer transition-colors duration-150"
+        [class.search-row--selected]="selected()?.id === col.id"
+        [attr.data-testid]="'collection-search-row-' + col.id"
+        (click)="selected.set(col)"
+      >
+        <td>
+          <span class="font-medium">{{ col.name }}</span>
+          @if (col.description) {
+            <span class="block text-[0.82rem] text-[var(--sam-text-muted)]">{{ col.description }}</span>
+          }
+        </td>
+        <td>
+          <p-tag [value]="'collections.types.' + col.type | translate" severity="secondary" />
+        </td>
+        <td>{{ col.date ?? '—' }}</td>
+      </tr>
+    </ng-template>
+
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="3" class="!text-center !p-8 text-[var(--sam-text-muted)]">
+          {{ 'sheets.collections.noResults' | translate }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

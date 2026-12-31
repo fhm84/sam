@@ -106,4 +106,18 @@ test('Dirigent: coverage, a programme of one\'s own, pieces to try out, a link',
     await expect(page.getByRole('option').filter({ hasText: 'Tenorhorn' })).toBeVisible();
     await page.keyboard.press('Escape');
   });
+
+  await test.step('several pieces at once, from the archive into the programme', async () => {
+    await page.goto('/sheets');
+    for (const title of [PIECE_WITH_GAP, PROGRAMME[0]]) {
+      // The first one stays chosen while the second one is searched for
+      await page.getByTestId('input-search').fill(title);
+      await page.locator('[data-testid^="sheet-card-"]').filter({ hasText: title }).getByRole('checkbox').click();
+    }
+    await page.getByTestId('btn-add-selection').locator('button').click();
+    await page.locator('[data-testid^="collection-search-row-"]').filter({ hasText: DRAFT }).click();
+    await page.getByTestId('btn-save-add-selection').locator('button').click();
+    await expect(page.getByText(t('sheets.selection.added', { count: 1, name: DRAFT }))).toBeVisible();
+    await expect(page.getByText(t('sheets.selection.alreadyThere', { count: 1 }))).toBeVisible();
+  });
 });

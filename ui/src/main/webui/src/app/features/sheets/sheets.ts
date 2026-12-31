@@ -30,12 +30,15 @@ import { Dialog } from '@openng/optimus-ui/dialog';
 import { SheetDetail } from './sheet-detail';
 import { SheetCollections } from './sheet-collections';
 import { AuthService } from '../../core/auth/auth.service';
+import { MyAccessService } from '../../core/auth/my-access.service';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { SearchInput } from '../../shared/components/search-input/search-input';
 import { timeAgo } from '../../shared/utils/format.utils';
 import { SheetTable } from './sheet-list/sheet-table/sheet-table';
 import { SheetCards } from './sheet-list/sheet-cards/sheet-cards';
+import { SelectionBar } from './sheet-list/selection-bar/selection-bar';
 import { SheetPage } from './sheet-list/sheet-list-view';
+import { SheetSelection } from './sheet-list/sheet-selection';
 import { fromQueryParams, ROWS_PER_PAGE, SHEET_SORTS, SheetListState, SheetSort, toQueryParams } from './sheet-list/sheet-list-params';
 import { activeFilters, filterRequest, NO_FILTERS, SheetFilters } from './sheet-list/sheet-filters';
 import { OPENED_IN_APP } from './opener';
@@ -50,6 +53,7 @@ import { SheetFilterPanel } from './sheet-list/sheet-filter-panel/sheet-filter-p
     SearchInput,
     SheetTable,
     SheetCards,
+    SelectionBar,
     LetterFilter,
     ActiveFilters,
     SheetFilterPanel,
@@ -99,6 +103,10 @@ export class Sheets implements OnInit {
   protected readonly searchText = signal('');
   protected readonly hasTextSearch = computed(() => !!this.searchText());
   protected readonly debugMode = signal(false);
+
+  protected readonly selection = new SheetSelection();
+  /** Every bulk action is for those who export whole pieces; a musician takes their own part. */
+  protected readonly canSelect = inject(MyAccessService).showsFullExport;
 
   protected readonly instruments = this.instrumentCatalogue.instruments;
   protected readonly tags = signal<TagCount[]>([]);
@@ -346,6 +354,7 @@ export class Sheets implements OnInit {
               severity: 'success',
               summary: this.t.t('sheets.messages.deleted'),
             });
+            this.selection.drop(sheet.id!);
             this.loadData();
           },
           error: () => {},
@@ -375,6 +384,7 @@ export class Sheets implements OnInit {
 
   protected onDetailDeleted(): void {
     this.detailDrawerVisible.set(false);
+    this.selection.drop(this.selectedSheetId()!);
     this.selectedSheetId.set(null);
     this.loadData();
   }

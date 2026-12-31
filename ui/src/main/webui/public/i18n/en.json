@@ -641,6 +641,18 @@
     "search": "Search pieces",
     "empty": "No pieces found",
     "emptyFavorites": "No favourites yet: mark pieces with the star to find them here again.",
+    "selection": {
+      "label": "Selection",
+      "count": "{count} selected",
+      "sheet": "Select “{title}”",
+      "page": "Select all on this page",
+      "wholePage": "Whole page",
+      "clear": "Clear",
+      "tooMany": "At most {max} pieces at a time",
+      "addTitle": "Add selected pieces ({count})",
+      "added": "Added to “{name}”: {count}",
+      "alreadyThere": "Already in it: {count}"
+    },
     "export": {
       "zip": "Export ZIP",
       "error": "Export failed"

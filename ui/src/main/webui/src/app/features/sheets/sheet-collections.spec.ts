@@ -23,12 +23,11 @@ function makeCollection(overrides: Partial<SheetCollection> = {}): SheetCollecti
 describe('SheetCollections', () => {
   let component: SheetCollections;
   let fixture: ComponentFixture<SheetCollections>;
-  let collectionsApi: { find: ReturnType<typeof vi.fn>; getCollectionsForSheet: ReturnType<typeof vi.fn>; addItem: ReturnType<typeof vi.fn>; removeItem: ReturnType<typeof vi.fn> };
+  let collectionsApi: { getCollectionsForSheet: ReturnType<typeof vi.fn>; addItem: ReturnType<typeof vi.fn>; removeItem: ReturnType<typeof vi.fn> };
   let confirmationService: ConfirmationService;
 
   beforeEach(async () => {
     collectionsApi = {
-      find: vi.fn().mockReturnValue(paginatedOf([])),
       getCollectionsForSheet: vi.fn().mockReturnValue(paginatedOf([])),
       addItem: vi.fn().mockReturnValue(of(undefined)),
       removeItem: vi.fn().mockReturnValue(of(undefined)),
@@ -82,54 +81,17 @@ describe('SheetCollections', () => {
     expect((component as any).canAdd).toBe(true);
   });
 
-  // ── isSelected ─────────────────────────────────────────
-
-  it('isSelected returns true for the currently selected collection', () => {
-    const col = makeCollection({ id: '42' as any });
-    (component as any).selectedCollection.set(col);
-    expect((component as any).isSelected(col)).toBe(true);
-  });
-
-  it('isSelected returns false for a different collection', () => {
-    const col1 = makeCollection({ id: '1' as any });
-    const col2 = makeCollection({ id: '2' as any });
-    (component as any).selectedCollection.set(col1);
-    expect((component as any).isSelected(col2)).toBe(false);
-  });
-
-  it('isSelected returns false when nothing is selected', () => {
-    (component as any).selectedCollection.set(null);
-    expect((component as any).isSelected(makeCollection())).toBe(false);
-  });
-
   // ── openAdd ────────────────────────────────────────────
 
-  it('openAdd resets selection and form, then calls find()', () => {
+  it('openAdd opens the dialog with nothing chosen', () => {
     (component as any).selectedCollection.set(makeCollection());
     (component as any).identifierForm.controls.identifier.setValue('X');
-    collectionsApi.find.mockClear();
 
     component.openAdd();
 
     expect((component as any).selectedCollection()).toBeNull();
     expect((component as any).identifierForm.controls.identifier.value).toBe('');
     expect((component as any).addDialogVisible()).toBe(true);
-    expect(collectionsApi.find).toHaveBeenCalledOnce();
-  });
-
-  // ── doSearch filters out already-added collections ──────
-
-  it('doSearch excludes collections already in membership list', () => {
-    const existing = makeCollection({ id: 'existing-id' as any });
-    const other = makeCollection({ id: 'other-id' as any });
-    (component as any).collections.set([existing]);
-    collectionsApi.find.mockReturnValue(paginatedOf([existing, other]));
-
-    (component as any).doSearch();
-
-    const results: SheetCollection[] = (component as any).searchResults();
-    expect(results.map((c: SheetCollection) => c.id)).not.toContain('existing-id');
-    expect(results.map((c: SheetCollection) => c.id)).toContain('other-id');
   });
 
   // ── onAdd ──────────────────────────────────────────────

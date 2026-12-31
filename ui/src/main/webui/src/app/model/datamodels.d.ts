@@ -143,6 +143,16 @@ export interface CollectionSheet {
     title?: string;
 }
 
+/** Several sheets to add to a collection at once, at its end. */
+export interface AddSheetsRequest {
+    sheetIds: string[];
+}
+
+export interface AddSheetsResult {
+    added: number;
+    alreadyThere: number;
+}
+
 export interface CreateCollectionItem {
     duration?: long;
     identifier?: string;
@@ -218,6 +228,8 @@ export interface SheetCollectionFilterRequest extends PaginationRequest {
     name?: string;
     query?: string;
     type?: CollectionType;
+    /** Only the collections the caller may change. */
+    writable?: boolean;
 }
 
 export interface Attachment {

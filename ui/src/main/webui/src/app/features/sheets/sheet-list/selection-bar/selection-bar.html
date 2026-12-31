@@ -1,0 +1,73 @@
+<div
+  class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 bg-[var(--sam-surface)] border border-solid border-[var(--p-primary-color)] rounded-[var(--p-border-radius)] shadow-[0_4px_16px_rgba(0,0,0,0.15)]"
+  role="region"
+  data-testid="selection-bar"
+  [attr.aria-label]="'sheets.selection.label' | translate"
+>
+  <span class="font-semibold" role="status" data-testid="selection-count">{{ 'sheets.selection.count' | translate: { count: selection().count() } }}</span>
+  @if (!wholePage()) {
+    <button type="button" class="link-button text-[var(--p-primary-color)] text-[0.85rem]" data-testid="btn-select-page" [attr.aria-label]="'sheets.selection.page' | translate" (click)="selection().set(sheets(), true)">
+      {{ 'sheets.selection.wholePage' | translate }}
+    </button>
+  }
+  <button type="button" class="link-button text-[var(--p-primary-color)] text-[0.85rem]" data-testid="btn-clear-selection" (click)="selection().clear()">
+    {{ 'sheets.selection.clear' | translate }}
+  </button>
+  <div class="flex flex-wrap items-center gap-2 ml-auto">
+    @if (selection().tooMany()) {
+      <span class="text-[0.85rem] text-[var(--sam-text-muted)]" data-testid="selection-too-many">{{ 'sheets.selection.tooMany' | translate: { max } }}</span>
+    }
+    @if (canAdd()) {
+      <p-button
+        data-testid="btn-add-selection"
+        icon="pi pi-folder-plus"
+        size="small"
+        [label]="'sheets.collections.add' | translate"
+        [disabled]="selection().tooMany()"
+        (onClick)="openDialog()"
+      />
+    }
+    <p-splitButton
+      data-testid="btn-export-selection"
+      icon="pi pi-download"
+      [label]="'sheets.export.zip' | translate"
+      [model]="exportMenuItems"
+      [expandAriaLabel]="t.t('common.moreOptions')"
+      severity="secondary"
+      [outlined]="true"
+      size="small"
+      [disabled]="selection().tooMany() || exporting()"
+      (onClick)="export('ZIP')"
+    />
+  </div>
+</div>
+
+<p-dialog
+  data-testid="dialog-add-selection"
+  [header]="'sheets.selection.addTitle' | translate: { count: selection().count() }"
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [style]="{ width: '52rem', height: '46rem' }"
+  [breakpoints]="{ '768px': '95vw' }"
+>
+  @if (dialogVisible()) {
+    <app-collection-picker [(selected)]="collection" />
+  }
+  <ng-template #footer>
+    <p-button
+      data-testid="btn-cancel-add-selection"
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [text]="true"
+      (onClick)="dialogVisible.set(false)"
+    />
+    <p-button
+      data-testid="btn-save-add-selection"
+      icon="pi pi-folder-plus"
+      [label]="'sheets.collections.add' | translate"
+      [disabled]="!collection() || adding()"
+      [loading]="adding()"
+      (onClick)="add()"
+    />
+  </ng-template>
+</p-dialog>

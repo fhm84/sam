@@ -14,6 +14,7 @@ import { EnsemblesApiService, InstrumentsApiService, SheetsApiService } from '..
 import { Locale, TranslationService } from '../../core/translation.service';
 import { LayoutPreferenceService } from '../../core/layout-preference.service';
 import { provideAuthStub } from '../../core/auth/auth.testing';
+import { MyAccessService } from '../../core/auth/my-access.service';
 
 function paginatedOf<T>(data: T[], totalCount = data.length) {
   return of({ data, totalCount, page: 0, size: data.length });
@@ -55,6 +56,7 @@ describe('Sheets', () => {
         imports: [Sheets],
         providers: [
           provideAuthStub(),
+          { provide: MyAccessService, useValue: { showsFullExport: signal(true) } },
           provideNoopAnimations(),
           provideRouter([]),
           MessageService,
@@ -110,6 +112,22 @@ describe('Sheets', () => {
     change({ genre: 'MARCH' });
     change({ letter: 'B', difficulties: ['EASY', 'MEDIUM'] });
     expect((component as any).activeFilterCount()).toBe(4);
+  });
+
+  // ── selection for bulk actions ─────────────────────────
+
+  it('keeps the chosen sheets on other pages and under other filters', () => {
+    (component as any).selection.toggle({ id: 's1' });
+    (component as any).onPageChange({ first: 20, rows: 20 });
+    change({ genre: 'MARCH' });
+    expect((component as any).selection.ids()).toEqual(['s1']);
+  });
+
+  it('forgets a chosen sheet that is deleted', () => {
+    (component as any).selection.toggle({ id: 's1' });
+    (component as any).selectedSheetId.set('s1');
+    (component as any).onDetailDeleted();
+    expect((component as any).selection.count()).toBe(0);
   });
 
   // ── onPageChange ───────────────────────────────────────

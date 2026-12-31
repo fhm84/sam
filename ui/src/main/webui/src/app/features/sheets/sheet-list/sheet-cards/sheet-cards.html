@@ -11,6 +11,7 @@
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
       <div
         class="sheet-card cursor-pointer relative flex flex-col p-5 bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[var(--p-border-radius)] transition-shadow duration-200 hover:shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
+        [class.row-selected]="selection()?.has(sheet)"
         [attr.data-testid]="'sheet-card-' + sheet.id"
         (click)="sheetOpen.emit(sheet)"
       >
@@ -55,6 +56,17 @@
           </div>
         }
         <div class="flex flex-row items-start gap-0.5 mb-3">
+          @if (selection(); as selection) {
+            <p-checkbox
+              class="mt-1.5 mr-1"
+              [attr.data-testid]="'select-sheet-' + sheet.id"
+              [binary]="true"
+              [ngModel]="selection.has(sheet)"
+              [ariaLabel]="'sheets.selection.sheet' | translate: { title: sheet.title }"
+              (onChange)="selection.toggle(sheet)"
+              (click)="$event.stopPropagation()"
+            />
+          }
           <p-button
             [icon]="sheet.favorite ? 'pi pi-star-fill' : 'pi pi-star'"
             [severity]="sheet.favorite ? 'warn' : 'secondary'"

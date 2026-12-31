@@ -107,6 +107,7 @@ Hier landen auch die Dateien eines gelöschten Stücks. Brauchst du sie nicht me
 3. Das **Ensemble** wählen. Ohne Ensemble kannst du sie nicht freigeben.
 4. Speichern, die Sammlung öffnen und mit **„Stück hinzufügen“** und **„Pause hinzufügen“** füllen.
    Die Reihenfolge änderst du durch Ziehen an den drei Strichen.
+   Mehrere Stücke auf einmal: Unter **„Noten“** anhaken und unten **„Zu Sammlung hinzufügen“** nehmen.
 
 **„Sichtbar ab“** und **„Sichtbar bis“** begrenzen, wann die Mitglieder eine freigegebene Sammlung
 sehen, z. B. von vier Wochen vor dem Konzert bis kurz danach.

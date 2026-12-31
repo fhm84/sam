@@ -16,6 +16,19 @@
 >
   <ng-template #header>
     <tr>
+      @if (selection(); as selection) {
+        <th class="w-10 !pr-0">
+          <p-checkbox
+            data-testid="select-page"
+            [binary]="true"
+            [ngModel]="pageSelected() === 'all'"
+            [indeterminate]="pageSelected() === 'some'"
+            [disabled]="sheets().length === 0"
+            [ariaLabel]="'sheets.selection.page' | translate"
+            (onChange)="selection.set(sheets(), pageSelected() !== 'all')"
+          />
+        </th>
+      }
       <th class="w-10 !pr-0"></th>
       @if (showMatch()) {
         <th>{{ 'sheets.columns.title' | translate }}</th>
@@ -45,7 +58,19 @@
   </ng-template>
 
   <ng-template #body let-sheet>
-    <tr class="cursor-pointer" [attr.data-testid]="'sheet-row-' + sheet.id" (click)="sheetOpen.emit(sheet)">
+    <tr class="cursor-pointer" [class.row-selected]="selection()?.has(sheet)" [attr.data-testid]="'sheet-row-' + sheet.id" (click)="sheetOpen.emit(sheet)">
+      @if (selection(); as selection) {
+        <!-- Only keeps a click beside the box from opening the sheet -->
+        <td class="w-10 !pr-0 cursor-default" (click)="$event.stopPropagation()">
+          <p-checkbox
+            [attr.data-testid]="'select-sheet-' + sheet.id"
+            [binary]="true"
+            [ngModel]="selection.has(sheet)"
+            [ariaLabel]="'sheets.selection.sheet' | translate: { title: sheet.title }"
+            (onChange)="selection.toggle(sheet)"
+          />
+        </td>
+      }
       <td class="w-10 !pr-0">
         <p-button
           [icon]="sheet.favorite ? 'pi pi-star-fill' : 'pi pi-star'"

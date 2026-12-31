@@ -101,6 +101,8 @@ The files of a deleted piece end up here, too. Delete them here if you no longer
 3. Choose the **ensemble**. Without one you can't release it.
 4. Save, open the collection and fill it with **“Add piece”** and **“Add interval”**. Drag the three
    lines to change the order.
+   For several pieces at once, tick them under **“Sheets”** and choose **“Add to collection”** at the
+   bottom.
 
 **“Visible from”** and **“Visible until”** limit when members see a released collection, e.g. from
 four weeks before the concert until shortly after.
