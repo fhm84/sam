@@ -46,7 +46,7 @@ public class PageSizeLimitFilter implements ContainerRequestFilter {
         if (currentUser.isLibrarianOrAdmin()) {
             return;
         }
-        ErrorResponse error = new ErrorResponse(
+        ErrorResponse error = ErrorResponse.of(
                 Response.Status.BAD_REQUEST.getStatusCode(),
                 "Bad Request",
                 "size must be between 0 and " + MAX_PAGE_SIZE);

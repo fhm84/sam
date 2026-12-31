@@ -80,4 +80,8 @@ public interface SamResources {
     /** {@return the admin-only sub-resource that shows how reading is restricted} */
     @Path("admin/access")
     AdminAccessResource adminAccess();
+
+    /** {@return the admin-only sub-resource that shows the state of the virus scan} */
+    @Path("admin/antivirus")
+    AdminAntivirusResource adminAntivirus();
 }

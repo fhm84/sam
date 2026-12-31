@@ -1,5 +1,7 @@
 package de.halbmann.sam.api.impl.exception;
 
+import de.halbmann.sam.api.entity.shared.ErrorCode;
+import de.halbmann.sam.api.entity.shared.ErrorResponse;
 import de.halbmann.sam.storage.malware.InfectedFileException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -17,6 +19,11 @@ public class InfectedFileExceptionMapper implements ExceptionMapper<InfectedFile
 
     @Override
     public Response toResponse(InfectedFileException exception) {
-        return ErrorResponses.of(UNPROCESSABLE_CONTENT, "Unprocessable Content", exception.getMessage());
+        return ErrorResponses.of(new ErrorResponse(
+                UNPROCESSABLE_CONTENT,
+                "Unprocessable Content",
+                exception.getMessage(),
+                ErrorCode.INFECTED_FILE,
+                exception.signature()));
     }
 }
