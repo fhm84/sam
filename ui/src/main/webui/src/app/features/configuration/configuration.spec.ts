@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 
 import { Configuration } from './configuration';
-import { AdminAccessApiService, AdminStorageApiService } from '../../core/api';
-import { AccessStatus, StorageIntegrityReport } from '../../model/datamodels';
+import { AdminAccessApiService, AdminAntivirusApiService, AdminStorageApiService } from '../../core/api';
+import { AccessStatus, AntivirusStatus, StorageIntegrityReport } from '../../model/datamodels';
 
 function report(overrides: Partial<StorageIntegrityReport> = {}): StorageIntegrityReport {
   return {
@@ -32,6 +32,7 @@ describe('Configuration', () => {
         providers: [
           { provide: AdminStorageApiService, useValue: api },
           { provide: AdminAccessApiService, useValue: accessApi },
+          { provide: AdminAntivirusApiService, useValue: { status: () => of({ enabled: false }) } },
         ],
       })
       .compileComponents();
@@ -88,6 +89,7 @@ describe('Configuration, access to the music', () => {
       providers: [
         { provide: AdminStorageApiService, useValue: { checkIntegrity: vi.fn() } },
         { provide: AdminAccessApiService, useValue: { status: () => status } },
+        { provide: AdminAntivirusApiService, useValue: { status: () => of({ enabled: false }) } },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(Configuration);
@@ -115,5 +117,56 @@ describe('Configuration, access to the music', () => {
     expect(text).toContain('configuration.access.failed');
     expect(text).not.toContain('configuration.access.on');
     expect(text).not.toContain('configuration.access.off');
+  });
+});
+
+describe('Configuration, virus scan', () => {
+  async function render(status: Observable<AntivirusStatus>): Promise<string> {
+    await TestBed.configureTestingModule({
+      imports: [Configuration],
+      providers: [
+        { provide: AdminStorageApiService, useValue: { checkIntegrity: vi.fn() } },
+        { provide: AdminAccessApiService, useValue: { status: () => of({ releasedOnly: true }) } },
+        { provide: AdminAntivirusApiService, useValue: { status: () => status } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(Configuration);
+    fixture.detectChanges();
+    return fixture.nativeElement.textContent;
+  }
+
+  const running: AntivirusStatus = {
+    enabled: true,
+    reachable: true,
+    version: 'ClamAV 1.5.5',
+    signaturesFrom: new Date('2026-12-28T06:25:39Z'),
+    signaturesOutdated: false,
+  };
+
+  it.each<[string, AntivirusStatus]>([
+    ['off', { enabled: false, reachable: false }],
+    ['unreachable', { enabled: true, reachable: false }],
+    ['outdated', { ...running, signaturesOutdated: true }],
+    ['ok', running],
+  ])('says when it is %s', async (state, status) => {
+    const text = await render(of(status));
+
+    const described = ['off', 'unreachable', 'outdated', 'ok'].filter((s) => text.includes(`configuration.antivirus.${s}Description`));
+    expect(described).toEqual([state]);
+  });
+
+  it('shows how old the signatures are', async () => {
+    const text = await render(of(running));
+
+    expect(text).toContain('ClamAV 1.5.5');
+    expect(text).toContain('28.12.2026');
+  });
+
+  it('claims nothing when the state is unknown', async () => {
+    const text = await render(throwError(() => new Error('500')));
+
+    expect(text).toContain('configuration.antivirus.failed');
+    expect(text).not.toContain('configuration.antivirus.ok');
+    expect(text).not.toContain('configuration.antivirus.off');
   });
 });

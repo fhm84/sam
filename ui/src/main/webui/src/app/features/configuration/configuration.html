@@ -23,6 +23,34 @@
     }
   </div>
 
+  <div class="bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[10px] p-6 flex flex-col gap-2">
+    <div class="flex flex-wrap items-center gap-3">
+      <h2 class="font-[var(--sam-font-display)] text-base font-semibold text-[var(--sam-text)] m-0">{{ 'configuration.antivirus.title' | translate }}</h2>
+      @if (antivirusState(); as state) {
+        <p-tag
+          [severity]="antivirusTags[state].severity"
+          [icon]="antivirusTags[state].icon"
+          [value]="'configuration.antivirus.' + state | translate"
+        />
+      }
+    </div>
+    @if (antivirusState(); as state) {
+      <p class="m-0 text-sm text-[var(--sam-text-muted)] max-w-[48rem] break-words">
+        {{ 'configuration.antivirus.' + state + 'Description' | translate }}
+      </p>
+      @if (antivirus()?.version; as version) {
+        <p class="m-0 text-sm text-[var(--sam-text-muted)]">
+          {{ version }}
+          @if (antivirus()?.signaturesFrom; as from) {
+            · {{ 'configuration.antivirus.signatures' | translate }} {{ from | date: 'dd.MM.yyyy' }}
+          }
+        </p>
+      }
+    } @else if (antivirusFailed()) {
+      <p class="m-0 text-sm text-[var(--p-red-500)]">{{ 'configuration.antivirus.failed' | translate }}</p>
+    }
+  </div>
+
   <div class="bg-[var(--sam-surface)] border border-[var(--sam-border)] rounded-[10px] p-6 flex flex-col gap-4">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="flex flex-col gap-1 max-w-[48rem]">

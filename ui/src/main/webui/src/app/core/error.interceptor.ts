@@ -24,6 +24,22 @@ export function serverMessage(error: HttpErrorResponse): string | undefined {
 }
 
 /**
+ * Why a request was refused, for the user: in the app's own words where the server names the case (a
+ * file too large, the virus scan), otherwise the server's message.
+ */
+export function refusalReason(error: HttpErrorResponse, t: TranslationService): string | undefined {
+  // From the web server, before our API sees the file: without a message
+  if (error.status === 413) return t.t('errors.fileTooLarge');
+  const { code, subject } = refusal(error);
+  return code ? t.t(`errors.codes.${code}`, { subject: subject ?? '' }) : serverMessage(error);
+}
+
+function refusal(error: HttpErrorResponse): ErrorResponse {
+  // Text or a Blob for some requests, null without a body
+  return typeof error.error === 'object' && error.error ? (error.error as ErrorResponse) : {};
+}
+
+/**
  * Our API refused the login itself. Public (share link) requests carry none, and the OIDC
  * library's own requests go to the provider.
  */
@@ -51,8 +67,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       messageService.add({
         severity: 'error',
         summary: t.t(conflict ?? 'errors.requestFailed'),
-        detail: serverMessage(error),
+        detail: refusalReason(error, t),
         life: 5000,
+        // A virus is worth more than five seconds
+        sticky: refusal(error).code === 'INFECTED_FILE',
       });
       return throwError(() => error);
     }),

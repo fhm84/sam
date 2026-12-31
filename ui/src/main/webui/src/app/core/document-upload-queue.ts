@@ -5,7 +5,7 @@ import { MessageService } from '@openng/optimus-ui/api';
 import { catchError, concatMap, EMPTY, Observable, Subject, tap } from 'rxjs';
 import { AttachmentType } from '../model/datamodels';
 import { DocumentsApiService } from './api/documents-api.service';
-import { serverMessage, SKIP_ERROR_TOAST } from './error.interceptor';
+import { refusalReason, SKIP_ERROR_TOAST } from './error.interceptor';
 import { TranslationService } from './translation.service';
 
 /** A file on its way to the server, or waiting for its turn. */
@@ -90,7 +90,7 @@ export class DocumentUploadQueue {
         if (event.type === 'progress') upload.progress.set(event.progress ?? 0);
       }),
       catchError((error: HttpErrorResponse) => {
-        const reason = error.status === 413 ? this.t.t('sheets.detail.fileTooLarge') : serverMessage(error);
+        const reason = refusalReason(error, this.t);
         this.batches.get(upload.basePath)!.failed.push(reason ? `${upload.filename}: ${reason}` : upload.filename);
         return EMPTY;
       }),

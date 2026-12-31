@@ -6,6 +6,14 @@ export interface AccessStatus {
     releasedOnly?: boolean;
 }
 
+export interface AntivirusStatus {
+    enabled?: boolean;
+    reachable?: boolean;
+    signaturesFrom?: Date;
+    signaturesOutdated?: boolean;
+    version?: string;
+}
+
 export interface StorageIntegrityReport {
     checkedDocuments?: number;
     leftoverTempFiles?: string[];
@@ -596,9 +604,11 @@ export interface PersonMatch {
 }
 
 export interface ErrorResponse {
+    code?: ErrorCode;
     error?: string;
     message?: string;
     status?: number;
+    subject?: string;
 }
 
 export interface PaginatedResponse<T> {
@@ -886,7 +896,9 @@ export type EnsembleRole = "MEMBER" | "GUEST" | "SUBSTITUTE" | "CONDUCTOR";
 
 export type ActivityType = "SHEETS_ADDED" | "DOCUMENTS_CLASSIFIED" | "MEMBERS_JOINED" | "MEMBERS_LEFT";
 
-export type EventType = "DOCUMENT_DOWNLOAD" | "DOCUMENT_BATCH_DOWNLOAD" | "SHEET_EXPORT" | "COLLECTION_EXPORT" | "COLLECTION_TOC_GENERATED" | "GEMA_SETLIST_GENERATED" | "DOCUMENT_CLASSIFIED" | "DOCUMENT_CLASSIFICATION_APPLIED" | "SHARE_CREATED" | "SHARE_ACCESSED" | "SHARE_REVOKED" | "SETLIST_AI_SUGGESTION_GENERATED" | "SETLIST_AI_TEXT_DRAFTED" | "MEMBER_JOINED" | "MEMBER_LEFT";
+export type ErrorCode = "INFECTED_FILE" | "SCAN_UNAVAILABLE" | "SCAN_INCOMPLETE";
+
+export type EventType = "DOCUMENT_DOWNLOAD" | "DOCUMENT_BATCH_DOWNLOAD" | "SHEET_EXPORT" | "COLLECTION_EXPORT" | "COLLECTION_TOC_GENERATED" | "GEMA_SETLIST_GENERATED" | "DOCUMENT_CLASSIFIED" | "DOCUMENT_CLASSIFICATION_APPLIED" | "SHARE_CREATED" | "SHARE_ACCESSED" | "SHARE_REVOKED" | "SETLIST_AI_SUGGESTION_GENERATED" | "SETLIST_AI_TEXT_DRAFTED" | "MEMBER_JOINED" | "MEMBER_LEFT" | "UPLOAD_INFECTED";
 
 export type Clef = "TREBLE" | "ALTO" | "TENOR" | "BASS";
 
