@@ -25,6 +25,9 @@
             class="text-[var(--p-primary-color)] no-underline font-medium hover:underline"
             [routerLink]="['/collections', col.id]"
           >{{ col.name }}</a>
+          @if (col.archived) {
+            <p-tag class="ml-2" icon="pi pi-box" [value]="'collections.archive.badge' | translate" severity="secondary" />
+          }
           @if (col.description) {
             <span class="block text-[0.82rem] text-[var(--sam-text-muted)]">{{ col.description }}</span>
           }

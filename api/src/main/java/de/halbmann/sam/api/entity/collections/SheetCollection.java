@@ -74,6 +74,12 @@ public class SheetCollection {
     LocalDate visibleUntil;
 
     /**
+     * Put aside, e.g. after the concert: left out of lists unless asked for. Doesn't change who may
+     * see it. Set with {@code POST} / {@code DELETE …/{id}/archive}; ignored when creating or updating.
+     */
+    boolean archived;
+
+    /**
      * The ordered list of items in the collection (sheet references and/or free-text blocks).
      */
     List<@Valid CollectionItem> items = new ArrayList<>();

@@ -206,6 +206,14 @@ class ConductorAccessTest {
                 .post("/api/sheet-collections/" + otherReleased + "/items/bulk")
                 .then()
                 .statusCode(403);
+        given().contentType(ContentType.JSON)
+                .post("/api/sheet-collections/" + ownCollection + "/archive")
+                .then()
+                .statusCode(204);
+        given().contentType(ContentType.JSON)
+                .post("/api/sheet-collections/" + otherReleased + "/archive")
+                .then()
+                .statusCode(403);
         given().delete("/api/sheet-collections/" + otherReleased).then().statusCode(403);
         // Another ensemble's unreleased collection: not even visible
         given().get("/api/sheet-collections/" + otherNotReleased).then().statusCode(404);

@@ -38,4 +38,8 @@ public class SheetCollectionFilterRequest extends PaginationRequest {
      */
     @QueryParam("writable")
     private boolean writable;
+
+    /** The archived collections instead of the others; without it archived ones are left out. */
+    @QueryParam("archived")
+    private boolean archived;
 }

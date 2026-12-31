@@ -31,6 +31,7 @@ public interface SheetCollectionMapper {
     @Mapping(target = "lastUpdate", ignore = true)
     @Mapping(target = "items", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
+    @Mapping(target = "archived", ignore = true)
     SheetCollectionEntity fromDto(SheetCollection dto);
 
     @Mapping(target = "id", ignore = true)
@@ -39,5 +40,6 @@ public interface SheetCollectionMapper {
     @Mapping(target = "lastUpdate", ignore = true)
     @Mapping(target = "items", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
+    @Mapping(target = "archived", ignore = true)
     void update(@MappingTarget SheetCollectionEntity entity, SheetCollection dto);
 }

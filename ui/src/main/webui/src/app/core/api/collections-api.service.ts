@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { CONFLICT_SUMMARY } from '../error.interceptor';
 import {
   AddSheetsResult,
   Attachment,
@@ -36,6 +37,7 @@ export class CollectionsApiService {
     if (filter.name) params = params.set('name', filter.name);
     if (filter.query) params = params.set('query', filter.query);
     if (filter.type) params = params.set('type', filter.type);
+    if (filter.archived) params = params.set('archived', true);
     if (filter.writable) params = params.set('writable', true);
     return this.http.get<PaginatedResponse<SheetCollection>>(this.baseUrl, { params });
   }
@@ -64,6 +66,17 @@ export class CollectionsApiService {
 
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  /** Takes the collection out of the lists, or with `false` puts it back; it stays as it is. */
+  setArchived(id: string, archived: boolean): Observable<void> {
+    const url = `${this.baseUrl}/${id}/archive`;
+    return archived
+      ? // Refused only for an ensemble's collection for trying out pieces
+        this.http.post<void>(url, null, {
+          context: new HttpContext().set(CONFLICT_SUMMARY, 'collections.archive.isTrial'),
+        })
+      : this.http.delete<void>(url);
   }
 
   /** The collections released to the caller's ensembles, for their home page; empty without a seat. */

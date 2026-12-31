@@ -207,6 +207,8 @@ export interface NextConcert {
 }
 
 export interface SheetCollection {
+    /** Left out of lists unless asked for; set with `archive` / `unarchive`, ignored when saving. */
+    archived?: boolean;
     changeover?: long;
     coverColor?: string;
     coverImageId?: string;
@@ -228,6 +230,8 @@ export interface SheetCollectionFilterRequest extends PaginationRequest {
     name?: string;
     query?: string;
     type?: CollectionType;
+    /** The archived collections instead of the others. */
+    archived?: boolean;
     /** Only the collections the caller may change. */
     writable?: boolean;
 }

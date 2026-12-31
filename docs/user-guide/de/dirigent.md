@@ -101,6 +101,8 @@ keine solche Sammlung eingerichtet.
 ## 8. Gut zu wissen
 
 - Ändern kannst du nur Sammlungen der Ensembles, die du dirigierst, und deine eigenen Entwürfe.
+- Ist ein Konzert vorbei, räumt **„Archivieren“** seine Setliste aus der Liste; der Filter **„Nur
+  archivierte“** zeigt sie wieder.
 - Falsche Angaben an einem Stück oder eine fehlende Stimme: **`<Notenwart>`** sagen, am besten mit
   dem Titel des Stücks.
 - Fragen? **`<Notenwart, Kontakt>`**

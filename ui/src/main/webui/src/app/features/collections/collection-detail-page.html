@@ -36,6 +36,9 @@
         @if (col.type) {
           <p-tag [value]="'collections.types.' + col.type | translate" severity="secondary" />
         }
+        @if (col.archived) {
+          <p-tag icon="pi pi-box" [value]="'collections.archive.badge' | translate" severity="secondary" data-testid="collection-archived" />
+        }
         @if (col.visibility === 'ADMINS_ONLY' || col.visibility === 'PRIVATE') {
           <p-tag
             icon="pi pi-lock"
@@ -167,6 +170,17 @@
           [outlined]="true"
           size="small"
           (onClick)="openShareDialog()"
+        />
+        <p-button
+          [icon]="col.archived ? 'pi pi-undo' : 'pi pi-box'"
+          [label]="(col.archived ? 'collections.archive.restore' : 'collections.archive.action') | translate"
+          [pTooltip]="'collections.archive.hint' | translate"
+          tooltipPosition="top"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          data-testid="collection-archive"
+          (onClick)="setArchived(!col.archived)"
         />
       }
     </div>

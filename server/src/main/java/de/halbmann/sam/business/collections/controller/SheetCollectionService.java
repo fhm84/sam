@@ -28,9 +28,11 @@ import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.documents.controller.DocumentStore;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
+import de.halbmann.sam.business.ensembles.entity.EnsembleEntity;
 import de.halbmann.sam.business.instruments.controller.InstrumentMapper;
 import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.shared.event.ResourcesDeleted;
+import de.halbmann.sam.business.shared.exception.ConflictException;
 import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
@@ -210,8 +212,8 @@ public class SheetCollectionService {
     }
 
     public PaginatedResponse<SheetCollection> findCollections(final SheetCollectionFilterRequest filter) {
-        PaginatedEntities<SheetCollectionEntity> result =
-                repository.findCollections(filter, filter.getName(), filter.getType(), filter.isWritable(), reader());
+        PaginatedEntities<SheetCollectionEntity> result = repository.findCollections(
+                filter, filter.getName(), filter.getType(), filter.isWritable(), filter.isArchived(), reader());
         return PaginatedResponse.of(
                 result.data().stream().map(mapper::toDto).toList(), filter.getPage(), result.totalCount());
     }
@@ -265,11 +267,11 @@ public class SheetCollectionService {
         checkVenue(entity.getVenue());
     }
 
-    /** Whether the collection exists and belongs to the ensemble. */
-    public boolean belongsTo(final UUID collectionId, final UUID ensembleId) {
+    /** Whether the ensemble can use the collection for trying out pieces: its own, and not archived. */
+    public boolean mayBeTrialOf(final UUID collectionId, final UUID ensembleId) {
         return repository
                 .findByIdOptional(collectionId)
-                .map(collection -> ensembleId.equals(collection.getEnsembleId()))
+                .map(collection -> ensembleId.equals(collection.getEnsembleId()) && !collection.isArchived())
                 .orElse(false);
     }
 
@@ -281,6 +283,24 @@ public class SheetCollectionService {
         repository
                 .findReleasedTo(ensembleId)
                 .forEach(collection -> collection.setVisibility(CollectionVisibility.ADMINS_ONLY));
+    }
+
+    /**
+     * Puts the collection aside. Not one an ensemble uses for trying out pieces: new pieces would go
+     * into a collection nobody comes across.
+     */
+    public void archive(final String id) {
+        SheetCollectionEntity entity = repository.require(id);
+        List<EnsembleEntity> triedOutBy = ensembleRepository.findByTrialCollection(entity.getId());
+        if (!triedOutBy.isEmpty()) {
+            throw new ConflictException("The ensemble '" + triedOutBy.getFirst().getName()
+                    + "' uses this collection for trying out pieces");
+        }
+        entity.setArchived(true);
+    }
+
+    public void unarchive(final String id) {
+        repository.require(id).setArchived(false);
     }
 
     public void delete(final String id) {

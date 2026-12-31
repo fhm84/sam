@@ -116,9 +116,10 @@ class CollectionReaderTest {
         return QuarkusTransaction.requiringNew().call(() -> {
             PaginationRequest page = new PaginationRequest();
             page.setSize(100);
-            Set<String> byQuery = repository.findCollections(page, tag, null, writableOnly, reader).data().stream()
-                    .map(c -> c.getId().toString())
-                    .collect(Collectors.toCollection(TreeSet::new));
+            Set<String> byQuery =
+                    repository.findCollections(page, tag, null, writableOnly, false, reader).data().stream()
+                            .map(c -> c.getId().toString())
+                            .collect(Collectors.toCollection(TreeSet::new));
             Set<String> byJava = collections.stream()
                     .map(id -> repository.findById(UUID.fromString(id)))
                     .filter(rule)

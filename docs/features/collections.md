@@ -61,6 +61,7 @@ own plan, and a guest could take them for fixed.
 ## Actions
 
 - **Create / edit / delete** collections and individual items.
+- **Archive** what is over: see [Archiving](#archiving).
 - Paginated sheet list within each collection.
 - Sheet detail preview accessible from within the collection.
 - **Export formats:** JSON, CSV, and ZIP (metadata + attached documents). In the CSV, a value starting with `= + - @` (or a tab or carriage return) gets a leading `'`, so spreadsheet programs show it as text rather than run it as a formula; a value with a comma or semicolon is quoted, so Excel in a German locale (which splits at `;`) can't cut it into new cells.
@@ -69,6 +70,23 @@ own plan, and a guest could take them for fixed.
 - **GEMA setlist:** Generate the GEMA reporting workbook (xlsx) for a setlist (via `GemaSetlistService`)
 - **Own parts:** for a login with an active seat, a "My parts" column shows per piece the parts of their own instruments and, more weakly, the stand-in parts (`myInstrumentations` / `standInInstrumentations` on sheet items). Each part is a button that downloads its file, with an eye to preview it, as on [My Parts](my-parts.md#angular-ui). "Download my parts" (`GET /sheet-collections/{id}/my-parts`) gets their own parts across the setlist as a ZIP, with stand-in parts as a ZIP, or as one merged PDF; only the files the caller reads (a substitute gets no full score filed under their part, nobody the files of a sheet they don't read, e.g. in a private draft). Files are numbered by setlist position (`01 - …` or the item's identifier) and a document filed under several parts of a piece comes once. `GET /sheet-collections/parts-formats` lists the formats; how to add one: [Add your sheet music app](../architecture/concepts/sheet-music-app-formats.md). The one PDF starts with a contents page: the collection's name and date, "Made on …" (an old copy is easy to spot), and every piece the caller reads with the page their part starts on, or "paper only" (the part has no file), "missing" (nor a printed copy: it is marked lost) or "no part for you". It has a bookmark, as has every part, and follows the language of the UI. A part's PDF that can't be merged (it needs a password or is damaged) is replaced by a page that says so, also for MobileSheets. When a part isn't a PDF or there are more than 200 files, "as one PDF" sends the ZIP instead (the `Parts-Format` header names the format sent) and the UI says so. The menu beside the button is built from the list of formats; one nobody has confirmed on a device yet is marked experimental. "For forScore" (experimental) is a `.4ss` setlist with the PDFs in it, for forScore 14.3 or later: a score per file in programme order, and a placeholder for a piece without one. "For MobileSheets" (experimental) is a ZIP with the parts in one PDF and a CSV of the same name for the app's "CSV or PDF Bookmarks" import, which splits the PDF into the pieces and puts them into a setlist; pieces without a file are left out. The collection export likewise leaves out sheets the caller doesn't read.
 - **AI assistance:** Suggest repertoire pieces for a setlist goal and draft programme text — see [AI Setlist Assistant](ai-setlist-assistant.md)
+
+## Archiving
+
+Past concerts and old folders can be put out of the way without deleting them: *Archivieren* in
+the list or on the collection's page (`POST /sheet-collections/{id}/archive`, `DELETE` brings it
+back), for whoever may change the collection. It is set by hand, never by the date.
+
+- The list and its search leave archived collections out; the "Archived only" filter
+  (`?archived=true`) shows them instead of the others. The choices built from that list (add to a
+  collection, a new sheet's collection, the ensemble's try-out collection) don't offer them.
+- The home page leaves them out too, also as the next concert.
+- **Nothing else changes, least of all access:** whoever could open the collection still can, share
+  links work, and with released-only reading on, its pieces stay readable for the members. To end
+  that, withdraw the release or set "visible until". A sheet still names its archived collections,
+  marked as such: they are the record of what was played.
+- Saving the form doesn't touch the flag. An ensemble's collection for trying out pieces can't be
+  archived (409), nor an archived one chosen for it (400).
 
 ## Releasing
 

@@ -111,6 +111,8 @@ class MyCollectionsTest {
         collection(own, tag + " Draft", CollectionVisibility.ADMINS_ONLY, null, null, null);
         collection(own, tag + " Not yet", CollectionVisibility.WHOLE_ENSEMBLE, null, today.plusDays(1), null);
         collection(own, tag + " Over", CollectionVisibility.WHOLE_ENSEMBLE, null, null, today.minusDays(1));
+        collectionService.archive(
+                collection(own, tag + " Archived", CollectionVisibility.WHOLE_ENSEMBLE, today.plusDays(5), null, null));
         collection(other, tag + " Other band", CollectionVisibility.WHOLE_ENSEMBLE, null, null, null);
     }
 

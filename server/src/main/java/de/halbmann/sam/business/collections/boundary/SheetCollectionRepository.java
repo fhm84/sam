@@ -35,11 +35,14 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
             final String nameFilter,
             final CollectionType typeFilter,
             final boolean writableOnly,
+            final boolean archived,
             final CollectionReader reader) {
         Sort sort = Sort.ascending("name", "id");
         List<String> conditions = new ArrayList<>();
         Map<String, Object> params = new HashMap<>();
 
+        conditions.add("archived = :archived");
+        params.put("archived", archived);
         String visible = reader.condition("", params);
         if (visible != null) {
             conditions.add(visible);
@@ -57,9 +60,7 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
             params.put("type", typeFilter);
         }
 
-        return Paging.page(
-                conditions.isEmpty() ? findAll(sort) : find(String.join(" and ", conditions), sort, params),
-                paginationRequest);
+        return Paging.page(find(String.join(" and ", conditions), sort, params), paginationRequest);
     }
 
     /** Collections containing the sheet, limited to what {@code reader} may see ({@code null}: all of them). */
@@ -117,19 +118,22 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
 
     /**
      * The collections released (visibility {@code WHOLE_ENSEMBLE}) to these ensembles whose
-     * visibility window, if set, holds {@code today}: what their members see now.
+     * visibility window, if set, holds {@code today}: what their members see now. Archived ones are
+     * left out.
      */
     public List<SheetCollectionEntity> findReleasedToWithin(final Set<UUID> ensembleIds, final LocalDate today) {
         if (ensembleIds.isEmpty()) {
             return List.of();
         }
         Map<String, Object> params = new HashMap<>();
-        return list(CollectionReader.releasedWithin("", ensembleIds, today, params, "released"), params);
+        return list(
+                "archived = false and " + CollectionReader.releasedWithin("", ensembleIds, today, params, "released"),
+                params);
     }
 
     /**
-     * The soonest setlist from {@code reader}'s today on that they may see, drafts left out; with
-     * {@code ownOnly} only of the ensembles they have a seat in.
+     * The soonest setlist from {@code reader}'s today on that they may see, drafts and archived ones
+     * left out; with {@code ownOnly} only of the ensembles they have a seat in.
      */
     public Optional<SheetCollectionEntity> findNextConcert(final CollectionReader reader, final boolean ownOnly) {
         if (ownOnly && reader.ensembleIds().isEmpty()) {
@@ -145,7 +149,7 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
             params.put("own", reader.ensembleIds());
         }
         return find(
-                        "type = :setlist and visibility <> :draft and date >= :from" + and(own)
+                        "type = :setlist and archived = false and visibility <> :draft and date >= :from" + and(own)
                                 + and(reader.condition("", params))
                                 + " order by date, startTime nulls last, name, id",
                         params)

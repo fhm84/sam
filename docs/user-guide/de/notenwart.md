@@ -130,6 +130,11 @@ bleiben natürlich auf ihren Geräten.
 „Verwaltung → Ensembles → Ensemble bearbeiten“ als **„Sammlung zum Anspielen“**. Danach reicht auf
 der Seite eines Stücks ein Klick auf das Abspielen-Symbol, und es ist dabei.
 
+**Nach dem Konzert:** Mit **„Archivieren“** verschwindet eine Sammlung aus den Listen und von der
+Startseite, ohne gelöscht zu werden. Unter „Sammlungen“ zeigt der Filter **„Nur archivierte“** sie
+wieder, **„Zurückholen“** stellt sie zurück in die Liste. Wer sie sehen darf, ändert sich dadurch
+nicht; dafür gibt es „Freigabe zurückziehen“.
+
 ## 7. Mitglieder und Aushilfen
 
 **Neues Mitglied:**
