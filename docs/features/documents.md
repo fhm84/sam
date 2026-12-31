@@ -38,6 +38,7 @@ A PDF or picture uploaded on a part, or assigned to parts only, becomes a `PART`
 
 - **Deduplicated storage** — each file is stored once under a random path; its SHA-256 checksum identifies it, so uploading the same file twice reuses the stored document instead of duplicating it (see [Storage & Deduplication](../architecture/concepts/storage-and-deduplication.md)).
 - **Integrity check** — admins can re-hash every stored file on the Configuration page and see damaged, missing and orphaned files (`POST /api/admin/storage/integrity-check`).
+- **Virus scan of the stored files** — with the virus scan on, admins can have every stored file scanned on the Configuration page: those from before it was switched on, and those with malware ClamAV didn't know at the upload. It runs in the background, lists infected files with the pieces, parts and collections they are used in, and deletes nothing (`POST /api/admin/antivirus/stored-files`).
 - **Pluggable storage backend** — local filesystem or AWS S3.
 - **ETag-based HTTP caching** on download.
 - **Read access** follows the sheet: a document is served only to who reads its sheet (404

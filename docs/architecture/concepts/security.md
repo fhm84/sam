@@ -52,4 +52,5 @@ Test profile: `%test.quarkus.oidc.enabled=false`. Auth-specific tests use `@Test
 - [Access Control](access-control.md) — the read path: context, policies, readers, `forCaller`
 - [Stakeholders §6](../../stakeholders.md#6-access-control-model) — role matrices and the access model's tiers
 - [Shares & Public Access feature](../../features/shares.md) — the unauthenticated share-token path
+- [Storage & Deduplication](storage-and-deduplication.md#document-storage) — the virus scan of uploads and stored files ([ADR-0024](../decisions/adr-0024-virus-scan.md))
 - [Deployment](../deployment.md) — OIDC config endpoint and env vars

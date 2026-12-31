@@ -23,8 +23,9 @@ file types doesn't help against a harmful PDF.
   answers only once it has the whole file, so scanning the upload on its way in gains nothing.
   Reading it back through the storage wrapper also works for S3 and encrypted storage
   ([ADR-0011](adr-0011-stored-document-encryption.md)). A refused file is deleted at once.
-- **Files that are already stored are never deleted automatically.** A finding there is reported,
-  and an admin decides: scanners raise false alarms, and the file may be the only copy.
+- **Files that are already stored are never deleted automatically.** An admin
+  can have them scanned; a finding is reported, and the admin decides: scanners raise false alarms,
+  and the file may be the only copy.
 
 ## Consequences
 
