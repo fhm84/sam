@@ -1239,8 +1239,8 @@ publisher's mail, a download) to musicians as a download or through a share link
 its own container; the scan is opt-in, and once on it fails closed: an upload that couldn't be
 scanned is refused, while reading goes on. The stored file is scanned right after the write, so it
 works with S3 and encrypted storage; the files already stored are scanned once, and findings are
-reported to an admin rather than deleted. The scan of new uploads is in; clearer messages in the
-UI, the scanner's state for the admin and the scan of stored files are next. Closes the "no virus scan" finding of the 2026-11
+reported to an admin rather than deleted. The scan of new uploads is in, with its state
+on the Configuration page; the scan of stored files is next. Closes the "no virus scan" finding of the 2026-11
 security review.
 
 **Stakeholders:** S4 (Administrator), S1 (music librarian), S3 (musicians, who download the files)
