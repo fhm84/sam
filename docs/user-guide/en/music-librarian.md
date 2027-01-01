@@ -127,7 +127,8 @@ on a piece's page adds the piece to it.
 **After the concert:** **“Archive”** takes a collection out of the lists and off the home page
 without deleting it. Under “Collections”, the filter **“Archived only”** shows it again, and
 **“Bring back”** returns it to the list. Who may see it stays the same; for that, there is
-“Withdraw release”.
+“Withdraw release”. Delete a past setlist only if the concert didn't take place: SAM takes from it
+when a piece was last played.
 
 ## 7. Members and substitutes
 

@@ -100,6 +100,9 @@ you don't see the icon, `<music librarian>` hasn't set up such a collection for 
 
 - You can change only collections of the ensembles you conduct, and your own drafts.
 - When a concert is over, **“Archive”** takes its setlist out of the list; the filter **“Archived
-  only”** shows it again.
+  only”** shows it again. Better not delete it: SAM would no longer know that its pieces were played
+  there.
+- Playing the same programme again? **“Copy”** on the setlist's page takes its pieces and texts into a
+  new one with its own date. You release the copy yourself.
 - Something wrong with a piece, or a part missing: tell **`<music librarian>`**, ideally with the title.
 - Questions? **`<music librarian, contact>`**

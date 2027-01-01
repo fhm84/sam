@@ -61,6 +61,7 @@ own plan, and a guest could take them for fixed.
 ## Actions
 
 - **Create / edit / delete** collections and individual items.
+- **Copy** a setlist for another day: see [Copying a setlist](#copying-a-setlist).
 - **Archive** what is over: see [Archiving](#archiving).
 - Paginated sheet list within each collection.
 - Sheet detail preview accessible from within the collection.
@@ -84,7 +85,24 @@ venue, ensemble and how often it was played there, from the setlists the caller 
 piece shows *Zuletzt gespielt* with the date, the concert and how often in all; its *Sammlungen*
 list the concerts first, the latest on top, with the past ones marked *gespielt*.
 
+**Deleting** a past setlist takes its performances out of the history. Instead of the usual question,
+its own dialog says so and offers to archive it, which keeps them. Drafts, setlists without pieces
+and those still to come are deleted after the usual question.
+
 More is planned: [performance history](../plans/performance-history.md).
+
+## Copying a setlist
+
+The same programme on another day is a setlist of its own, as is a programme made from last year's:
+*Setliste kopieren* in the list or on the setlist's page asks for a name and a date (empty while it
+isn't known) and opens the copy. `POST /sheet-collections/{id}/copy`, for whoever may change the
+collection.
+
+- **Taken over:** description, venue, start time, changeover, colour, ensemble, and the pieces and
+  texts with their labels, minutes and files. A file is stored once, and each setlist keeps it when the other
+  is deleted.
+- **Not taken over:** the release (releasing stays [its own step](#releasing)), the visibility
+  window, the archived mark and share links. The copy of a draft is the copier's own draft.
 
 ## Archiving
 

@@ -25,8 +25,9 @@ the setlist afterwards.
 ## Consequences
 
 - No work after a concert, and no second list that can differ from the programme.
-- Deleting a past setlist takes its performances along; archiving keeps them.
-- The same programme on two days needs two setlists.
+- Deleting a past setlist takes its performances along; archiving keeps them, and the app says so
+  before it deletes one.
+- The same programme on two days needs two setlists, so a setlist can be copied.
 - A concert that was cancelled has to lose its date, or it counts.
 - Two people can see different answers to "when was it last played", depending on what is released
   to them.
