@@ -7,6 +7,7 @@ import {
   Attachment,
   CollectionInstrument,
   CollectionItem,
+  CopyCollection,
   CreateCollectionItem,
   DraftTextResult,
   MyCollection,
@@ -66,6 +67,11 @@ export class CollectionsApiService {
 
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  /** A copy with its pieces and texts, never released. */
+  copy(id: string, copy: CopyCollection): Observable<SheetCollection> {
+    return this.http.post<SheetCollection>(`${this.baseUrl}/${id}/copy`, copy);
   }
 
   /** Takes the collection out of the lists, or with `false` puts it back; it stays as it is. */

@@ -73,19 +73,22 @@ export abstract class BaseCrudList<T, F extends PaginationRequest> implements On
       header: this.t.t(`${this.translationPrefix}.delete.header`),
       icon: 'pi pi-exclamation-triangle',
       acceptButtonStyleClass: 'p-button-danger',
-      accept: () => {
-        this.api.delete(this.getItemId(item)).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-          next: () => {
-            this.messageService.add({
-              severity: 'success',
-              summary: this.t.t(`${this.translationPrefix}.messages.deleted`),
-            });
-            this.onChanged();
-            this.loadData();
-          },
-          error: () => {},
+      accept: () => this.deleteItem(item),
+    });
+  }
+
+  /** Deletes without asking: `confirmDelete` does that. */
+  protected deleteItem(item: T): void {
+    this.api.delete(this.getItemId(item)).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.messageService.add({
+          severity: 'success',
+          summary: this.t.t(`${this.translationPrefix}.messages.deleted`),
         });
+        this.onChanged();
+        this.loadData();
       },
+      error: () => {},
     });
   }
 

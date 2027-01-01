@@ -779,7 +779,13 @@
     },
     "delete": {
       "confirm": "Are you sure you want to delete the collection \"{name}\"?",
-      "header": "Confirm deletion"
+      "header": "Confirm deletion",
+      "performance": {
+        "header": "Delete a past setlist",
+        "message": "“{name}” says what was played at this concert. If you delete the setlist, the concert no longer counts as a performance of its pieces.",
+        "archive": "If it should only disappear from the list, archive it: that keeps when the pieces were played.",
+        "delete": "Delete anyway"
+      }
     },
     "messages": {
       "created": "Collection created successfully",
@@ -898,6 +904,13 @@
       "cancel": "Cancel",
       "createAnother": "Add another",
       "new": "new"
+    },
+    "copy": {
+      "action": "Copy",
+      "title": "Copy setlist",
+      "hint": "For the same programme on another day: the copy takes the pieces, texts and details such as venue and start time. It is not released.",
+      "date": "Date of the copy",
+      "copied": "Setlist copied – this is the copy"
     },
     "archive": {
       "action": "Archive",

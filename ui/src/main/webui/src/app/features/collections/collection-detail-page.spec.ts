@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 
 import { Confirmation, ConfirmationService, MenuItem, MessageService } from '@openng/optimus-ui/api';
 
@@ -31,10 +31,12 @@ describe('CollectionDetailPage', () => {
   };
   let confirmationService: ConfirmationService;
   let messageService: MessageService;
+  let params: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   const fakeBlobResponse = { body: new Blob(), headers: { get: () => null } };
 
   beforeEach(async () => {
+    params = new BehaviorSubject(convertToParamMap({ id: 'col-1' }));
     collectionsApi = {
       load: vi.fn().mockReturnValue(of(makeCollection())),
       downloadToc: vi.fn().mockReturnValue(of(fakeBlobResponse)),
@@ -71,6 +73,7 @@ describe('CollectionDetailPage', () => {
           provideAuthStub(roles),
           provideNoopAnimations(),
           provideRouter([]),
+          { provide: ActivatedRoute, useValue: { paramMap: params } },
           MessageService,
           ConfirmationService,
           { provide: CollectionsApiService, useValue: collectionsApi },
@@ -85,11 +88,21 @@ describe('CollectionDetailPage', () => {
 
     const fixture = TestBed.createComponent(CollectionDetailPage);
     component = fixture.componentInstance;
-    fixture.detectChanges(); // triggers ngOnInit (route param is null in test env)
-    (component as any).collectionId.set('col-1'); // override after init
+    fixture.detectChanges();
     messageService = TestBed.inject(MessageService);
     confirmationService = TestBed.inject(ConfirmationService);
   }
+
+  it('shows the copy when the address changes to it, and not the original meanwhile', () => {
+    const copy = new Subject<SheetCollection>();
+    collectionsApi.load.mockReturnValue(copy);
+    params.next(convertToParamMap({ id: 'col-2' }));
+    expect(collectionsApi.load).toHaveBeenLastCalledWith('col-2');
+    expect((component as any).collection()).toBeNull();
+    copy.next(makeCollection({ id: 'col-2' as any, name: 'Second evening' }));
+    expect((component as any).collection().name).toBe('Second evening');
+    expect((component as any).collectionId()).toBe('col-2');
+  });
 
   // ── who gets the table of contents and the export of every part ──
 

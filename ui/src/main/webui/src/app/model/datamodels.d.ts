@@ -199,6 +199,12 @@ export interface AddSheetsResult {
     alreadyThere: number;
 }
 
+/** What a copy of a collection doesn't take from the original. */
+export interface CopyCollection {
+    date?: string;
+    name: string;
+}
+
 export interface CreateCollectionItem {
     duration?: long;
     identifier?: string;

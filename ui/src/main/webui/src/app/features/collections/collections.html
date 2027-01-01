@@ -116,6 +116,19 @@
                     tooltipPosition="top"
                     (onClick)="openEdit(collection)"
                   />
+                  @if (collection.type === 'SETLIST') {
+                    <p-button
+                      icon="pi pi-copy"
+                      [rounded]="true"
+                      [text]="true"
+                      styleClass="row-action"
+                      [attr.data-testid]="'btn-copy-' + collection.id"
+                      [ariaLabel]="'collections.copy.title' | translate"
+                      [pTooltip]="'collections.copy.title' | translate"
+                      tooltipPosition="top"
+                      (onClick)="openCopy(collection)"
+                    />
+                  }
                   <p-button
                     [icon]="collection.archived ? 'pi pi-undo' : 'pi pi-box'"
                     [rounded]="true"
@@ -174,6 +187,20 @@
                   tooltipPosition="top"
                   (onClick)="openEdit(collection)"
                 />
+                @if (collection.type === 'SETLIST') {
+                  <p-button
+                    icon="pi pi-copy"
+                    [rounded]="true"
+                    [text]="true"
+                    size="small"
+                    styleClass="row-action"
+                    [attr.data-testid]="'btn-copy-' + collection.id"
+                    [ariaLabel]="'collections.copy.title' | translate"
+                    [pTooltip]="'collections.copy.title' | translate"
+                    tooltipPosition="top"
+                    (onClick)="openCopy(collection)"
+                  />
+                }
                 <p-button
                   [icon]="collection.archived ? 'pi pi-undo' : 'pi pi-box'"
                   [rounded]="true"
@@ -246,4 +273,46 @@
       (cancelled)="dialogVisible.set(false)"
     />
   }
+</p-dialog>
+
+<app-copy-collection-dialog [collection]="copying()" [(visible)]="copyDialogVisible" />
+
+<p-dialog
+  data-testid="dialog-delete-performance"
+  [header]="'collections.delete.performance.header' | translate"
+  [visible]="!!deletingPerformance()"
+  (visibleChange)="deletingPerformance.set(null)"
+  [modal]="true"
+  [style]="{ width: '34rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  @if (deletingPerformance(); as collection) {
+    <div class="flex flex-col gap-3">
+      <p class="m-0">{{ 'collections.delete.performance.message' | translate: { name: collection.name } }}</p>
+      @if (!collection.archived) {
+        <p class="m-0 text-[var(--sam-text-secondary)]">{{ 'collections.delete.performance.archive' | translate }}</p>
+      }
+    </div>
+  }
+  <ng-template #footer>
+    @if (deletingPerformance(); as collection) {
+      <p-button [label]="'collections.cancel' | translate" severity="secondary" [text]="true" (onClick)="deletingPerformance.set(null)" />
+      <p-button
+        data-testid="btn-delete-performance"
+        icon="pi pi-trash"
+        [label]="'collections.delete.performance.delete' | translate"
+        severity="danger"
+        [outlined]="true"
+        (onClick)="deletePerformance(collection)"
+      />
+      @if (!collection.archived) {
+        <p-button
+          data-testid="btn-archive-performance"
+          icon="pi pi-box"
+          [label]="'collections.archive.action' | translate"
+          (onClick)="archivePerformance(collection)"
+        />
+      }
+    }
+  </ng-template>
 </p-dialog>
