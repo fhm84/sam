@@ -347,6 +347,11 @@ public class AttachmentLinkService {
                         && document.getId().equals(a.getDocument().getId()));
     }
 
+    /** Another attachment of the same document, for an owner of its own. */
+    public AttachmentEntity copyAttachment(AttachmentEntity original) {
+        return newAttachment(original.getDocument(), original.getDisplayName(), original.getType());
+    }
+
     private AttachmentEntity newAttachment(DocumentEntity document, String displayName, AttachmentType type) {
         AttachmentEntity attachment = new AttachmentEntity();
         attachment.setDocument(document);

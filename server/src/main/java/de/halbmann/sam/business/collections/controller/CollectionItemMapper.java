@@ -91,4 +91,18 @@ public interface CollectionItemMapper {
     @Mapping(target = "lastUpdate", ignore = true)
     @Mapping(target = "attachment", ignore = true)
     void updateTextItem(@MappingTarget TextCollectionItemEntity entity, CollectionItem dto);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "version", ignore = true)
+    @Mapping(target = "created", ignore = true)
+    @Mapping(target = "lastUpdate", ignore = true)
+    SheetCollectionItemEntity copy(SheetCollectionItemEntity original);
+
+    /** Without the attachment, which belongs to one item only. */
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "version", ignore = true)
+    @Mapping(target = "created", ignore = true)
+    @Mapping(target = "lastUpdate", ignore = true)
+    @Mapping(target = "attachment", ignore = true)
+    TextCollectionItemEntity copy(TextCollectionItemEntity original);
 }

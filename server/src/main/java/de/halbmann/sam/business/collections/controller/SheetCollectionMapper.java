@@ -42,4 +42,17 @@ public interface SheetCollectionMapper {
     @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "archived", ignore = true)
     void update(@MappingTarget SheetCollectionEntity entity, SheetCollection dto);
+
+    /** What a copy takes over; the rest is the copy's own. */
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "version", ignore = true)
+    @Mapping(target = "created", ignore = true)
+    @Mapping(target = "lastUpdate", ignore = true)
+    @Mapping(target = "items", ignore = true)
+    @Mapping(target = "createdBy", ignore = true)
+    @Mapping(target = "archived", ignore = true)
+    @Mapping(target = "date", ignore = true)
+    @Mapping(target = "visibleFrom", ignore = true)
+    @Mapping(target = "visibleUntil", ignore = true)
+    SheetCollectionEntity copy(SheetCollectionEntity original);
 }

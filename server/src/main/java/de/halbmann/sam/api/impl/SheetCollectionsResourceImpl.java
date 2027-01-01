@@ -5,6 +5,7 @@ import de.halbmann.sam.api.boundary.SheetCollectionsResource;
 import de.halbmann.sam.api.entity.assistant.SetlistSuggestions;
 import de.halbmann.sam.api.entity.assistant.SuggestSetlistItemsRequest;
 import de.halbmann.sam.api.entity.collections.CollectionInstrument;
+import de.halbmann.sam.api.entity.collections.CopyCollection;
 import de.halbmann.sam.api.entity.collections.PartsFormat;
 import de.halbmann.sam.api.entity.collections.RunningOrder;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
@@ -117,6 +118,13 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
     public void delete(final String collectionId) {
         service.requireWritable(collectionId);
         service.delete(collectionId);
+    }
+
+    @Override
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN, Roles.CONDUCTOR})
+    public SheetCollection copy(final String collectionId, final CopyCollection copy) {
+        service.requireWritable(collectionId);
+        return service.copy(collectionId, copy);
     }
 
     @Override
