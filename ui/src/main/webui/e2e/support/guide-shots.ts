@@ -21,6 +21,11 @@ export function button(scope: Page | Locator, key: string, params?: Record<strin
   return scope.getByRole('button', { name: new RegExp(`(^|\\s)${text}$`) });
 }
 
+/** A day as the app's date fields read it in this language: 31.07.2028 or 31/07/2028. */
+export function typedDate(day: string, month: string, year: number): string {
+  return t('optimus.dateFormat').replace('dd', day).replace('mm', month).replace('yy', String(year));
+}
+
 /** Picks an entry of the select with this input id, which opens its list over the page. */
 export async function pick(page: Page, inputId: string, option: string): Promise<void> {
   await page.locator(`#${inputId}`).click();
