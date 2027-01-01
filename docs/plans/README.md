@@ -33,8 +33,12 @@ Conventions:
 
 ## Next: everyday use
 
-No open plan at the moment: everything on the [roadmap's](../roadmap.md#now--next--later) Next list is
-done.
+| Plan | Roadmap item | Issue | Blocked on |
+|---|---|---|---|
+| [Preferred part per seat](preferred-part.md) | Preferred part per seat | — | — |
+
+The other items on the [roadmap's](../roadmap.md#now--next--later) Next list get their plan, or a
+single issue if they are small, when it is their turn.
 
 ## Later
 
