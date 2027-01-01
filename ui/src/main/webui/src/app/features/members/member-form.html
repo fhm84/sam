@@ -129,7 +129,7 @@
             <span>{{ instrumentLabel(mi) }}</span>
             <button
               type="button"
-              class="pi pi-times text-[0.6rem] ml-0.5 text-[var(--sam-text-muted)] hover:text-[var(--sam-text-secondary)] transition-colors"
+              class="plain-button pi pi-times text-[0.6rem] p-1.5 -my-1 -mr-1 text-[var(--sam-text-secondary)] hover:text-[var(--sam-text)] transition-colors"
               [attr.aria-label]="('common.remove' | translate) + ': ' + instrumentLabel(mi)"
               (click)="onInstrumentRemove(mi.instrumentId!)"
             ></button>
