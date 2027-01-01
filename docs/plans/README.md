@@ -35,7 +35,7 @@ Conventions:
 
 | Plan | Roadmap item | Issue | Blocked on |
 |---|---|---|---|
-| [Preferred part per seat](preferred-part.md) | Preferred part per seat | — | — |
+| [Preferred part per seat](preferred-part.md) | Preferred part per seat | [#621](https://github.com/fhm84/sam/issues/621) | — |
 
 The other items on the [roadmap's](../roadmap.md#now--next--later) Next list get their plan, or a
 single issue if they are small, when it is their turn.
