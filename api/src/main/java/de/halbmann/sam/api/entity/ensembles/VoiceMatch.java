@@ -2,6 +2,7 @@ package de.halbmann.sam.api.entity.ensembles;
 
 import de.halbmann.sam.api.entity.instruments.VoiceOptionType;
 import de.halbmann.sam.api.entity.sheets.PhysicalCondition;
+import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,6 +12,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class VoiceMatch {
+
+    /** The instrumentation. */
+    private UUID partId;
 
     /** The part's instrument as shown to users, e.g. "Klarinette (Bb)". */
     private String instrument;

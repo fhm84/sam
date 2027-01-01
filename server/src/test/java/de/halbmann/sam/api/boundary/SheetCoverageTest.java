@@ -28,6 +28,7 @@ class SheetCoverageTest {
     private final List<String> created = new ArrayList<>();
     private String flute;
     private String sheet;
+    private String part;
     private String best;
     private String playable;
     private String incomplete;
@@ -39,7 +40,7 @@ class SheetCoverageTest {
         flute = createInstrument("Flute");
         String tuba = createInstrument("Tuba");
         sheet = create("/api/sheets", Map.of("title", "Coverage " + UUID.randomUUID()));
-        post(
+        part = post(
                 "/api/sheets/" + sheet + "/instrumentations",
                 Map.of("instrumentId", flute, "notationType", "TABLATURE", "physicalCondition", "WORN"));
 
@@ -88,6 +89,7 @@ class SheetCoverageTest {
                 .body("ensembleId", contains(best))
                 .body("ensembleName", contains("Coverage C"))
                 .body("sheetMusicId", contains(sheet))
+                .body("[0].details[0].matches[0].partId", equalTo(part))
                 .body("[0].details[0].matches[0].substituteFactor", equalTo(0.5f))
                 .body("[0].details[0].matches[0].notationFactor", equalTo(0.7f))
                 .body("[0].details[0].matches[0].condition", equalTo("WORN"))
