@@ -32,6 +32,7 @@ previously recorded in the roadmap's open-questions table and plan notes.
 | [0022](adr-0022-parts-export-formats.md) | Export formats for "my parts" are classes behind one interface, given already filtered plain values; added at build time, no runtime plugins | accepted |
 | [0023](adr-0023-automatic-coverage.md) | Coverage is recomputed after every change: one sheet at once, a whole ensemble in the background, everything at start | accepted |
 | [0024](adr-0024-virus-scan.md) | Uploads are scanned by ClamAV when switched on, after the write, and refused when they can't be scanned; stored files are never deleted automatically | accepted |
+| [0025](adr-0025-performance-history.md) | A past setlist is the record of what was played; the history is a query over the setlists the reader may open, nothing is stored for it | accepted |
 
 New decisions: add the next number, keep it short (context, decision,
 consequences — a screen or less), and link it from this table.

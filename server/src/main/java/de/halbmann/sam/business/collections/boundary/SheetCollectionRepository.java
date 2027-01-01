@@ -4,6 +4,7 @@ import static de.halbmann.sam.business.shared.boundary.QueryConditions.and;
 
 import de.halbmann.sam.api.entity.collections.CollectionType;
 import de.halbmann.sam.api.entity.collections.CollectionVisibility;
+import de.halbmann.sam.api.entity.collections.Performance;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import de.halbmann.sam.business.instruments.entity.InstrumentEntity;
@@ -167,6 +168,32 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
                                 + " order by date, startTime nulls last, name, id",
                         params)
                 .firstResultOptional();
+    }
+
+    /**
+     * When and where the sheet was played, the latest first: a setlist {@code reader} may see is a
+     * performance once its day is over, unless it is a draft (ADR-0025). Archived ones count.
+     */
+    public List<Performance> findPerformances(final UUID sheetId, final CollectionReader reader) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("sheetId", sheetId);
+        params.put("setlist", CollectionType.SETLIST);
+        params.put("noDraft", CollectionVisibility.PRIVATE);
+        params.put("today", reader.today());
+        var query = getEntityManager()
+                .createQuery(
+                        "SELECT new " + Performance.class.getName()
+                                + "(sc.id, sc.name, sc.date, sc.venue, e.name, COUNT(cs.id))"
+                                + " FROM SheetCollectionEntity sc JOIN sc.items cs"
+                                + " LEFT JOIN EnsembleEntity e ON e.id = sc.ensembleId"
+                                + " WHERE TREAT(cs AS SheetCollectionItemEntity).sheet.id = :sheetId"
+                                + " AND sc.type = :setlist AND sc.visibility <> :noDraft AND sc.date < :today"
+                                + and(reader.condition("sc.", params))
+                                + " GROUP BY sc.id, sc.name, sc.date, sc.startTime, sc.venue, e.name"
+                                + " ORDER BY sc.date DESC, sc.startTime DESC NULLS LAST, sc.name, sc.id",
+                        Performance.class);
+        params.forEach(query::setParameter);
+        return query.getResultList();
     }
 
     /** An instrument with parts in a collection and the number of its pieces it has parts in. */

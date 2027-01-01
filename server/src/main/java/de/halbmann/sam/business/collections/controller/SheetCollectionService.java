@@ -6,6 +6,7 @@ import de.halbmann.sam.api.entity.collections.CollectionItem;
 import de.halbmann.sam.api.entity.collections.CollectionItemType;
 import de.halbmann.sam.api.entity.collections.CollectionVisibility;
 import de.halbmann.sam.api.entity.collections.CreateCollectionItem;
+import de.halbmann.sam.api.entity.collections.Performance;
 import de.halbmann.sam.api.entity.collections.RunningOrder;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.collections.SheetCollectionFilterRequest;
@@ -461,6 +462,11 @@ public class SheetCollectionService {
                         .toList(),
                 pagination.getPage(),
                 result.totalCount());
+    }
+
+    /** When and where the sheet was played, as far as the caller may see the setlists; the latest first. */
+    public List<Performance> findPerformances(final String sheetId) {
+        return repository.findPerformances(UUID.fromString(sheetId), reader());
     }
 
     public void reorderItems(final String collectionId, final List<String> orderedIds) {

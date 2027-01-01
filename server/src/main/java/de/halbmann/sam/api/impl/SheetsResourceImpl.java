@@ -3,6 +3,7 @@ package de.halbmann.sam.api.impl;
 import de.halbmann.sam.api.boundary.DocumentsResource;
 import de.halbmann.sam.api.boundary.InstrumentationsResource;
 import de.halbmann.sam.api.boundary.SheetsResource;
+import de.halbmann.sam.api.entity.collections.Performance;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.ensembles.CoverageResult;
 import de.halbmann.sam.api.entity.eventlog.EventType;
@@ -184,6 +185,12 @@ public class SheetsResourceImpl implements SheetsResource {
             final String sheetId, final PaginationRequest paginationRequest) {
         sheetService.requireReadable(sheetId);
         return sheetCollectionService.findCollectionsForSheet(sheetId, paginationRequest);
+    }
+
+    @Override
+    public List<Performance> performances(final String sheetId) {
+        sheetService.requireReadable(sheetId);
+        return sheetCollectionService.findPerformances(sheetId);
     }
 
     @Override
