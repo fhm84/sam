@@ -144,6 +144,7 @@ public class CoverageEvaluationService {
                     consumed.add(instrumentation);
                     detail.getMatches()
                             .add(new VoiceMatch(
+                                    instrumentation.getId(),
                                     instrumentation.getInstrument().label(),
                                     instrumentation.getPartLabel(),
                                     bestOption.getType(),
