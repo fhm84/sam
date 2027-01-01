@@ -53,7 +53,7 @@ A throwaway run of `@tailwindcss/upgrade@4.3.3` on `main` showed:
 |---|------|--------|
 | 1 | Dependencies: `tailwindcss@^4.3.3`, add `@tailwindcss/postcss`, remove the unused `autoprefixer`. | pending |
 | 2 | Replace `postcss.config.mjs` with `.postcssrc.json` (`{"plugins": {"@tailwindcss/postcss": {}}}`). | pending |
-| 3 | Rewrite `src/tailwind.css`: `@import 'tailwindcss/theme.css' layer(theme);`, `@import 'tailwindcss/utilities.css';` (no layer), `@custom-variant xs (@media (width <= 540px));`. Delete `tailwind.config.js`. | pending |
+| 3 | Rewrite `src/tailwind.css`: `@import 'tailwindcss/theme.css' layer(theme);`, `@import 'tailwindcss/utilities.css';` (no layer), `@custom-variant xs (@media (width <= 540px));`, `@custom-variant dark (&:where(.dark, .dark *));` (without it `dark:` follows the system setting instead of SAM's own switch). Delete `tailwind.config.js`. | pending |
 | 4 | Class rewrites: required + recommended ones (finding 5) in one commit, the optional `(--x)` rewrite in a separate commit so it can be reviewed or dropped on its own. | pending |
 | 5 | Build guard: a check after `ng build` (CI and locally) that fails if sentinel utilities (`gap-2`, `text-sm`, `p-4`) are missing from the output CSS, so a silent drop like finding 1 can't recur. | pending |
 | 6 | Verify: `tsc --noEmit`, `ng test`, `ng build`, then before/after screenshots (Playwright, `target/playwright/`) of home, sheets list, sheet detail, sheet form, collections, upload classification dialog and public share page. Check desktop, ~950 px (finding 3), ≤540 px (`xs`) and dark mode, plus hover on Optimus buttons and inputs. | pending |

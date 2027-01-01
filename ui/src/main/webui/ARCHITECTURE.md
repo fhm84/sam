@@ -301,6 +301,8 @@ it at three different locations (top-level, under sheets, under instrumentations
   theme's semantic `--p-*` ones (`--p-primary-color`, `--p-content-border-color`), which switch with
   `.dark`. Not the palette steps (`--p-surface-50`, `--p-primary-50`, …): they stay light in dark
   mode. A tint of the primary colour: `color-mix(in srgb, var(--p-primary-color) 8%, transparent)`
+- Tailwind's `dark:` follows `.dark` as well (`darkMode` in `tailwind.config.js`), for the few colours
+  no token covers, such as `text-[var(--p-orange-600)] dark:text-[var(--p-orange-400)]`
 - Phone width: a grid column that holds long text is `minmax(0, 1fr)`, not `1fr`, else the text
   widens the page; document lists use the global `.doc-row` (name shortens, the rest wraps below it)
 - Persisted to `localStorage`, defaults to system preference
