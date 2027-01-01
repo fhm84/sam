@@ -384,7 +384,8 @@ accordingly.
 
 **Alternative — AI-assisted**
 1. Links the setlist to an ensemble and opens the **AI assistant drawer**.
-2. Describes the concert goal in free text (e.g. "90 minutes of festive music, start strong").
+2. Describes the concert goal in free text (e.g. "90 minutes of festive music, start strong,
+   nothing from last year's concert").
 3. Reviews the ranked, coverage-aware suggestions (real archive pieces only) and adds selected ones.
 4. Optionally inserts TEXT programme items and uses **Draft text** to generate the spoken
    introductions in the UI language, editing before use.

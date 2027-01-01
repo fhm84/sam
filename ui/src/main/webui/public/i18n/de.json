@@ -709,11 +709,11 @@
         },
         "crowdPleasers": {
           "title": "Publikumslieblinge",
-          "subtitle": "In den letzten 12 Monaten am häufigsten in Setlisten gelandet"
+          "subtitle": "In den letzten 12 Monaten am häufigsten gespielt"
         },
         "hiddenGems": {
           "title": "Verborgene Schätze",
-          "subtitle": "Noch nie in einer Setliste — vielleicht ist jetzt ihr Moment"
+          "subtitle": "Noch nie gespielt — vielleicht ist jetzt ihr Moment"
         },
         "quickFillers": {
           "title": "Kurze Lückenfüller",
@@ -894,7 +894,7 @@
         "needsEnsembleTooltip": "Ordne dieser Sammlung ein Ensemble zu, um den Assistenten zu nutzen",
         "title": "KI-Programmassistent",
         "goal": "Ziel / Vorgaben",
-        "goalPlaceholder": "z.B. 45 Min. Eröffnung, schwungvoll, nicht zwei Märsche hintereinander…",
+        "goalPlaceholder": "z.B. 45 Min. Eröffnung, schwungvoll, nichts vom letzten Jahreskonzert…",
         "suggest": "Stücke vorschlagen",
         "noResults": "Keine Vorschläge — anderes Ziel versuchen",
         "suggestError": "Vorschläge konnten nicht abgerufen werden",

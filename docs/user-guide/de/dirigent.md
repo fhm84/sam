@@ -44,7 +44,7 @@ Stimmen Pflicht sind, ändert das `<Notenwart>` am Ensemble.
 - **„Zuletzt gespielt“** bei den Details nennt das letzte Konzert mit dem Stück. SAM weiß das aus den
   vergangenen Setlisten: Nimm nach dem Konzert heraus, was ausgefallen ist, und trag die Zugabe nach.
 - **„Entdecken“:** Ideen, wenn du noch nichts Bestimmtes suchst, etwa „Verborgene Schätze“ (noch nie
-  auf einer Setliste), „Kurze Lückenfüller“ oder „Große Finals“.
+  gespielt), „Kurze Lückenfüller“ oder „Große Finals“.
 - Der **Stern** merkt ein Stück für dich vor. Das sieht sonst niemand.
 
 ## 3. Ein Programm planen
@@ -68,11 +68,12 @@ Steht ein **~** vor der Zeit, fehlt bei einem Stück davor die Dauer. Die trägt
 ## 4. Vorschläge vom KI-Assistenten
 
 Der **„KI-Assistent“** über dem Programm schlägt Stücke vor. Beschreib in eigenen Worten, was du
-brauchst, z. B. „45 Minuten, schwungvoller Anfang, nicht zwei Märsche hintereinander“, und klick auf
+brauchst, z. B. „45 Minuten, schwungvoller Anfang, nichts vom letzten Jahreskonzert“, und klick auf
 **„Stücke vorschlagen“**.
 
 - Er nimmt nur Stücke aus **eurem Archiv**, die dein Ensemble **spielen kann**, und begründet jeden
   Vorschlag.
+- Er weiß aus den vergangenen Setlisten deines Ensembles, wann ihr ein Stück zuletzt gespielt habt.
 - Du entscheidest, was ins Programm kommt.
 - Das Symbol mit den Sternen an einem Textblock entwirft eine **Ansage**. Lies sie genau, bevor du
   sie speicherst: Die KI kann sich irren.

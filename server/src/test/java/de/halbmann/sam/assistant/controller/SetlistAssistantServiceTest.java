@@ -10,6 +10,7 @@ import de.halbmann.sam.assistant.boundary.SetlistAssistant;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import dev.langchain4j.service.Result;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -55,11 +56,13 @@ class SetlistAssistantServiceTest {
 
         Result<SetlistSuggestions> result = mock(Result.class);
         when(result.content()).thenReturn(suggestions);
-        when(setlistAssistant.suggest(anyString(), anyString())).thenAnswer(invocation -> {
-            // the tool records what it actually served while the AI service runs
-            context.recordServedSheetIds(List.of(servedId));
-            return result;
-        });
+        when(setlistAssistant.suggest(
+                        anyString(), anyString(), eq(LocalDate.now().toString())))
+                .thenAnswer(invocation -> {
+                    // the tool records what it actually served while the AI service runs
+                    context.recordServedSheetIds(List.of(servedId));
+                    return result;
+                });
 
         SetlistAssistantService.SuggestionOutcome outcome = service.suggestItems(collectionId, ensembleId, "goal");
 
@@ -82,10 +85,12 @@ class SetlistAssistantServiceTest {
 
         Result<SetlistSuggestions> result = mock(Result.class);
         when(result.content()).thenReturn(suggestions);
-        when(setlistAssistant.suggest(anyString(), anyString())).thenAnswer(invocation -> {
-            context.recordServedSheetIds(List.of(first, second));
-            return result;
-        });
+        when(setlistAssistant.suggest(
+                        anyString(), anyString(), eq(LocalDate.now().toString())))
+                .thenAnswer(invocation -> {
+                    context.recordServedSheetIds(List.of(first, second));
+                    return result;
+                });
 
         SetlistAssistantService.SuggestionOutcome outcome = service.suggestItems(collectionId, ensembleId, "goal");
 

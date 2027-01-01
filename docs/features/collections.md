@@ -87,8 +87,9 @@ list the concerts first, the latest on top, with the past ones marked *gespielt*
 
 The [sheets list](search-discovery.md#order) shows when each piece was last played, sorts by it, and
 filters by *Nicht gespielt seit*, which keeps pieces never played. With an ensemble selected, only its
-concerts count. `Performances` states once which setlists are performances, for the piece, the list
-and the full-text search.
+concerts count. `Performances` states once which setlists are performances, for the piece, the list,
+the full-text search, the shelves of [Entdecken](search-discovery.md#explore-view) and the
+[AI setlist assistant](ai-setlist-assistant.md).
 
 **Deleting** a past setlist takes its performances out of the history. Instead of the usual question,
 its own dialog says so and offers to archive it, which keeps them. Drafts, setlists without pieces

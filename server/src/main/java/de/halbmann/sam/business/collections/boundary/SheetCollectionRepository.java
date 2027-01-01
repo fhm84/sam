@@ -191,6 +191,29 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
         return query.getResultList();
     }
 
+    /** That a sheet was played on this day, in the setlist of this name. */
+    public record SheetPerformance(UUID sheetId, LocalDate date, String setlist) {}
+
+    /** When each of these sheets was played, the latest first. */
+    public List<SheetPerformance> findPerformances(final Collection<UUID> sheetIds, final Performances performances) {
+        if (sheetIds.isEmpty()) {
+            return List.of();
+        }
+        Map<String, Object> params = new HashMap<>();
+        params.put("sheetIds", sheetIds);
+        var query = getEntityManager()
+                .createQuery(
+                        "SELECT new " + SheetPerformance.class.getName() + "(s.id, sc.date, sc.name)"
+                                + " FROM SheetCollectionEntity sc JOIN sc.items cs"
+                                + " JOIN TREAT(cs AS SheetCollectionItemEntity).sheet s"
+                                + " WHERE s.id IN (:sheetIds)"
+                                + and(performances.condition("sc.", params))
+                                + " GROUP BY s.id, sc.id, sc.date, sc.name ORDER BY sc.date DESC, sc.name, sc.id",
+                        SheetPerformance.class);
+        params.forEach(query::setParameter);
+        return query.getResultList();
+    }
+
     /** When each of these sheets was last played; those without a performance are missing. */
     public Map<UUID, LocalDate> findLastPlayed(final Collection<UUID> sheetIds, final Performances performances) {
         if (sheetIds.isEmpty()) {

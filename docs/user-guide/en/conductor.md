@@ -42,7 +42,7 @@ differently which voices are required, `<music librarian>` changes that in the e
 - **“Last played”** in the details names the last concert with the piece. SAM takes it from past setlists:
   after the concert, take out what was skipped and add the encore.
 - **“Explore”:** ideas when you aren't looking for anything in particular, such as “Hidden gems” (never
-  on a setlist so far), “Quick fillers” or “Big finishes”.
+  played so far), “Quick fillers” or “Big finishes”.
 - The **star** bookmarks a piece for you. Nobody else sees that.
 
 ## 3. Plan a programme
@@ -66,9 +66,10 @@ before a time means a piece before it has no length. `<music librarian>` can add
 ## 4. Suggestions from the AI assistant
 
 The **“AI assistant”** above the programme suggests pieces. Describe in your own words what you need,
-e.g. “45 minutes, lively opening, not two marches in a row”, and click **“Suggest pieces”**.
+e.g. “45 minutes, lively opening, nothing from our last annual concert”, and click **“Suggest pieces”**.
 
 - It takes only pieces from **your archive** that your ensemble **can play**, and gives a reason for each.
+- From your ensemble's past setlists it knows when you last played a piece.
 - You decide what goes into the programme.
 - The icon with the stars on a text block drafts an **announcement**. Read it carefully before you save
   it: the AI can be wrong.

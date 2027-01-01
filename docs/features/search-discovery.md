@@ -101,13 +101,14 @@ link that can be shared; "Filter zurücksetzen" drops it from the URL); a piece 
 the detail drawer (on narrow screens its page). An ensemble picker in the page header adds
 the "Needs attention" shelf and coverage badges. Served by `GET /sheets/explore`
 (combined shelves response) and `GET /sheets/explore/surprise`; both accept an optional
-`ensemble` parameter that attaches coverage badges.
+`ensemble` parameter that attaches coverage badges. With it, only this ensemble's concerts count for
+the shelves that go by performances; drafts and concerts still to come never do.
 
 | Shelf | Logic |
 |-------|-------|
 | Needs attention | Coverage status `INCOMPLETE` for the selected ensemble (only shown when an ensemble is selected), worst score first |
-| Crowd pleasers | Most appearances in dated `SETLIST` collections within the last 12 months (rolling) |
-| Hidden gems | Never appeared in any setlist, longest-neglected first |
+| Crowd pleasers | Most [performances](collections.md#performance-history) within the last 12 months (rolling) |
+| Hidden gems | Never played, those longest in the archive first |
 | Quick fillers | `duration` < 3:30 |
 | Big finishes | `duration` ≥ 5:00 |
 | Recently added | Created within the last 30 days |

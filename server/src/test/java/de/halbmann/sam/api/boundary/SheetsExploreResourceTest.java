@@ -7,8 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.halbmann.sam.api.entity.ensembles.CoverageResult;
 import de.halbmann.sam.api.entity.sheets.SheetMusic;
+import de.halbmann.sam.business.collections.boundary.CollectionReader;
+import de.halbmann.sam.business.collections.boundary.Performances;
 import de.halbmann.sam.business.ensembles.boundary.CoverageSnapshotRepository;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
+import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -144,18 +147,24 @@ class SheetsExploreResourceTest {
     }
 
     @Test
-    void testExploreShelves_crowdPleasersCountRecentSetlistAppearancesOnly() throws Exception {
+    void crowdPleasers_wereOftenPlayedLately() throws Exception {
         String uniqueSuffix = UUID.randomUUID().toString();
         String pulledTitle = "Explore Crowd Pleaser " + uniqueSuffix;
         String stalePullTitle = "Explore Stale Pull " + uniqueSuffix;
+        String plannedTitle = "Explore Planned " + uniqueSuffix;
         String neverPulledTitle = "Explore Never Pulled " + uniqueSuffix;
 
         String pulledId = createSheet(pulledTitle, null);
         String stalePullId = createSheet(stalePullTitle, null);
+        String plannedId = createSheet(plannedTitle, null);
         createSheet(neverPulledTitle, null);
 
-        // Two recent pulls for the crowd pleaser, one pull older than the 12-month window.
-        createSetlist(LocalDate.now(), pulledId);
+        // Two recent concerts for the crowd pleaser, one older than the 12-month window. The plans
+        // would put the other piece first.
+        for (int day = 0; day < 3; day++) {
+            createSetlist(LocalDate.now().plusDays(day), plannedId);
+        }
+        createSetlist(LocalDate.now().minusDays(1), pulledId);
         createSetlist(LocalDate.now().minusMonths(2), pulledId);
         createSetlist(LocalDate.now().minusYears(2), stalePullId);
 
@@ -164,34 +173,43 @@ class SheetsExploreResourceTest {
                 .statusCode(200)
                 .body("crowdPleasers.title", hasItem(pulledTitle))
                 .body("crowdPleasers.title", not(hasItem(stalePullTitle)))
+                .body("crowdPleasers.title", not(hasItem(plannedTitle)))
                 .body("crowdPleasers.title", not(hasItem(neverPulledTitle)));
     }
 
     @Test
-    void testHiddenGems_excludeAnySheetThatEverAppearedInASetlist() throws Exception {
+    void hiddenGems_wereNeverPlayed() throws Exception {
         String uniqueSuffix = UUID.randomUUID().toString();
         String pulledTitle = "Explore Pulled Gem " + uniqueSuffix;
         String neverPulledTitle = "Explore Untouched Gem " + uniqueSuffix;
 
         String pulledId = createSheet(pulledTitle, null);
-        createSheet(neverPulledTitle, null);
+        String neverPulledId = createSheet(neverPulledTitle, null);
         createSetlist(LocalDate.now().minusYears(3), pulledId);
+        // Planned isn't played
+        createSetlist(LocalDate.now().plusDays(3), neverPulledId);
 
-        // The REST shelf is capped, so assert against the repository with an uncapped limit:
-        // a setlist appearance at any point in time disqualifies, absence qualifies.
-        var hiddenGemTitles = sheetRepository
-                .findHiddenGems(Integer.MAX_VALUE, de.halbmann.sam.business.sheets.boundary.SheetReader.WHOLE_ARCHIVE)
-                .stream()
-                .map(SheetMusicEntity::getTitle)
-                .toList();
-        assertTrue(hiddenGemTitles.contains(neverPulledTitle));
-        assertFalse(hiddenGemTitles.contains(pulledTitle));
+        // The REST shelf is capped, so assert against the repository with an uncapped limit
+        assertTrue(hiddenGems(null).contains(neverPulledTitle));
+        assertFalse(hiddenGems(null).contains(pulledTitle));
+        // Another ensemble never played it: the setlist has none
+        assertTrue(hiddenGems(UUID.randomUUID()).contains(pulledTitle));
 
         given().get("/api/sheets/explore")
                 .then()
                 .statusCode(200)
                 .body("hiddenGems", notNullValue())
                 .body("hiddenGems.title", not(hasItem(pulledTitle)));
+    }
+
+    private List<String> hiddenGems(UUID ensembleId) {
+        CollectionReader admin =
+                new CollectionReader(true, false, null, false, true, Set.of(), Set.of(), LocalDate.now());
+        return sheetRepository
+                .findHiddenGems(Integer.MAX_VALUE, new Performances(admin, ensembleId), SheetReader.WHOLE_ARCHIVE)
+                .stream()
+                .map(SheetMusicEntity::getTitle)
+                .toList();
     }
 
     @Test

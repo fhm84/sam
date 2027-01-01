@@ -21,6 +21,11 @@ Grounding rules:
   already-authorized ensemble ID, so the tool exposes no ensemble argument to the model
   (see [ADR-0008](../architecture/decisions/adr-0008-assistant-ensemble-scoping.md)).
 
+- The model also sees **when the ensemble played each piece**: its latest [performances](collections.md#performance-history)
+  (up to 10, date and setlist name), or "never". A search can be limited to pieces not played since a
+  day, and the prompt carries today's date, so "nothing from last year's concert" or "not played for two
+  years" work. Only setlists of the linked ensemble count, and only those the caller may see.
+
 ## Programme text drafting
 
 `POST /sheet-collections/{cid}/items/{itemId}/ai/draft-text?language=de` — drafts the
