@@ -5,7 +5,7 @@
 import { expect, test } from '@playwright/test';
 import { signIn } from './support/dev-stack';
 import { ENSEMBLE, NEW_PIECE, NEW_SETLIST, SCANS, SETLIST, SUBSTITUTE, UPLOADS, pdf, resetGuideData } from './support/guide-data';
-import { DESKTOP, addPiece, button, pick, shot, t } from './support/guide-shots';
+import { DESKTOP, addPiece, button, pick, shot, t, typedDate } from './support/guide-shots';
 
 test.use(DESKTOP);
 test.beforeAll(resetGuideData);
@@ -86,7 +86,7 @@ test('Notenwart: a piece with its parts and scans, a setlist, a member, a link',
     await button(page, 'collections.new').click();
     await page.locator('#collection-name').fill(NEW_SETLIST);
     await pick(page, 'collection-type', t('collections.types.SETLIST'));
-    await page.locator('#collection-date').pressSequentially(`18.07.${NEXT_YEAR}`);
+    await page.locator('#collection-date').pressSequentially(typedDate('18', '07', NEXT_YEAR));
     await page.keyboard.press('Escape');
     await page.locator('#collection-venue').fill('Festplatz Musterstadt');
     await pick(page, 'collection-ensemble', ENSEMBLE);
@@ -140,7 +140,7 @@ test('Notenwart: a piece with its parts and scans, a setlist, a member, a link',
     await expect(save).toBeDisabled();
     await page.locator('#add-instrument').click();
     await page.getByRole('option').filter({ hasText: 'Klarinette' }).click();
-    await page.locator('#add-active-until').pressSequentially(`31.07.${NEXT_YEAR}`);
+    await page.locator('#add-active-until').pressSequentially(typedDate('31', '07', NEXT_YEAR));
     await page.keyboard.press('Tab');
     await shot(page, 'librarian-substitute');
     await save.click();
