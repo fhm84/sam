@@ -3,6 +3,7 @@ package de.halbmann.sam.api.boundary;
 import de.halbmann.sam.api.entity.assistant.SetlistSuggestions;
 import de.halbmann.sam.api.entity.assistant.SuggestSetlistItemsRequest;
 import de.halbmann.sam.api.entity.collections.CollectionInstrument;
+import de.halbmann.sam.api.entity.collections.CopyCollection;
 import de.halbmann.sam.api.entity.collections.PartsFormat;
 import de.halbmann.sam.api.entity.collections.RunningOrder;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
@@ -10,6 +11,7 @@ import de.halbmann.sam.api.entity.collections.SheetCollectionFilterRequest;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
 import de.halbmann.sam.api.entity.sheets.ExportFormat;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -71,6 +73,18 @@ public interface SheetCollectionsResource {
     @DELETE
     @Path("{collectionId}")
     void delete(@PathParam("collectionId") String collectionId);
+
+    /**
+     * Copies a collection with its details, pieces and texts, e.g. to play the same programme on
+     * another day. The copy belongs to the caller and is not released; a copied draft is a draft.
+     *
+     * @param collectionId the collection ID
+     * @param copy         the copy's name and date
+     * @return the copy
+     */
+    @POST
+    @Path("{collectionId}/copy")
+    SheetCollection copy(@PathParam("collectionId") String collectionId, @Valid @NotNull CopyCollection copy);
 
     /**
      * Archives a collection: lists leave it out unless asked for archived ones. Nothing else changes,

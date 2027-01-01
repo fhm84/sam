@@ -5,6 +5,7 @@ import de.halbmann.sam.api.entity.collections.CollectionInstrument;
 import de.halbmann.sam.api.entity.collections.CollectionItem;
 import de.halbmann.sam.api.entity.collections.CollectionItemType;
 import de.halbmann.sam.api.entity.collections.CollectionVisibility;
+import de.halbmann.sam.api.entity.collections.CopyCollection;
 import de.halbmann.sam.api.entity.collections.CreateCollectionItem;
 import de.halbmann.sam.api.entity.collections.Performance;
 import de.halbmann.sam.api.entity.collections.RunningOrder;
@@ -266,6 +267,39 @@ public class SheetCollectionService {
         checkVisibility(entity);
         checkDuration("A changeover", entity.getChangeover());
         checkVenue(entity.getVenue());
+    }
+
+    /**
+     * A copy with the pieces and texts, for another day. Never released: that stays its own step
+     * (ADR-0021), but a draft's copy is the caller's draft.
+     */
+    public SheetCollection copy(final String id, final CopyCollection request) {
+        SheetCollectionEntity original = repository.require(id);
+        SheetCollectionEntity copy = mapper.copy(original);
+        copy.setName(request.getName().strip());
+        copy.setDate(request.getDate());
+        if (original.getVisibility() == CollectionVisibility.WHOLE_ENSEMBLE) {
+            copy.setVisibility(CollectionVisibility.ADMINS_ONLY);
+        }
+        copy.setCreatedBy(currentUserService.getUserId());
+        for (CollectionItemEntity item : original.getItems()) {
+            CollectionItemEntity itemCopy = copyOf(item);
+            collectionItemRepository.persist(itemCopy);
+            copy.getItems().add(itemCopy);
+        }
+        repository.persistAndFlush(copy);
+        return mapper.toDto(copy);
+    }
+
+    private CollectionItemEntity copyOf(final CollectionItemEntity item) {
+        if (!(item instanceof TextCollectionItemEntity textItem)) {
+            return collectionItemMapper.copy((SheetCollectionItemEntity) item);
+        }
+        TextCollectionItemEntity copy = collectionItemMapper.copy(textItem);
+        if (textItem.getAttachment() != null) {
+            copy.setAttachment(attachmentLinkService.copyAttachment(textItem.getAttachment()));
+        }
+        return copy;
     }
 
     /** Whether the ensemble can use the collection for trying out pieces: its own, and not archived. */
