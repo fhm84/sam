@@ -252,6 +252,17 @@ export interface NextConcert {
     piecesWithoutDuration?: number;
 }
 
+/** A concert or other event at which a piece was played, taken from a past setlist. */
+export interface Performance {
+    collectionId: string;
+    date: string;
+    ensembleName?: string;
+    name: string;
+    /** How often the piece was played there, e.g. 2 with an encore. */
+    times: number;
+    venue?: string;
+}
+
 export interface SheetCollection {
     /** Left out of lists unless asked for; set with `archive` / `unarchive`, ignored when saving. */
     archived?: boolean;

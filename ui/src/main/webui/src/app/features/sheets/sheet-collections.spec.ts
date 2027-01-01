@@ -146,16 +146,50 @@ describe('SheetCollections', () => {
   it('loadCollections is called with sheetId on ngOnChanges', () => {
     collectionsApi.getCollectionsForSheet.mockClear();
     fixture.componentRef.setInput('sheetId', 'new-sheet');
-    component.ngOnChanges();
+    fixture.detectChanges();
     expect(collectionsApi.getCollectionsForSheet).toHaveBeenCalledWith('new-sheet', expect.any(Object));
   });
 
   it('collections signal is populated from API response', () => {
     const col = makeCollection();
     collectionsApi.getCollectionsForSheet.mockReturnValue(paginatedOf([col]));
-    component.ngOnChanges();
+    fixture.componentRef.setInput('sheetId', 'new-sheet');
+    fixture.detectChanges();
     const cols: SheetCollection[] = (component as any).collections();
     expect(cols).toHaveLength(1);
     expect(cols[0].id).toBe(col.id);
+  });
+
+  // ── Performances ──────────────────────────────────────
+
+  it('lists the concerts first, the latest on top, then what has no date', () => {
+    const named = (name: string, date?: string) => makeCollection({ name, date: date as any });
+    collectionsApi.getCollectionsForSheet.mockReturnValue(
+      paginatedOf([named('A folder'), named('Old', '2024-05-01'), named('B folder'), named('New', '2026-06-14')]),
+    );
+    fixture.componentRef.setInput('sheetId', 'new-sheet');
+    fixture.detectChanges();
+    expect((component as any).sorted().map((c: SheetCollection) => c.name)).toEqual(['New', 'Old', 'A folder', 'B folder']);
+  });
+
+  it('new performances mark their setlists without loading the collections again', () => {
+    collectionsApi.getCollectionsForSheet.mockClear();
+    fixture.componentRef.setInput('performances', [{ collectionId: 'c1', name: 'Gala', date: '2026-06-14', times: 2 }]);
+    fixture.detectChanges();
+    expect((component as any).played().get('c1')).toBe(2);
+    expect(collectionsApi.getCollectionsForSheet).not.toHaveBeenCalled();
+  });
+
+  it('says so when the sheet joined or left a collection, as that may be a past concert', () => {
+    const changed = vi.fn();
+    component.changed.subscribe(changed);
+    (component as any).selectedCollection.set(makeCollection());
+    (component as any).identifierForm.controls.identifier.setValue('1');
+    (component as any).onAdd();
+    expect(changed).toHaveBeenCalledTimes(1);
+
+    vi.spyOn(confirmationService, 'confirm').mockImplementation(({ accept }: any) => accept?.());
+    (component as any).confirmRemove(makeCollection({ items: [{ id: 'cs-1' }] as any }));
+    expect(changed).toHaveBeenCalledTimes(2);
   });
 });

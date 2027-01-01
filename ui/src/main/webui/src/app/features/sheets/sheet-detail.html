@@ -168,7 +168,7 @@
         <!-- Tab 1: Details -->
         <p-tabpanel [value]="0">
           <div class="flex flex-col gap-3 pt-3">
-            <app-sheet-base-data [sheet]="s" />
+            <app-sheet-base-data [sheet]="s" [performances]="performances()" />
             <app-sheet-documents
               [sheetId]="sheetId()"
               [linkActions]="true"
@@ -203,7 +203,7 @@
         <!-- Tab 3: Collections -->
         <p-tabpanel [value]="3">
           <div class="flex flex-col gap-3 pt-3">
-            <app-sheet-collections [sheetId]="sheetId()" />
+            <app-sheet-collections [sheetId]="sheetId()" [performances]="performances()" (changed)="loadPerformances()" />
           </div>
         </p-tabpanel>
 
@@ -221,7 +221,7 @@
     <!-- ── Full page: flat layout ──────────────────────── -->
     <div class="flex flex-col gap-3">
       <div class="detail-top-row">
-        <app-sheet-base-data [sheet]="s" [wide]="true" />
+        <app-sheet-base-data [sheet]="s" [performances]="performances()" [wide]="true" />
         <app-sheet-documents
           [sheetId]="sheetId()"
           [dropZone]="true"
@@ -262,7 +262,12 @@
             />
           }
         </ng-template>
-        <app-sheet-collections #collectionsPanel [sheetId]="sheetId()" />
+        <app-sheet-collections
+          #collectionsPanel
+          [sheetId]="sheetId()"
+          [performances]="performances()"
+          (changed)="loadPerformances()"
+        />
       </p-panel>
 
       <!-- Coverage -->
