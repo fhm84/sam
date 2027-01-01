@@ -36,31 +36,31 @@ unprioritised backlog.
 3. ~~Access model~~ — [done](#full-role-based-access-control-rbac--done) (2026-12); switch
    released-only reading on at go-live
 
-**Next: everyday use** (order reviewed 2026-12-28 with the [design prototype](#align-ui-with-the-design-prototype--planned))
+**Next: everyday use** (order reviewed 2027-01-01)
 
-1. Small steps for musicians and conductors, one issue each, no plan page:
-   - ~~Preview in My Parts and collections~~ — done (2026-12)
-   - ~~Where the paper copy is, in My Parts~~ — done (2026-12) · [#547](https://github.com/fhm84/sam/issues/547)
-     (first step of the [quick-lookup view](#mobile-first-quick-lookup-view--idea))
-   - ~~Contents page and date in "my parts as one PDF"~~ — done (2026-12) · [#548](https://github.com/fhm84/sam/issues/548)
-     (first step of the [personal concert folder](#personal-concert-folder--idea))
-   - ~~Running order with times~~ — [done](#running-order-with-times--done) (2026-12) · [#549](https://github.com/fhm84/sam/issues/549)
-2. ~~Classification form enhancements~~ — [done](#classification-form-enhancements--done) (2026-12) · [#172](https://github.com/fhm84/sam/issues/172)
-3. ~~Automatic coverage snapshot invalidation~~ — [done](#automatic-coverage-snapshot-invalidation--done) (2026-12) · [#137](https://github.com/fhm84/sam/issues/137)
-4. ~~Home dashboard~~ — [done](#home-dashboard--done) (2026-12) · [#193](https://github.com/fhm84/sam/issues/193).
-   Its gap report was the first step of the coverage breakdown enhancements,
-   [done](#coverage-breakdown-enhancements--done) as well (2027-01) · [#166](https://github.com/fhm84/sam/issues/166)
-5. ~~Sheets overview filter & bulk actions~~ — [done](#sheets-overview-filter--bulk-actions--done) (2026-12) · [#182](https://github.com/fhm84/sam/issues/182).
-   Next to it: [archiving past setlists](#archive-past-setlists--done), done as well
-6. ~~Smoother document and part entry~~ — [done](#smoother-document-and-part-entry--done) (2026-12)
-7. ~~Virus scan of uploaded documents~~ — [done](#virus-scan-of-uploaded-documents--done) (2026-12) · [#475](https://github.com/fhm84/sam/issues/475)
-8. ~~Performance history~~ — [done](#performance-history--done) (2027-01), and with it the
-   [GEMA reporting export](#gema-reporting-export--done) for a period · [#609](https://github.com/fhm84/sam/issues/609)
+1. [Preferred part per seat](#preferred-part-per-seat--planned): "2nd trumpet, else 3rd", so that
+   "my parts" is one part per piece → [plan](plans/preferred-part.md)
+2. [Parts on paper](#personal-concert-folder--planned), the start of the personal concert folder: a
+   print file of one member's or instrument's parts for a concert, then one for all who play from paper
+3. [QR codes](#qr-codes--planned): the share link as a code on screen, then labels for folders
+4. [Warning about similar pieces and people](#duplicate-detection-on-create--planned) before a new one
+   is saved
+5. [Rehearsal notes per setlist entry](#rehearsal-notes-per-setlist-entry--planned): "cut bars 33–48"
+   in this programme only
+
+Everything on the previous Next list (reviewed 2026-12-28) is done: small steps for musicians and
+conductors, the [classification form](#classification-form-enhancements--done),
+[automatic coverage](#automatic-coverage-snapshot-invalidation--done), the
+[home dashboard](#home-dashboard--done), the [coverage breakdown](#coverage-breakdown-enhancements--done),
+the [sheets overview](#sheets-overview-filter--bulk-actions--done),
+[archiving setlists](#archive-past-setlists--done),
+[document and part entry](#smoother-document-and-part-entry--done), the
+[virus scan](#virus-scan-of-uploaded-documents--done), the
+[performance history](#performance-history--done) and the [GEMA export](#gema-reporting-export--done).
 
 **Later**
 
 - [Checkout / lending tracking](#checkout--lending-tracking--idea),
-  [QR codes](#qr-codes--idea) +
   [mobile quick-lookup view](#mobile-first-quick-lookup-view--idea),
   [thumbnail preview](#thumbnail-preview--idea)
 - Attachment kind and versioning → [plan](plans/attachment-metadata.md)
@@ -78,7 +78,6 @@ unprioritised backlog.
 **Favourites from the 2026-10 idea round** (not yet scheduled; the other ten ideas from that
 round are in their sections too, as new `idea` entries or as extensions of existing ones)
 
-- [Personal concert folder](#personal-concert-folder--idea): one PDF per musician, in programme order
 - [Metadata lookup from external catalogues](#metadata-lookup-from-external-catalogues--idea)
 - [Mobile part capture](#mobile-part-capture--idea): phone as scanner, straight into classification
 - [Search by mood or description](#search-by-mood-or-description--idea): semantic search and "similar pieces"
@@ -137,7 +136,7 @@ usable.
 
 ---
 
-### QR codes — `idea`
+### QR codes — `planned`
 
 A QR code is a printed link, so the same few lines of code serve several places.
 
@@ -213,7 +212,7 @@ improves contrast, combines the pages into one PDF, and hands it straight to the
 That makes digitising the physical archive something any member can help with in spare
 minutes, not only whoever sits at the flatbed scanner. Image clean-up can run in the
 browser (e.g. OpenCV.js) or server-side next to the existing PDF rendering in
-`DocumentUtils`. Pairs well with [QR codes on physical folders](#qr-codes--idea):
+`DocumentUtils`. Pairs well with [QR codes on physical folders](#qr-codes--planned):
 scan the folder's QR code, then capture its parts.
 
 **Stakeholders:** S1 (music librarian), S3 (Musiker helping with digitisation)
@@ -387,7 +386,7 @@ the existing memberships; the coverage engine is reused unchanged.
 
 ---
 
-### Rehearsal notes per setlist entry — `idea`
+### Rehearsal notes per setlist entry — `planned`
 
 A conductor-specific annotation tied not to the piece globally but to a specific
 occurrence of it within a setlist: "Focus on bars 32–48, tempo ♩=120, watch the key
@@ -403,7 +402,7 @@ between a collection/setlist and a sheet), which already exists.
 **Extension: conductor markings shared to all parts.** Some notes apply to every
 player: "cut bars 33–48", "repeat only once", "start at letter C". The conductor enters
 them once per setlist entry and they appear as a cover note (or a stamped overlay) on
-every part of that piece: in the [personal concert folder](#personal-concert-folder--idea),
+every part of that piece: in the [personal concert folder](#personal-concert-folder--planned),
 in My Parts and on shared links. Today this goes round by word of mouth, and someone
 always misses it.
 
@@ -591,7 +590,7 @@ remaining work" below.
 
 ---
 
-### Preferred part per seat — `idea`
+### Preferred part per seat — `planned`
 
 SAM matches parts by instrument only, so every Bb trumpeter gets the 1st, 2nd and 3rd trumpet,
 in [My Parts](features/my-parts.md) as well as in "Download my parts". That is on purpose, as
@@ -607,10 +606,11 @@ every piece.
 - It only sorts and preselects. Who may read what doesn't change
   ([ADR-0021](architecture/decisions/adr-0021-access-model.md)).
 
-To decide first: how a preference finds its part, as part labels are free text ("1.", "1st
-Trumpet", "Solo") and voices have no part number.
+A preference finds its part by the number in the part label, which nearly every label has.
 
-The [personal concert folder](#personal-concert-folder--idea), the
+Tasks: [implementation plan](plans/preferred-part.md)
+
+The [personal concert folder](#personal-concert-folder--planned), the
 [part distribution list](#part-distribution-list--idea) and the
 [print run](#print-run-for-missing-copies--idea) would all use it.
 
@@ -628,8 +628,8 @@ is done and links to what isn't:
 
 - has a seat with an instrument in an ensemble
 - invited, and login linked (the [onboarding state](features/members.md) exists already)
-- [preferred part](#preferred-part-per-seat--idea) set, if the instrument has several
-- current collections [handed out](#personal-concert-folder--idea), digitally or on paper
+- [preferred part](#preferred-part-per-seat--planned) set, if the instrument has several
+- current collections [handed out](#personal-concert-folder--planned), digitally or on paper
 
 Everything is derived from existing data, nothing is ticked by hand; the last two lines appear once
 those features exist. Members who play from paper don't need a login, so that line is optional for
@@ -689,7 +689,7 @@ part. SAM could do the counting:
 
 The paper counterpart of the [part distribution list](#part-distribution-list--idea), and the
 merged PDF exists already. How many players share a part is a guess without a
-[preferred part per seat](#preferred-part-per-seat--idea). Pieces whose
+[preferred part per seat](#preferred-part-per-seat--planned). Pieces whose
 [rights status](features/sheets.md#rights-status) doesn't allow copies need a warning.
 
 **Stakeholders:** S1 (music librarian)
@@ -697,19 +697,19 @@ merged PDF exists already. How many players share a part is a guess without a
 
 ---
 
-### Personal concert folder — `idea`
+### Personal concert folder — `planned`
 
 The digital counterpart of the part distribution list above. One click on a setlist
 creates, for each musician, a single PDF of *their* parts in programme order, with a
 table of contents, page numbers and the setlist's
-[conductor markings](#rehearsal-notes-per-setlist-entry--idea). Two layouts: a
+[conductor markings](#rehearsal-notes-per-setlist-entry--planned). Two layouts: a
 print-ready booklet (duplex, page-turn friendly) and a tablet version. Delivered in My
 Parts, or as a share link for guest players.
 
 **Handing out a collection** is one decision with two ways to deliver it:
 
 1. **Who plays what.** For a collection, SAM suggests a part per member and piece, from their
-   seat and their [preferred part](#preferred-part-per-seat--idea); the librarian or the
+   seat and their [preferred part](#preferred-part-per-seat--planned); the librarian or the
    conductor corrects it ("Anna plays 3rd in this one"). Only the corrections are stored, so the
    rest follows when a seat or a part changes. It works for the whole ensemble, for one member
    (somebody new), or for an instrument without a member (a substitute).
@@ -728,7 +728,7 @@ the assigned part is one the member may not read, e.g. another instrument's for 
 
 **Change sheet:** when a collection changes after it was handed out, those with paper get one page
 ("take out no. 7, put the new march in after no. 12") and only the new parts. Uses the same list
-of changes as [notifications](#notifications--digest--idea) and the [QR code](#qr-codes--idea) on
+of changes as [notifications](#notifications--digest--idea) and the [QR code](#qr-codes--planned) on
 the contents page, and needs the date and state of the last hand-out per member.
 
 Suggested order: the print job for one member or instrument (a librarian can't get anybody else's
@@ -1392,7 +1392,7 @@ Features:
 - Column mapping UI (match spreadsheet columns to SAM fields)
 - Validation with per-row error reporting before committing
 - Conflict detection: flag rows where a sheet with the same title + composer already exists, also
-  with a slightly different spelling (the check of [duplicate detection](#duplicate-detection-on-create--idea))
+  with a slightly different spelling (the check of [duplicate detection](#duplicate-detection-on-create--planned))
 - Dry-run mode: preview what would be created without committing
 
 The CLI already supports batch import via REST, but requires technical setup. A
@@ -1438,7 +1438,7 @@ as total spend per year or per genre.
 
 ---
 
-### Duplicate detection on create — `idea`
+### Duplicate detection on create — `planned`
 
 When creating a new sheet, check for near-duplicates before saving — not just exact
 fingerprint matches (already enforced at DB level) but fuzzy matches on title + composer
@@ -1717,36 +1717,18 @@ data model needed no change. API (`partCount` query parameter) and details:
 
 ---
 
-### Advanced combined search — `idea`
+### Advanced combined search — `done`
 
-A filter builder that combines multiple dimensions in a single query. Today genre, first
-letter, tag and favourite combine (AND), but only without a search term: as soon as the
-full-text query `q` is set, the other filters are ignored. Coverage status is shown per
-ensemble but can't be filtered on.
+The [filters of the sheets list](features/search-discovery.md#filter-dimensions) add up, also within a
+text search, and the address keeps them, so a search like "marches, difficulty 3–4, playable for
+ensemble A, not played in the last two years" can be bookmarked or shared. Built step by step with
+the [sheets overview](#sheets-overview-filter--bulk-actions--done) and the
+[performance history](#performance-history--done) (2026-12 / 2027-01).
 
-Example query: *"All marches, difficulty 3–4, COMPLETE for Ensemble A, not performed
-in the last 2 years."*
-
-Proposed filter dimensions:
-
-| Dimension | Type |
-|-----------|------|
-| Full-text query | Free text |
-| Genre | Multi-select |
-| Style | Multi-select |
-| Difficulty level | Range (1–6) |
-| Coverage status | Select (per ensemble) |
-| Has digital files | Boolean |
-| Physical condition | Select |
-| Last performed | Date range / "never" |
-| Tags | Multi-select |
-| Composer / arranger | Free text |
-
-The filter state should be shareable as a URL so a Dirigent can bookmark a recurring
-query (e.g. "playable marches for the summer concert shortlist").
+**Left out, as ideas:** pieces with or without a file (what is still to be scanned), the style, and
+several genres at once.
 
 **Stakeholders:** S2 (Dirigent), S1 (music librarian)
-**Effort:** Medium (backend query builder + UI filter panel)
 
 ---
 
