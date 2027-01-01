@@ -142,6 +142,21 @@ public interface SheetCollectionsResource {
     Response generateGemaSetlist(@PathParam("collectionId") String collectionId);
 
     /**
+     * Generates the {@link #generateGemaSetlist GEMA setlists} of all concerts within a period, in one
+     * ZIP: past setlists with pieces, drafts left out, archived ones included.
+     *
+     * @param from       the first day, like {@code 2026-01-01}
+     * @param to         the last day; 400 when it is before {@code from}, or when either is missing
+     * @param ensembleId only this ensemble's concerts; optional
+     * @return the ZIP with a workbook per concert, named after its date and name; or 204 without a concert
+     */
+    @GET
+    @Path("gema-setlists")
+    @Produces(MediaType.WILDCARD)
+    Response generateGemaSetlists(
+            @QueryParam("from") String from, @QueryParam("to") String to, @QueryParam("ensemble") String ensembleId);
+
+    /**
      * Exports a collection as a downloadable file.
      *
      * <ul>

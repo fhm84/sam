@@ -778,7 +778,7 @@ star, personal to each login, shows for everyone); the server still answers 403 
 | List/revoke **everyone's** share tokens | ✅ | ❌ | ❌ | ❌ |
 | Mark/unmark **own** favourite sheets (personal, nobody else sees them; readable sheets only) | ✅ | ✅ | ✅ | ❌ |
 | See members' contact details, linked login, last invite, onboarding state, full archive access (also embedded in ensemble seats; sheets' composers are persons without personal data) | ✅ | ✅ | ❌ | ❌ |
-| Browse the upload inbox (`/documents/unlinked`) and open its documents by document ID (`/documents/{id}`); generate the GEMA setlist | ✅ | ✅ | ❌ (404) | ❌ |
+| Browse the upload inbox (`/documents/unlinked`) and open its documents by document ID (`/documents/{id}`); generate the GEMA setlist, also those of a period | ✅ | ✅ | ❌ (404) | ❌ |
 | View My Parts (own personalised view, if linked) | ✅ | ✅ | ✅ | ❌ |
 | Home page *Für Sie*, own and stand-in parts highlighted, "download my parts" of a collection (with an active seat) | ✅ | ✅ | ✅ | ❌ |
 | See the inbox on the start page: what waits, and what happened in the archive, without who did it (`/home/…`) | ✅ | ✅ | ❌ | ❌ |

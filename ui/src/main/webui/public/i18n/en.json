@@ -911,6 +911,18 @@
       "createAnother": "Add another",
       "new": "new"
     },
+    "gema": {
+      "action": "GEMA setlists",
+      "title": "GEMA setlists for a period",
+      "hint": "For every concert in the period, the Excel file that its own page offers, together as a ZIP. Drafts and today's or coming concerts are left out.",
+      "from": "From",
+      "to": "To",
+      "wrongPeriod": "The end is before the start.",
+      "allEnsembles": "All ensembles",
+      "download": "Download",
+      "none": "There was no concert with pieces in this period",
+      "error": "Failed to generate the GEMA setlists"
+    },
     "copy": {
       "action": "Copy",
       "title": "Copy setlist",

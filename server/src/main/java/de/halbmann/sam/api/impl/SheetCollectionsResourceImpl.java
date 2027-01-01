@@ -169,6 +169,21 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
     }
 
     @Override
+    @RolesAllowed({Roles.MUSIC_LIBRARIAN, Roles.ADMIN})
+    public Response generateGemaSetlists(final String from, final String to, final String ensembleId) {
+        Optional<ExportResult> result = gemaSetlistService.generateGemaSetlists(from, to, ensembleId);
+        if (result.isEmpty()) {
+            return Response.noContent().build();
+        }
+        eventLogService.log(
+                EventType.GEMA_SETLIST_GENERATED,
+                "collection",
+                null,
+                Map.of("filename", result.get().filename()));
+        return Downloads.attachment(result.get());
+    }
+
+    @Override
     public Response export(
             final String collectionId,
             final ExportFormat format,

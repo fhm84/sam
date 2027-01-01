@@ -911,6 +911,18 @@
       "createAnother": "Weiteres hinzufügen",
       "new": "neu"
     },
+    "gema": {
+      "action": "GEMA-Setlisten",
+      "title": "GEMA-Setlisten für einen Zeitraum",
+      "hint": "Für jedes Konzert im Zeitraum die Excel-Datei, die es auch auf seiner Seite gibt, zusammen als ZIP. Entwürfe sowie heutige und kommende Konzerte sind nicht dabei.",
+      "from": "Von",
+      "to": "Bis",
+      "wrongPeriod": "Das Ende liegt vor dem Anfang.",
+      "allEnsembles": "Alle Ensembles",
+      "download": "Herunterladen",
+      "none": "In diesem Zeitraum gab es kein Konzert mit Stücken",
+      "error": "GEMA-Setlisten konnten nicht erstellt werden"
+    },
     "copy": {
       "action": "Kopieren",
       "title": "Setliste kopieren",

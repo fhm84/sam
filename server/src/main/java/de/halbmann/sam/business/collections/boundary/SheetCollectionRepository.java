@@ -191,6 +191,23 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
         return query.getResultList();
     }
 
+    /** The concerts from {@code from} to {@code to}, both included, that have pieces; the earliest first. */
+    public List<SheetCollectionEntity> findConcerts(
+            final LocalDate from, final LocalDate to, final Performances performances) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("from", from);
+        params.put("to", to);
+        var query = getEntityManager()
+                .createQuery(
+                        "SELECT sc FROM SheetCollectionEntity sc WHERE sc.date BETWEEN :from AND :to"
+                                + " AND EXISTS (SELECT 1 FROM sc.items cs WHERE TYPE(cs) = SheetCollectionItemEntity)"
+                                + and(performances.condition("sc.", params))
+                                + " ORDER BY sc.date, sc.startTime NULLS LAST, sc.name, sc.id",
+                        SheetCollectionEntity.class);
+        params.forEach(query::setParameter);
+        return query.getResultList();
+    }
+
     /** That a sheet was played on this day, in the setlist of this name. */
     public record SheetPerformance(UUID sheetId, LocalDate date, String setlist) {}
 

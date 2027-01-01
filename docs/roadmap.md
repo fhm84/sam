@@ -54,9 +54,8 @@ unprioritised backlog.
    Next to it: [archiving past setlists](#archive-past-setlists--done), done as well
 6. ~~Smoother document and part entry~~ — [done](#smoother-document-and-part-entry--done) (2026-12)
 7. ~~Virus scan of uploaded documents~~ — [done](#virus-scan-of-uploaded-documents--done) (2026-12) · [#475](https://github.com/fhm84/sam/issues/475)
-8. [Performance history](#performance-history--in-progress): when a piece was last played, which also
-   unblocks the date-range [GEMA reporting export](#gema-reporting-export--in-progress)
-   → [plan](plans/performance-history.md) · [#609](https://github.com/fhm84/sam/issues/609)
+8. ~~Performance history~~ — [done](#performance-history--done) (2027-01), and with it the
+   [GEMA reporting export](#gema-reporting-export--done) for a period · [#609](https://github.com/fhm84/sam/issues/609)
 
 **Later**
 
@@ -247,11 +246,12 @@ To decide first: whether the uploaded original is kept next to the parts cut fro
 
 ## 2. Repertoire Planning
 
-### Performance history — `in progress`
+### Performance history — `done`
 
 Know when and where a piece was performed. A past setlist already has the date, the venue and the
 pieces, so it is the record; nothing has to be filled in after a concert.
-Task breakdown: [plan](plans/performance-history.md).
+Feature: [Collections](features/collections.md#performance-history), decision:
+[ADR-0025](architecture/decisions/adr-0025-performance-history.md).
 
 Unlocks downstream features:
 - ~~"When did we last play this?"~~ — done (2027-01): on the [piece](features/collections.md#performance-history)
@@ -259,7 +259,7 @@ Unlocks downstream features:
 - ~~"What haven't we played for years?"~~ — done (2027-01): [order and filter](features/search-discovery.md#filter-dimensions) of the sheets list
 - ~~Suggestions that know what was played~~ — done (2027-01): the [AI setlist assistant](features/ai-setlist-assistant.md) and [Entdecken](features/search-discovery.md#explore-view)
 - "What did we play at the summer concert 2023?" — queryable from the collection/setlist
-- Input for GEMA reporting (see Section 6)
+- ~~Input for GEMA reporting~~ — done (2027-01): [GEMA setlists for a period](features/collections.md#gema-setlists-for-a-period)
 - Basis for archive statistics (pieces never performed)
 
 **Stakeholders:** S1 (music librarian), S2 (Dirigent)
@@ -868,15 +868,15 @@ A single overview page for the music librarian and Dirigent summarising archive 
 
 ---
 
-### GEMA reporting export — `in progress`
+### GEMA reporting export — `done`
 
-**Implementation note:** GEMA setlist template generation via `GemaSetlistService` (Apache POI xlsx) is complete.
-Performance history tracking (dependencies) is still pending — needed for date-range reporting.
+**Implementation note:** `GemaSetlistService` (Apache POI xlsx) fills GEMA's template for a setlist, and
+(2027-01) for all concerts of a [period](features/collections.md#gema-setlists-for-a-period), one file each.
 
 SAM already stores ISWC and GEMA work numbers per sheet.
 
 **Stakeholders:** S4 (Administrator), S2 (Dirigent)
-**Effort:** Low (once performance history exists)
+**Effort:** Low
 
 ---
 
@@ -888,8 +888,8 @@ Use rights data SAM already stores to give hints, not legal verdicts:
   suggest `rightsStatus = PUBLIC_DOMAIN` for review.
 - **Expiring arrangement rights:** `arrangementRightsUntil` within the next N months →
   shown on the home dashboard / in the [notifications digest](#notifications--digest--idea).
-- **GEMA prefill:** once performance history exists, prefill the GEMA report from the
-  concerts that actually took place, using only sheets marked `gemaReportable = YES`.
+- **GEMA prefill:** leave pieces marked `gemaReportable = NO` out of the
+  [GEMA setlists](features/collections.md#gema-setlists-for-a-period), which list every piece today.
 
 **Stakeholders:** S1 (music librarian), S4 (Administrator)
 **Effort:** Low (fields exist; a rule service + UI badges)

@@ -68,7 +68,7 @@ own plan, and a guest could take them for fixed.
 - **Export formats:** JSON, CSV, and ZIP (metadata + attached documents). In the CSV, a value starting with `= + - @` (or a tab or carriage return) gets a leading `'`, so spreadsheet programs show it as text rather than run it as a formula; a value with a comma or semicolon is quoted, so Excel in a German locale (which splits at `;`) can't cut it into new cells.
 - **Table of contents:** Generate a PDF TOC from a collection/setlist (via `CollectionTocService`); with a start time it shows the [running order](#running-order)
 - **Who sees which download:** the TOC and the export of every part are offered to those who manage collections (librarian, admin, conductors) and to users without a part of their own; a musician with an active seat gets *Meine Stimmen herunterladen* only (`MyAccessService.showsFullExport`). The endpoints themselves are unchanged.
-- **GEMA setlist:** Generate the GEMA reporting workbook (xlsx) for a setlist (via `GemaSetlistService`)
+- **GEMA setlist:** Generate the GEMA reporting workbook (xlsx) for a setlist (via `GemaSetlistService`). *GEMA-Setlisten* on the Collections page does it for a period, see [GEMA setlists for a period](#gema-setlists-for-a-period)
 - **Own parts:** for a login with an active seat, a "My parts" column shows per piece the parts of their own instruments and, more weakly, the stand-in parts (`myInstrumentations` / `standInInstrumentations` on sheet items). Each part is a button that downloads its file, with an eye to preview it, as on [My Parts](my-parts.md#angular-ui). "Download my parts" (`GET /sheet-collections/{id}/my-parts`) gets their own parts across the setlist as a ZIP, with stand-in parts as a ZIP, or as one merged PDF; only the files the caller reads (a substitute gets no full score filed under their part, nobody the files of a sheet they don't read, e.g. in a private draft). Files are numbered by setlist position (`01 - …` or the item's identifier) and a document filed under several parts of a piece comes once. `GET /sheet-collections/parts-formats` lists the formats; how to add one: [Add your sheet music app](../architecture/concepts/sheet-music-app-formats.md). The one PDF starts with a contents page: the collection's name and date, "Made on …" (an old copy is easy to spot), and every piece the caller reads with the page their part starts on, or "paper only" (the part has no file), "missing" (nor a printed copy: it is marked lost) or "no part for you". It has a bookmark, as has every part, and follows the language of the UI. A part's PDF that can't be merged (it needs a password or is damaged) is replaced by a page that says so, also for MobileSheets. When a part isn't a PDF or there are more than 200 files, "as one PDF" sends the ZIP instead (the `Parts-Format` header names the format sent) and the UI says so. The menu beside the button is built from the list of formats; one nobody has confirmed on a device yet is marked experimental. "For forScore" (experimental) is a `.4ss` setlist with the PDFs in it, for forScore 14.3 or later: a score per file in programme order, and a placeholder for a piece without one. "For MobileSheets" (experimental) is a ZIP with the parts in one PDF and a CSV of the same name for the app's "CSV or PDF Bookmarks" import, which splits the PDF into the pieces and puts them into a setlist; pieces without a file are left out. The collection export likewise leaves out sheets the caller doesn't read.
 - **AI assistance:** Suggest repertoire pieces for a setlist goal and draft programme text — see [AI Setlist Assistant](ai-setlist-assistant.md)
 
@@ -95,7 +95,15 @@ the full-text search, the shelves of [Entdecken](search-discovery.md#explore-vie
 its own dialog says so and offers to archive it, which keeps them. Drafts, setlists without pieces
 and those still to come are deleted after the usual question.
 
-More is planned: [performance history](../plans/performance-history.md).
+## GEMA setlists for a period
+
+For whoever reports to GEMA, *GEMA-Setlisten* on the Collections page (librarian, admin) asks for the
+first and the last day and, if wanted, an ensemble. `GET /sheet-collections/gema-setlists` answers
+with a ZIP: one workbook per concert, the same file as on the setlist's page, as GEMA's template is
+made for one event. The template has no field for the concert, so each file's name starts with its date.
+A concert is what counts for the [performance history](#performance-history), so drafts and setlists
+of today or later are left out and archived ones are in; setlists without pieces are left out, too.
+Without any concert the answer is 204, and the dialog says so.
 
 ## Copying a setlist
 

@@ -33,14 +33,8 @@ Conventions:
 
 ## Next: everyday use
 
-In the order of the [roadmap](../roadmap.md#now--next--later). It starts with three small steps
-for musicians and conductors that have an issue each and no plan page:
-[#547](https://github.com/fhm84/sam/issues/547), [#548](https://github.com/fhm84/sam/issues/548) and
-[#549](https://github.com/fhm84/sam/issues/549).
-
-| Plan | Roadmap item | Issue |
-|---|---|---|
-| [Performance history](performance-history.md) | Performance history, GEMA reporting export | [#609](https://github.com/fhm84/sam/issues/609) |
+No open plan at the moment: everything on the [roadmap's](../roadmap.md#now--next--later) Next list is
+done.
 
 ## Later
 

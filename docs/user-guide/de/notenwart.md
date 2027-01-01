@@ -175,7 +175,8 @@ ihn jederzeit **widerrufen**.
 ## 9. Gut zu wissen
 
 - **Nach dem Konzert:** **„GEMA-Setliste“** auf der Seite der Setliste erstellt die Excel-Datei für
-  die Meldung.
+  die Meldung. Für mehrere Konzerte auf einmal: **„Sammlungen“ → „GEMA-Setlisten“**, Zeitraum wählen und
+  herunterladen. Du bekommst eine ZIP-Datei mit einer Excel-Datei je Konzert.
 - **Mitglied sieht seine Noten nicht?** Der Reihe nach prüfen: Ist die Sammlung freigegeben und
   gerade sichtbar? Hat das Mitglied einen Platz im Ensemble, mit dem richtigen Instrument? Ist der
   Status „Aktiv“? Ist der Login verknüpft?

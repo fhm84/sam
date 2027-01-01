@@ -56,6 +56,17 @@
           {{ 'collections.filters.clear' | translate }}
         </button>
       }
+      @if (auth.canWrite()) {
+        <p-button
+          class="ml-auto"
+          data-testid="btn-gema-setlists"
+          icon="pi pi-file-excel"
+          [label]="t.t('collections.gema.action')"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="gemaDialogVisible.set(true)"
+        />
+      }
     </div>
   </div>
 
@@ -276,6 +287,9 @@
 </p-dialog>
 
 <app-copy-collection-dialog [collection]="copying()" [(visible)]="copyDialogVisible" />
+@if (auth.canWrite()) {
+  <app-gema-setlists-dialog [(visible)]="gemaDialogVisible" />
+}
 
 <p-dialog
   data-testid="dialog-delete-performance"

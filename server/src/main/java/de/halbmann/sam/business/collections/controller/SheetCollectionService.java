@@ -508,6 +508,13 @@ public class SheetCollectionService {
         return repository.findPerformances(UUID.fromString(sheetId), performances(null));
     }
 
+    /** The concerts within a period that have pieces, as far as the caller may see them; the earliest first. */
+    public List<SheetCollection> findConcerts(final LocalDate from, final LocalDate to, final UUID ensembleId) {
+        return repository.findConcerts(from, to, performances(ensembleId)).stream()
+                .map(mapper::toDto)
+                .toList();
+    }
+
     /** The performances the caller may see, of one ensemble or, with {@code null}, of all. */
     public Performances performances(final UUID ensembleId) {
         return new Performances(reader(), ensembleId);
