@@ -38,6 +38,8 @@ from this page; a new term gets a row here first.
 | Ordner | folder | `CollectionType.FOLDER` | A collection without a date, e.g. the repertoire |
 | Setliste | setlist | `CollectionType.SETLIST` | The programme of a concert or event, with a date |
 | nächstes Konzert | next concert | `NextConcert` | The soonest setlist dated today or later, on the start page |
+| Aufführung | performance | `Performance` | A concert or event at which a piece was played: a past setlist, unless it is a draft ([ADR-0025](architecture/decisions/adr-0025-performance-history.md)) |
+| gespielt, zuletzt gespielt | played, last played | `Performance` | What the app says about a piece's performances |
 | Ort | venue | `SheetCollectionEntity.venue` | Where a setlist's concert or event takes place |
 | Programm | programme | items of a collection | The pieces of a collection, in order |
 | Pause | interval | `TextCollectionItemEntity` with a `duration` | A text block that takes minutes |

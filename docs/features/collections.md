@@ -71,6 +71,21 @@ own plan, and a guest could take them for fixed.
 - **Own parts:** for a login with an active seat, a "My parts" column shows per piece the parts of their own instruments and, more weakly, the stand-in parts (`myInstrumentations` / `standInInstrumentations` on sheet items). Each part is a button that downloads its file, with an eye to preview it, as on [My Parts](my-parts.md#angular-ui). "Download my parts" (`GET /sheet-collections/{id}/my-parts`) gets their own parts across the setlist as a ZIP, with stand-in parts as a ZIP, or as one merged PDF; only the files the caller reads (a substitute gets no full score filed under their part, nobody the files of a sheet they don't read, e.g. in a private draft). Files are numbered by setlist position (`01 - …` or the item's identifier) and a document filed under several parts of a piece comes once. `GET /sheet-collections/parts-formats` lists the formats; how to add one: [Add your sheet music app](../architecture/concepts/sheet-music-app-formats.md). The one PDF starts with a contents page: the collection's name and date, "Made on …" (an old copy is easy to spot), and every piece the caller reads with the page their part starts on, or "paper only" (the part has no file), "missing" (nor a printed copy: it is marked lost) or "no part for you". It has a bookmark, as has every part, and follows the language of the UI. A part's PDF that can't be merged (it needs a password or is damaged) is replaced by a page that says so, also for MobileSheets. When a part isn't a PDF or there are more than 200 files, "as one PDF" sends the ZIP instead (the `Parts-Format` header names the format sent) and the UI says so. The menu beside the button is built from the list of formats; one nobody has confirmed on a device yet is marked experimental. "For forScore" (experimental) is a `.4ss` setlist with the PDFs in it, for forScore 14.3 or later: a score per file in programme order, and a placeholder for a piece without one. "For MobileSheets" (experimental) is a ZIP with the parts in one PDF and a CSV of the same name for the app's "CSV or PDF Bookmarks" import, which splits the PDF into the pieces and puts them into a setlist; pieces without a file are left out. The collection export likewise leaves out sheets the caller doesn't read.
 - **AI assistance:** Suggest repertoire pieces for a setlist goal and draft programme text — see [AI Setlist Assistant](ai-setlist-assistant.md)
 
+## Performance history
+
+A past setlist is the record of what was played: once its day is over, its pieces count as played
+there ([ADR-0025](../architecture/decisions/adr-0025-performance-history.md)). Drafts, folders and
+setlists without a date don't count; archived ones do. So correct a setlist after the concert: take
+out what was skipped, add the encore (a piece that is in it twice was played twice). An event
+without a programme gets its setlist afterwards, and a cancelled concert loses its date.
+
+`GET /sheets/{id}/performances` lists a piece's performances, the latest first, with date, name,
+venue, ensemble and how often it was played there, from the setlists the caller may open. The
+piece shows *Zuletzt gespielt* with the date, the concert and how often in all; its *Sammlungen*
+list the concerts first, the latest on top, with the past ones marked *gespielt*.
+
+More is planned: [performance history](../plans/performance-history.md).
+
 ## Archiving
 
 Past concerts and old folders can be put out of the way without deleting them: *Archivieren* in

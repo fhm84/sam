@@ -1,8 +1,9 @@
 # Plan: Performance History
 
-Roadmap: [Performance history](../roadmap.md#performance-history--planned)
+Roadmap: [Performance history](../roadmap.md#performance-history--in-progress)
 · Tracking issue: [#609](https://github.com/fhm84/sam/issues/609) (milestone [Everyday use](https://github.com/fhm84/sam/milestone/2))
-· Feature: [Collections](../features/collections.md)
+· Feature: [Collections](../features/collections.md#performance-history)
+· Decision: [ADR-0025](../architecture/decisions/adr-0025-performance-history.md)
 · Related: [GEMA reporting export](../roadmap.md#gema-reporting-export--in-progress),
 [AI setlist assistant](../features/ai-setlist-assistant.md)
 

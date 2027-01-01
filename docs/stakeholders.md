@@ -371,7 +371,8 @@ accordingly.
 1. Opens *Collections → New collection*.
 2. Sets type to `SETLIST`, enters the concert name, date and start time, and the time to allow
    between two pieces.
-3. Searches for pieces by genre, coverage status, or title.
+3. Searches for pieces by genre, coverage status, or title. A piece's details say when it was last
+   played and how often.
 4. Adds suitable pieces to the setlist, assigning position labels.
 5. Adds the interval and gives spoken texts their minutes.
 6. Reviews the assembled programme with each item's clock time and the end of the concert, and

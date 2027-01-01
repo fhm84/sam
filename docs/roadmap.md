@@ -54,7 +54,7 @@ unprioritised backlog.
    Next to it: [archiving past setlists](#archive-past-setlists--done), done as well
 6. ~~Smoother document and part entry~~ — [done](#smoother-document-and-part-entry--done) (2026-12)
 7. ~~Virus scan of uploaded documents~~ — [done](#virus-scan-of-uploaded-documents--done) (2026-12) · [#475](https://github.com/fhm84/sam/issues/475)
-8. [Performance history](#performance-history--planned): when a piece was last played, which also
+8. [Performance history](#performance-history--in-progress): when a piece was last played, which also
    unblocks the date-range [GEMA reporting export](#gema-reporting-export--in-progress)
    → [plan](plans/performance-history.md) · [#609](https://github.com/fhm84/sam/issues/609)
 
@@ -247,14 +247,14 @@ To decide first: whether the uploaded original is kept next to the parts cut fro
 
 ## 2. Repertoire Planning
 
-### Performance history — `planned`
+### Performance history — `in progress`
 
 Know when and where a piece was performed. A past setlist already has the date, the venue and the
 pieces, so it is the record; nothing has to be filled in after a concert.
 Task breakdown: [plan](plans/performance-history.md).
 
 Unlocks downstream features:
-- "When did we last play this?" — visible on the sheet detail
+- ~~"When did we last play this?"~~ — done (2027-01): on the [piece](features/collections.md#performance-history)
 - "What did we play at the summer concert 2023?" — queryable from the collection/setlist
 - Input for GEMA reporting (see Section 6)
 - Basis for archive statistics (pieces never performed)
