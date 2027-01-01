@@ -36,6 +36,8 @@ differently which voices are required, `<music librarian>` changes that in the e
 - **A click on a piece** opens it at the side. **“Coverage”** shows which voice is missing, which
   part only counts as a stand-in, and whether a part's paper is worn or lost. With several ensembles it
   also shows how well the piece fits the others.
+- **“Last played”** in the details names the last concert with the piece. SAM takes it from past setlists:
+  after the concert, take out what was skipped and add the encore.
 - **“Explore”:** ideas when you aren't looking for anything in particular, such as “Hidden gems” (never
   on a setlist so far), “Quick fillers” or “Big finishes”.
 - The **star** bookmarks a piece for you. Nobody else sees that.

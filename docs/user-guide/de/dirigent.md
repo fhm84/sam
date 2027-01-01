@@ -38,6 +38,8 @@ Stimmen Pflicht sind, ändert das `<Notenwart>` am Ensemble.
 - **Ein Klick auf ein Stück** öffnet es an der Seite. Unter **„Abdeckung“** siehst du, welche Stimme
   fehlt, was nur als Ersatzstimme zählt und ob das Papier einer Stimme abgenutzt oder verloren ist.
   Bei mehreren Ensembles steht dort auch, wie gut das Stück zu den anderen passt.
+- **„Zuletzt gespielt“** bei den Details nennt das letzte Konzert mit dem Stück. SAM weiß das aus den
+  vergangenen Setlisten: Nimm nach dem Konzert heraus, was ausgefallen ist, und trag die Zugabe nach.
 - **„Entdecken“:** Ideen, wenn du noch nichts Bestimmtes suchst, etwa „Verborgene Schätze“ (noch nie
   auf einer Setliste), „Kurze Lückenfüller“ oder „Große Finals“.
 - Der **Stern** merkt ein Stück für dich vor. Das sieht sonst niemand.
