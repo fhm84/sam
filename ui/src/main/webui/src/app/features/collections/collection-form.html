@@ -209,7 +209,7 @@
       @if (form.controls.coverColor.value) {
         <button
           type="button"
-          class="text-xs text-[var(--sam-text-muted)] hover:text-[var(--sam-text-secondary)] transition-colors ml-1"
+          class="link-button text-xs text-[var(--sam-text-muted)] hover:text-[var(--sam-text-secondary)] transition-colors ml-1"
           (click)="form.controls.coverColor.setValue(null)"
         >
           {{ 'collections.form.coverColorClear' | translate }}
