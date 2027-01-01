@@ -38,7 +38,9 @@ for musicians and conductors that have an issue each and no plan page:
 [#547](https://github.com/fhm84/sam/issues/547), [#548](https://github.com/fhm84/sam/issues/548) and
 [#549](https://github.com/fhm84/sam/issues/549).
 
-No plan is open here: every item that had one is done.
+| Plan | Roadmap item | Issue |
+|---|---|---|
+| [Performance history](performance-history.md) | Performance history, GEMA reporting export | [#609](https://github.com/fhm84/sam/issues/609) |
 
 ## Later
 
@@ -46,7 +48,6 @@ No plan is open here: every item that had one is done.
 |---|---|
 | [Attachment metadata](attachment-metadata.md) | Sheet metadata enrichment (attachment part) |
 | [Classification queue](classification-queue.md) | Classification queue |
-| [Performance history](performance-history.md) | Performance history, GEMA reporting export |
 | [Sheet music app export](sheet-music-app-export.md) | Sheet music app export |
 | [Storage encryption](storage-encryption.md), phase B | Encryption of stored documents (in-app, opt-in) |
 | [Tailwind CSS v4 upgrade](tailwind-v4.md) | Tailwind CSS v4 upgrade |

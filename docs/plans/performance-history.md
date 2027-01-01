@@ -1,6 +1,7 @@
 # Plan: Performance History
 
 Roadmap: [Performance history](../roadmap.md#performance-history--planned)
+· Tracking issue: [#609](https://github.com/fhm84/sam/issues/609) (milestone [Everyday use](https://github.com/fhm84/sam/milestone/2))
 · Feature: [Collections](../features/collections.md)
 · Related: [GEMA reporting export](../roadmap.md#gema-reporting-export--in-progress),
 [AI setlist assistant](../features/ai-setlist-assistant.md)
@@ -63,11 +64,11 @@ Each is a pull request of its own and useful without the later ones.
 
 | # | Task | Status |
 |---|------|--------|
-| 1 | **On the piece:** `GET /sheets/{id}/performances` (newest first: date, name, venue, ensemble, collection), query with `CollectionReader`, `ReadAccessTest` entry. The piece's details show "last played" and how often; its *Collections* section tells past concerts from other collections. ADR for "past setlists are the record". Glossary: *zuletzt gespielt* / *last played*, *Aufführung* / *performance*. | pending |
-| 2 | **Copy setlist**, and the question when a past setlist is deleted. | pending |
-| 3 | **In the archive:** "last played" on the Sheets page, sorting by it, filter "not played since …" (never played included). With an ensemble chosen, only its concerts count. | pending |
-| 4 | **Suggestions:** the AI assistant gets the last performance of each candidate, so "nothing from last year's concert" works. Explore's shelves ("most played", "hidden gems") use the same rule; today they also count drafts and concerts still to come. | pending |
-| 5 | **GEMA lists for a period:** from, to and ensemble; one workbook per concert, together as a ZIP, because the template is made for one event. Each is the same file as today's GEMA setlist. | pending |
+| 1 | **On the piece:** `GET /sheets/{id}/performances` (newest first: date, name, venue, ensemble, collection), query with `CollectionReader`, `ReadAccessTest` entry. The piece's details show "last played" and how often; its *Collections* section tells past concerts from other collections. ADR for "past setlists are the record". Glossary: *zuletzt gespielt* / *last played*, *Aufführung* / *performance*. | [#610](https://github.com/fhm84/sam/issues/610) |
+| 2 | **Copy setlist**, and the question when a past setlist is deleted. | [#611](https://github.com/fhm84/sam/issues/611) |
+| 3 | **In the archive:** "last played" on the Sheets page, sorting by it, filter "not played since …" (never played included). With an ensemble chosen, only its concerts count. | [#612](https://github.com/fhm84/sam/issues/612) |
+| 4 | **Suggestions:** the AI assistant gets the last performance of each candidate, so "nothing from last year's concert" works. Explore's shelves ("most played", "hidden gems") use the same rule; today they also count drafts and concerts still to come. | [#613](https://github.com/fhm84/sam/issues/613) |
+| 5 | **GEMA lists for a period:** from, to and ensemble; one workbook per concert, together as a ZIP, because the template is made for one event. Each is the same file as today's GEMA setlist. | [#614](https://github.com/fhm84/sam/issues/614) |
 
 ## Decided (2027-01)
 
