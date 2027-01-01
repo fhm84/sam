@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 
@@ -22,7 +22,7 @@ function paginatedOf<T>(data: T[], totalCount = data.length) {
 
 describe('Sheets', () => {
   let component: Sheets;
-  let sheetsApi: { find: ReturnType<typeof vi.fn>; getAvailableLetters: ReturnType<typeof vi.fn>; getTags: ReturnType<typeof vi.fn> };
+  let sheetsApi: { find: ReturnType<typeof vi.fn>; getPerformances: ReturnType<typeof vi.fn>; getAvailableLetters: ReturnType<typeof vi.fn>; getTags: ReturnType<typeof vi.fn> };
   let ensemblesApi: { find: ReturnType<typeof vi.fn>; getCoverageStatus: ReturnType<typeof vi.fn>; computeCoverage: ReturnType<typeof vi.fn> };
   /** InstrumentsApiService.find, which only the part count filter needs. */
   let findInstruments: ReturnType<typeof vi.fn>;
@@ -37,6 +37,7 @@ describe('Sheets', () => {
       find: vi.fn().mockReturnValue(paginatedOf([])),
       getAvailableLetters: vi.fn().mockReturnValue(of([])),
       getTags: vi.fn().mockReturnValue(of([])),
+      getPerformances: vi.fn().mockReturnValue(of([{ collectionId: 'c1', name: 'Gala', date: '2026-06-14', times: 1 }])),
     };
     ensemblesApi = {
       find: vi.fn().mockReturnValue(paginatedOf([])),
@@ -304,6 +305,17 @@ describe('Sheets', () => {
       expect(filters().partCountRows).toEqual([]);
       expect(requestedPartCounts()).toBeUndefined();
     });
+  });
+
+  it('marks the past concerts of the sheet whose collections it shows, not those of the one before', () => {
+    (component as any).openCollectionsDialog({ id: 's1' });
+    expect((component as any).collectionsDialogPerformances().map((p: { name: string }) => p.name)).toEqual(['Gala']);
+
+    const pending = new Subject<never>();
+    sheetsApi.getPerformances.mockReturnValue(pending);
+    (component as any).openCollectionsDialog({ id: 's2' });
+    expect(sheetsApi.getPerformances).toHaveBeenLastCalledWith('s2');
+    expect((component as any).collectionsDialogPerformances()).toEqual([]);
   });
 
   // ── Tag filter from the URL (set by the Explore page) ───

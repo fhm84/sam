@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnChanges, signal, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnChanges, output, signal, SimpleChanges, ChangeDetectionStrategy, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,10 +10,11 @@ import { InputText } from '@openng/optimus-ui/inputtext';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { Tag } from '@openng/optimus-ui/tag';
+import { LocalDatePipe } from '../../shared/pipes/format.pipes';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/translation.service';
 import { CollectionsApiService } from '../../core/api';
-import { SheetCollection } from '../../model/datamodels';
+import { Performance, SheetCollection } from '../../model/datamodels';
 import { AuthService } from '../../core/auth/auth.service';
 import { CollectionPicker } from './collection-picker/collection-picker';
 
@@ -30,6 +31,7 @@ import { CollectionPicker } from './collection-picker/collection-picker';
     FloatLabel,
     Tooltip,
     Tag,
+    LocalDatePipe,
     TranslatePipe,
   ],
   templateUrl: './sheet-collections.html',
@@ -45,9 +47,19 @@ export class SheetCollections implements OnChanges {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly sheetId = input.required<string>();
+  /** When the sheet was played: marks these setlists. */
+  readonly performances = input<Performance[]>([]);
+  /** The sheet joined or left a collection. */
+  readonly changed = output<void>();
 
   // ── Membership table ───────────────────────────────────
   protected readonly collections = signal<SheetCollection[]>([]);
+  /** The concerts, the latest first, then what has no date, by name as the server sorts it. */
+  protected readonly sorted = computed(() =>
+    [...this.collections()].sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? ''))),
+  );
+  /** How often the sheet was played, by setlist. */
+  protected readonly played = computed(() => new Map(this.performances().map((p) => [p.collectionId, p.times])));
   protected readonly loading = signal(true);
 
   // ── Add dialog ─────────────────────────────────────────
@@ -63,8 +75,8 @@ export class SheetCollections implements OnChanges {
     return !!this.selectedCollection() && this.identifierForm.valid;
   }
 
-  ngOnChanges(): void {
-    if (this.sheetId()) {
+  ngOnChanges(changes: SimpleChanges<SheetCollections>): void {
+    if (changes.sheetId && this.sheetId()) {
       this.loadCollections();
     }
   }
@@ -106,6 +118,7 @@ export class SheetCollections implements OnChanges {
           summary: this.t.t('collections.items.messages.sheetAdded'),
         });
         this.loadCollections();
+        this.changed.emit();
       },
       error: () => {
         this.saving.set(false);
@@ -130,6 +143,7 @@ export class SheetCollections implements OnChanges {
               summary: this.t.t('collections.items.messages.removed'),
             });
             this.loadCollections();
+            this.changed.emit();
           },
           error: () => {},
         });

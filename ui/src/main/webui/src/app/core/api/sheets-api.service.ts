@@ -6,6 +6,7 @@ import {
   CoverageResult,
   ExploreShelves,
   PaginatedResponse,
+  Performance,
   SheetEnrichment,
   SheetFilterRequest,
   SheetMusic,
@@ -96,6 +97,11 @@ export class SheetsApiService {
     let params = new HttpParams();
     if (ensembleId) params = params.set('ensemble', ensembleId);
     return this.http.get<CoverageResult[]>(`${this.baseUrl}/${sheetId}/coverage`, { params });
+  }
+
+  /** When and where the sheet was played, the latest first. */
+  getPerformances(sheetId: string): Observable<Performance[]> {
+    return this.http.get<Performance[]>(`${this.baseUrl}/${sheetId}/performances`);
   }
 
   favorite(id: string): Observable<void> {

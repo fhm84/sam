@@ -209,7 +209,11 @@
   [breakpoints]="{ '768px': '95vw' }"
 >
   @if (collectionsDialogVisible() && collectionsDialogSheetId(); as sheetId) {
-    <app-sheet-collections [sheetId]="sheetId" />
+    <app-sheet-collections
+      [sheetId]="sheetId"
+      [performances]="collectionsDialogPerformances()"
+      (changed)="loadDialogPerformances()"
+    />
   }
   <ng-template #footer>
     <p-button

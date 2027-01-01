@@ -61,6 +61,18 @@
         <span class="detail-value">{{ 'sheets.tonalities.' + s.tonality | translate }}</span>
       </div>
     }
+    @if (performances()[0]; as last) {
+      <div class="meta-entry" data-testid="last-played">
+        <span class="detail-label">{{ 'sheets.detail.lastPlayed' | translate }}</span>
+        <span class="detail-value">
+          {{ last.date | localDate }} ·
+          <a class="text-[var(--p-primary-color)] no-underline hover:underline" [routerLink]="['/collections', last.collectionId]">{{ last.name }}</a>
+          @if (timesPlayed() > 1) {
+            <span class="block text-[0.82rem] text-[var(--sam-text-muted)]">{{ 'sheets.detail.timesPlayed' | translate: { count: timesPlayed() } }}</span>
+          }
+        </span>
+      </div>
+    }
     @if (s.tags && s.tags.length > 0) {
       <div class="meta-entry full-width">
         <span class="detail-label">{{ 'sheets.detail.tags' | translate }}</span>

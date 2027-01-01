@@ -2,7 +2,7 @@
 <div class="flex flex-col gap-3" data-testid="sheet-collections-panel">
   <p-table
     data-testid="sheet-collections-table"
-    [value]="collections()"
+    [value]="sorted()"
     [loading]="loading()"
     [scrollable]="true"
   >
@@ -21,12 +21,25 @@
       <tr [attr.data-testid]="'collection-membership-row-' + col.id">
         <td class="font-semibold text-[var(--sam-text-secondary)] [font-variant-numeric:tabular-nums]">{{ col.items?.[0]?.identifier }}</td>
         <td>
-          <a
-            class="text-[var(--p-primary-color)] no-underline font-medium hover:underline"
-            [routerLink]="['/collections', col.id]"
-          >{{ col.name }}</a>
-          @if (col.archived) {
-            <p-tag class="ml-2" icon="pi pi-box" [value]="'collections.archive.badge' | translate" severity="secondary" />
+          <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <a
+              class="text-[var(--p-primary-color)] no-underline font-medium hover:underline"
+              [routerLink]="['/collections', col.id]"
+            >{{ col.name }}</a>
+            @if (col.archived) {
+              <p-tag icon="pi pi-box" [value]="'collections.archive.badge' | translate" severity="secondary" />
+            }
+            @if (played().get(col.id); as times) {
+              <p-tag
+                icon="pi pi-check"
+                severity="success"
+                [attr.data-testid]="'played-' + col.id"
+                [value]="times > 1 ? ('sheets.collections.playedTimes' | translate: { count: times }) : ('sheets.collections.played' | translate)"
+              />
+            }
+          </span>
+          @if (col.date) {
+            <span class="block text-[0.82rem] text-[var(--sam-text-secondary)]">{{ col.date | localDate }}@if (col.venue) { · {{ col.venue }}}</span>
           }
           @if (col.description) {
             <span class="block text-[0.82rem] text-[var(--sam-text-muted)]">{{ col.description }}</span>

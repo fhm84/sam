@@ -20,7 +20,7 @@ import { InstrumentOptionsService } from '../../core/instrument-options.service'
 import {
   Ensemble,
   EnsembleCoverageStatus,
-  SheetMusic,
+  Performance, SheetMusic,
   SheetMusicSearchResult,
   SortOrder,
   TagCount,
@@ -128,6 +128,8 @@ export class Sheets implements OnInit {
   protected readonly selectedSheetId = signal<string | null>(null);
   protected readonly collectionsDialogVisible = signal(false);
   protected readonly collectionsDialogSheetId = signal<string | null>(null);
+  /** When that sheet was played, to mark the past setlists. */
+  protected readonly collectionsDialogPerformances = signal<Performance[]>([]);
 
   protected readonly viewOptions = [
     { icon: 'pi pi-th-large', value: 'cards' },
@@ -333,7 +335,23 @@ export class Sheets implements OnInit {
 
   protected openCollectionsDialog(sheet: SheetMusicSearchResult): void {
     this.collectionsDialogSheetId.set(sheet.id ?? null);
+    this.collectionsDialogPerformances.set([]);
     this.collectionsDialogVisible.set(true);
+    this.loadDialogPerformances();
+  }
+
+  /** Also after the sheet joined or left a setlist, which may be a past one. */
+  protected loadDialogPerformances(): void {
+    const id = this.collectionsDialogSheetId();
+    if (!id) return;
+    this.api.getPerformances(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (performances) => {
+          if (id === this.collectionsDialogSheetId()) this.collectionsDialogPerformances.set(performances);
+        },
+        error: () => this.collectionsDialogPerformances.set([]),
+      });
   }
 
   protected confirmDelete(sheet: SheetMusic): void {

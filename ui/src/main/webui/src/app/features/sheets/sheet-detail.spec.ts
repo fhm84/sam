@@ -23,7 +23,7 @@ function makeDoc(id: string, type: AttachmentType, mimeType = 'application/pdf')
 describe('SheetDetail', () => {
   let component: SheetDetail;
   let fixture: ComponentFixture<SheetDetail>;
-  let sheetsApi: { load: ReturnType<typeof vi.fn>; getCoverage: ReturnType<typeof vi.fn>; favorite: ReturnType<typeof vi.fn>; unfavorite: ReturnType<typeof vi.fn> };
+  let sheetsApi: { load: ReturnType<typeof vi.fn>; getCoverage: ReturnType<typeof vi.fn>; getPerformances: ReturnType<typeof vi.fn>; favorite: ReturnType<typeof vi.fn>; unfavorite: ReturnType<typeof vi.fn> };
   let instrumentationsApi: { list: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
   let documentsApi: { forSheets: ReturnType<typeof vi.fn>; list: ReturnType<typeof vi.fn>; linkToSheet: ReturnType<typeof vi.fn>; addLinks: ReturnType<typeof vi.fn>; downloadBatchByIds: ReturnType<typeof vi.fn> };
 
@@ -31,6 +31,7 @@ describe('SheetDetail', () => {
     sheetsApi = {
       load: vi.fn().mockReturnValue(of({ id: 's1', title: 'Test Sheet' })),
       getCoverage: vi.fn().mockReturnValue(of([{ ensembleId: 'e1' }])),
+      getPerformances: vi.fn().mockReturnValue(of([{ collectionId: 'c1', name: 'Gala', date: '2026-06-14', times: 1 }])),
       favorite: vi.fn().mockReturnValue(of(undefined)),
       unfavorite: vi.fn().mockReturnValue(of(undefined)),
     };
@@ -85,6 +86,16 @@ describe('SheetDetail', () => {
   }
 
   // ── coverage ───────────────────────────────────────────
+
+  it('shows when the sheet was played, also to musicians, and asks again once a collection changed', async () => {
+    TestBed.resetTestingModule();
+    component = await create([]);
+    expect((component as any).performances().map((p: { name: string }) => p.name)).toEqual(['Gala']);
+
+    sheetsApi.getPerformances.mockReturnValue(of([]));
+    (component as any).loadPerformances();
+    expect((component as any).performances()).toEqual([]);
+  });
 
   it('loads the coverage again when the parts change', () => {
     expect((component as any).coverage()).toEqual([{ ensembleId: 'e1' }]);

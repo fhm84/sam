@@ -1,6 +1,7 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
 
 import { TranslationService } from '../../core/translation.service';
 import { SheetMusic, VoiceCoverageDetail } from '../../model/datamodels';
@@ -12,7 +13,7 @@ import { SheetNotes } from './sheet-notes/sheet-notes';
 /** The rendered panel for `inputs`, with translation keys as texts. */
 function render<T>(component: Type<T>, inputs: Record<string, unknown>) {
   TestBed.configureTestingModule({
-    providers: [provideNoopAnimations(), { provide: TranslationService, useValue: { t: (k: string, p?: object) => [k, ...Object.values(p ?? {})].join(' ') } }],
+    providers: [provideNoopAnimations(), provideRouter([]), { provide: TranslationService, useValue: { t: (k: string, p?: object) => [k, ...Object.values(p ?? {})].join(' '), formatLocale: () => 'de-DE' } }],
   });
   const fixture = TestBed.createComponent(component);
   for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
@@ -31,6 +32,19 @@ describe('sheet panels', () => {
       expect(el.textContent).toContain('Sousa');
       expect(el.textContent).toContain('sheets.difficultyLevels.MEDIUM');
       expect(el.textContent).toContain('#parade');
+    });
+
+    it('names the last performance, and how often it was played when more than once', () => {
+      const gala = { collectionId: 'c1', name: 'Gala', date: '2026-06-14', times: 1 };
+      const one = render(SheetBaseData, { sheet, performances: [gala] }).el.querySelector('[data-testid="last-played"]')!;
+      expect(one.textContent).toContain('14.06.2026');
+      expect(one.textContent).toContain('Gala');
+      expect(one.querySelector('a')!.getAttribute('href')).toBe('/collections/c1');
+      expect(one.textContent).not.toContain('sheets.detail.timesPlayed');
+      TestBed.resetTestingModule();
+      const more = render(SheetBaseData, { sheet, performances: [gala, { ...gala, name: 'Serenade', date: '2024-05-01', times: 2 }] }).el;
+      expect(more.querySelector('[data-testid="last-played"]')!.textContent).toContain('sheets.detail.timesPlayed 3');
+      expect(more.textContent).not.toContain('Serenade');
     });
 
     it('uses three columns only when wide', () => {

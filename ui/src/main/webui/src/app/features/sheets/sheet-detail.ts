@@ -17,7 +17,7 @@ import { SheetsApiService, InstrumentationsApiService } from '../../core/api';
 import { DocumentsApiService } from '../../core/api/documents-api.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { TranslationService } from '../../core/translation.service';
-import { Attachment, CoverageResult, Instrumentation, SheetMusic } from '../../model/datamodels';
+import { Attachment, CoverageResult, Instrumentation, Performance, SheetMusic } from '../../model/datamodels';
 import { AddPartsDialog } from './add-parts-dialog/add-parts-dialog';
 import { InstrumentationForm } from './instrumentation-form';
 import { LinkedDocument, RelinkDialog } from './relink-dialog/relink-dialog';
@@ -121,6 +121,8 @@ export class SheetDetail implements OnChanges {
   protected readonly instrumentations = signal<Instrumentation[]>([]);
   /** For every ensemble with voices. Empty for musicians, unless they chose an ensemble in the list. */
   protected readonly coverage = signal<CoverageResult[]>([]);
+  /** When and where it was played, the latest first. */
+  protected readonly performances = signal<Performance[]>([]);
   /** The documents of the sheet itself, as its documents panel loaded them. */
   protected readonly sheetDocs = signal<Attachment[]>([]);
   /**
@@ -162,6 +164,7 @@ export class SheetDetail implements OnChanges {
       this.loadTrialTargets();
       this.loadSheet();
       this.loadInstrumentations();
+      this.loadPerformances();
     }
   }
 
@@ -395,6 +398,19 @@ export class SheetDetail implements OnChanges {
         },
       });
     this.loadCoverage();
+  }
+
+  /** Also after the sheet joined or left a setlist, which may be a past one. */
+  protected loadPerformances(): void {
+    const id = this.sheetId();
+    this.sheetsApi.getPerformances(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (performances) => {
+          if (id === this.sheetId()) this.performances.set(performances);
+        },
+        error: () => this.performances.set([]),
+      });
   }
 
   /** With the parts, as it follows from them. */
