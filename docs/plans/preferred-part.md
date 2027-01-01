@@ -1,6 +1,7 @@
 # Plan: Preferred Part per Seat
 
 Roadmap: [Preferred part per seat](../roadmap.md#preferred-part-per-seat--planned)
+· Tracking issue: [#621](https://github.com/fhm84/sam/issues/621) (milestone [Everyday use](https://github.com/fhm84/sam/milestone/2))
 · Features: [My Parts](../features/my-parts.md), [Ensembles & Coverage](../features/ensembles-coverage.md)
 · Needed by: [personal concert folder](../roadmap.md#personal-concert-folder--planned)
 · Design: the prototype has no board for it
@@ -81,22 +82,24 @@ The list is needed, rather than a single number: where an instrument has several
   to those who have a list.
 - **My data** shows the preferred part with each seat, as it is stored about the member.
 
-## Decisions for the review
+## Decisions
 
-1. **Who sets the list?** Proposed: the librarian and the admin, who edit seats today. Members can
-   read it. Letting members set their own can follow once somebody asks for it; it would be another
-   write on the caller's own data.
-2. **Default of the download?** Proposed: the preferred parts, as that is the point of the list. It
-   changes only for members who have one.
+Agreed on 2027-01-01.
+
+1. **The librarian and the admin set the list**, as they edit seats today. Members can read it.
+   Letting members set their own can follow once somebody asks for it; it would be another write on
+   the caller's own data.
+2. **The download contains the preferred parts** unless all are asked for, as that is the point of the
+   list. It changes only for members who have one.
 
 ## Tasks
 
 | # | Task | Status |
 |---|------|--------|
-| 1 | Server: `preferredParts` on the seat (migration, `_AUD` table, DTOs, validation), the rule as one class without database access, with unit tests for the labels above, missing numbers and several seats. | pending |
-| 2 | Server: `preferredPartIds` in My Parts and the collection's items, which the next concert uses too; the download with `allOwnParts`. Tests as member, substitute and member of two ensembles; `ReadAccessTest` stays green. | pending |
-| 3 | UI: the field and the column for the ensemble's members, and My data. | pending |
-| 4 | UI: My Parts, collection, next concert and the download menu; browser check on phone and desktop in both languages; feature pages, glossary and the user guide. | pending |
+| 1 | Server: `preferredParts` on the seat (migration, `_AUD` table, DTOs, validation), the rule as one class without database access, with unit tests for the labels above, missing numbers and several seats. | [#622](https://github.com/fhm84/sam/issues/622) |
+| 2 | Server: `preferredPartIds` in My Parts and the collection's items, which the next concert uses too; the download with `allOwnParts`. Tests as member, substitute and member of two ensembles; `ReadAccessTest` stays green. | [#623](https://github.com/fhm84/sam/issues/623) |
+| 3 | UI: the field and the column for the ensemble's members, and My data. | [#624](https://github.com/fhm84/sam/issues/624) |
+| 4 | UI: My Parts, collection, next concert and the download menu; browser check on phone and desktop in both languages; feature pages, glossary and the user guide. | [#625](https://github.com/fhm84/sam/issues/625) |
 
 ## Not in this plan
 

@@ -39,7 +39,7 @@ unprioritised backlog.
 **Next: everyday use** (order reviewed 2027-01-01)
 
 1. [Preferred part per seat](#preferred-part-per-seat--planned): "2nd trumpet, else 3rd", so that
-   "my parts" is one part per piece → [plan](plans/preferred-part.md)
+   "my parts" is one part per piece → [plan](plans/preferred-part.md) · [#621](https://github.com/fhm84/sam/issues/621)
 2. [Parts on paper](#personal-concert-folder--planned), the start of the personal concert folder: a
    print file of one member's or instrument's parts for a concert, then one for all who play from paper
 3. [QR codes](#qr-codes--planned): the share link as a code on screen, then labels for folders
