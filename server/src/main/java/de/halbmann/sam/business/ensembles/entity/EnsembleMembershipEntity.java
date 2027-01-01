@@ -6,9 +6,13 @@ import de.halbmann.sam.business.members.entity.MemberEntity;
 import de.halbmann.sam.business.shared.entity.AbstractEntity;
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.envers.Audited;
+import org.hibernate.type.SqlTypes;
 
 @Getter
 @Setter
@@ -36,4 +40,12 @@ public class EnsembleMembershipEntity extends AbstractEntity {
 
     /** Last day the seat counts (inclusive), e.g. a substitute's; {@code null}: open-ended. */
     LocalDate activeUntil;
+
+    /**
+     * Which of the instrument's parts the member plays, by part number and best first: {@code [2, 3]}
+     * is "the 2nd, else the 3rd". Empty: no preference.
+     */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(nullable = false)
+    List<Integer> preferredParts = new ArrayList<>();
 }

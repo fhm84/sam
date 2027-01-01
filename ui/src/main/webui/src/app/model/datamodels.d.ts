@@ -389,6 +389,7 @@ export interface CreateEnsembleMembership {
     activeUntil?: Date;
     instrumentId?: string;
     memberId: string;
+    preferredParts?: number[];
     role?: EnsembleRole;
     voiceId?: string;
 }
@@ -476,6 +477,7 @@ export interface EnsembleMembership {
     instrumentId?: string;
     instrumentName?: string;
     member: Member;
+    preferredParts?: number[];
     role?: EnsembleRole;
     voiceId?: string;
     voiceLabel?: string;

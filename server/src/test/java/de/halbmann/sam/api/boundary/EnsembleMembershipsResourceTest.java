@@ -2,6 +2,7 @@ package de.halbmann.sam.api.boundary;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import de.halbmann.sam.api.entity.ensembles.CreateEnsemble;
 import de.halbmann.sam.api.entity.ensembles.CreateEnsembleMembership;
@@ -9,13 +10,20 @@ import de.halbmann.sam.api.entity.ensembles.CreateEnsembleVoice;
 import de.halbmann.sam.api.entity.ensembles.EnsembleMembership;
 import de.halbmann.sam.api.entity.ensembles.EnsembleRole;
 import de.halbmann.sam.api.entity.members.Member;
+import de.halbmann.sam.business.ensembles.entity.EnsembleMembershipEntity;
+import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import io.restassured.http.ContentType;
+import io.restassured.response.ValidatableResponse;
 import jakarta.inject.Inject;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
+import jakarta.persistence.EntityManager;
+import java.util.List;
 import java.util.UUID;
+import org.hibernate.envers.AuditReader;
+import org.hibernate.envers.AuditReaderFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +43,9 @@ class EnsembleMembershipsResourceTest {
 
     @Inject
     TestInstruments testInstruments;
+
+    @Inject
+    EntityManager entityManager;
 
     private String ensembleId;
     private String memberId;
@@ -133,6 +144,56 @@ class EnsembleMembershipsResourceTest {
                 .then()
                 .statusCode(200)
                 .body("activeUntil", nullValue());
+    }
+
+    @Test
+    void preferredParts_areStoredInOrder_keptWithoutThem_andCleared() throws Exception {
+        CreateEnsembleMembership seat = seat(null, EnsembleRole.MEMBER);
+        seat.setPreferredParts(List.of(2, 3, 1));
+        String seatId = addSeat(seat);
+        given().get("/api/ensembles/{id}/members", ensembleId)
+                .then()
+                .statusCode(200)
+                .body("[0].preferredParts", contains(2, 3, 1));
+
+        // A client that doesn't know the list sends none
+        putPreferredParts(seatId, null).statusCode(200).body("preferredParts", contains(2, 3, 1));
+        putPreferredParts(seatId, List.of(3, 2)).statusCode(200).body("preferredParts", contains(3, 2));
+        putPreferredParts(seatId, List.of()).statusCode(200).body("preferredParts", empty());
+
+        assertEquals(List.of(List.of(2, 3, 1), List.of(3, 2), List.of()), history(seatId));
+    }
+
+    @Test
+    void seatWithoutPreferredParts_hasAnEmptyList() throws Exception {
+        addSeat(seat(null, EnsembleRole.MEMBER));
+        given().get("/api/ensembles/{id}/members", ensembleId)
+                .then()
+                .statusCode(200)
+                .body("[0].preferredParts", empty());
+    }
+
+    @Test
+    void preferredParts_otherThanDistinctNumbersFrom1To9_areRefused() throws Exception {
+        CreateEnsembleMembership seat = seat(null, EnsembleRole.MEMBER);
+        seat.setPreferredParts(List.of(2));
+        String seatId = addSeat(seat);
+
+        for (List<Integer> refused : List.of(List.of(0), List.of(10), List.of(-1), List.of(2, 2))) {
+            putPreferredParts(seatId, refused).statusCode(400);
+            seat.setPreferredParts(refused);
+            given().contentType(ContentType.JSON)
+                    .body(toJson(seat))
+                    .post("/api/ensembles/{id}/members", ensembleId)
+                    .then()
+                    .statusCode(400);
+        }
+
+        given().get("/api/ensembles/{id}/members", ensembleId)
+                .then()
+                .statusCode(200)
+                .body("$", hasSize(1))
+                .body("[0].preferredParts", contains(2));
     }
 
     @Test
@@ -277,6 +338,28 @@ class EnsembleMembershipsResourceTest {
                 .then()
                 .statusCode(200)
                 .body("$", hasSize(0));
+    }
+
+    private ValidatableResponse putPreferredParts(String seatId, List<Integer> partNumbers) throws Exception {
+        EnsembleMembership update = new EnsembleMembership();
+        update.setInstrumentId(instrumentId);
+        update.setPreferredParts(partNumbers);
+        return given().contentType(ContentType.JSON)
+                .body(toJson(update))
+                .put("/api/ensembles/{ensembleId}/members/{seatId}", ensembleId, seatId)
+                .then();
+    }
+
+    /** The preferred parts in each of the seat's revisions in the audit trail, oldest first. */
+    private List<List<Integer>> history(String seatId) {
+        return QuarkusTransaction.requiringNew().call(() -> {
+            AuditReader audit = AuditReaderFactory.get(entityManager);
+            UUID id = UUID.fromString(seatId);
+            return audit.getRevisions(EnsembleMembershipEntity.class, id).stream()
+                    .map(revision -> List.copyOf(audit.find(EnsembleMembershipEntity.class, id, revision)
+                            .getPreferredParts()))
+                    .toList();
+        });
     }
 
     private CreateEnsembleMembership seat(UUID voiceId, EnsembleRole role) {

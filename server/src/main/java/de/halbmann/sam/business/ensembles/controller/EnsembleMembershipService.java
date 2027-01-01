@@ -22,6 +22,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -83,6 +85,7 @@ public class EnsembleMembershipService {
         entity.setVoice(resolveVoice(dto.getVoiceId()));
         entity.setInstrument(resolveInstrument(dto.getInstrumentId()));
         entity.setRole(dto.getRole() != null ? dto.getRole() : EnsembleRole.MEMBER);
+        setPreferredParts(entity, dto.getPreferredParts());
         membershipRepository.persistAndFlush(entity);
 
         final List<EnsembleMembershipEntity> otherVoiceSeats = otherVoiceSeats(entity);
@@ -109,6 +112,7 @@ public class EnsembleMembershipService {
         membershipMapper.update(entity, dto);
         entity.setVoice(resolveVoice(dto.getVoiceId()));
         entity.setInstrument(resolveInstrument(dto.getInstrumentId()));
+        setPreferredParts(entity, dto.getPreferredParts());
         if (dto.getRole() == null) {
             // Restore before querying: the query flushes the seat, and the role column is not null
             entity.setRole(previousRole);
@@ -179,6 +183,18 @@ public class EnsembleMembershipService {
             throw new ValidationException("A " + seat.getRole()
                     + " seat needs an instrument: substitutes and guests read only their instruments' parts");
         }
+    }
+
+    /** {@code null} keeps what the seat has: a client that doesn't know the list must not clear it. */
+    private static void setPreferredParts(final EnsembleMembershipEntity seat, final List<Integer> partNumbers) {
+        if (partNumbers == null) {
+            return;
+        }
+        if (partNumbers.stream().anyMatch(number -> number == null || number < 1 || number > 9)
+                || new HashSet<>(partNumbers).size() != partNumbers.size()) {
+            throw new ValidationException("Preferred parts are numbers from 1 to 9, each at most once");
+        }
+        seat.setPreferredParts(new ArrayList<>(partNumbers));
     }
 
     private EnsembleVoiceEntity resolveVoice(final UUID voiceId) {
