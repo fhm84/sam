@@ -33,6 +33,7 @@ describe('sheet list address', () => {
         everyTag: true,
         coverage: ['PLAYABLE', 'INCOMPLETE'],
         issuesOnly: true,
+        notPlayedSince: '2025-01-31',
         partCountRows: [
           { instrument: 'HORN_F', comparison: 'EQ', parts: 4 },
           { instrument: 'OBOE', comparison: 'LTE', parts: 0 },
@@ -57,7 +58,7 @@ describe('sheet list address', () => {
 
   it('ignores values the list does not know', () => {
     const params = { genre: 'NOISE', page: '-3', size: '7000', favorites: 'maybe', partCount: ['HORN', 'HORN:ABOUT:4'],
-      difficulty: 'TRICKY', minutesFrom: '-1', minutesTo: '1e2', sort: 'publisher', issues: '1', tag: '', ensemble: '', coverage: 'COMPLETE' };
+      difficulty: 'TRICKY', minutesFrom: '-1', minutesTo: '1e2', sort: 'publisher', issues: '1', notPlayedSince: '2025-02-30', tag: '', ensemble: '', coverage: 'COMPLETE' };
     expect(fromQueryParams(convertToParamMap(params))).toEqual(DEFAULTS);
     expect(fromQueryParams(convertToParamMap({ page: 'x' })).page).toBe(0);
   });

@@ -871,6 +871,7 @@ export interface SheetFilterRequest extends PaginationRequest {
     favorite?: boolean;
     genre?: string;
     hasIssues?: boolean;
+    notPlayedSince?: string;
     partCounts?: string[];
     query?: string;
     tagMatch?: "ANY" | "ALL";
@@ -922,6 +923,7 @@ export interface SheetMatch {
 
 export interface SheetMusicSearchResult extends SheetMusic {
     coverage?: CoverageSnapshotSummary;
+    lastPlayed?: Date;
     metrics?: SearchResultMetrics;
 }
 

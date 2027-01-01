@@ -44,6 +44,14 @@
       } @else {
         <th class="whitespace-nowrap" pSortableColumn="yearOfComposition">{{ 'sheets.columns.year' | translate }} <p-sortIcon field="yearOfComposition" /></th>
       }
+      @if (showMatch()) {
+        <th class="!px-2">{{ 'sheets.detail.lastPlayed' | translate }}</th>
+      } @else {
+        <!-- In two lines: the column needs no more room than a date -->
+        <th class="!px-2" pSortableColumn="lastPlayed">
+          <span class="inline-flex items-center">{{ 'sheets.detail.lastPlayed' | translate }} <p-sortIcon field="lastPlayed" /></span>
+        </th>
+      }
       <th class="w-12 !text-center" [pTooltip]="'sheets.columns.attachments' | translate" tooltipPosition="top"><i class="pi pi-paperclip"></i></th>
       @if (showMatch()) {
         <th class="w-20 !text-center">Match</th>
@@ -95,6 +103,7 @@
       <td>{{ sheet.genre ? ('sheets.genres.' + sheet.genre | translate) : '' }}</td>
       <td>{{ sheet.style ? ('sheets.styles.' + sheet.style | translate) : '' }}</td>
       <td>{{ sheet.yearOfComposition }}</td>
+      <td class="whitespace-nowrap !px-2">{{ sheet.lastPlayed | localDate }}</td>
       <td class="w-12 !text-center">
         @if (totalAttachments(sheet) > 0) {
           <span

@@ -111,6 +111,8 @@ export class SheetDetail implements OnChanges {
   readonly ensembleId = input<string | null>(null);
   readonly edit = output<SheetMusic>();
   readonly deleted = output<void>();
+  /** The sheet joined or left a collection, maybe a past setlist. */
+  readonly collectionsChange = output<void>();
   /** The caller starred or un-starred the sheet (after the server accepted it). */
   readonly favoriteChange = output<{
     id: string;
@@ -400,8 +402,12 @@ export class SheetDetail implements OnChanges {
     this.loadCoverage();
   }
 
-  /** Also after the sheet joined or left a setlist, which may be a past one. */
-  protected loadPerformances(): void {
+  protected onCollectionsChange(): void {
+    this.loadPerformances();
+    this.collectionsChange.emit();
+  }
+
+  private loadPerformances(): void {
     const id = this.sheetId();
     this.sheetsApi.getPerformances(id)
       .pipe(takeUntilDestroyed(this.destroyRef))

@@ -1,5 +1,6 @@
 import { ParamMap, Params } from '@angular/router';
 import { COVERAGE_STATUSES, DIFFICULTY_LEVELS, GENRES } from '../../../shared/constants';
+import { fromLocalDateString, toLocalDateString } from '../../../shared/utils/date.utils';
 import { partCountParams, partCountRowsOf } from '../part-count-filter';
 import { SheetFilters } from './sheet-filters';
 
@@ -18,6 +19,8 @@ export const SHEET_SORTS = [
   '-duration',
   'yearOfComposition',
   '-yearOfComposition',
+  '-lastPlayed',
+  'lastPlayed',
 ] as const;
 export type SheetSort = (typeof SHEET_SORTS)[number];
 
@@ -51,6 +54,7 @@ export function toQueryParams(state: SheetListState): Params {
     ...(state.ensembleId && { ensemble: state.ensembleId }),
     ...(filters.coverage.length && { coverage: [...filters.coverage] }),
     ...(filters.issuesOnly && { issues: 'true' }),
+    ...(filters.notPlayedSince && { notPlayedSince: filters.notPlayedSince }),
     ...(state.favoritesOnly && { favorites: 'true' }),
     ...(partCounts.length && { partCount: partCounts }),
     ...(state.sort !== SHEET_SORTS[0] && { sort: state.sort }),
@@ -79,6 +83,7 @@ export function fromQueryParams(params: ParamMap): SheetListState {
       // Of an ensemble, or of none
       coverage: ensembleId ? COVERAGE_STATUSES.filter((status) => params.getAll('coverage').includes(status)) : [],
       issuesOnly: params.get('issues') === 'true',
+      notPlayedSince: day(params.get('notPlayedSince')),
       partCountRows: partCountRowsOf(params.getAll('partCount')),
     },
     ensembleId,
@@ -88,6 +93,12 @@ export function fromQueryParams(params: ParamMap): SheetListState {
     rows: ROWS_PER_PAGE.includes(rows) ? rows : ROWS_PER_PAGE[0],
     openSheetId: params.get('sheet') || null,
   };
+}
+
+/** A day as the address writes it, `2025-01-31`; `null` for anything else. */
+function day(value: string | null): string | null {
+  const date = fromLocalDateString(value);
+  return date && toLocalDateString(date) === value ? value : null;
 }
 
 function minutes(value: string | null): number | null {

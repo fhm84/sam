@@ -119,6 +119,24 @@
       />
     </div>
 
+    <div class="flex flex-col gap-[0.375rem]">
+      <div class="flex items-center gap-2">
+        <label for="filter-not-played-since" class="text-[0.85rem] font-medium text-[var(--sam-text-secondary)]">{{ 'sheets.filters.notPlayedSince' | translate }}</label>
+        <i class="pi pi-question-circle text-[0.85rem] text-[var(--sam-text-muted)]" [pTooltip]="'sheets.filters.notPlayedSinceTooltip' | translate" tooltipPosition="top"></i>
+      </div>
+      <p-datepicker
+        data-testid="input-filter-not-played-since"
+        inputId="filter-not-played-since"
+        [ngModel]="notPlayedSince()"
+        (ngModelChange)="changeNotPlayedSince($event)"
+        [placeholder]="t.t('sheets.filters.notPlayedSincePlaceholder')"
+        [showIcon]="true"
+        [showButtonBar]="true"
+        styleClass="w-full"
+        appendTo="body"
+      />
+    </div>
+
     <div class="flex items-center gap-2 min-[700px]:pt-8">
       <p-checkbox
         data-testid="check-filter-issues"

@@ -7,6 +7,7 @@ import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 
 import { RowActions } from '../../../../shared/components/row-actions/row-actions';
+import { LocalDatePipe } from '../../../../shared/pipes/format.pipes';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { SheetMusicSearchResult } from '../../../../model/datamodels';
 import { SHEET_SORTS, SheetSort } from '../sheet-list-params';
@@ -15,7 +16,7 @@ import { SheetListView } from '../sheet-list-view';
 /** The sheet list as a table, one row per sheet, paged on the server. */
 @Component({
   selector: 'app-sheet-table',
-  imports: [TableModule, Button, Checkbox, FormsModule, Tooltip, RowActions, TranslatePipe],
+  imports: [TableModule, Button, Checkbox, FormsModule, Tooltip, RowActions, LocalDatePipe, TranslatePipe],
   templateUrl: './sheet-table.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -76,7 +76,7 @@ function setup(cards: boolean) {
       provideAuthStub(),
       {
         provide: TranslationService,
-        useValue: { t: (k: string, params?: TranslationParams) => (params ? `${k} ${JSON.stringify(params)}` : k) },
+        useValue: { formatLocale: () => 'de-DE', t: (k: string, params?: TranslationParams) => (params ? `${k} ${JSON.stringify(params)}` : k) },
       },
     ],
   });
@@ -133,6 +133,14 @@ describe('sheet list views', () => {
         expect(selection.ids()).toEqual(['s1']);
         expect(el.querySelector(`[data-testid="${rowId}"]`)?.classList).toContain('row-selected');
         expect(host.events).toEqual([]);
+      });
+
+      it('says when a sheet was last played', () => {
+        const { fixture, host, el } = setup(cards);
+        host.sheets.set([{ ...MARCH, lastPlayed: '2026-06-14' as unknown as Date }, WALTZ]);
+        fixture.detectChanges();
+        expect(el.querySelector(`[data-testid="${rowId}"]`)?.textContent).toContain('14.06.2026');
+        expect(el.textContent!.match(/\d\d\.\d\d\.\d{4}/g)).toHaveLength(1);
       });
 
       it('counts the attachments in the tooltip', () => {

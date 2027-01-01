@@ -105,6 +105,12 @@
               <span class="text-[0.875rem] text-[var(--sam-text)] whitespace-nowrap overflow-hidden text-ellipsis">{{ sheet.publisher }}</span>
             </div>
           }
+          @if (sheet.lastPlayed) {
+            <div class="flex items-center gap-2" [attr.data-testid]="'last-played-' + sheet.id">
+              <i class="pi pi-history text-[0.8rem] text-[var(--sam-text-muted)] w-4 text-center shrink-0" aria-hidden="true"></i>
+              <span class="text-[0.875rem] text-[var(--sam-text)]">{{ 'sheets.detail.lastPlayed' | translate }}: {{ sheet.lastPlayed | localDate }}</span>
+            </div>
+          }
         </div>
         <div class="flex flex-wrap gap-[0.375rem] mb-2">
           @if (sheet.genre) {

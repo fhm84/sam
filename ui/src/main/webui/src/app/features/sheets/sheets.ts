@@ -292,7 +292,8 @@ export class Sheets implements OnInit {
     if (
       filters.partCountRows !== before.partCountRows ||
       filters.minutesFrom !== before.minutesFrom ||
-      filters.minutesTo !== before.minutesTo
+      filters.minutesTo !== before.minutesTo ||
+      filters.notPlayedSince !== before.notPlayedSince
     ) {
       this.filtersTyped.next();
     } else {
@@ -477,7 +478,7 @@ export class Sheets implements OnInit {
     return timeAgo(new Date(date), this.t.formatLocale()) ?? this.t.t('sheets.coverage.justNow');
   }
 
-  private loadData(): void {
+  protected loadData(): void {
     this.updateAddress();
     this.loading.set(true);
     this.loadRequests.next();
