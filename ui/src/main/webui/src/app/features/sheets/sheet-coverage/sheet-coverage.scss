@@ -1,0 +1,83 @@
+:host {
+  // In the side panel the ensembles are above the voices, on the sheet's page beside them
+  container-type: inline-size;
+}
+
+.coverage {
+  display: grid;
+  gap: 1rem;
+}
+
+@container (min-width: 45rem) {
+  .coverage.has-choice {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+}
+
+.coverage-heading {
+  margin: 0 0 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sam-text-secondary);
+}
+
+.coverage-ensembles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coverage-ensemble {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+
+  &:hover {
+    background: var(--sam-hover);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--sam-active-bg);
+    font-weight: 600;
+  }
+}
+
+.coverage-ensemble-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.coverage-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--sam-border);
+  margin-bottom: 0.25rem;
+}
+
+.coverage-summary-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.coverage-status {
+  font-size: 0.8125rem;
+  color: var(--sam-text-secondary);
+}
+
+.coverage-reason {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--sam-text-secondary);
+}

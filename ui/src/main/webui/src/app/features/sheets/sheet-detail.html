@@ -159,7 +159,7 @@
         <p-tab [value]="0">{{ 'sheets.detail.tabs.details' | translate }}</p-tab>
         <p-tab [value]="1">{{ 'sheets.instrumentations.title' | translate }}</p-tab>
         <p-tab [value]="3">{{ 'sheets.collections.title' | translate }}</p-tab>
-        @if (coverage()) {
+        @if (coverage().length) {
           <p-tab [value]="2">{{ 'sheets.detail.tabs.coverage' | translate }}</p-tab>
         }
       </p-tablist>
@@ -208,20 +208,9 @@
         </p-tabpanel>
 
         <!-- Tab 4: Coverage -->
-        @if (coverage(); as cov) {
+        @if (coverage().length) {
           <p-tabpanel [value]="2">
-            <div class="flex flex-col gap-3 pt-3">
-              <div class="coverage-summary">
-                <span class="coverage-badge" [class]="cov.status!.toLowerCase()">
-                  <i [class]="'pi ' + (cov.status === 'COMPLETE' ? 'pi-check-circle' : cov.status === 'PLAYABLE' ? 'pi-minus-circle' : 'pi-times-circle')"></i>
-                  {{ pct(cov.coverageScore) }}
-                </span>
-                @if (ensembleName()) {
-                  <span class="coverage-ensemble-name">{{ ensembleName() }}</span>
-                }
-              </div>
-              <app-sheet-coverage-voices [details]="cov.details ?? []" />
-            </div>
+            <app-sheet-coverage class="pt-3" [results]="coverage()" [parts]="instrumentations()" [ensembleId]="ensembleId()" />
           </p-tabpanel>
         }
 
@@ -277,18 +266,9 @@
       </p-panel>
 
       <!-- Coverage -->
-      @if (coverage(); as cov) {
-        <p-panel [header]="'sheets.detail.tabs.coverage' | translate" [toggleable]="true">
-          <ng-template pTemplate="icons">
-            <span class="coverage-badge" [class]="cov.status!.toLowerCase()">
-              <i [class]="'pi ' + (cov.status === 'COMPLETE' ? 'pi-check-circle' : cov.status === 'PLAYABLE' ? 'pi-minus-circle' : 'pi-times-circle')"></i>
-              {{ pct(cov.coverageScore) }}
-            </span>
-            @if (ensembleName()) {
-              <span class="coverage-ensemble-name">{{ ensembleName() }}</span>
-            }
-          </ng-template>
-          <app-sheet-coverage-voices [details]="cov.details ?? []" />
+      @if (coverage().length) {
+        <p-panel data-testid="panel-coverage" [header]="'sheets.detail.tabs.coverage' | translate" [toggleable]="true">
+          <app-sheet-coverage [results]="coverage()" [parts]="instrumentations()" [ensembleId]="ensembleId()" />
         </p-panel>
       }
 

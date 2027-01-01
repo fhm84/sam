@@ -16,6 +16,12 @@
           </span>
         </div>
         <div class="coverage-voice-expl">{{ explanation(d) }}</div>
+        @for (part of lostParts(d); track $index) {
+          <div class="coverage-voice-lost">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+            {{ t.t('sheets.coverage.voices.lostWithoutFile', { part }) }}
+          </div>
+        }
       </div>
     </div>
   }

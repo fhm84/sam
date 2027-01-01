@@ -19,6 +19,7 @@
   dd,
   h2,
   h3,
+  h4,
   ul {
     margin: 0;
   }
@@ -150,6 +151,22 @@
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.5rem 0;
+}
+
+.coverage-recommended {
+  margin-top: 0.5rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--sam-border);
+
+  h4 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--sam-text);
+  }
+
+  .coverage-row {
+    padding: 0.25rem 0;
+  }
 }
 
 .coverage-row {

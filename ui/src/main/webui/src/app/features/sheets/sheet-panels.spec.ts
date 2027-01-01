@@ -12,7 +12,7 @@ import { SheetNotes } from './sheet-notes/sheet-notes';
 /** The rendered panel for `inputs`, with translation keys as texts. */
 function render<T>(component: Type<T>, inputs: Record<string, unknown>) {
   TestBed.configureTestingModule({
-    providers: [provideNoopAnimations(), { provide: TranslationService, useValue: { t: (k: string) => k } }],
+    providers: [provideNoopAnimations(), { provide: TranslationService, useValue: { t: (k: string, p?: object) => [k, ...Object.values(p ?? {})].join(' ') } }],
   });
   const fixture = TestBed.createComponent(component);
   for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
@@ -92,12 +92,51 @@ describe('sheet panels', () => {
       });
       expect([...el.querySelectorAll('.coverage-voice-expl')].map((e) => e.textContent!.trim())).toEqual([
         'sheets.coverage.voices.none',
-        'Flute 1.',
+        'Flute · 1.',
         'sheets.coverage.voices.none',
         'sheets.coverage.voices.withoutOptions',
-        'Trumpet (Bb) 1., sheets.coverage.voices.standIn',
-        'sheets.coverage.voices.tooFew',
+        'Trumpet (Bb) · 1., Flugelhorn (Bb) (sheets.coverage.voices.standIn)',
+        'sheets.coverage.voices.tooFew Trumpet (Bb) · 1. 4',
       ]);
+    });
+
+    it('says why a part counts less, and in what condition its paper is', () => {
+      const voices = 'sheets.coverage.voices.';
+      const { el } = render(SheetCoverageVoices, {
+        details: [
+          {
+            voiceId: 'v1',
+            voiceLabel: 'Tenor horn',
+            score: 0.9,
+            matches: [
+              { instrument: 'Trombone', optionType: 'FALLBACK', substituteFactor: 0.85, notationFactor: 0.7, condition: 'WORN' },
+              { instrument: 'Tenor horn', optionType: 'PRIMARY', substituteFactor: 0.9, notationFactor: 1, condition: 'GOOD' },
+            ],
+          },
+        ] as VoiceCoverageDetail[],
+      });
+      expect(el.querySelector('.coverage-voice-expl')!.textContent!.trim()).toBe(
+        `Trombone (${voices}standInCounts 85%; ${voices}notation 70%; ${voices}condition.WORN), Tenor horn (${voices}counts 90%)`,
+      );
+    });
+
+    it('warns about a lost part only when it has no scan or PDF either', () => {
+      const lost = (partId: string) => ({ partId, instrument: 'Tuba', partLabel: partId, optionType: 'PRIMARY', condition: 'LOST' });
+      const { el } = render(SheetCoverageVoices, {
+        details: [{ voiceId: 'v1', voiceLabel: 'Tuba', score: 1, matches: ['1.', '2.', '3.', '4.'].map(lost) }],
+        parts: [
+          { id: '1.' },
+          { id: '2.', attachments: [{ mimeType: 'audio/mpeg' }] },
+          { id: '3.', attachments: [{ mimeType: 'application/pdf' }] },
+          { id: '4.', attachments: [{ mimeType: 'image/tiff' }] },
+        ],
+      });
+      expect([...el.querySelectorAll('.coverage-voice-lost')].map((e) => e.textContent!.trim())).toEqual([
+        'sheets.coverage.voices.lostWithoutFile Tuba · 1.',
+        'sheets.coverage.voices.lostWithoutFile Tuba · 2.',
+      ]);
+      const lostNote = '(sheets.coverage.voices.condition.LOST)';
+      expect(el.querySelector('.coverage-voice-expl')!.textContent!.trim()).toBe(`Tuba · 1., Tuba · 2., Tuba · 3. ${lostNote}, Tuba · 4. ${lostNote}`);
     });
 
     it('percent rounds a fraction and treats a missing value as 0', () => {

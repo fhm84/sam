@@ -142,6 +142,10 @@
       "incompleteHint": "mind. eine Pflichtstimme fehlt",
       "gaps": "Fehlt am häufigsten",
       "gapsHint": "In wie vielen Stücken es keine Noten für die Stimme gibt",
+      "recommended": "Das hilft am meisten",
+      "recommendedHint": "So viele Stücke mehr wären mit Noten für diese Stimmen spielbar",
+      "morePiecesOne": "1 Stück mehr",
+      "morePieces": "{count} Stücke mehr",
       "required": "Pflicht",
       "missingIn": "fehlt in {count}",
       "onlyGapOne": "Allein damit wäre 1 Stück mehr spielbar.",
@@ -209,8 +213,20 @@
         "withoutOptions": "Für die Stimme ist kein Instrument hinterlegt.",
         "none": "Keine passende Stimme vorhanden.",
         "tooFew": "Zu wenige, mindestens {count} nötig: {parts}",
-        "standIn": "{part} (Ersatzstimme)"
+        "standIn": "Ersatzstimme",
+        "standInCounts": "Ersatzstimme, zählt {percent}",
+        "counts": "zählt {percent}",
+        "notation": "Schlüssel oder Notation passt nicht ganz, zählt {percent}",
+        "lostWithoutFile": "{part}: Das Papier ist verloren, und es ist keine Datei hinterlegt.",
+        "condition": {
+          "WORN": "Papier abgenutzt",
+          "DAMAGED": "Papier beschädigt",
+          "LOST": "Papier verloren"
+        }
       },
+      "ensembles": "Ensembles",
+      "missing": "Es fehlt: {voices}.",
+      "playableHint": "Alle Pflichtstimmen sind da. Ab 85% gilt das Stück als vollständig.",
       "none": "Noch keine Abdeckung für {name}: Dafür braucht das Ensemble Stimmen.",
       "asOf": "Abdeckung zuletzt aktualisiert: {time}.",
       "justNow": "gerade eben",

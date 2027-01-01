@@ -80,6 +80,22 @@
                 <li class="coverage-hint">{{ 'home.coverage.noGaps' | translate }}</li>
               }
             </ul>
+            @if (recommendations().length) {
+              <div class="coverage-recommended" data-testid="coverage-recommendations">
+                <h4>{{ 'home.coverage.recommended' | translate }}</h4>
+                <p class="coverage-hint">{{ 'home.coverage.recommendedHint' | translate }}</p>
+                <ul>
+                  @for (recommendation of recommendations(); track recommendation.voices) {
+                    <li class="coverage-row">
+                      <span class="coverage-voice">{{ recommendation.voices }}</span>
+                      <span class="coverage-missing">
+                        {{ recommendation.count === 1 ? t.t('home.coverage.morePiecesOne') : t.t('home.coverage.morePieces', { count: recommendation.count }) }}
+                      </span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
           </section>
 
           <section class="coverage-card" data-testid="coverage-near">

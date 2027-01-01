@@ -72,6 +72,7 @@ describe('Home (rendered per role)', () => {
             find: () => of({ data: [{ id: 'other' }, { id: 'band' }] }),
             coverageCounts,
             coverageGaps: () => of([]),
+            coverageRecommendations: () => of([]),
             nearCompleteSheets: () => of({ data: [], totalCount: 0 }),
           },
         },

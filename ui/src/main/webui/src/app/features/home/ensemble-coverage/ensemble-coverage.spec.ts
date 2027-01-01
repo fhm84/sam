@@ -9,7 +9,7 @@ import { provideAuthStub } from '../../../core/auth/auth.testing';
 import { MyAccessService } from '../../../core/auth/my-access.service';
 import { Roles } from '../../../core/auth/roles';
 import { TranslationService } from '../../../core/translation.service';
-import { CoverageCounts, NearCompleteSheet, VoiceGap } from '../../../model/datamodels';
+import { CoverageCounts, NearCompleteSheet, VoiceGap, VoiceRecommendation } from '../../../model/datamodels';
 import { EnsembleCoverage } from './ensemble-coverage';
 
 const sheets = (count: number): NearCompleteSheet[] =>
@@ -18,11 +18,12 @@ const sheets = (count: number): NearCompleteSheet[] =>
 describe('EnsembleCoverage', () => {
   let api: Record<string, ReturnType<typeof vi.fn>>;
 
-  function render(counts: CoverageCounts, gaps: VoiceGap[] = [], near = sheets(0), roles: string[] = [Roles.MUSIC_LIBRARIAN], ensembles = 1, failing = false) {
+  function render(counts: CoverageCounts, gaps: VoiceGap[] = [], near = sheets(0), roles: string[] = [Roles.MUSIC_LIBRARIAN], ensembles = 1, failing = false, recommendations: VoiceRecommendation[] = []) {
     api = {
       find: vi.fn(() => of({ data: Array.from({ length: ensembles }, (_, i) => ({ id: 'e' + i, name: 'Band ' + i })) })),
       coverageCounts: vi.fn(() => of(counts)),
       coverageGaps: vi.fn(() => (failing ? throwError(() => new Error('500')) : of(gaps))),
+      coverageRecommendations: vi.fn(() => of(recommendations)),
       nearCompleteSheets: vi.fn((_id: string, size: number) => of({ data: near.slice(0, size), totalCount: near.length })),
     };
     TestBed.configureTestingModule({
@@ -75,6 +76,21 @@ describe('EnsembleCoverage', () => {
     ]);
     const bars = Array.from(element.querySelectorAll<HTMLElement>('.coverage-bar span'), (bar) => bar.style.width);
     expect(bars).toEqual(['100%', '25%', '10%']);
+  });
+
+  it('recommends the voices that help most, single ones and pairs in one order', () => {
+    const voice = (voiceLabel: string) => ({ voiceId: voiceLabel, voiceLabel });
+    const { texts } = render({ total: 9, incomplete: 9 }, [], [], undefined, 1, false, [
+      { voices: [voice('Tuba')], playableCount: 5 },
+      { voices: [voice('Horn')], playableCount: 1 },
+      { voices: [voice('Horn'), voice('Tuba')], playableCount: 8 },
+    ]);
+
+    expect(texts('.coverage-recommended .coverage-row')).toEqual(['Horn + Tuba morePieces 8', 'Tuba morePieces 5', 'Horn morePiecesOne']);
+  });
+
+  it('recommends nothing when no voice would make a piece playable', () => {
+    expect(render({ total: 9, complete: 9 }).find('coverage-recommendations')).toBeNull();
   });
 
   it('lists the pieces that lack one voice, more of them on request', () => {
