@@ -15,6 +15,7 @@ import de.halbmann.sam.api.entity.sheets.SheetFilterRequest;
 import de.halbmann.sam.api.entity.sheets.SheetMusic;
 import de.halbmann.sam.api.entity.sheets.SheetMusicSearchResult;
 import de.halbmann.sam.api.entity.sheets.TagCount;
+import de.halbmann.sam.business.collections.boundary.Performances;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
 import de.halbmann.sam.business.documents.controller.AttachmentLinkService;
 import de.halbmann.sam.business.ensembles.controller.CoverageSnapshotService;
@@ -29,6 +30,7 @@ import de.halbmann.sam.business.shared.exception.EntityNotFoundException;
 import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.boundary.InstrumentationRepository;
 import de.halbmann.sam.business.sheets.boundary.SheetFilter;
+import de.halbmann.sam.business.sheets.boundary.SheetFilter.NotPlayedFilter;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
@@ -40,6 +42,8 @@ import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -100,7 +104,9 @@ public class SheetService {
         if (limitedPartCounts.isEmpty()) {
             return PaginatedResponse.of(List.of(), filterRequest.getPage(), 0);
         }
-        final SheetFilter filter = toFilter(filterRequest, limitedPartCounts.get());
+        final Performances performances = sheetCollectionService.performances(
+                filterRequest.getEnsemble() == null ? null : UUID.fromString(filterRequest.getEnsemble()));
+        final SheetFilter filter = toFilter(filterRequest, limitedPartCounts.get(), performances);
 
         if (filterRequest.getQuery() != null) {
             List<Object[]> results = sheetRepository.searchSheets(
@@ -112,7 +118,7 @@ public class SheetService {
                     sheetRepository.countSearchResults(filterRequest.getQuery(), filter, reader));
         } else {
             PaginatedEntities<SheetMusicEntity> sheets =
-                    sheetRepository.findSheetEntities(filterRequest, filter, reader);
+                    sheetRepository.findSheetEntities(filterRequest, filter, performances, reader);
             response = PaginatedResponse.of(
                     mapToSearchResults(sheets.data()), filterRequest.getPage(), sheets.totalCount());
         }
@@ -120,6 +126,7 @@ public class SheetService {
         if (filterRequest.getEnsemble() != null) {
             attachCoverage(response, filterRequest.getEnsemble());
         }
+        attachLastPlayed(response.getData(), performances);
         forCaller(response.getData());
 
         return response;
@@ -148,6 +155,12 @@ public class SheetService {
         Map<UUID, CoverageSnapshotSummary> coverageMap =
                 coverageSnapshotService.findSummaries(UUID.fromString(ensembleId), sheetIds);
         results.forEach(r -> r.setCoverage(coverageMap.get(r.getId())));
+    }
+
+    private void attachLastPlayed(final List<SheetMusicSearchResult> results, final Performances performances) {
+        final Map<UUID, LocalDate> lastPlayed = sheetCollectionService.findLastPlayed(
+                results.stream().map(SheetMusic::getId).toList(), performances);
+        results.forEach(result -> result.setLastPlayed(lastPlayed.get(result.getId())));
     }
 
     private static final int EXPLORE_SHELF_LIMIT = 12;
@@ -223,7 +236,8 @@ public class SheetService {
                 .toList();
     }
 
-    private SheetFilter toFilter(final SheetFilterRequest request, final List<PartCountFilter> partCounts) {
+    private SheetFilter toFilter(
+            final SheetFilterRequest request, final List<PartCountFilter> partCounts, final Performances performances) {
         final Set<CoverageStatus> coverage =
                 parseAll(CoverageStatus.class, "coverageStatus", request.getCoverageStatuses());
         if (!coverage.isEmpty() && request.getEnsemble() == null) {
@@ -239,12 +253,24 @@ public class SheetService {
                 .difficulties(parseAll(DifficultyLevel.class, "difficulty", request.getDifficulties()))
                 .minDuration(seconds(request.getDurationMin()))
                 .maxDuration(seconds(request.getDurationMax()))
-                .ensembleId(request.getEnsemble() == null ? null : UUID.fromString(request.getEnsemble()))
+                .ensembleId(performances.ensembleId())
                 .coverage(coverage)
                 .hasIssues(request.getHasIssues())
                 .favorites(favoriteService.filter(request.getFavorite()))
+                .notPlayed(notPlayed(request.getNotPlayedSince(), performances))
                 .partCounts(partCounts)
                 .build();
+    }
+
+    private static NotPlayedFilter notPlayed(final String since, final Performances performances) {
+        if (since == null || since.isBlank()) {
+            return null;
+        }
+        try {
+            return new NotPlayedFilter(LocalDate.parse(since.trim()), performances);
+        } catch (DateTimeParseException e) {
+            throw new ValidationException("notPlayedSince is no date like 2025-01-31: " + since, e);
+        }
     }
 
     /** What the {@code tagMatch} query value says about several tags. */

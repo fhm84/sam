@@ -208,6 +208,7 @@ class SheetFilterTest {
         "tagMatch, SOME",
         "genre, NOISE",
         "coverageStatus, GREAT",
+        "notPlayedSince, 31.01.2025",
         "sortBy, composer.name"
     })
     void unknownValues_areRejected(String parameter, String value) {
