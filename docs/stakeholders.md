@@ -97,7 +97,7 @@ perform it.
 
 **SAM features most relevant**
 - Ensemble coverage evaluation (COMPLETE / PLAYABLE / INCOMPLETE)
-- Search and filter (genre, difficulty, coverage status)
+- Search and filter (genre, difficulty, coverage status, not played since)
 - Collections and setlists
 - Coverage breakdown per voice (which parts are missing)
 
@@ -358,6 +358,10 @@ accordingly.
 **Alternative — full list overview**
 1. Opens *Sheets* with the ensemble coverage filter active.
 2. Scans badges in the list to quickly identify playable pieces.
+
+**Alternative — what haven't we played for years?**
+1. Opens *Sheets*, selects the ensemble, and sorts by *Lange nicht gespielte zuerst* or filters by
+   *Nicht gespielt seit*, which also keeps the pieces never played.
 
 ---
 

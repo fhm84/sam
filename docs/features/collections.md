@@ -85,6 +85,11 @@ venue, ensemble and how often it was played there, from the setlists the caller 
 piece shows *Zuletzt gespielt* with the date, the concert and how often in all; its *Sammlungen*
 list the concerts first, the latest on top, with the past ones marked *gespielt*.
 
+The [sheets list](search-discovery.md#order) shows when each piece was last played, sorts by it, and
+filters by *Nicht gespielt seit*, which keeps pieces never played. With an ensemble selected, only its
+concerts count. `Performances` states once which setlists are performances, for the piece, the list
+and the full-text search.
+
 **Deleting** a past setlist takes its performances out of the history. Instead of the usual question,
 its own dialog says so and offers to archive it, which keeps them. Drafts, setlists without pieces
 and those still to come are deleted after the usual question.
