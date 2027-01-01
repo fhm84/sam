@@ -54,11 +54,12 @@ unprioritised backlog.
    Next to it: [archiving past setlists](#archive-past-setlists--done), done as well
 6. ~~Smoother document and part entry~~ — [done](#smoother-document-and-part-entry--done) (2026-12)
 7. ~~Virus scan of uploaded documents~~ — [done](#virus-scan-of-uploaded-documents--done) (2026-12) · [#475](https://github.com/fhm84/sam/issues/475)
+8. [Performance history](#performance-history--planned): when a piece was last played, which also
+   unblocks the date-range [GEMA reporting export](#gema-reporting-export--in-progress)
+   → [plan](plans/performance-history.md) · [#609](https://github.com/fhm84/sam/issues/609)
 
 **Later**
 
-- [Performance history](#performance-history--planned), which unblocks the date-range
-  [GEMA reporting export](#gema-reporting-export--in-progress) → [plan](plans/performance-history.md)
 - [Checkout / lending tracking](#checkout--lending-tracking--idea),
   [QR codes](#qr-codes--idea) +
   [mobile quick-lookup view](#mobile-first-quick-lookup-view--idea),
