@@ -24,7 +24,8 @@ import { CollectionForm } from './collection-form';
 import { AuthService } from '../../core/auth/auth.service';
 import { MyAccessService } from '../../core/auth/my-access.service';
 import { mayEditCollection } from './collection-access';
-import { pieceCount } from './collection-pieces';
+import { isPerformance, pieceCount } from './collection-pieces';
+import { CopyCollectionDialog } from './copy-collection-dialog/copy-collection-dialog';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { SearchInput } from '../../shared/components/search-input/search-input';
 
@@ -48,6 +49,7 @@ import { SearchInput } from '../../shared/components/search-input/search-input';
     TranslatePipe,
     LocalDatePipe,
     CollectionForm,
+    CopyCollectionDialog,
     Tag,
   ],
   templateUrl: './collections.html',
@@ -117,6 +119,37 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
     this.loadData();
   }
 
+  // ── Copy ───────────────────────────────────────────────
+  protected readonly copyDialogVisible = signal(false);
+  protected readonly copying = signal<SheetCollection | null>(null);
+
+  protected openCopy(collection: SheetCollection): void {
+    this.copying.set(collection);
+    this.copyDialogVisible.set(true);
+  }
+
+  // ── Delete ─────────────────────────────────────────────
+  /** A past setlist about to be deleted: its own dialog says what goes with it and offers archiving. */
+  protected readonly deletingPerformance = signal<SheetCollection | null>(null);
+
+  protected override confirmDelete(collection: SheetCollection): void {
+    if (isPerformance(collection)) {
+      this.deletingPerformance.set(collection);
+    } else {
+      super.confirmDelete(collection);
+    }
+  }
+
+  protected deletePerformance(collection: SheetCollection): void {
+    this.deletingPerformance.set(null);
+    this.deleteItem(collection);
+  }
+
+  protected archivePerformance(collection: SheetCollection): void {
+    this.deletingPerformance.set(null);
+    this.setArchived(collection, true);
+  }
+
   protected setArchived(collection: SheetCollection, archived: boolean): void {
     this.collectionsApi
       .setArchived(collection.id!, archived)
@@ -142,6 +175,9 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
     const archived = !!collection.archived;
     return [
       edit,
+      ...(collection.type === 'SETLIST'
+        ? [{ label: this.t.t('collections.copy.title'), icon: 'pi pi-copy', command: () => this.openCopy(collection) }]
+        : []),
       {
         label: this.t.t(archived ? 'collections.archive.restore' : 'collections.archive.action'),
         icon: archived ? 'pi pi-undo' : 'pi pi-box',

@@ -1,0 +1,40 @@
+<p-dialog
+  data-testid="dialog-copy-collection"
+  [header]="'collections.copy.title' | translate"
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  @if (visible()) {
+    <form id="copy-collection-form" [formGroup]="form" (ngSubmit)="copy()" class="flex flex-col gap-5 pt-2">
+      <p class="m-0 text-sm text-[var(--sam-text-secondary)]">{{ 'collections.copy.hint' | translate }}</p>
+      <p-floatlabel variant="on" class="block">
+        <input pInputText id="copy-name" data-testid="input-copy-name" formControlName="name" maxlength="255" class="w-full" />
+        <label for="copy-name">{{ 'collections.form.name' | translate }}</label>
+      </p-floatlabel>
+      <p-floatlabel variant="on" class="block">
+        <p-datepicker
+          inputId="copy-date"
+          formControlName="date"
+          [showIcon]="true"
+          [showButtonBar]="true"
+          styleClass="w-full"
+          appendTo="body"
+        />
+        <label for="copy-date">{{ 'collections.copy.date' | translate }}</label>
+      </p-floatlabel>
+    </form>
+  }
+  <ng-template #footer>
+    <p-button [label]="'collections.cancel' | translate" severity="secondary" [text]="true" (onClick)="visible.set(false)" />
+    <p-button
+      data-testid="btn-copy-collection"
+      icon="pi pi-copy"
+      [label]="'collections.copy.action' | translate"
+      [disabled]="form.invalid || saving()"
+      [loading]="saving()"
+      (onClick)="copy()"
+    />
+  </ng-template>
+</p-dialog>

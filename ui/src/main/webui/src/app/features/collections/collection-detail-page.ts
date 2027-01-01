@@ -25,6 +25,7 @@ import { CollectionsApiService, EnsemblesApiService } from '../../core/api';
 import { CollectionVisibility, PartsFormat, SheetCollection } from '../../model/datamodels';
 import { CollectionForm } from './collection-form';
 import { CollectionSheets } from './collection-sheets';
+import { CopyCollectionDialog } from './copy-collection-dialog/copy-collection-dialog';
 import { ShareDialogComponent } from '../../shared/share-dialog/share-dialog';
 import { splitMenuItems } from '../../shared/utils/menu.utils';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -37,7 +38,7 @@ import { pieceCount } from './collection-pieces';
 
 @Component({
   selector: 'app-collection-detail-page',
-  imports: [TranslatePipe, LocalDatePipe, Button, SplitButton, Dialog, Tag, Tooltip, CollectionForm, CollectionSheets, Toolbar, ShareDialogComponent],
+  imports: [TranslatePipe, LocalDatePipe, Button, SplitButton, Dialog, Tag, Tooltip, CollectionForm, CollectionSheets, CopyCollectionDialog, Toolbar, ShareDialogComponent],
   templateUrl: './collection-detail-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -66,6 +67,7 @@ export class CollectionDetailPage implements OnInit {
   );
   protected readonly editDialogVisible = signal(false);
   protected readonly shareDialogVisible = signal(false);
+  protected readonly copyDialogVisible = signal(false);
 
   protected readonly exportMenuItems = splitMenuItems([
     {
@@ -122,9 +124,14 @@ export class CollectionDetailPage implements OnInit {
   ]));
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id')!;
-    this.collectionId.set(id);
-    this.loadCollection(id);
+    // Not the snapshot: after copying, the page goes on to the copy and stays the same component
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = params.get('id')!;
+      this.collectionId.set(id);
+      this.collection.set(null);
+      this.notFound.set(false);
+      this.loadCollection(id);
+    });
   }
 
   protected goBack(): void {

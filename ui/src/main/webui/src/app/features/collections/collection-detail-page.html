@@ -171,6 +171,17 @@
           size="small"
           (onClick)="openShareDialog()"
         />
+        @if (isSetlist) {
+          <p-button
+            icon="pi pi-copy"
+            [label]="'collections.copy.action' | translate"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+            data-testid="collection-copy"
+            (onClick)="copyDialogVisible.set(true)"
+          />
+        }
         <p-button
           [icon]="col.archived ? 'pi pi-undo' : 'pi pi-box'"
           [label]="(col.archived ? 'collections.archive.restore' : 'collections.archive.action') | translate"
@@ -214,6 +225,8 @@
     />
   }
 </p-dialog>
+
+<app-copy-collection-dialog [collection]="collection()" [(visible)]="copyDialogVisible" />
 
 @if (collection()) {
   <app-share-dialog

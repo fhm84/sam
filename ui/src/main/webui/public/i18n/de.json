@@ -779,7 +779,13 @@
     },
     "delete": {
       "confirm": "Möchtest du die Sammlung \"{name}\" wirklich löschen?",
-      "header": "Löschen bestätigen"
+      "header": "Löschen bestätigen",
+      "performance": {
+        "header": "Vergangene Setliste löschen",
+        "message": "„{name}“ sagt, was bei diesem Konzert gespielt wurde. Löschst du die Setliste, zählt das Konzert bei ihren Stücken nicht mehr als Aufführung.",
+        "archive": "Soll sie nur aus der Liste verschwinden, archiviere sie: Dann bleibt erhalten, wann die Stücke gespielt wurden.",
+        "delete": "Trotzdem löschen"
+      }
     },
     "messages": {
       "created": "Sammlung erfolgreich erstellt",
@@ -898,6 +904,13 @@
       "cancel": "Abbrechen",
       "createAnother": "Weiteres hinzufügen",
       "new": "neu"
+    },
+    "copy": {
+      "action": "Kopieren",
+      "title": "Setliste kopieren",
+      "hint": "Für dasselbe Programm an einem anderen Tag: Die Kopie übernimmt Stücke, Texte und Angaben wie Ort und Beginn. Freigegeben ist sie nicht.",
+      "date": "Datum der Kopie",
+      "copied": "Setliste kopiert – das ist die Kopie"
     },
     "archive": {
       "action": "Archivieren",

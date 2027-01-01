@@ -126,6 +126,48 @@ describe('Collections', () => {
     expect(collectionsApi.find).toHaveBeenCalledOnce();
   });
 
+  describe('deleting a past setlist', () => {
+    const past = { id: 'c1', name: 'Gala', type: 'SETLIST', visibility: 'ADMINS_ONLY', date: '2020-06-14', items: [{ type: 'SHEET' }] };
+    let confirm: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      confirm = vi.spyOn((component as any).confirmationService, 'confirm');
+      (component as any).confirmDelete(past);
+    });
+
+    it('asks in its own dialog, and deletes only from there', () => {
+      expect((component as any).deletingPerformance()).toBe(past);
+      expect(confirm).not.toHaveBeenCalled();
+      expect(collectionsApi.delete).not.toHaveBeenCalled();
+
+      (component as any).deletePerformance(past);
+      expect(collectionsApi.delete).toHaveBeenCalledWith('c1');
+      expect((component as any).deletingPerformance()).toBeNull();
+    });
+
+    it('can archive it instead', () => {
+      (component as any).archivePerformance(past);
+      expect(collectionsApi.setArchived).toHaveBeenCalledWith('c1', true);
+      expect(collectionsApi.delete).not.toHaveBeenCalled();
+      expect((component as any).deletingPerformance()).toBeNull();
+    });
+
+    it('asks as usual for any other collection', () => {
+      (component as any).deletingPerformance.set(null);
+      (component as any).confirmDelete({ ...past, type: 'FOLDER' });
+      expect(confirm).toHaveBeenCalledOnce();
+      expect((component as any).deletingPerformance()).toBeNull();
+    });
+  });
+
+  it('offers to copy a setlist in the row menu, but no folder', () => {
+    const labels = (type: string) => (component as any).rowMenuItems({ id: 'c1', name: 'Spring', type }).map((i: { label: string }) => i.label);
+    expect(labels('FOLDER')).not.toContain('collections.copy.title');
+    expect(labels('SETLIST')).toContain('collections.copy.title');
+    (component as any).rowMenuItems({ id: 'c1', name: 'Spring', type: 'SETLIST' })[1].command();
+    expect((component as any).copying().id).toBe('c1');
+    expect((component as any).copyDialogVisible()).toBe(true);
+  });
+
   it('goes back a page when the last one on it was archived', () => {
     (component as any).items.set([{ id: 'c1', name: 'Spring' }]);
     (component as any).currentPage.set(2);
