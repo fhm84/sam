@@ -4,7 +4,7 @@ import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
 
 import de.halbmann.sam.api.entity.ensembles.CoverageResult;
-import de.halbmann.sam.api.entity.sheets.SheetMusic;
+import de.halbmann.sam.api.entity.sheets.Genre;
 import de.halbmann.sam.business.ensembles.boundary.CoverageSnapshotRepository;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
@@ -13,11 +13,14 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.security.TestSecurity;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -94,18 +97,53 @@ class SheetRepositoryAiCandidatesTest {
         assertFalse(found.contains(UUID.fromString(untaggedId)));
     }
 
+    @Test
+    void genreAndMaxDuration_narrowTheResult_andExcludeSheetsWithoutThem() {
+        String suffix = UUID.randomUUID().toString();
+        String shortMarch = createSheet("AI Candidates A " + suffix, Genre.MARCH, Duration.ofMinutes(3));
+        String longMarch = createSheet("AI Candidates B " + suffix, Genre.MARCH, Duration.ofMinutes(9));
+        String shortPolka = createSheet("AI Candidates C " + suffix, Genre.POLKA, Duration.ofMinutes(3));
+        String unknown = createSheet("AI Candidates D " + suffix);
+        String ensembleId = createEnsemble();
+        for (String id : List.of(shortMarch, longMarch, shortPolka, unknown)) {
+            seedSnapshot(ensembleId, id, 1.0, false);
+        }
+
+        assertEquals(uuids(shortMarch, longMarch), findCandidateIds(ensembleId, Genre.MARCH, null, Set.of(), 20));
+        assertEquals(
+                uuids(shortMarch, shortPolka),
+                findCandidateIds(ensembleId, null, Duration.ofMinutes(3), Set.of(), 20),
+                "the limit itself still fits, a sheet without a length doesn't");
+        assertEquals(uuids(shortMarch), findCandidateIds(ensembleId, Genre.MARCH, Duration.ofMinutes(5), Set.of(), 20));
+    }
+
+    private static List<UUID> uuids(String... ids) {
+        return Stream.of(ids).map(UUID::fromString).toList();
+    }
+
     private List<UUID> findCandidateIds(String ensembleId, Set<String> tags, int limit) {
+        return findCandidateIds(ensembleId, null, null, tags, limit);
+    }
+
+    private List<UUID> findCandidateIds(
+            String ensembleId, Genre genre, Duration maxDuration, Set<String> tags, int limit) {
         List<UUID> ids = new ArrayList<>();
         QuarkusTransaction.requiringNew()
                 .run(() -> sheetRepository
-                        .findAiAssistantCandidates(UUID.fromString(ensembleId), null, null, tags, limit)
+                        .findAiAssistantCandidates(UUID.fromString(ensembleId), genre, maxDuration, tags, limit)
                         .forEach(s -> ids.add(s.getId())));
         return ids;
     }
 
     private String createSheet(String title) {
-        SheetMusic sheet = new SheetMusic();
-        sheet.setTitle(title);
+        return createSheet(title, null, null);
+    }
+
+    private String createSheet(String title, Genre genre, Duration duration) {
+        Map<String, Object> sheet = new HashMap<>();
+        sheet.put("title", title);
+        sheet.put("genre", genre);
+        sheet.put("duration", duration == null ? null : duration.toString());
         String id = given().contentType(ContentType.JSON)
                 .body(sheet)
                 .post("/api/sheets")

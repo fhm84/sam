@@ -57,6 +57,22 @@ class MembersSearchTest {
     }
 
     @Test
+    void status_filtersWithoutANameSearch() {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String active = createMember("Status Only " + suffix, MembershipStatus.ACTIVE);
+        String former = createMember("Status Only Former " + suffix, MembershipStatus.FORMER);
+
+        given().queryParam("status", "FORMER")
+                .queryParam("size", -1)
+                .get("/api/members")
+                .then()
+                .statusCode(200)
+                .body("data.id", hasItem(former))
+                .body("data.id", not(hasItem(active)))
+                .body("data.status", everyItem(equalTo("FORMER")));
+    }
+
+    @Test
     void sortByNameDescending_reversesTheOrder() {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
         createMember("Aaron Sort " + suffix, MembershipStatus.ACTIVE);
