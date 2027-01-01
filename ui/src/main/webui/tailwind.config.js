@@ -3,6 +3,8 @@ const plugin = require('tailwindcss/plugin');
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{html,ts}'],
+  // `dark:` follows the app's own switch (ThemeService sets .dark on <html>), not the system setting
+  darkMode: 'selector',
   corePlugins: {
     preflight: false, // Avoid conflicts with Optimus UI and existing styles
   },
