@@ -31,10 +31,13 @@ Stimmen Pflicht sind, ändert das `<Notenwart>` am Ensemble.
 <img src="images/conductor-sheets.png" alt="Noten mit Abdeckung je Stück und geöffnetem Filter" width="720">
 
 - **„Noten“:** suchen, auch mit Tippfehlern. Wähle oben dein Ensemble, dann steht an jedem Stück
-  seine Abdeckung. **„Filter“** grenzt ein: nach Genre, Schwierigkeitsgrad, Dauer, Tags, Abdeckung und
-  nach **Stimmen je Instrument**, z. B. „Horn = 4“ oder „Oboe = 0“. Was gerade gilt, steht über der
+  seine Abdeckung. **„Filter“** grenzt ein: nach Genre, Schwierigkeitsgrad, Dauer, Tags, Abdeckung,
+  nach **„Nicht gespielt seit“** und nach **Stimmen je Instrument**, z. B. „Horn = 4“ oder „Oboe = 0“. Was gerade gilt, steht über der
   Liste; ein Klick darauf nimmt es wieder weg. Neben den Buchstaben wählst du die
   **Sortierung**, etwa nach Komponist oder Dauer.
+- **Was haben wir lange nicht gespielt?** Sortiere nach „Lange nicht gespielte zuerst“, oder wähle im
+  Filter bei „Nicht gespielt seit“ einen Tag: Dann bleiben auch die Stücke, die noch nie dran waren.
+  Hast du oben dein Ensemble gewählt, zählen nur seine Konzerte.
 - **Ein Klick auf ein Stück** öffnet es an der Seite. Unter **„Abdeckung“** siehst du, welche Stimme
   fehlt, was nur als Ersatzstimme zählt und ob das Papier einer Stimme abgenutzt oder verloren ist.
   Bei mehreren Ensembles steht dort auch, wie gut das Stück zu den anderen passt.

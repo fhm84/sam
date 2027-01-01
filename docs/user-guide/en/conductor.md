@@ -30,9 +30,12 @@ differently which voices are required, `<music librarian>` changes that in the e
 <img src="images/conductor-sheets.png" alt="Sheets with coverage per piece and the filters open" width="720">
 
 - **“Sheets”:** search, typos included. Choose your ensemble at the top, and every piece shows its
-  coverage. **“Filters”** narrows the list by genre, difficulty, duration, tags, coverage and **parts per
-  instrument**, e.g. “Horn = 4” or “Oboe = 0”. What applies is shown above the list; a click on it takes
+  coverage. **“Filters”** narrows the list by genre, difficulty, duration, tags, coverage, **“Not played
+  since”** and **parts per instrument**, e.g. “Horn = 4” or “Oboe = 0”. What applies is shown above the list; a click on it takes
   it away again. Next to the letters you choose the **sort order**, such as by composer or duration.
+- **What haven't we played for a long time?** Sort by “Longest not played first”, or pick a day under “Not
+  played since” in the filters: that also keeps the pieces you have never played. With your ensemble
+  chosen at the top, only its concerts count.
 - **A click on a piece** opens it at the side. **“Coverage”** shows which voice is missing, which
   part only counts as a stand-in, and whether a part's paper is worn or lost. With several ensembles it
   also shows how well the piece fits the others.

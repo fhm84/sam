@@ -25,6 +25,7 @@ Results are ranked by combined score. The UI debounces input and paginates resul
 | Tags | One or more, most used first; a sheet needs one of them or, with `tagMatch=ALL`, every one (`tag`, repeatable; `GET /sheets/tags` lists them) |
 | Ensemble coverage | One or more statuses for the selected ensemble (`coverageStatus`, repeatable, with `ensemble`; 400 without) |
 | Issues | Sheets with a part whose printed copy is damaged or lost or, with an ensemble selected, one it can't play (`hasIssues`) |
+| Not played since | A day: only sheets without a [performance](collections.md#performance-history) on it or later, so never played ones, too; with an ensemble selected, only its concerts count (`notPlayedSince=2025-01-31`) |
 | Parts per instrument | Rows of `<instrument> <comparison> <number>`, all of which must hold (see below) |
 
 All filters add up, and they narrow the full-text search the same way as the list
@@ -34,10 +35,12 @@ who read only their own parts, get only these parts' issues and counts.
 
 ## Order
 
-By title, composer, difficulty, duration or year, up or down: from the select beside the letters, or
+By title, composer, difficulty, duration, year or when the piece was last played, up or down: from the select beside the letters, or
 the column headers of the table. Whatever has no value comes last either way, and equal values are in
 title order. A text search has an order of its own, best match first. The composer's order goes by the
-name as it is stored ("Karl Komzák" under K for Karl).
+name as it is stored ("Karl Komzák" under K for Karl). "Last played" goes by the
+[performances](collections.md#performance-history) the caller may see, with an ensemble selected by its
+concerts only; never played pieces have no value, so they come last either way.
 
 ### Part count filter
 
