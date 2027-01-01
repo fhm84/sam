@@ -16,6 +16,7 @@ import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -23,6 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @ApplicationScoped
 public class SheetCollectionRepository implements UuidRepository<SheetCollectionEntity> {
@@ -170,16 +172,10 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
                 .firstResultOptional();
     }
 
-    /**
-     * When and where the sheet was played, the latest first: a setlist {@code reader} may see is a
-     * performance once its day is over, unless it is a draft (ADR-0025). Archived ones count.
-     */
-    public List<Performance> findPerformances(final UUID sheetId, final CollectionReader reader) {
+    /** When and where the sheet was played, the latest first. */
+    public List<Performance> findPerformances(final UUID sheetId, final Performances performances) {
         Map<String, Object> params = new HashMap<>();
         params.put("sheetId", sheetId);
-        params.put("setlist", CollectionType.SETLIST);
-        params.put("noDraft", CollectionVisibility.PRIVATE);
-        params.put("today", reader.today());
         var query = getEntityManager()
                 .createQuery(
                         "SELECT new " + Performance.class.getName()
@@ -187,13 +183,31 @@ public class SheetCollectionRepository implements UuidRepository<SheetCollection
                                 + " FROM SheetCollectionEntity sc JOIN sc.items cs"
                                 + " LEFT JOIN EnsembleEntity e ON e.id = sc.ensembleId"
                                 + " WHERE TREAT(cs AS SheetCollectionItemEntity).sheet.id = :sheetId"
-                                + " AND sc.type = :setlist AND sc.visibility <> :noDraft AND sc.date < :today"
-                                + and(reader.condition("sc.", params))
+                                + and(performances.condition("sc.", params))
                                 + " GROUP BY sc.id, sc.name, sc.date, sc.startTime, sc.venue, e.name"
                                 + " ORDER BY sc.date DESC, sc.startTime DESC NULLS LAST, sc.name, sc.id",
                         Performance.class);
         params.forEach(query::setParameter);
         return query.getResultList();
+    }
+
+    /** When each of these sheets was last played; those without a performance are missing. */
+    public Map<UUID, LocalDate> findLastPlayed(final Collection<UUID> sheetIds, final Performances performances) {
+        if (sheetIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, Object> params = new HashMap<>();
+        params.put("sheetIds", sheetIds);
+        var query = getEntityManager()
+                .createQuery(
+                        "SELECT TREAT(cs AS SheetCollectionItemEntity).sheet.id, MAX(sc.date)"
+                                + " FROM SheetCollectionEntity sc JOIN sc.items cs"
+                                + " WHERE TREAT(cs AS SheetCollectionItemEntity).sheet.id IN (:sheetIds)"
+                                + and(performances.condition("sc.", params))
+                                + " GROUP BY TREAT(cs AS SheetCollectionItemEntity).sheet.id",
+                        Object[].class);
+        params.forEach(query::setParameter);
+        return query.getResultStream().collect(Collectors.toMap(row -> (UUID) row[0], row -> (LocalDate) row[1]));
     }
 
     /** An instrument with parts in a collection and the number of its pieces it has parts in. */

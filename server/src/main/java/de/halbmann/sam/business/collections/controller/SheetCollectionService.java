@@ -19,6 +19,7 @@ import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.api.entity.sheets.Instrumentation;
 import de.halbmann.sam.business.collections.boundary.CollectionItemRepository;
 import de.halbmann.sam.business.collections.boundary.CollectionReader;
+import de.halbmann.sam.business.collections.boundary.Performances;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository.InstrumentPieces;
 import de.halbmann.sam.business.collections.entity.CollectionItemEntity;
@@ -55,11 +56,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -500,7 +504,17 @@ public class SheetCollectionService {
 
     /** When and where the sheet was played, as far as the caller may see the setlists; the latest first. */
     public List<Performance> findPerformances(final String sheetId) {
-        return repository.findPerformances(UUID.fromString(sheetId), reader());
+        return repository.findPerformances(UUID.fromString(sheetId), performances(null));
+    }
+
+    /** The performances the caller may see, of one ensemble or, with {@code null}, of all. */
+    public Performances performances(final UUID ensembleId) {
+        return new Performances(reader(), ensembleId);
+    }
+
+    /** When each of these sheets was last played; those without a performance are missing. */
+    public Map<UUID, LocalDate> findLastPlayed(final Collection<UUID> sheetIds, final Performances performances) {
+        return repository.findLastPlayed(sheetIds, performances);
     }
 
     public void reorderItems(final String collectionId, final List<String> orderedIds) {

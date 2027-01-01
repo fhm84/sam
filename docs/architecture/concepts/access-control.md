@@ -35,7 +35,8 @@ flowchart LR
   form (`maySee`, `readsPart`, `readsDocument`, `limit(..)`). "Released to an ensemble, inside its
   visibility window" is written once, `CollectionReader.releasedWithin(..)`, for both the
   collection and the sheet rule; `SheetReaderTest` checks that the JPQL and SQL forms return the
-  same sheets.
+  same sheets. `CollectionReader.condition(..)` is valid in both languages; the sheet search uses it
+  through `Performances` ("not played since"), which `SheetLastPlayedTest` checks for every tier.
 - **Repositories** put the reader's condition into every query (`QueryConditions.and/where`); a
   query anywhere else fails `ArchitectureTest.queriesOnlyInRepositories`.
 - **`SheetService.forCaller(..)`** prepares every sheet that goes out: the caller's favourites

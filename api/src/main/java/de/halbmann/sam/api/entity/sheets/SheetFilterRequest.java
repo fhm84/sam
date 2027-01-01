@@ -104,6 +104,13 @@ public class SheetFilterRequest extends PaginationRequest {
     private Integer durationMax;
 
     /**
+     * Only the sheets not played on this day or later ({@code 2025-01-31}), never played ones
+     * included; with an {@code ensemble}, only its concerts count. Past setlists are the concerts.
+     */
+    @QueryParam("notPlayedSince")
+    private String notPlayedSince;
+
+    /**
      * Number of parts a sheet must have for an instrument, repeatable and all ANDed together. Format
      * {@code <instrumentId>:<comparison>:<parts>} with comparison {@code EQ}, {@code NEQ}, {@code LT},
      * {@code LTE}, {@code GT} or {@code GTE}: {@code HORN_F:EQ:4} is "exactly 4 horn parts",

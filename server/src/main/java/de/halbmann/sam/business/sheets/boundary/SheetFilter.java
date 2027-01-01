@@ -4,11 +4,14 @@ import de.halbmann.sam.api.entity.ensembles.CoverageStatus;
 import de.halbmann.sam.api.entity.sheets.DifficultyLevel;
 import de.halbmann.sam.api.entity.sheets.Genre;
 import de.halbmann.sam.api.entity.sheets.PhysicalCondition;
+import de.halbmann.sam.business.collections.boundary.Performances;
 import de.halbmann.sam.business.shared.boundary.LikePatterns;
 import de.halbmann.sam.business.sheets.entity.PartCountFilter;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -45,6 +48,7 @@ public record SheetFilter(
         Set<CoverageStatus> coverage,
         Boolean hasIssues,
         FavoriteFilter favorites,
+        NotPlayedFilter notPlayed,
         List<PartCountFilter> partCounts) {
 
     private static final Set<PhysicalCondition> BAD_CONDITIONS =
@@ -66,6 +70,9 @@ public record SheetFilter(
      */
     public record FavoriteFilter(String userId, boolean favorite) {}
 
+    /** Only the sheets without one of these performances on this day or later: never played ones, too. */
+    public record NotPlayedFilter(LocalDate since, Performances performances) {}
+
     /**
      * Where the two query languages differ: the names of what a condition reads, and the form of a
      * parameter's value. The rest of every condition is the same text.
@@ -79,6 +86,7 @@ public record SheetFilter(
             String partInstrument,
             String coverage,
             String coverageEnsemble,
+            String setlistsWithSheet,
             Function<Object, Object> value) {}
 
     private static final Language JPQL = new Language(
@@ -90,6 +98,7 @@ public record SheetFilter(
             "p.instrument.id",
             "CoverageSnapshotEntity c WHERE c.sheet = s",
             "c.ensemble.id",
+            "SheetCollectionEntity sc JOIN sc.items i WHERE TREAT(i AS SheetCollectionItemEntity).sheet = s",
             Function.identity());
 
     private static final Language SQL = new Language(
@@ -101,6 +110,8 @@ public record SheetFilter(
             "p.instrument_id",
             "coverage_snapshots c WHERE c.sheet_id = s.id",
             "c.ensemble_id",
+            "sheet_collections sc JOIN sheet_collections_items si ON si.sheet_collections_id = sc.id"
+                    + " JOIN collection_items i ON i.id = si.items_id WHERE i.sheet_id = s.id",
             SheetFilter::columnValue);
 
     /** The conditions in JPQL, for a query whose sheet is {@code s}; values go into {@code params}. */
@@ -153,6 +164,16 @@ public record SheetFilter(
         }
         if (favorites != null) {
             addFavorites(conditions);
+        }
+        if (notPlayed != null) {
+            final Map<String, Object> performed = new HashMap<>();
+            final String performance = notPlayed.performances().condition("sc.", performed);
+            performed.forEach(conditions::bind);
+            conditions.add(
+                    "NOT EXISTS (SELECT 1 FROM " + language.setlistsWithSheet() + " AND sc.date >= :notPlayedSince AND "
+                            + performance + ")",
+                    "notPlayedSince",
+                    notPlayed.since());
         }
         addPartCounts(conditions);
         return conditions.texts;

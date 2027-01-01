@@ -9,6 +9,7 @@ import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.api.entity.sheets.Genre;
 import de.halbmann.sam.api.entity.sheets.SheetMatch;
 import de.halbmann.sam.api.entity.sheets.TagCount;
+import de.halbmann.sam.business.collections.boundary.Performances;
 import de.halbmann.sam.business.documents.entity.AttachmentEntity;
 import de.halbmann.sam.business.persons.entity.PersonEntity;
 import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
@@ -34,6 +35,11 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
 
     private static final String SORT_BY_COMPOSER = "composer";
 
+    private static final String SORT_BY_LAST_PLAYED = "lastPlayed";
+
+    /** Where {@link #findSheetEntities} joins the date for {@link #SORT_BY_LAST_PLAYED}. */
+    private static final String LAST_PLAYED_DATE = "played.lastPlayed";
+
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
             "title",
             SORT_BY_COMPOSER,
@@ -51,7 +57,8 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
             "rating",
             "iswc",
             "gemaWorkNumber",
-            "additionalNotes");
+            "additionalNotes",
+            SORT_BY_LAST_PLAYED);
 
     /** Explore view shelf thresholds. */
     private static final Duration QUICK_FILLER_MAX_DURATION =
@@ -209,18 +216,32 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
         return Arrays.stream(Genre.values()).map(Genre::name).toList();
     }
 
-    /** One page of the sheets that meet {@code filter}, in the requested order, else by title. */
+    /**
+     * One page of the sheets that meet {@code filter}, in the requested order, else by title. The
+     * order "last played" goes by {@code performances}.
+     */
     public PaginatedEntities<SheetMusicEntity> findSheetEntities(
-            final PaginationRequest paginationRequest, final SheetFilter filter, final SheetReader reader) {
+            final PaginationRequest paginationRequest,
+            final SheetFilter filter,
+            final Performances performances,
+            final SheetReader reader) {
         Map<String, Object> params = new HashMap<>();
         List<String> conditions = filter.jpql(reader, params);
         String readable = reader.condition("s.", params);
         if (readable != null) {
             conditions.add(readable);
         }
-        String jpql =
-                "FROM SheetMusicEntity s" + (conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions));
-        return Paging.page(find(jpql, sort(paginationRequest), params), paginationRequest);
+        String where = conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions);
+        Sort sort = sort(paginationRequest);
+        String lastPlayed = "";
+        if (sort.getColumns().stream().anyMatch(column -> LAST_PLAYED_DATE.equals(column.getName()))) {
+            lastPlayed = " LEFT JOIN (SELECT TREAT(i AS SheetCollectionItemEntity).sheet.id AS sheetId,"
+                    + " MAX(sc.date) AS lastPlayed FROM SheetCollectionEntity sc JOIN sc.items i WHERE "
+                    + performances.condition("sc.", params)
+                    + " GROUP BY TREAT(i AS SheetCollectionItemEntity).sheet.id) played ON played.sheetId = s.id";
+        }
+        return Paging.page(
+                find("SELECT s FROM SheetMusicEntity s" + lastPlayed + where, sort, params), paginationRequest);
     }
 
     /**
@@ -236,7 +257,12 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
             if ("title".equals(column.getName())) {
                 sort.and("title", column.getDirection());
             } else {
-                String field = SORT_BY_COMPOSER.equals(column.getName()) ? "composerName" : column.getName();
+                String field =
+                        switch (column.getName()) {
+                            case SORT_BY_COMPOSER -> "composerName";
+                            case SORT_BY_LAST_PLAYED -> LAST_PLAYED_DATE;
+                            default -> column.getName();
+                        };
                 sort.and(field, column.getDirection(), Sort.NullPrecedence.NULLS_LAST);
             }
         }

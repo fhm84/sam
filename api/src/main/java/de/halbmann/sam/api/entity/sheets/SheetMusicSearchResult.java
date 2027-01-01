@@ -2,6 +2,7 @@ package de.halbmann.sam.api.entity.sheets;
 
 import de.halbmann.sam.api.entity.ensembles.CoverageSnapshotSummary;
 import de.halbmann.sam.api.entity.shared.SearchResultMetrics;
+import java.time.LocalDate;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -19,6 +20,12 @@ public class SheetMusicSearchResult extends SheetMusic {
     SearchResultMetrics metrics;
 
     CoverageSnapshotSummary coverage;
+
+    /**
+     * When the piece was last played, as far as the caller may see the setlist; with an ensemble
+     * chosen, by this ensemble. Only in the sheet list; {@code null} when never.
+     */
+    LocalDate lastPlayed;
 
     public SheetMusicSearchResult(SheetMusic sheetMusic) {
         super(

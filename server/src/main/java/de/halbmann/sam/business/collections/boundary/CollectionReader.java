@@ -109,7 +109,7 @@ public record CollectionReader(
         params.put(ensembles, ensembleIds);
         params.put(day, today);
         return path + "visibility = :" + visibility
-                + " and " + path + "ensembleId in :" + ensembles
+                + " and " + path + "ensembleId in (:" + ensembles + ")"
                 + " and (" + path + "visibleFrom is null or " + path + "visibleFrom <= :" + day + ")"
                 + " and (" + path + "visibleUntil is null or " + path + "visibleUntil >= :" + day + ")";
     }
@@ -117,7 +117,8 @@ public record CollectionReader(
     /**
      * JPQL condition limiting a query to the collections this reader may see, or {@code null} when
      * they see all. {@code path} prefixes the fields ({@code "sc."}, or {@code ""} in Panache
-     * queries); the parameters it uses are added to {@code params}.
+     * queries); the parameters it uses are added to {@code params}. {@link Performances} uses the
+     * same text in native SQL, so it must hold there, too.
      */
     String condition(final String path, final Map<String, Object> params) {
         if (admin) {
@@ -141,7 +142,7 @@ public record CollectionReader(
                 visible.add(visibility + " = :notReleased");
             } else {
                 params.put("conductedEnsembles", conductorOf);
-                visible.add("(" + visibility + " = :notReleased and " + ensemble + " in :conductedEnsembles)");
+                visible.add("(" + visibility + " = :notReleased and " + ensemble + " in (:conductedEnsembles))");
             }
         }
 

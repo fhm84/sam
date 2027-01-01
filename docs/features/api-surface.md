@@ -7,7 +7,7 @@ Business endpoints are under the `/api` base path. Ops/diagnostic endpoints
 
 | Resource | Base path | Notes |
 |----------|-----------|-------|
-| Sheets | `/api/sheets` | Includes `/genres`, `/letters`, `/explore` (+ `/explore/surprise`), `/bulk-export` (POST, up to 200 sheets in one file); per sheet `/enrich`, `/coverage`, `/performances`, `/export`, `/tags`, `/favorite`, `/collections` |
+| Sheets | `/api/sheets` | Each result of the list says when the piece was `lastPlayed`, `sortBy=lastPlayed` and `notPlayedSince` go by it ([filters and order](search-discovery.md#filter-dimensions)). Includes `/genres`, `/letters`, `/explore` (+ `/explore/surprise`), `/bulk-export` (POST, up to 200 sheets in one file); per sheet `/enrich`, `/coverage`, `/performances`, `/export`, `/tags`, `/favorite`, `/collections` |
 | Instrumentations | `/api/sheets/{id}/instrumentations` | Sub-resource; `POST` returns the created part, `POST /bulk` creates several at once; `GET /suggestions` lists parts to take over: the usual ones, or with `?fromSheet=` / `?fromEnsemble=` those of another sheet or an ensemble |
 | Sheet documents | `/api/sheets/{id}/documents` | Sub-resource |
 | Instrumentation documents | `/api/sheets/{sid}/instrumentations/{iid}/documents` | Sub-resource |
