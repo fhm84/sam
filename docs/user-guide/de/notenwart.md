@@ -133,7 +133,8 @@ der Seite eines Stücks ein Klick auf das Abspielen-Symbol, und es ist dabei.
 **Nach dem Konzert:** Mit **„Archivieren“** verschwindet eine Sammlung aus den Listen und von der
 Startseite, ohne gelöscht zu werden. Unter „Sammlungen“ zeigt der Filter **„Nur archivierte“** sie
 wieder, **„Zurückholen“** stellt sie zurück in die Liste. Wer sie sehen darf, ändert sich dadurch
-nicht; dafür gibt es „Freigabe zurückziehen“.
+nicht; dafür gibt es „Freigabe zurückziehen“. Lösch eine vergangene Setliste nur, wenn das Konzert
+nicht stattfand: Aus ihr weiß SAM, wann ein Stück zuletzt gespielt wurde.
 
 ## 7. Mitglieder und Aushilfen
 

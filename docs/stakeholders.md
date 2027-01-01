@@ -368,7 +368,7 @@ accordingly.
 **Precondition:** Sheets are in the archive; coverage has been evaluated
 
 **Main flow**
-1. Opens *Collections → New collection*.
+1. Opens *Collections → New collection*, or copies an earlier setlist and continues at step 3.
 2. Sets type to `SETLIST`, enters the concert name, date and start time, and the time to allow
    between two pieces.
 3. Searches for pieces by genre, coverage status, or title. A piece's details say when it was last

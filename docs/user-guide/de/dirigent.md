@@ -107,7 +107,10 @@ keine solche Sammlung eingerichtet.
 
 - Ändern kannst du nur Sammlungen der Ensembles, die du dirigierst, und deine eigenen Entwürfe.
 - Ist ein Konzert vorbei, räumt **„Archivieren“** seine Setliste aus der Liste; der Filter **„Nur
-  archivierte“** zeigt sie wieder.
+  archivierte“** zeigt sie wieder. Lösch sie besser nicht: Sonst weiß SAM nicht mehr, dass ihre Stücke
+  dort gespielt wurden.
+- Spielt ihr dasselbe Programm noch einmal? **„Kopieren“** auf der Seite der Setliste übernimmt Stücke
+  und Texte in eine neue, mit eigenem Datum. Freigeben musst du die Kopie selbst.
 - Falsche Angaben an einem Stück oder eine fehlende Stimme: **`<Notenwart>`** sagen, am besten mit
   dem Titel des Stücks.
 - Fragen? **`<Notenwart, Kontakt>`**

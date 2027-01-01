@@ -255,6 +255,7 @@ Task breakdown: [plan](plans/performance-history.md).
 
 Unlocks downstream features:
 - ~~"When did we last play this?"~~ — done (2027-01): on the [piece](features/collections.md#performance-history)
+- ~~Copy a setlist for another day~~ — done (2027-01), and deleting a past one [asks first](features/collections.md#performance-history)
 - "What did we play at the summer concert 2023?" — queryable from the collection/setlist
 - Input for GEMA reporting (see Section 6)
 - Basis for archive statistics (pieces never performed)
