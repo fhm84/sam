@@ -352,7 +352,8 @@ accordingly.
 2. Opens the sheet detail.
 3. Reads the coverage badge for the relevant ensemble
    (`COMPLETE` / `PLAYABLE` / `INCOMPLETE`).
-4. If incomplete: opens the *Coverage* tab to see which voices are missing.
+4. Opens the *Coverage* tab to see which voices are missing, which parts only count as stand-ins,
+   which paper copies are worn or lost, and how well the piece fits the other ensembles.
 
 **Alternative — full list overview**
 1. Opens *Sheets* with the ensemble coverage filter active.
@@ -397,8 +398,8 @@ create and edit their ensemble's collections and share them, see
 **Precondition:** The ensemble has voices
 
 **Main flow**
-1. Opens the start page: *Abdeckung* shows which voices are missing most often, and which pieces
-   lack only one required voice.
+1. Opens the start page: *Abdeckung* shows which voices are missing most often, which one or
+   two voices would make the most pieces playable, and which pieces lack only one required voice.
 2. Reviews the list of incomplete pieces.
 3. For each priority piece, opens the *Coverage* tab to see which voices are missing.
 4. Decides whether to commission new arrangements or acquire missing parts.

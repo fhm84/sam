@@ -19,7 +19,8 @@ The **coverage** on the start page compares the music in the archive with your e
 - **not playable:** at least one required voice has no music.
 
 **“Most often missing”** and **“Only one required voice missing”** show where buying more parts pays
-off.
+off. **“What helps most”** names the voices whose parts would make the most pieces playable, alone or in
+pairs.
 
 Coverage tells you whether there is **music**, not who will turn up for the concert. If you see it
 differently which voices are required, `<music librarian>` changes that in the ensemble.
@@ -32,7 +33,9 @@ differently which voices are required, `<music librarian>` changes that in the e
   coverage. **“Filters”** narrows the list by genre, difficulty, duration, tags, coverage and **parts per
   instrument**, e.g. “Horn = 4” or “Oboe = 0”. What applies is shown above the list; a click on it takes
   it away again. Next to the letters you choose the **sort order**, such as by composer or duration.
-- **A click on a piece** opens it at the side. **“Coverage”** shows which voice is missing.
+- **A click on a piece** opens it at the side. **“Coverage”** shows which voice is missing, which
+  part only counts as a stand-in, and whether a part's paper is worn or lost. With several ensembles it
+  also shows how well the piece fits the others.
 - **“Explore”:** ideas when you aren't looking for anything in particular, such as “Hidden gems” (never
   on a setlist so far), “Quick fillers” or “Big finishes”.
 - The **star** bookmarks a piece for you. Nobody else sees that.

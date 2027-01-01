@@ -20,6 +20,8 @@ Ensembles:
 - **nicht spielbar:** Für mindestens eine Pflichtstimme gibt es keine Noten.
 
 **„Fehlt am häufigsten“** und **„Nur eine Pflichtstimme fehlt“** zeigen, wo sich Nachkaufen lohnt.
+**„Das hilft am meisten“** nennt die Stimmen, mit deren Noten die meisten Stücke spielbar würden,
+einzeln oder zu zweit.
 
 Die Abdeckung sagt, ob es **Noten** gibt, nicht, wer zum Konzert kommt. Zählst du anders, welche
 Stimmen Pflicht sind, ändert das `<Notenwart>` am Ensemble.
@@ -34,7 +36,8 @@ Stimmen Pflicht sind, ändert das `<Notenwart>` am Ensemble.
   Liste; ein Klick darauf nimmt es wieder weg. Neben den Buchstaben wählst du die
   **Sortierung**, etwa nach Komponist oder Dauer.
 - **Ein Klick auf ein Stück** öffnet es an der Seite. Unter **„Abdeckung“** siehst du, welche Stimme
-  fehlt.
+  fehlt, was nur als Ersatzstimme zählt und ob das Papier einer Stimme abgenutzt oder verloren ist.
+  Bei mehreren Ensembles steht dort auch, wie gut das Stück zu den anderen passt.
 - **„Entdecken“:** Ideen, wenn du noch nichts Bestimmtes suchst, etwa „Verborgene Schätze“ (noch nie
   auf einer Setliste), „Kurze Lückenfüller“ oder „Große Finals“.
 - Der **Stern** merkt ein Stück für dich vor. Das sieht sonst niemand.
