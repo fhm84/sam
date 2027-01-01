@@ -57,8 +57,8 @@ unprioritised backlog.
 
 **Later**
 
-- [Performance history](#performance-history--idea), which unblocks the date-range
-  [GEMA reporting export](#gema-reporting-export--in-progress)
+- [Performance history](#performance-history--planned), which unblocks the date-range
+  [GEMA reporting export](#gema-reporting-export--in-progress) → [plan](plans/performance-history.md)
 - [Checkout / lending tracking](#checkout--lending-tracking--idea),
   [QR codes](#qr-codes--idea) +
   [mobile quick-lookup view](#mobile-first-quick-lookup-view--idea),
@@ -246,11 +246,11 @@ To decide first: whether the uploaded original is kept next to the parts cut fro
 
 ## 2. Repertoire Planning
 
-### Performance history — `idea`
+### Performance history — `planned`
 
-Record when and where a piece was performed. Each performance entry links to a sheet
-and (optionally) a setlist, and carries a date and event name (free text: "Summer
-concert 2024", "Stadtfest Musterstadt").
+Know when and where a piece was performed. A past setlist already has the date, the venue and the
+pieces, so it is the record; nothing has to be filled in after a concert.
+Task breakdown: [plan](plans/performance-history.md).
 
 Unlocks downstream features:
 - "When did we last play this?" — visible on the sheet detail

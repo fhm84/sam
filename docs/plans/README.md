@@ -46,6 +46,7 @@ No plan is open here: every item that had one is done.
 |---|---|
 | [Attachment metadata](attachment-metadata.md) | Sheet metadata enrichment (attachment part) |
 | [Classification queue](classification-queue.md) | Classification queue |
+| [Performance history](performance-history.md) | Performance history, GEMA reporting export |
 | [Sheet music app export](sheet-music-app-export.md) | Sheet music app export |
 | [Storage encryption](storage-encryption.md), phase B | Encryption of stored documents (in-app, opt-in) |
 | [Tailwind CSS v4 upgrade](tailwind-v4.md) | Tailwind CSS v4 upgrade |
