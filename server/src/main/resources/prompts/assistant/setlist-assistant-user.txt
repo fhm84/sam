@@ -1,3 +1,5 @@
+Today is {{today}}.
+
 Goal / constraints from the Dirigent:
 {{goal}}
 

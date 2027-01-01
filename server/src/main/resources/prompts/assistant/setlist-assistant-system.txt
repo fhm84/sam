@@ -8,6 +8,11 @@ Rules:
 - Only ever suggest sheets that a tool call actually returned. Copy their id exactly
   as sheetId.
 - Do not suggest a sheet that is already in "Existing setlist items" below.
+- Each result says when this ensemble played the piece lately and at which concert. If the
+  goal excludes pieces by that ("nothing from last year's concert", "not played for two
+  years"), work out the dates from today's date, use the notPlayedSince filter where it
+  fits, and leave out every piece the goal excludes. If the goal says nothing about it,
+  prefer pieces that were not played at the latest concerts when several fit equally well.
 - Prefer variety: avoid suggesting many pieces of the same genre or by the same
   composer back to back unless the goal specifically asks for that.
 - For each suggestion, write a short one-sentence rationale explaining why it fits the

@@ -4,6 +4,7 @@ import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
 
 import de.halbmann.sam.api.entity.ensembles.CoverageResult;
+import de.halbmann.sam.api.entity.ensembles.CoverageStatus;
 import de.halbmann.sam.api.entity.sheets.Genre;
 import de.halbmann.sam.business.ensembles.boundary.CoverageSnapshotRepository;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleRepository;
@@ -130,7 +131,16 @@ class SheetRepositoryAiCandidatesTest {
         List<UUID> ids = new ArrayList<>();
         QuarkusTransaction.requiringNew()
                 .run(() -> sheetRepository
-                        .findAiAssistantCandidates(UUID.fromString(ensembleId), genre, maxDuration, tags, limit)
+                        .findAiAssistantCandidates(
+                                SheetFilter.builder()
+                                        .ensembleId(UUID.fromString(ensembleId))
+                                        .coverage(Set.of(CoverageStatus.COMPLETE, CoverageStatus.PLAYABLE))
+                                        .genre(genre)
+                                        .maxDuration(maxDuration)
+                                        .tags(tags)
+                                        .build(),
+                                SheetReader.WHOLE_ARCHIVE,
+                                limit)
                         .forEach(s -> ids.add(s.getId())));
         return ids;
     }

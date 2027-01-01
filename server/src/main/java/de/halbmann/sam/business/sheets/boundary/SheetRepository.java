@@ -3,8 +3,6 @@ package de.halbmann.sam.business.sheets.boundary;
 import static de.halbmann.sam.business.shared.boundary.QueryConditions.and;
 import static de.halbmann.sam.business.shared.boundary.QueryConditions.where;
 
-import de.halbmann.sam.api.entity.collections.CollectionType;
-import de.halbmann.sam.api.entity.ensembles.CoverageStatus;
 import de.halbmann.sam.api.entity.shared.PaginationRequest;
 import de.halbmann.sam.api.entity.sheets.Genre;
 import de.halbmann.sam.api.entity.sheets.SheetMatch;
@@ -19,7 +17,6 @@ import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -226,12 +223,7 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
             final Performances performances,
             final SheetReader reader) {
         Map<String, Object> params = new HashMap<>();
-        List<String> conditions = filter.jpql(reader, params);
-        String readable = reader.condition("s.", params);
-        if (readable != null) {
-            conditions.add(readable);
-        }
-        String where = conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions);
+        String where = filtered(filter, reader, params);
         Sort sort = sort(paginationRequest);
         String lastPlayed = "";
         if (sort.getColumns().stream().anyMatch(column -> LAST_PLAYED_DATE.equals(column.getName()))) {
@@ -342,49 +334,60 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
     }
 
     /**
-     * Sheets with the most setlist appearances within the last
-     * {@value #CROWD_PLEASER_WINDOW_MONTHS} months (rolling). Only collections of type
-     * {@link CollectionType#SETLIST} with a date count as a "pull"; folders don't.
+     * The sheets played most often within the last {@value #CROWD_PLEASER_WINDOW_MONTHS} months
+     * (rolling), by {@code performances}; twice in one concert counts twice.
      */
-    public List<SheetMusicEntity> findCrowdPleasers(final int limit, final SheetReader reader) {
-        LocalDate since = LocalDate.now(ZoneOffset.UTC).minusMonths(CROWD_PLEASER_WINDOW_MONTHS);
+    public List<SheetMusicEntity> findCrowdPleasers(
+            final int limit, final Performances performances, final SheetReader reader) {
         Map<String, Object> params = new HashMap<>();
-        params.put("type", CollectionType.SETLIST);
-        params.put("since", since);
+        params.put("since", performances.reader().today().minusMonths(CROWD_PLEASER_WINDOW_MONTHS));
+        String performance = performances.condition("c.", params);
         String readable = reader.condition("i.sheet.", params);
         var query = getEntityManager()
                 .createQuery(
                         "SELECT i.sheet.id FROM SheetCollectionEntity c"
                                 + " JOIN TREAT(c.items AS SheetCollectionItemEntity) i"
-                                + " WHERE c.type = :type AND c.date >= :since"
+                                + " WHERE c.date >= :since"
+                                + and(performance)
                                 + and(readable)
-                                + " GROUP BY i.sheet.id ORDER BY COUNT(c.id) DESC",
+                                + " GROUP BY i.sheet.id ORDER BY COUNT(c.id) DESC, i.sheet.id",
                         UUID.class)
                 .setMaxResults(limit);
         params.forEach(query::setParameter);
         return findInOrder(query.getResultList());
     }
 
-    /**
-     * Sheets that have never appeared in any setlist, longest-neglected (oldest {@code created})
-     * first.
-     */
-    public List<SheetMusicEntity> findHiddenGems(final int limit, final SheetReader reader) {
+    /** Sheets without any of these {@code performances}, the ones longest in the archive first. */
+    public List<SheetMusicEntity> findHiddenGems(
+            final int limit, final Performances performances, final SheetReader reader) {
+        SheetFilter neverPlayed = SheetFilter.builder()
+                .notPlayed(new SheetFilter.NotPlayedFilter(null, performances))
+                .build();
+        return findFiltered(neverPlayed, reader, "s.created, s.id", limit);
+    }
+
+    /** Up to {@code limit} sheets that meet {@code filter} and {@code reader} may read, in {@code orderBy}. */
+    private List<SheetMusicEntity> findFiltered(
+            final SheetFilter filter, final SheetReader reader, final String orderBy, final int limit) {
         Map<String, Object> params = new HashMap<>();
-        params.put("type", CollectionType.SETLIST);
-        String readable = reader.condition("s.", params);
         var query = getEntityManager()
                 .createQuery(
-                        "SELECT s FROM SheetMusicEntity s WHERE NOT EXISTS ("
-                                + " SELECT 1 FROM SheetCollectionEntity c"
-                                + " JOIN TREAT(c.items AS SheetCollectionItemEntity) i"
-                                + " WHERE i.sheet = s AND c.type = :type)"
-                                + and(readable)
-                                + " ORDER BY s.created",
+                        "SELECT s FROM SheetMusicEntity s" + filtered(filter, reader, params) + " ORDER BY " + orderBy,
                         SheetMusicEntity.class)
                 .setMaxResults(limit);
         params.forEach(query::setParameter);
         return query.getResultList();
+    }
+
+    /** The WHERE clause for the sheets {@code s} that meet {@code filter} and {@code reader} may read. */
+    private static String filtered(
+            final SheetFilter filter, final SheetReader reader, final Map<String, Object> params) {
+        List<String> conditions = filter.jpql(reader, params);
+        String readable = reader.condition("s.", params);
+        if (readable != null) {
+            conditions.add(readable);
+        }
+        return conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions);
     }
 
     /** Fetches the given sheets, preserving the order of {@code sheetIds}. */
@@ -457,38 +460,13 @@ public class SheetRepository implements UuidRepository<SheetMusicEntity> {
     }
 
     /**
-     * Sheets matching the given optional filters, for the AI setlist assistant's candidate
-     * search. All filters are ANDed; a {@code null}/empty filter is skipped. Only sheets with a
-     * {@code COMPLETE} or {@code PLAYABLE} coverage snapshot for the given ensemble are returned,
-     * and the result is capped at {@code limit} rows in SQL — the LLM tool may probe several
-     * times per request, so this must never hydrate the whole sheets table.
+     * Up to {@code limit} sheets that meet {@code filter}, by title, for the AI setlist assistant's
+     * candidate search. The limit is part of the query: the model may search several times per
+     * request, so this must never load the whole archive.
      */
     public List<SheetMusicEntity> findAiAssistantCandidates(
-            UUID ensembleId, Genre genre, Duration maxDuration, Set<String> tags, int limit) {
-        StringBuilder jpql = new StringBuilder("SELECT DISTINCT s FROM CoverageSnapshotEntity c JOIN c.sheet s");
-        Map<String, Object> params = new HashMap<>();
-        if (tags != null && !tags.isEmpty()) {
-            jpql.append(" JOIN s.tags t");
-        }
-        jpql.append(" WHERE c.ensemble.id = :ensembleId AND c.status IN :playableStatuses");
-        params.put("ensembleId", ensembleId);
-        params.put("playableStatuses", List.of(CoverageStatus.COMPLETE, CoverageStatus.PLAYABLE));
-        if (tags != null && !tags.isEmpty()) {
-            jpql.append(" AND t IN :tags");
-            params.put("tags", tags);
-        }
-        if (genre != null) {
-            jpql.append(" AND s.genre = :genre");
-            params.put("genre", genre);
-        }
-        if (maxDuration != null) {
-            jpql.append(" AND s.duration IS NOT NULL AND s.duration <= :maxDuration");
-            params.put("maxDuration", maxDuration);
-        }
-        jpql.append(" ORDER BY s.title");
-        var query = getEntityManager().createQuery(jpql.toString(), SheetMusicEntity.class);
-        params.forEach(query::setParameter);
-        return query.setMaxResults(limit).getResultList();
+            final SheetFilter filter, final SheetReader reader, final int limit) {
+        return findFiltered(filter, reader, "s.title, s.id", limit);
     }
 
     public void removeAttachment(AttachmentEntity attachment) {

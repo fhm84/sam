@@ -169,10 +169,13 @@ public class SheetService {
 
     /**
      * Curated shelves for the Sheets Overview's Explore view. When {@code ensembleId} is given,
-     * coverage snapshots are attached so shelves can show ensemble-relative coverage badges.
+     * coverage snapshots are attached so shelves can show ensemble-relative coverage badges, and
+     * only this ensemble's concerts count as played.
      */
     public ExploreShelves getExploreShelves(final String ensembleId) {
         final SheetReader reader = sheetAccessPolicy.reader();
+        final Performances performances =
+                sheetCollectionService.performances(ensembleId == null ? null : UUID.fromString(ensembleId));
         List<SheetMusicSearchResult> quickFillers =
                 mapToSearchResults(sheetRepository.findQuickFillers(EXPLORE_SHELF_LIMIT, reader));
         List<SheetMusicSearchResult> bigFinishes =
@@ -180,9 +183,9 @@ public class SheetService {
         List<SheetMusicSearchResult> recentlyAdded =
                 mapToSearchResults(sheetRepository.findRecentlyAdded(EXPLORE_SHELF_LIMIT, reader));
         List<SheetMusicSearchResult> crowdPleasers =
-                mapToSearchResults(sheetRepository.findCrowdPleasers(EXPLORE_SHELF_LIMIT, reader));
+                mapToSearchResults(sheetRepository.findCrowdPleasers(EXPLORE_SHELF_LIMIT, performances, reader));
         List<SheetMusicSearchResult> hiddenGems =
-                mapToSearchResults(sheetRepository.findHiddenGems(EXPLORE_SHELF_LIMIT, reader));
+                mapToSearchResults(sheetRepository.findHiddenGems(EXPLORE_SHELF_LIMIT, performances, reader));
         List<SheetMusicSearchResult> needsAttention = ensembleId == null
                 ? List.of()
                 : mapToSearchResults(readable(

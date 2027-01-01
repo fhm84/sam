@@ -18,5 +18,6 @@ public interface SetlistAssistant {
 
     @SystemMessage(fromResource = "/prompts/assistant/setlist-assistant-system.txt")
     @UserMessage(fromResource = "/prompts/assistant/setlist-assistant-user.txt")
-    Result<SetlistSuggestions> suggest(@V("goal") String goal, @V("existingItems") String existingItems);
+    Result<SetlistSuggestions> suggest(
+            @V("goal") String goal, @V("existingItems") String existingItems, @V("today") String today);
 }

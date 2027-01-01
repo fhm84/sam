@@ -22,6 +22,7 @@ import de.halbmann.sam.business.collections.boundary.CollectionReader;
 import de.halbmann.sam.business.collections.boundary.Performances;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository.InstrumentPieces;
+import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository.SheetPerformance;
 import de.halbmann.sam.business.collections.entity.CollectionItemEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionEntity;
 import de.halbmann.sam.business.collections.entity.SheetCollectionItemEntity;
@@ -510,6 +511,13 @@ public class SheetCollectionService {
     /** The performances the caller may see, of one ensemble or, with {@code null}, of all. */
     public Performances performances(final UUID ensembleId) {
         return new Performances(reader(), ensembleId);
+    }
+
+    /** The performances of each of these sheets, the latest first; those without one are missing. */
+    public Map<UUID, List<SheetPerformance>> findPerformances(
+            final Collection<UUID> sheetIds, final Performances performances) {
+        return repository.findPerformances(sheetIds, performances).stream()
+                .collect(Collectors.groupingBy(SheetPerformance::sheetId));
     }
 
     /** When each of these sheets was last played; those without a performance are missing. */

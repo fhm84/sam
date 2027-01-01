@@ -70,7 +70,10 @@ public record SheetFilter(
      */
     public record FavoriteFilter(String userId, boolean favorite) {}
 
-    /** Only the sheets without one of these performances on this day or later: never played ones, too. */
+    /**
+     * Only the sheets without one of these performances on this day or later: never played ones, too.
+     * With {@code null} for the day, only never played ones.
+     */
     public record NotPlayedFilter(LocalDate since, Performances performances) {}
 
     /**
@@ -169,11 +172,13 @@ public record SheetFilter(
             final Map<String, Object> performed = new HashMap<>();
             final String performance = notPlayed.performances().condition("sc.", performed);
             performed.forEach(conditions::bind);
+            String since = "";
+            if (notPlayed.since() != null) {
+                since = " AND sc.date >= :notPlayedSince";
+                conditions.bind("notPlayedSince", notPlayed.since());
+            }
             conditions.add(
-                    "NOT EXISTS (SELECT 1 FROM " + language.setlistsWithSheet() + " AND sc.date >= :notPlayedSince AND "
-                            + performance + ")",
-                    "notPlayedSince",
-                    notPlayed.since());
+                    "NOT EXISTS (SELECT 1 FROM " + language.setlistsWithSheet() + since + " AND " + performance + ")");
         }
         addPartCounts(conditions);
         return conditions.texts;

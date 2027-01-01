@@ -36,7 +36,7 @@ own. The published image talks to OpenAI ([context](architecture/context.md)).
 |---|---|
 | [Classification](features/ai-classification.md) | Text of page 1, or for a scan its top 20 % and bottom 15 % as a picture. With `SAM_CLASSIFICATION_AGENTIC=true` also similar titles, persons and instruments from the archive, which can include band members' names |
 | [Enrichment](features/ai-enrichment.md) | The piece's metadata: title, composer, arranger, publisher, tags, **notes** and the like |
-| [Setlist assistant](features/ai-setlist-assistant.md) | The goal as typed, the setlist's titles and composers, and up to 20 matching pieces per search |
+| [Setlist assistant](features/ai-setlist-assistant.md) | The goal as typed, the setlist's titles and composers, and up to 20 matching pieces per search, each with the dates and names of its past setlists |
 | Programme text | Title, composer, genre and **notes** of the piece it introduces |
 
 Members' contact details, logins and seats are never sent. A name written or stamped on page 1, or

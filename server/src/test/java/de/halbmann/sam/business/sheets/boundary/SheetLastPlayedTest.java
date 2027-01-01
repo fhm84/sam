@@ -18,6 +18,7 @@ import de.halbmann.sam.api.entity.sheets.CreateSheetMusic;
 import de.halbmann.sam.business.collections.boundary.CollectionReader;
 import de.halbmann.sam.business.collections.boundary.Performances;
 import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository;
+import de.halbmann.sam.business.collections.boundary.SheetCollectionRepository.SheetPerformance;
 import de.halbmann.sam.business.collections.controller.SheetCollectionService;
 import de.halbmann.sam.business.ensembles.controller.EnsembleService;
 import de.halbmann.sam.business.sheets.boundary.SheetFilter.NotPlayedFilter;
@@ -147,6 +148,28 @@ class SheetLastPlayedTest {
         assertEquals(Set.of(never), notPlayedSince(TODAY.minusYears(9), null));
         // Only the band's own concerts
         assertEquals(Set.of(lately, never), notPlayedSince(TODAY.minusYears(9), band));
+    }
+
+    @Test
+    void theConcertsOfSeveralSheets_comeLatestFirst_eachOnce() {
+        played(TODAY.minusYears(1), band, "march", "march", "waltz");
+        played(TODAY.minusDays(2), band, "march");
+        played(TODAY.minusDays(1), youth, "march");
+        setlist(TODAY.plusDays(1), band, CollectionVisibility.ADMINS_ONLY, "waltz");
+        UUID never = sheet("never");
+
+        Map<UUID, List<SheetPerformance>> concerts = collectionService.findPerformances(
+                List.of(sheet("march"), sheet("waltz"), never), collectionService.performances(band));
+
+        assertEquals(
+                Map.of(
+                        sheet("march"),
+                        List.of(
+                                new SheetPerformance(sheet("march"), TODAY.minusDays(2), word),
+                                new SheetPerformance(sheet("march"), TODAY.minusYears(1), word)),
+                        sheet("waltz"),
+                        List.of(new SheetPerformance(sheet("waltz"), TODAY.minusYears(1), word))),
+                concerts);
     }
 
     @Test

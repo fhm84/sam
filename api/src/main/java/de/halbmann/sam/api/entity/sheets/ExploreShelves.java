@@ -23,10 +23,10 @@ public class ExploreShelves {
     /** Sheets added recently, newest first. */
     List<SheetMusicSearchResult> recentlyAdded = new ArrayList<>();
 
-    /** Most setlist appearances within the last 12 months. */
+    /** Played most often within the last 12 months, by the requested ensemble if there is one. */
     List<SheetMusicSearchResult> crowdPleasers = new ArrayList<>();
 
-    /** Never appeared in any setlist. */
+    /** Never played, as far as the caller may see the setlists; by the requested ensemble if there is one. */
     List<SheetMusicSearchResult> hiddenGems = new ArrayList<>();
 
     /**

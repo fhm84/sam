@@ -9,6 +9,7 @@ import dev.langchain4j.model.output.TokenUsage;
 import dev.langchain4j.service.Result;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -46,7 +47,8 @@ public class SetlistAssistantService {
 
         Result<SetlistSuggestions> result;
         try {
-            result = setlistAssistant.suggest(goal, existingItems);
+            result = setlistAssistant.suggest(
+                    goal, existingItems, LocalDate.now().toString());
         } catch (Exception e) {
             log.warn("Setlist assistant call failed for collection {}: {}", collectionId, e.getMessage());
             throw new RuntimeException("AI setlist suggestion failed: " + e.getMessage(), e);

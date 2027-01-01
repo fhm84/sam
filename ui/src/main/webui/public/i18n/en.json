@@ -709,11 +709,11 @@
         },
         "crowdPleasers": {
           "title": "Crowd pleasers",
-          "subtitle": "Pulled into setlists most often over the last 12 months"
+          "subtitle": "Played most often over the last 12 months"
         },
         "hiddenGems": {
           "title": "Hidden gems",
-          "subtitle": "Never been in a setlist — maybe their moment is now"
+          "subtitle": "Never played — maybe their moment is now"
         },
         "quickFillers": {
           "title": "Quick fillers",
@@ -894,7 +894,7 @@
         "needsEnsembleTooltip": "Assign an ensemble to this collection to use the assistant",
         "title": "AI setlist assistant",
         "goal": "Goal / constraints",
-        "goalPlaceholder": "e.g. 45 min opener, upbeat, avoid two marches in a row…",
+        "goalPlaceholder": "e.g. 45 min opener, upbeat, nothing from our last annual concert…",
         "suggest": "Suggest pieces",
         "noResults": "No suggestions — try a different goal",
         "suggestError": "Failed to get suggestions",

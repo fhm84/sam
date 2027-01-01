@@ -257,6 +257,7 @@ Unlocks downstream features:
 - ~~"When did we last play this?"~~ — done (2027-01): on the [piece](features/collections.md#performance-history)
 - ~~Copy a setlist for another day~~ — done (2027-01), and deleting a past one [asks first](features/collections.md#performance-history)
 - ~~"What haven't we played for years?"~~ — done (2027-01): [order and filter](features/search-discovery.md#filter-dimensions) of the sheets list
+- ~~Suggestions that know what was played~~ — done (2027-01): the [AI setlist assistant](features/ai-setlist-assistant.md) and [Entdecken](features/search-discovery.md#explore-view)
 - "What did we play at the summer concert 2023?" — queryable from the collection/setlist
 - Input for GEMA reporting (see Section 6)
 - Basis for archive statistics (pieces never performed)
