@@ -366,7 +366,7 @@ describe('Sheets', () => {
       expect(lastRequest()).toMatchObject({ query: 'marsch', genre: 'MARCH', ensemble: 'e1', partCounts: ['HORN:EQ:4'], page: 2 });
       expect(c.selectedEnsemble()).toEqual({ id: 'e1', name: 'Band' });
       expect(ensemblesApi.getCoverageStatus).toHaveBeenCalledWith('e1');
-      expect([c.detailDrawerVisible(), c.selectedSheetId(), c.selectedSheetCoverage()]).toEqual([true, 's1', { score: 1 }]);
+      expect([c.detailDrawerVisible(), c.selectedSheetId()]).toEqual([true, 's1']);
     });
 
     it('does not reload for its own changes of the address', async () => {

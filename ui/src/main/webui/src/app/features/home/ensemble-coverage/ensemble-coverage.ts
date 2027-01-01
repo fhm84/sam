@@ -11,7 +11,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { MyAccessService } from '../../../core/auth/my-access.service';
 import { AREA_ROLES } from '../../../core/auth/roles';
 import { TranslationService } from '../../../core/translation.service';
-import { CoverageCounts, NearCompleteSheet, PaginatedResponse, VoiceGap } from '../../../model/datamodels';
+import { CoverageCounts, NearCompleteSheet, PaginatedResponse, VoiceGap, VoiceRecommendation } from '../../../model/datamodels';
 import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 
 const SHOWN_GAPS = 6;
@@ -21,6 +21,7 @@ const MORE_SHEETS = 20;
 interface Report {
   counts: CoverageCounts;
   gaps: VoiceGap[];
+  recommendations: VoiceRecommendation[];
   near: PaginatedResponse<NearCompleteSheet>;
 }
 
@@ -78,6 +79,12 @@ export class EnsembleCoverage {
       .slice(0, SHOWN_GAPS)
       .map((gap) => ({ ...gap, share: ((gap.missingCount ?? 0) / total) * 100 }));
   });
+  /** The single voices and pairs that help most, whichever helps more first. */
+  protected readonly recommendations = computed(() =>
+    (this.report()?.recommendations ?? [])
+      .map((r) => ({ voices: (r.voices ?? []).map((v) => v.voiceLabel).join(' + '), count: r.playableCount ?? 0 }))
+      .sort((a, b) => b.count - a.count),
+  );
   /** Only the pieces that lack this voice are listed; all of them without one. */
   protected readonly pickedVoice = linkedSignal<string | null, VoiceGap | null>({ source: this.ensembleId, computation: () => null });
   protected readonly nearSheets = computed(() => this.report()?.near.data ?? []);
@@ -91,6 +98,7 @@ export class EnsembleCoverage {
             ? forkJoin({
                 counts: this.ensemblesApi.coverageCounts(id),
                 gaps: this.ensemblesApi.coverageGaps(id),
+                recommendations: this.ensemblesApi.coverageRecommendations(id),
                 near: this.ensemblesApi.nearCompleteSheets(id, SHOWN_SHEETS),
               }).pipe(catchError(() => of(null)))
             : of(null),

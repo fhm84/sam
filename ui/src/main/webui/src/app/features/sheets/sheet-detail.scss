@@ -48,22 +48,6 @@
   }
 }
 
-// ─── Coverage panel ───────────────────────────────────────────────────────────
-
-.coverage-summary {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--sam-border);
-  margin-bottom: 0.25rem;
-}
-
-.coverage-ensemble-name {
-  font-size: 0.8rem;
-  color: var(--sam-text-muted);
-}
-
 // ─── Also-link dialog — :hover on item requires SCSS ─────────────────────────
 
 .also-link-checklist {

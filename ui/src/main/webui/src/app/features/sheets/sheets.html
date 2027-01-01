@@ -192,8 +192,7 @@
   @if (detailDrawerVisible() && selectedSheetId(); as sheetId) {
     <app-sheet-detail
       [sheetId]="sheetId"
-      [coverage]="selectedSheetCoverage()"
-      [ensembleName]="selectedEnsemble()?.name"
+      [ensembleId]="selectedEnsemble()?.id ?? null"
       (edit)="openEdit($event)"
       (deleted)="onDetailDeleted()"
       (favoriteChange)="onFavoriteChange($event.id, $event.favorite)"

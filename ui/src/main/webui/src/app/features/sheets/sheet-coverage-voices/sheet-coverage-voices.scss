@@ -60,8 +60,22 @@
 
 .coverage-voice-expl {
   font-size: 0.75rem;
-  color: var(--sam-text-muted);
+  color: var(--sam-text-secondary);
   margin-top: 0.15rem;
   word-break: break-word;
   line-height: 1.4;
+}
+
+.coverage-voice-lost {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--p-amber-700);
+
+  :host-context(.dark) & { color: var(--p-amber-400); }
+
+  .pi { font-size: 0.7rem; }
 }

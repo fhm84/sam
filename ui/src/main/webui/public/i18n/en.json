@@ -142,6 +142,10 @@
       "incompleteHint": "at least one required voice missing",
       "gaps": "Most often missing",
       "gapsHint": "In how many pieces there is no music for the voice",
+      "recommended": "What helps most",
+      "recommendedHint": "How many more pieces would be playable with parts for these voices",
+      "morePiecesOne": "1 more piece",
+      "morePieces": "{count} more pieces",
       "required": "required",
       "missingIn": "missing in {count}",
       "onlyGapOne": "It alone would make 1 more piece playable.",
@@ -209,8 +213,20 @@
         "withoutOptions": "No instrument is set for this voice.",
         "none": "No matching part.",
         "tooFew": "Too few, at least {count} needed: {parts}",
-        "standIn": "{part} (stand-in part)"
+        "standIn": "stand-in part",
+        "standInCounts": "stand-in part, counts {percent}",
+        "counts": "counts {percent}",
+        "notation": "clef or notation doesn't quite fit, counts {percent}",
+        "lostWithoutFile": "{part}: the paper is lost, and there is no file for it.",
+        "condition": {
+          "WORN": "paper worn",
+          "DAMAGED": "paper damaged",
+          "LOST": "paper lost"
+        }
       },
+      "ensembles": "Ensembles",
+      "missing": "Missing: {voices}.",
+      "playableHint": "All required voices are there. From 85% the piece counts as complete.",
       "none": "No coverage for {name} yet: that takes the ensemble's voices.",
       "asOf": "Coverage last updated {time}.",
       "justNow": "just now",

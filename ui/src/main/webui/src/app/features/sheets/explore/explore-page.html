@@ -23,8 +23,7 @@
   @if (detailDrawerVisible() && selectedSheet(); as sheet) {
     <app-sheet-detail
       [sheetId]="sheet.id!"
-      [coverage]="sheet.coverage ?? null"
-      [ensembleName]="selectedEnsemble()?.name"
+      [ensembleId]="selectedEnsemble()?.id ?? null"
       (edit)="onDetailEdit($event)"
       (deleted)="onDetailDeleted()"
     />

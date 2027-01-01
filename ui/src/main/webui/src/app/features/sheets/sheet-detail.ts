@@ -17,7 +17,7 @@ import { SheetsApiService, InstrumentationsApiService } from '../../core/api';
 import { DocumentsApiService } from '../../core/api/documents-api.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { TranslationService } from '../../core/translation.service';
-import { Attachment, CoverageSnapshotSummary, Instrumentation, SheetMusic } from '../../model/datamodels';
+import { Attachment, CoverageResult, Instrumentation, SheetMusic } from '../../model/datamodels';
 import { AddPartsDialog } from './add-parts-dialog/add-parts-dialog';
 import { InstrumentationForm } from './instrumentation-form';
 import { LinkedDocument, RelinkDialog } from './relink-dialog/relink-dialog';
@@ -30,7 +30,7 @@ import { SheetDocuments } from './sheet-documents/sheet-documents';
 import { SheetNotes } from './sheet-notes/sheet-notes';
 import { SheetLegal } from './sheet-legal/sheet-legal';
 import { SheetParts } from './sheet-parts/sheet-parts';
-import { percent, SheetCoverageVoices } from './sheet-coverage-voices/sheet-coverage-voices';
+import { SheetCoverage } from './sheet-coverage/sheet-coverage';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -59,7 +59,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     SheetNotes,
     SheetLegal,
     SheetParts,
-    SheetCoverageVoices,
+    SheetCoverage,
     EnrichmentDialog,
     SheetCollections,
     ShareDialogComponent,
@@ -107,8 +107,8 @@ export class SheetDetail implements OnChanges {
   readonly autoEnrich = input(false);
   /** `autoEnrich` asks once per component, not on every reload. */
   private autoEnrichPrompted = false;
-  readonly coverage = input<CoverageSnapshotSummary | null>(null);
-  readonly ensembleName = input<string>();
+  /** The ensemble chosen where the sheet was opened, to show its coverage first. */
+  readonly ensembleId = input<string | null>(null);
   readonly edit = output<SheetMusic>();
   readonly deleted = output<void>();
   /** The caller starred or un-starred the sheet (after the server accepted it). */
@@ -119,6 +119,8 @@ export class SheetDetail implements OnChanges {
 
   protected readonly sheet = signal<SheetMusic | null>(null);
   protected readonly instrumentations = signal<Instrumentation[]>([]);
+  /** For every ensemble with voices. Empty for musicians, unless they chose an ensemble in the list. */
+  protected readonly coverage = signal<CoverageResult[]>([]);
   /** The documents of the sheet itself, as its documents panel loaded them. */
   protected readonly sheetDocs = signal<Attachment[]>([]);
   /**
@@ -280,7 +282,6 @@ export class SheetDetail implements OnChanges {
     this.loadInstrumentations();
   }
 
-  protected readonly pct = percent;
   protected readonly partLabel = partLabel;
 
   protected toggleFavorite(): void {
@@ -392,6 +393,21 @@ export class SheetDetail implements OnChanges {
         error: () => {
           this.instrumentationsLoading.set(false);
         },
+      });
+    this.loadCoverage();
+  }
+
+  /** With the parts, as it follows from them. */
+  private loadCoverage(): void {
+    if (!this.myAccess.managesCollections() && !this.ensembleId()) return;
+    const id = this.sheetId();
+    this.sheetsApi.getCoverage(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (coverage) => {
+          if (id === this.sheetId()) this.coverage.set(coverage);
+        },
+        error: () => this.coverage.set([]),
       });
   }
 }

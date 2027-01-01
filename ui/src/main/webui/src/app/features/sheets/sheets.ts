@@ -18,7 +18,6 @@ import { LayoutPreferenceService } from '../../core/layout-preference.service';
 import { EnsemblesApiService, SheetsApiService } from '../../core/api';
 import { InstrumentOptionsService } from '../../core/instrument-options.service';
 import {
-  CoverageSnapshotSummary,
   Ensemble,
   EnsembleCoverageStatus,
   SheetMusic,
@@ -127,7 +126,6 @@ export class Sheets implements OnInit {
 
   protected readonly detailDrawerVisible = signal(false);
   protected readonly selectedSheetId = signal<string | null>(null);
-  protected readonly selectedSheetCoverage = signal<CoverageSnapshotSummary | null>(null);
   protected readonly collectionsDialogVisible = signal(false);
   protected readonly collectionsDialogSheetId = signal<string | null>(null);
 
@@ -176,9 +174,6 @@ export class Sheets implements OnInit {
         if (res) {
           this.sheets.set(res.data ?? []);
           this.totalRecords.set(res.totalCount ?? 0);
-          // A side panel restored from the address opened before its sheet's coverage was known
-          const open = this.sheets().find((s) => s.id === this.selectedSheetId());
-          if (open) this.selectedSheetCoverage.set(open.coverage ?? null);
         }
         this.loading.set(false);
       });
@@ -366,7 +361,6 @@ export class Sheets implements OnInit {
   protected openDetail(sheet: SheetMusicSearchResult): void {
     if (this.usesDrawer()) {
       this.selectedSheetId.set(sheet.id!);
-      this.selectedSheetCoverage.set(sheet.coverage ?? null);
       this.onDrawerVisible(true);
     } else {
       this.router.navigate(['/sheets', sheet.id], { state: OPENED_IN_APP });

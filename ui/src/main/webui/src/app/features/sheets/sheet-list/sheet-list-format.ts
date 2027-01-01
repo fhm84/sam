@@ -17,7 +17,7 @@ export function scoreSeverity(rank: number): 'good' | 'fair' | 'low' {
   return 'low';
 }
 
-export function coverageIcon(c: CoverageSnapshotSummary): string {
+export function coverageIcon(c: Pick<CoverageSnapshotSummary, 'status'>): string {
   if (c.status === 'COMPLETE') return 'pi pi-check-circle';
   return c.status === 'PLAYABLE' ? 'pi pi-minus-circle' : 'pi pi-times-circle';
 }

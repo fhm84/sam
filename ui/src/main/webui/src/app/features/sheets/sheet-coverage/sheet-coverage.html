@@ -1,0 +1,43 @@
+<ng-template #badge let-result>
+  <span class="coverage-badge" [class]="result.status.toLowerCase()">
+    <i [class]="icon(result)" aria-hidden="true"></i>
+    {{ pct(result.coverageScore) }}
+  </span>
+</ng-template>
+
+@if (current(); as cov) {
+  <div class="coverage" [class.has-choice]="results().length > 1">
+    @if (results().length > 1) {
+      <section data-testid="coverage-ensembles">
+        <h4 class="coverage-heading">{{ 'sheets.coverage.ensembles' | translate }}</h4>
+        <ul class="coverage-ensembles">
+          @for (result of results(); track result.ensembleId) {
+            <li>
+              <button
+                type="button"
+                class="plain-button coverage-ensemble"
+                [attr.aria-pressed]="result.ensembleId === cov.ensembleId"
+                (click)="choose(result)"
+              >
+                <span class="coverage-ensemble-name">{{ result.ensembleName }}</span>
+                <ng-container [ngTemplateOutlet]="badge" [ngTemplateOutletContext]="{ $implicit: result }" />
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section>
+      <div class="coverage-summary" data-testid="coverage-summary">
+        <span class="coverage-summary-name">{{ cov.ensembleName }}</span>
+        <ng-container [ngTemplateOutlet]="badge" [ngTemplateOutletContext]="{ $implicit: cov }" />
+        <span class="coverage-status">{{ 'sheets.coverage.status.' + cov.status | translate }}</span>
+        @if (reason(); as why) {
+          <p class="coverage-reason">{{ why }}</p>
+        }
+      </div>
+      <app-sheet-coverage-voices [details]="cov.details ?? []" [parts]="parts()" />
+    </section>
+  </div>
+}

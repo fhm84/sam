@@ -495,6 +495,7 @@ export interface VoiceMatch {
     instrument?: string;
     notationFactor?: number;
     optionType?: VoiceOptionType;
+    partId?: string;
     partLabel?: string;
     substituteFactor?: number;
 }

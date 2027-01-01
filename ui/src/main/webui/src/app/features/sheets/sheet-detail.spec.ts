@@ -23,13 +23,14 @@ function makeDoc(id: string, type: AttachmentType, mimeType = 'application/pdf')
 describe('SheetDetail', () => {
   let component: SheetDetail;
   let fixture: ComponentFixture<SheetDetail>;
-  let sheetsApi: { load: ReturnType<typeof vi.fn>; favorite: ReturnType<typeof vi.fn>; unfavorite: ReturnType<typeof vi.fn> };
+  let sheetsApi: { load: ReturnType<typeof vi.fn>; getCoverage: ReturnType<typeof vi.fn>; favorite: ReturnType<typeof vi.fn>; unfavorite: ReturnType<typeof vi.fn> };
   let instrumentationsApi: { list: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> };
   let documentsApi: { forSheets: ReturnType<typeof vi.fn>; list: ReturnType<typeof vi.fn>; linkToSheet: ReturnType<typeof vi.fn>; addLinks: ReturnType<typeof vi.fn>; downloadBatchByIds: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     sheetsApi = {
       load: vi.fn().mockReturnValue(of({ id: 's1', title: 'Test Sheet' })),
+      getCoverage: vi.fn().mockReturnValue(of([{ ensembleId: 'e1' }])),
       favorite: vi.fn().mockReturnValue(of(undefined)),
       unfavorite: vi.fn().mockReturnValue(of(undefined)),
     };
@@ -83,16 +84,25 @@ describe('SheetDetail', () => {
     return created;
   }
 
-  // ── pct ───────────────────────────────────────────────
+  // ── coverage ───────────────────────────────────────────
 
-  it('pct converts decimal to percentage string', () => {
-    expect((component as any).pct(0.5)).toBe('50%');
-    expect((component as any).pct(1)).toBe('100%');
-    expect((component as any).pct(0)).toBe('0%');
+  it('loads the coverage again when the parts change', () => {
+    expect((component as any).coverage()).toEqual([{ ensembleId: 'e1' }]);
+    sheetsApi.getCoverage.mockReturnValue(of([{ ensembleId: 'e1', coverageScore: 1 }]));
+    (component as any).onInstrumentationSaved();
+    expect((component as any).coverage()).toEqual([{ ensembleId: 'e1', coverageScore: 1 }]);
   });
 
-  it('pct treats undefined as 0', () => {
-    expect((component as any).pct(undefined)).toBe('0%');
+  it('shows a musician no coverage, unless they chose an ensemble in the list', async () => {
+    TestBed.resetTestingModule();
+    sheetsApi.getCoverage.mockClear();
+    const musician = await create([]);
+    expect(sheetsApi.getCoverage).not.toHaveBeenCalled();
+    expect((musician as any).coverage()).toEqual([]);
+
+    fixture.componentRef.setInput('ensembleId', 'e1');
+    fixture.detectChanges();
+    expect((musician as any).coverage()).toEqual([{ ensembleId: 'e1' }]);
   });
 
   // ── add to collection ──────────────────────────────────
