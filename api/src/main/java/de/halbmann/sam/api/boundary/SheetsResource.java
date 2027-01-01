@@ -1,5 +1,6 @@
 package de.halbmann.sam.api.boundary;
 
+import de.halbmann.sam.api.entity.collections.Performance;
 import de.halbmann.sam.api.entity.collections.SheetCollection;
 import de.halbmann.sam.api.entity.ensembles.CoverageResult;
 import de.halbmann.sam.api.entity.shared.PaginatedResponse;
@@ -173,6 +174,17 @@ public interface SheetsResource {
     @Path("{sheetId}/collections")
     PaginatedResponse<SheetCollection> getCollections(
             @PathParam("sheetId") String sheetId, @BeanParam PaginationRequest paginationRequest);
+
+    /**
+     * When and where the piece was played: the past setlists with it that the caller may see, drafts
+     * left out.
+     *
+     * @param sheetId the ID of the sheet music
+     * @return the performances, the latest first
+     */
+    @GET
+    @Path("{sheetId}/performances")
+    List<Performance> performances(@PathParam("sheetId") String sheetId);
 
     /**
      * Provides access to the instrumentations resource for a specific sheet music.
