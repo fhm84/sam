@@ -3,6 +3,7 @@ package de.halbmann.sam.api.entity.ensembles;
 import de.halbmann.sam.api.entity.members.Member;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -39,4 +40,11 @@ public class EnsembleMembership {
 
     /** Last day the seat counts (inclusive), e.g. a substitute's; {@code null}: open-ended. */
     LocalDate activeUntil;
+
+    /**
+     * Which of the instrument's parts the member plays, by part number (1 to 9) and best first: {@code
+     * [2, 3]} is "the 2nd, else the 3rd". Empty: no preference. On update, {@code null} keeps the
+     * stored list.
+     */
+    List<Integer> preferredParts;
 }

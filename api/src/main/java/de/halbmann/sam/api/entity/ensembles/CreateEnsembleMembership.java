@@ -2,6 +2,7 @@ package de.halbmann.sam.api.entity.ensembles;
 
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -29,4 +30,10 @@ public class CreateEnsembleMembership {
 
     /** Last day the seat counts (inclusive), e.g. a substitute's; {@code null}: open-ended. */
     LocalDate activeUntil;
+
+    /**
+     * Which of the instrument's parts the member plays, by part number (1 to 9) and best first: {@code
+     * [2, 3]} is "the 2nd, else the 3rd". Empty or {@code null}: no preference.
+     */
+    List<Integer> preferredParts;
 }

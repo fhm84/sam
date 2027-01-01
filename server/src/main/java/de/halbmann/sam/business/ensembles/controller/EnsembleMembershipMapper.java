@@ -29,6 +29,7 @@ public interface EnsembleMembershipMapper {
     @Mapping(target = "member", ignore = true)
     @Mapping(target = "voice", ignore = true)
     @Mapping(target = "instrument", ignore = true)
+    @Mapping(target = "preferredParts", ignore = true)
     EnsembleMembershipEntity fromCreateDto(CreateEnsembleMembership dto);
 
     @Mapping(target = "id", ignore = true)
@@ -39,5 +40,6 @@ public interface EnsembleMembershipMapper {
     @Mapping(target = "member", ignore = true)
     @Mapping(target = "voice", ignore = true)
     @Mapping(target = "instrument", ignore = true)
+    @Mapping(target = "preferredParts", ignore = true)
     void update(@MappingTarget EnsembleMembershipEntity entity, EnsembleMembership dto);
 }
