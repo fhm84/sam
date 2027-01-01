@@ -26,6 +26,7 @@ import { MyAccessService } from '../../core/auth/my-access.service';
 import { mayEditCollection } from './collection-access';
 import { isPerformance, pieceCount } from './collection-pieces';
 import { CopyCollectionDialog } from './copy-collection-dialog/copy-collection-dialog';
+import { GemaSetlistsDialog } from './gema-setlists-dialog/gema-setlists-dialog';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { SearchInput } from '../../shared/components/search-input/search-input';
 
@@ -50,6 +51,7 @@ import { SearchInput } from '../../shared/components/search-input/search-input';
     LocalDatePipe,
     CollectionForm,
     CopyCollectionDialog,
+    GemaSetlistsDialog,
     Tag,
   ],
   templateUrl: './collections.html',
@@ -118,6 +120,9 @@ export class Collections extends BaseCrudList<SheetCollection, SheetCollectionFi
     this.currentPage.set(0);
     this.loadData();
   }
+
+  /** The GEMA setlists of a period, for the librarian and the admin. */
+  protected readonly gemaDialogVisible = signal(false);
 
   // ── Copy ───────────────────────────────────────────────
   protected readonly copyDialogVisible = signal(false);

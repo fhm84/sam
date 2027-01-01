@@ -6,18 +6,28 @@ import de.halbmann.sam.api.entity.persons.Person;
 import de.halbmann.sam.api.entity.sheets.SheetMusic;
 import de.halbmann.sam.business.shared.controller.ExportResult;
 import de.halbmann.sam.business.shared.controller.FilenameUtils;
+import de.halbmann.sam.business.shared.controller.StreamWriter;
+import de.halbmann.sam.business.shared.controller.Zips;
+import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.controller.SheetService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
@@ -32,6 +42,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 public class GemaSetlistService {
 
     private static final String TEMPLATE_PATH = "/gema/gema-setlist-template.xlsx";
+    private static final String FILE_SUFFIX = "-gema-setlist.xlsx";
     private static final String CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
@@ -43,6 +54,54 @@ public class GemaSetlistService {
 
     public ExportResult generateGemaSetlist(final String collectionId) {
         SheetCollection collection = collectionService.load(collectionId);
+        byte[] workbook = workbook(collection);
+        return new ExportResult(os -> os.write(workbook), filename(collection), CONTENT_TYPE);
+    }
+
+    /**
+     * The GEMA setlists of the concerts from {@code from} to {@code to}, both included, in one ZIP;
+     * empty when there is none. A workbook doesn't say which concert it is for, so its name starts with
+     * the date.
+     */
+    public Optional<ExportResult> generateGemaSetlists(final String from, final String to, final String ensembleId) {
+        LocalDate firstDay = day("from", from);
+        LocalDate lastDay = day("to", to);
+        if (lastDay.isBefore(firstDay)) {
+            throw new ValidationException("The period ends before it starts: " + from + " to " + to);
+        }
+        UUID ensemble = ensembleId == null || ensembleId.isBlank() ? null : UUID.fromString(ensembleId);
+
+        Map<String, byte[]> workbooks = new LinkedHashMap<>();
+        Set<String> names = new HashSet<>();
+        for (SheetCollection concert : collectionService.findConcerts(firstDay, lastDay, ensemble)) {
+            String name = FilenameUtils.uniqueZipName(concert.getDate() + " " + filename(concert), names);
+            workbooks.put(name, workbook(concert));
+        }
+        if (workbooks.isEmpty()) {
+            return Optional.empty();
+        }
+        StreamWriter zip = Zips.of(out -> {
+            for (var workbook : workbooks.entrySet()) {
+                Zips.add(out, workbook.getKey(), () -> new ByteArrayInputStream(workbook.getValue()));
+            }
+        });
+        return Optional.of(
+                new ExportResult(zip, "gema-setlists " + firstDay + " - " + lastDay + ".zip", "application/zip"));
+    }
+
+    private static LocalDate day(final String parameter, final String value) {
+        try {
+            return LocalDate.parse(value == null ? "" : value.trim());
+        } catch (DateTimeParseException e) {
+            throw new ValidationException(parameter + " must be a date like 2026-01-31: " + value, e);
+        }
+    }
+
+    private static String filename(final SheetCollection collection) {
+        return FilenameUtils.safeName(collection.getName(), "collection") + FILE_SUFFIX;
+    }
+
+    private byte[] workbook(final SheetCollection collection) {
         List<SheetMusic> sheets = collection.getItems().stream()
                 .filter(i -> i.getType() == CollectionItemType.SHEET)
                 .map(cs -> sheetService.getSheet(cs.getSheetId().toString()))
@@ -67,8 +126,7 @@ public class GemaSetlistService {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             workbook.write(out);
 
-            String filename = FilenameUtils.safeName(collection.getName(), "collection") + "-gema-setlist.xlsx";
-            return new ExportResult(os -> os.write(out.toByteArray()), filename, CONTENT_TYPE);
+            return out.toByteArray();
 
         } catch (Exception e) {
             throw new RuntimeException("Failed to generate GEMA setlist", e);

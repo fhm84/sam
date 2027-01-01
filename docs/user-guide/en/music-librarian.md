@@ -167,7 +167,8 @@ links”**.
 ## 9. Good to know
 
 - **After the concert:** **“GEMA setlist”** on the setlist's page creates the Excel file for the
-  report.
+  report. For several concerts at once: **“Collections” → “GEMA setlists”**, choose the period and
+  download. You get a ZIP file with one Excel file per concert.
 - **A member doesn't see their music?** Check in this order: Is the collection released and visible
   right now? Does the member have a seat in the ensemble, with the right instrument? Is the status
   “Active”? Is the login linked?

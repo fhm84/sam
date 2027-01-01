@@ -204,6 +204,17 @@ export class CollectionsApiService {
     });
   }
 
+  /** The GEMA setlists of all concerts from one day to another, as a ZIP; 204 (no body) when there was none. */
+  downloadGemaSetlists(from: string, to: string, ensembleId?: string): Observable<HttpResponse<Blob>> {
+    let params = new HttpParams().set('from', from).set('to', to);
+    if (ensembleId) params = params.set('ensemble', ensembleId);
+    return this.http.get(`${this.baseUrl}/gema-setlists`, {
+      params,
+      responseType: 'blob',
+      observe: 'response',
+    });
+  }
+
   // ── AI setlist assistant ──────────────────────────────
   suggestItems(collectionId: string, request: SuggestSetlistItemsRequest): Observable<SetlistSuggestions> {
     return this.http.post<SetlistSuggestions>(

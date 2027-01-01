@@ -11,7 +11,7 @@ A write-once access and activity log. Captures read events (downloads, exports) 
 | `SHEET_EXPORT` | Sheet exported as JSON, CSV, or ZIP; for several at once without a sheet, with the number asked for |
 | `COLLECTION_EXPORT` | Collection exported |
 | `COLLECTION_TOC_GENERATED` | Collection table of contents PDF generated |
-| `GEMA_SETLIST_GENERATED` | GEMA setlist xlsx generated |
+| `GEMA_SETLIST_GENERATED` | GEMA setlist xlsx generated, or those of a period as a ZIP (without a collection) |
 | `DOCUMENT_CLASSIFIED` | AI classification run on a document |
 | `DOCUMENT_CLASSIFICATION_APPLIED` | AI classification result applied |
 | `SHARE_CREATED` | Share token created by an authenticated user |

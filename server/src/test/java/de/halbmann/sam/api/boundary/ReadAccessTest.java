@@ -106,6 +106,7 @@ class ReadAccessTest {
             Map.entry("GET " + COLLECTION + "/my-parts", Access.ANY),
             Map.entry("GET /sheet-collections/parts-formats", Access.ANY),
             Map.entry("GET " + COLLECTION + "/gema-setlist", Access.LIBRARIAN),
+            Map.entry("GET /sheet-collections/gema-setlists", Access.LIBRARIAN),
             // Also conductors (they share their ensembles' collections), see ConductorAccessTest
             Map.entry("GET " + COLLECTION + "/instruments", Access.LIBRARIAN),
             Map.entry("GET /booklets", Access.NOT_IMPLEMENTED),

@@ -1,0 +1,53 @@
+<p-dialog
+  data-testid="dialog-gema-setlists"
+  [header]="'collections.gema.title' | translate"
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '32rem' }"
+  [breakpoints]="{ '640px': '95vw' }"
+>
+  @if (visible()) {
+    <form id="gema-setlists-form" [formGroup]="form" (ngSubmit)="download()" class="flex flex-col gap-5 pt-2">
+      <p class="m-0 text-sm text-[var(--sam-text-secondary)]">{{ 'collections.gema.hint' | translate }}</p>
+      <div class="grid grid-cols-2 gap-4">
+        <p-floatlabel variant="on" class="block">
+          <p-datepicker inputId="gema-from" formControlName="from" [showIcon]="true" [showOnFocus]="false" styleClass="w-full" appendTo="body" />
+          <label for="gema-from">{{ 'collections.gema.from' | translate }}</label>
+        </p-floatlabel>
+        <p-floatlabel variant="on" class="block">
+          <p-datepicker inputId="gema-to" formControlName="to" [showIcon]="true" [showOnFocus]="false" styleClass="w-full" appendTo="body" />
+          <label for="gema-to">{{ 'collections.gema.to' | translate }}</label>
+        </p-floatlabel>
+      </div>
+      @if (form.hasError('period')) {
+        <small class="-mt-3 text-[var(--p-red-500)]" role="alert">{{ 'collections.gema.wrongPeriod' | translate }}</small>
+      }
+      <div class="flex flex-col gap-1.5">
+        <label id="gema-ensemble-label" for="gema-ensemble" class="text-sm font-medium text-[var(--sam-text-secondary)]">{{ 'collections.form.ensemble' | translate }}</label>
+        <p-select
+          inputId="gema-ensemble"
+          ariaLabelledBy="gema-ensemble-label"
+          formControlName="ensembleId"
+          [options]="ensembles()"
+          optionLabel="name"
+          optionValue="id"
+          [placeholder]="'collections.gema.allEnsembles' | translate"
+          [showClear]="true"
+          class="w-full"
+          appendTo="body"
+        />
+      </div>
+    </form>
+  }
+  <ng-template #footer>
+    <p-button [label]="'collections.cancel' | translate" severity="secondary" [text]="true" (onClick)="visible.set(false)" />
+    <p-button
+      data-testid="btn-download-gema-setlists"
+      icon="pi pi-download"
+      [label]="'collections.gema.download' | translate"
+      [disabled]="form.invalid || loading()"
+      [loading]="loading()"
+      (onClick)="download()"
+    />
+  </ng-template>
+</p-dialog>

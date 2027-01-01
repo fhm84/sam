@@ -27,10 +27,10 @@ the setlist afterwards.
 - No work after a concert, and no second list that can differ from the programme.
 - Deleting a past setlist takes its performances along; archiving keeps them, and the app says so
   before it deletes one.
-- What suggests pieces goes by the same rule: Explore's shelves and the AI setlist assistant.
+- What suggests pieces goes by the same rule: Explore's shelves and the AI setlist assistant. So do the GEMA lists for a period.
 - The same programme on two days needs two setlists, so a setlist can be copied.
 - A concert that was cancelled has to lose its date, or it counts.
 - Two people can see different answers to "when was it last played", depending on what is released
   to them.
 
-Plan: [Performance history](../../plans/performance-history.md).
+Feature: [Collections](../../features/collections.md#performance-history).
