@@ -48,8 +48,8 @@ unprioritised backlog.
 2. ~~Classification form enhancements~~ — [done](#classification-form-enhancements--done) (2026-12) · [#172](https://github.com/fhm84/sam/issues/172)
 3. ~~Automatic coverage snapshot invalidation~~ — [done](#automatic-coverage-snapshot-invalidation--done) (2026-12) · [#137](https://github.com/fhm84/sam/issues/137)
 4. ~~Home dashboard~~ — [done](#home-dashboard--done) (2026-12) · [#193](https://github.com/fhm84/sam/issues/193).
-   Its gap report was the first step of the [coverage breakdown enhancements](#coverage-breakdown-enhancements--planned)
-   → [plan](plans/coverage-breakdown.md) · [#166](https://github.com/fhm84/sam/issues/166)
+   Its gap report was the first step of the coverage breakdown enhancements,
+   [done](#coverage-breakdown-enhancements--done) as well (2027-01) · [#166](https://github.com/fhm84/sam/issues/166)
 5. ~~Sheets overview filter & bulk actions~~ — [done](#sheets-overview-filter--bulk-actions--done) (2026-12) · [#182](https://github.com/fhm84/sam/issues/182).
    Next to it: [archiving past setlists](#archive-past-setlists--done), done as well
 6. ~~Smoother document and part entry~~ — [done](#smoother-document-and-part-entry--done) (2026-12)
@@ -1087,20 +1087,22 @@ Can be implemented as an extension of the checkout/lending feature (Section 1) w
 
 ---
 
-### Coverage breakdown enhancements — `planned`
+### Coverage breakdown enhancements — `done`
 
-Extend the coverage engine to match the design prototype's coverage breakdown.
-Task breakdown: [plan](plans/coverage-breakdown.md).
+The coverage says why a part counts less, compares the ensembles and recommends voices, following the
+design prototype's coverage breakdown.
 
-- ~~**Condition/substitute annotations**~~ — done (2026-12) in the API: each part that covers a
+- ~~**Condition/substitute annotations**~~ — done (2026-12): each part that covers a
   voice says what it counts and why, and in what condition its printed copy is
-- ~~**Multi-ensemble context view**~~ — done (2026-12) in the API: `GET /sheets/{id}/coverage`
-  returns all ensembles at once; the side-by-side view comes with the Angular task
+- ~~**Multi-ensemble context view**~~ — done (2026-12): `GET /sheets/{id}/coverage`
+  returns all ensembles at once
 - ~~**Ensemble gap report**~~ — done (2026-12): [coverage reports](features/ensembles-coverage.md#coverage-reports), `GET /ensembles/{id}/coverage/gaps` with per-voice missing count
   across the full repertoire; shared with home dashboard "most-missing voices" widget
-- ~~**Recommendations**~~ — done (2026-12) in the API: which 1–2 voices, if added, would move the
+- ~~**Recommendations**~~ — done (2026-12): which 1–2 voices, if added, would move the
   most sheets from INCOMPLETE → PLAYABLE, `GET /ensembles/{id}/coverage/recommendations`
-- **Angular view** — shows all of this in the sheet's coverage tab
+- ~~**Angular view**~~ — done (2027-01): reasons, condition and the other ensembles in the piece's
+  [coverage](features/ensembles-coverage.md#coverage-evaluation), the recommendations on the
+  [start page](features/ui-personalisation.md#coverage)
 
 **Stakeholders:** S2 (Dirigent), S1 (music librarian)
 **Effort:** Medium
@@ -1580,7 +1582,7 @@ Audiveris or oemer) can turn a clean scan into MusicXML, which can then be trans
 re-engraved (e.g. with Verovio) into the missing part.
 
 The coverage engine already knows substitute relationships; this would turn a
-substitute into a real sheet. The [recommendation solver](plans/coverage-breakdown.md)
+substitute into a real sheet. The [recommendations](features/ensembles-coverage.md#coverage-reports)
 could then suggest "generating this part would move 12 sheets to PLAYABLE". It fits the
 design principle that derivatives (including an OMR tier) are generated on demand from one
 master scan.
@@ -1819,7 +1821,7 @@ task, the plan decides the scope.
 | Setlists · Builder; Conductor's tablet · Running order | [running order with times](#running-order-with-times--done) |
 | Classify, all fields | [classification form](#classification-form-enhancements--done) |
 | Start · Inbox; Musician's phone · My concert | [home dashboard](#home-dashboard--done) |
-| Sheets · Coverage breakdown | [coverage breakdown](plans/coverage-breakdown.md) |
+| Sheets · Coverage breakdown | [coverage breakdown](#coverage-breakdown-enhancements--done) |
 | Sheets · List | [sheets overview](#sheets-overview-filter--bulk-actions--done) |
 | Classify, one card at a time | [classification queue](plans/classification-queue.md) (Later) |
 

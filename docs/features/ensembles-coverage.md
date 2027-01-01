@@ -40,11 +40,18 @@ parts that cover the voice. Each part says what it counts and why:
 
 | Field of a part | Meaning |
 |-----------------|---------|
+| `partId` | The part (instrumentation) itself |
 | `optionType`, `substituteFactor` | Whether the voice's own instrument or a stand-in plays it, and the factor of that voice option |
 | `notationFactor` | What clef and notation take off (1.0 = nothing) |
 | `condition` | The state of the printed copy, if known. Only information: it doesn't change the score |
 
 The API sends no texts; the UI words them in the user's language.
+
+The piece shows this under *Abdeckung* (a tab in the side panel, a section on its page), to the
+librarian, the admin and conductors. With several ensembles they choose one from a list with each
+one's score; it starts with the ensemble the list is filtered by, or else one the user conducts.
+Each voice names its parts and why one counts less. A part whose paper is lost and that has no PDF
+or image is marked with a warning: nobody can play from it, though it still counts.
 
 How the score is computed — voice priority, greedy instrumentation allocation, the
 base score, clef/notation modifiers, and the exact status thresholds — is documented
@@ -98,4 +105,4 @@ When the member search filter contains text that matches no existing member, the
 ## Related
 
 - [Search & Discovery](search-discovery.md) — filtering the sheet list by coverage status
-- [Roadmap](../roadmap.md#6-operational--integration) — coverage breakdown enhancements
+- [Roadmap](../roadmap.md#coverage-rule-simulation--idea) — trying out coverage rules before saving them

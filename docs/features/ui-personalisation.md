@@ -84,7 +84,9 @@ ensemble; with several ensembles there is a choice.
 
 - **Numbers:** pieces in the archive, complete, playable and not playable, with their share.
 - **Fehlt am häufigsten:** the six voices missing in most pieces, and how many pieces each alone
-  would make playable. A click on that lists these pieces.
+  would make playable. A click on that lists these pieces. Below it, *Das hilft am meisten*: the
+  [recommended voices](ensembles-coverage.md#coverage-reports), alone and in pairs, and how many more
+  pieces would be playable with them.
 - **Nur eine Pflichtstimme fehlt:** the pieces that lack a single required voice, and which.
 
 An ensemble without voices has no coverage; the section says so and leads to its voices. The next

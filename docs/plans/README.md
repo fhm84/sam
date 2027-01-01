@@ -38,9 +38,7 @@ for musicians and conductors that have an issue each and no plan page:
 [#547](https://github.com/fhm84/sam/issues/547), [#548](https://github.com/fhm84/sam/issues/548) and
 [#549](https://github.com/fhm84/sam/issues/549).
 
-| Plan | Roadmap item | Issue |
-|---|---|---|
-| [Coverage breakdown enhancements](coverage-breakdown.md) | Coverage breakdown enhancements | [#166](https://github.com/fhm84/sam/issues/166) |
+No plan is open here: every item that had one is done.
 
 ## Later
 
