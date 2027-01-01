@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { TranslationService } from '../../../../core/translation.service';
 import { Instrument } from '../../../../model/datamodels';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { formatDate } from '../../../../shared/utils/date.utils';
 import { instrumentLabel } from '../../../../shared/utils/format.utils';
 import { COMPARISON_SIGNS } from '../../part-count-filter';
 import { ActiveFilter, activeFilters, SheetFilters } from '../sheet-filters';
@@ -41,6 +42,8 @@ export class ActiveFilters {
         return this.t.t('sheets.filters.chips.coverage', { status: this.t.t(`sheets.coverage.status.${filter.value}`) });
       case 'issues':
         return this.t.t('sheets.filters.issues');
+      case 'notPlayed':
+        return this.t.t('sheets.filters.chips.notPlayedSince', { date: formatDate(filter.value, this.t.formatLocale()) });
       case 'duration': {
         const { from, to } = filter;
         if (from === null) return this.t.t('sheets.filters.chips.minutesTo', { to: to! });

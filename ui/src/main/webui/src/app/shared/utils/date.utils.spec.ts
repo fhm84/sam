@@ -18,6 +18,8 @@ describe('date.utils', () => {
   it('turns a picked date into a LocalDate string', () => {
     expect(toLocalDateString(new Date(2027, 2, 31))).toBe('2027-03-31');
     expect(toLocalDateString(new Date(2027, 0, 5))).toBe('2027-01-05');
+    // While a year is being typed
+    expect(toLocalDateString(new Date(202, 0, 5))).toBe('0202-01-05');
   });
 
   it('reads a LocalDate string as local midnight', () => {

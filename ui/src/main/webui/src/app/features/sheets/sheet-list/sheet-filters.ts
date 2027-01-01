@@ -17,6 +17,8 @@ export interface SheetFilters {
   /** How well the chosen ensemble covers the sheet; empty without an ensemble. */
   coverage: readonly CoverageStatus[];
   issuesOnly: boolean;
+  /** A day (`2025-01-31`): only sheets not played on it or later, never played ones included. */
+  notPlayedSince: string | null;
   /** Rows as edited; those not filled in yet narrow nothing. */
   partCountRows: readonly PartCountRow[];
 }
@@ -31,6 +33,7 @@ export const NO_FILTERS: SheetFilters = {
   everyTag: false,
   coverage: [],
   issuesOnly: false,
+  notPlayedSince: null,
   partCountRows: [],
 };
 
@@ -47,13 +50,14 @@ export function filterRequest(filters: SheetFilters): SheetFilterRequest {
     ...(filters.tags.length > 1 && filters.everyTag && { tagMatch: 'ALL' as const }),
     ...(filters.coverage.length && { coverageStatuses: [...filters.coverage] }),
     ...(filters.issuesOnly && { hasIssues: true }),
+    ...(filters.notPlayedSince && { notPlayedSince: filters.notPlayedSince }),
     ...(partCounts.length && { partCounts }),
   };
 }
 
 /** One filter in effect, and the filters that are left without it. */
 export type ActiveFilter = { id: string; rest: SheetFilters } & (
-  | { kind: 'genre' | 'letter' | 'difficulty' | 'tag' | 'coverage'; value: string }
+  | { kind: 'genre' | 'letter' | 'difficulty' | 'tag' | 'coverage' | 'notPlayed'; value: string }
   | { kind: 'duration'; from: number | null; to: number | null }
   | { kind: 'issues' }
   | { kind: 'partCount'; row: PartCountRow }
@@ -80,6 +84,9 @@ export function activeFilters(filters: SheetFilters): ActiveFilter[] {
     active.push({ id: `coverage-${value}`, kind: 'coverage', value, rest: { ...filters, coverage } });
   }
   if (filters.issuesOnly) active.push({ id: 'issues', kind: 'issues', rest: { ...filters, issuesOnly: false } });
+  if (filters.notPlayedSince) {
+    active.push({ id: 'not-played', kind: 'notPlayed', value: filters.notPlayedSince, rest: { ...filters, notPlayedSince: null } });
+  }
   filters.partCountRows.forEach((row, index) => {
     if (partCountParams([row]).length) {
       const partCountRows = filters.partCountRows.filter((_, i) => i !== index);

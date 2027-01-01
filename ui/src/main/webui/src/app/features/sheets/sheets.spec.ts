@@ -205,15 +205,17 @@ describe('Sheets', () => {
     expect(sheetsApi.find.mock.lastCall![0].sortBy).toBeUndefined();
   });
 
-  it('waits for a pause while a duration is typed', () => {
+  it('waits for a pause while a duration or a day is typed', () => {
     vi.useFakeTimers();
     sheetsApi.find.mockClear();
+    change({ notPlayedSince: '2002-01-31' });
+    change({ notPlayedSince: '2025-01-31' });
     change({ minutesFrom: 1 });
     change({ minutesFrom: 12 });
     expect(sheetsApi.find).not.toHaveBeenCalled();
     vi.advanceTimersByTime(300);
     expect(sheetsApi.find).toHaveBeenCalledOnce();
-    expect(sheetsApi.find.mock.lastCall![0]).toMatchObject({ durationMin: 720 });
+    expect(sheetsApi.find.mock.lastCall![0]).toMatchObject({ durationMin: 720, notPlayedSince: '2025-01-31' });
     vi.useRealTimers();
   });
 

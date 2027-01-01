@@ -18,6 +18,7 @@ const EVERYTHING: SheetFilters = {
   everyTag: true,
   coverage: ['PLAYABLE'],
   issuesOnly: true,
+  notPlayedSince: '2025-01-31',
   partCountRows: [UNFINISHED, HORNS],
 };
 
@@ -27,7 +28,7 @@ function setup() {
       provideNoopAnimations(),
       {
         provide: TranslationService,
-        useValue: { t: (k: string, params?: TranslationParams) => (params ? `${k} ${JSON.stringify(params)}` : k) },
+        useValue: { formatLocale: () => 'de-DE', t: (k: string, params?: TranslationParams) => (params ? `${k} ${JSON.stringify(params)}` : k) },
       },
     ],
   });
@@ -75,10 +76,33 @@ describe('sheet filters', () => {
       '#advent',
       'sheets.filters.chips.coverage {"status":"sheets.coverage.status.PLAYABLE"}',
       'sheets.filters.issues',
+      'sheets.filters.chips.notPlayedSince {"date":"31.01.2025"}',
       'Horn (F) ≥ 4',
     ]);
     chips[2].click();
     expect(changes).toEqual([{ ...EVERYTHING, difficulties: ['MEDIUM'] }]);
+  });
+
+  it('leave the day that is being typed alone, and follow a change from outside', () => {
+    setup();
+    const fixture = TestBed.createComponent(SheetFilterPanel);
+    fixture.componentRef.setInput('filters', NO_FILTERS);
+    fixture.detectChanges();
+    const panel = fixture.componentInstance as any;
+    const changes: SheetFilters[] = [];
+    fixture.componentInstance.filtersChange.subscribe((f) => changes.push(f));
+    const typed = new Date(2025, 0, 31);
+
+    panel.changeNotPlayedSince(typed);
+    expect(changes).toEqual([{ ...NO_FILTERS, notPlayedSince: '2025-01-31' }]);
+    fixture.componentRef.setInput('filters', changes[0]);
+    fixture.detectChanges();
+    expect(panel.notPlayedSince()).toBe(typed);
+
+    fixture.componentRef.setInput('filters', { ...NO_FILTERS, notPlayedSince: '2024-06-01' });
+    expect(panel.notPlayedSince()).toEqual(new Date(2024, 5, 1));
+    fixture.componentRef.setInput('filters', NO_FILTERS);
+    expect(panel.notPlayedSince()).toBeNull();
   });
 
   it('offer the tags of the archive, and one that only the address knows', () => {

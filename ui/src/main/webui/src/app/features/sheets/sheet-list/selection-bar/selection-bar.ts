@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MessageService } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
@@ -33,6 +33,9 @@ export class SelectionBar {
   /** The page of sheets shown, to choose all of it. */
   readonly sheets = input.required<SheetMusicSearchResult[]>();
 
+  /** Sheets joined a collection: if it is a past setlist, they now count as played. */
+  readonly added = output<void>();
+
   protected readonly canAdd = inject(MyAccessService).managesCollections;
   protected readonly max = MAX_SELECTED;
   protected readonly wholePage = computed(() => this.sheets().every((sheet) => this.selection().has(sheet)));
@@ -65,6 +68,7 @@ export class SelectionBar {
           this.dialogVisible.set(false);
           this.selection().clear();
           this.report(collection, result);
+          if (result.added > 0) this.added.emit();
         },
         error: () => this.adding.set(false),
       });

@@ -79,6 +79,8 @@ describe('SelectionBar', () => {
   it('adds the sheets to the chosen collection and is done with them', () => {
     addSheets.mockReturnValue(of({ added: 1, alreadyThere: 1 }));
     const { selection, bar } = setup();
+    const added = vi.fn();
+    bar.added.subscribe(added);
     selection.toggle(MARCH);
     bar.openDialog();
     bar.add();
@@ -88,6 +90,7 @@ describe('SelectionBar', () => {
     bar.add();
 
     expect(addSheets).toHaveBeenCalledWith('c1', ['s2', 's1']);
+    expect(added).toHaveBeenCalledOnce();
     expect(selection.count()).toBe(0);
     expect(bar.dialogVisible()).toBe(false);
     expect(messages).toHaveBeenCalledWith({

@@ -616,6 +616,9 @@
       "coverageNeedsEnsemble": "Erst ein Ensemble wählen",
       "issues": "Nur Stücke mit Mängeln",
       "issuesTooltip": "Eine Stimme ist beschädigt oder verloren, oder das gewählte Ensemble kann das Stück nicht spielen.",
+      "notPlayedSince": "Nicht gespielt seit",
+      "notPlayedSincePlaceholder": "Tag wählen",
+      "notPlayedSinceTooltip": "Zeigt auch Stücke, die noch nie gespielt wurden. Ist ein Ensemble gewählt, zählen nur seine Konzerte.",
       "selected": "{0} gewählt",
       "active": "Aktive Filter",
       "remove": "Filter entfernen: {filter}",
@@ -624,7 +627,8 @@
         "letter": "Titel mit {letter}",
         "minutes": "{from}–{to} Min.",
         "minutesFrom": "ab {from} Min.",
-        "minutesTo": "bis {to} Min."
+        "minutesTo": "bis {to} Min.",
+        "notPlayedSince": "nicht gespielt seit {date}"
       },
       "clear": "Filter zurücksetzen"
     },
@@ -639,7 +643,9 @@
       "duration": "Kürzeste zuerst",
       "-duration": "Längste zuerst",
       "yearOfComposition": "Älteste zuerst",
-      "-yearOfComposition": "Neueste zuerst"
+      "-yearOfComposition": "Neueste zuerst",
+      "-lastPlayed": "Zuletzt gespielte zuerst",
+      "lastPlayed": "Lange nicht gespielte zuerst"
     },
     "partCountFilter": {
       "title": "Stimmen je Instrument",

@@ -203,7 +203,7 @@
         <!-- Tab 3: Collections -->
         <p-tabpanel [value]="3">
           <div class="flex flex-col gap-3 pt-3">
-            <app-sheet-collections [sheetId]="sheetId()" [performances]="performances()" (changed)="loadPerformances()" />
+            <app-sheet-collections [sheetId]="sheetId()" [performances]="performances()" (changed)="onCollectionsChange()" />
           </div>
         </p-tabpanel>
 
@@ -266,7 +266,7 @@
           #collectionsPanel
           [sheetId]="sheetId()"
           [performances]="performances()"
-          (changed)="loadPerformances()"
+          (changed)="onCollectionsChange()"
         />
       </p-panel>
 

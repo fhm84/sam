@@ -616,6 +616,9 @@
       "coverageNeedsEnsemble": "Choose an ensemble first",
       "issues": "Only pieces with issues",
       "issuesTooltip": "A part is damaged or lost, or the chosen ensemble can't play the piece.",
+      "notPlayedSince": "Not played since",
+      "notPlayedSincePlaceholder": "Pick a day",
+      "notPlayedSinceTooltip": "Also shows pieces that were never played. With an ensemble chosen, only its concerts count.",
       "selected": "{0} chosen",
       "active": "Active filters",
       "remove": "Remove filter: {filter}",
@@ -624,7 +627,8 @@
         "letter": "Title with {letter}",
         "minutes": "{from}–{to} min",
         "minutesFrom": "from {from} min",
-        "minutesTo": "up to {to} min"
+        "minutesTo": "up to {to} min",
+        "notPlayedSince": "not played since {date}"
       },
       "clear": "Clear filters"
     },
@@ -639,7 +643,9 @@
       "duration": "Shortest first",
       "-duration": "Longest first",
       "yearOfComposition": "Oldest first",
-      "-yearOfComposition": "Newest first"
+      "-yearOfComposition": "Newest first",
+      "-lastPlayed": "Most recently played first",
+      "lastPlayed": "Longest not played first"
     },
     "partCountFilter": {
       "title": "Parts per instrument",

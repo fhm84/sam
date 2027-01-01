@@ -38,6 +38,7 @@ export class SheetsApiService {
     if (filter.durationMax !== undefined) params = params.set('durationMax', filter.durationMax);
     filter.coverageStatuses?.forEach((status) => (params = params.append('coverageStatus', status)));
     if (filter.hasIssues !== undefined) params = params.set('hasIssues', filter.hasIssues);
+    if (filter.notPlayedSince) params = params.set('notPlayedSince', filter.notPlayedSince);
     if (filter.favorite !== undefined) params = params.set('favorite', filter.favorite);
     filter.partCounts?.forEach((value) => (params = params.append('partCount', value)));
     filter.sortBy?.forEach((field) => (params = params.append('sortBy', field)));
