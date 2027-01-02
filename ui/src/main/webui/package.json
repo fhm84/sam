@@ -49,7 +49,7 @@
     "@angular/forms": "^22.3.4",
     "@angular/platform-browser": "^22.3.4",
     "@angular/router": "^22.3.4",
-    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/dm-sans": "^6.0.0",
     "@openng/icons": "^1.0.0",
     "@openng/optimus-ui": "^2.2.3",
     "@openng/optimus-ui-themes": "^2.2.3",
