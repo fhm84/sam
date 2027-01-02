@@ -143,6 +143,9 @@ nicht stattfand: Aus ihr weiß SAM, wann ein Stück zuletzt gespielt wurde.
 1. **„Mitglieder“ → „Neues Mitglied“**: Name, Instrumente, Kontakt.
 2. **„Verwaltung → Ensembles“**, das Ensemble öffnen, **„Mitglied hinzufügen“**: Stimme und
    Instrument wählen. Dieser **Platz** entscheidet, welche Noten jemand sieht.
+   Spielt jemand immer die 2. Trompete? Klick unter **„Bevorzugte Stimme“** die Nummern in der
+   gewünschten Reihenfolge an, zum Beispiel erst **„2.“**, dann **„3.“**. Ohne Auswahl zählen alle
+   Stimmen des Instruments.
 3. Den Login legt `<Admin>` an, verknüpft ihn mit dem Mitglied und verschickt den Anmeldelink.
    Ohne Verknüpfung bleibt „Meine Stimmen“ leer.
 

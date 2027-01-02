@@ -1321,6 +1321,7 @@
         "member": "Mitglied",
         "voice": "Stimme",
         "instrument": "Instrument",
+        "preferredPart": "Bevorzugte Stimme",
         "role": "Rolle",
         "actions": "Aktionen"
       },
@@ -1331,6 +1332,10 @@
         "voice": "Stimme",
         "instrument": "Instrument",
         "role": "Rolle",
+        "preferredParts": "Bevorzugte Stimme (optional)",
+        "preferredPartsTooltip": "In der gewünschten Reihenfolge anklicken: erst „2.“, dann „3.“ heißt, das Mitglied spielt die 2. Stimme, und wenn ein Stück keine hat, die 3.",
+        "preferredPartsNone": "Keine Auswahl: alle Stimmen des Instruments",
+        "preferredPartsOrder": "{order}, sonst alle Stimmen",
         "activeUntil": "Bis (optional)",
         "activeUntilTooltip": "Letzter Tag, an dem der Platz zählt, z. B. bei einer Aushilfe. Danach bekommt das Mitglied über diesen Platz keine Noten mehr zu sehen.",
         "instrumentRequired": "Aushilfen und Gäste sehen nur die Stimmen ihres Instruments – bitte ein Instrument wählen."
@@ -1356,6 +1361,7 @@
         "existingPersons": "Bereits als Person erfasst:",
         "makeMember": "„{name}“ als Mitglied aufnehmen"
       },
+      "preferredPartElse": "sonst",
       "empty": "Noch keine Mitglieder",
       "until": "bis {date}",
       "ended": "beendet {date}"

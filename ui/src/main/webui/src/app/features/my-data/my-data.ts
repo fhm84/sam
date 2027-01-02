@@ -5,9 +5,10 @@ import { RouterLink } from '@angular/router';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Tag } from '@openng/optimus-ui/tag';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+import { preferredPartsLabel } from '../../shared/utils/part.utils';
 import { TranslationService } from '../../core/translation.service';
 import { MembersApiService } from '../../core/api';
-import { OwnMemberData } from '../../model/datamodels';
+import { OwnMemberData, OwnSeat } from '../../model/datamodels';
 
 /** Everything SAM stores about the logged-in member (GDPR right of access). */
 @Component({
@@ -25,6 +26,10 @@ export class MyData implements OnInit {
   protected readonly loading = signal(true);
   /** No member profile is linked to this login (404). */
   protected readonly notLinked = signal(false);
+
+  protected preferredLabel(seat: OwnSeat): string {
+    return preferredPartsLabel(seat.preferredParts, this.t.t('ensembles.members.preferredPartElse'));
+  }
 
   ngOnInit(): void {
     this.api.own()

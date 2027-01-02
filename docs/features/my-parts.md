@@ -16,8 +16,9 @@ A personalised, read-only view for members with a login showing only the sheets 
 ## Preferred part
 
 A seat can name the parts it plays by number, best first: "2, 3, 1" is the 2nd, else the 3rd, else the
-1st (`preferredParts` of the [seat](ensembles-coverage.md)). In each piece, the first number the piece has is the
-member's preferred part. `preferredPartIds` next to `myInstrumentations` names it, here and on a
+1st (`preferredParts` of the [seat](ensembles-coverage.md)). The librarian and the admin set it where they edit
+the ensemble's members, and the member sees it on [My data](members.md). In each piece, the first number the
+piece has is the member's preferred part. `preferredPartIds` next to `myInstrumentations` names it, here and on a
 collection's items; `myInstrumentations` keeps all own parts.
 
 - The number is read from the part label: "2.", "2nd Trumpet" and "Trumpet 2" are the 2nd part, "1./2."

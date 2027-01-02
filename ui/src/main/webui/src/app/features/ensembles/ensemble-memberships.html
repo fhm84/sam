@@ -16,6 +16,7 @@
         <th>{{ 'ensembles.members.columns.member' | translate }}</th>
         <th>{{ 'ensembles.members.columns.voice' | translate }}</th>
         <th>{{ 'ensembles.members.columns.instrument' | translate }}</th>
+        <th>{{ 'ensembles.members.columns.preferredPart' | translate }}</th>
         <th>{{ 'ensembles.members.columns.role' | translate }}</th>
         <th pFrozenColumn alignFrozen="right">{{ 'ensembles.members.columns.actions' | translate }}</th>
       </tr>
@@ -26,6 +27,7 @@
         <td class="font-medium">{{ member.member.name }}</td>
         <td class="text-[var(--sam-text-secondary)]">{{ member.voiceLabel ?? '—' }}</td>
         <td class="text-[var(--sam-text-secondary)]">{{ member.instrumentName ?? '—' }}</td>
+        <td class="text-[var(--sam-text-secondary)]">{{ preferredLabel(member) || '—' }}</td>
         <td>
           @if (member.role === 'CONDUCTOR') {
             <p-tag severity="info" [value]="t.t('ensembles.members.role.CONDUCTOR')" icon="pi pi-star" />
@@ -72,7 +74,7 @@
 
     <ng-template #emptymessage>
       <tr>
-        <td colspan="5" class="text-center text-[var(--sam-text-muted)] !p-6">
+        <td colspan="6" class="text-center text-[var(--sam-text-muted)] !p-6">
           {{ 'ensembles.members.empty' | translate }}
         </td>
       </tr>
@@ -153,6 +155,9 @@
               ></i>
             </div>
           </div>
+          @if (playsParts(addForm.getRawValue())) {
+            <app-preferred-parts-field fieldId="add-preferred-parts" [control]="addForm.controls.preferredParts" />
+          }
           @if (addForm.hasError('instrumentRequired')) {
             <small class="text-[var(--sam-text-secondary)]">{{ 'ensembles.members.form.instrumentRequired' | translate }}</small>
           }
@@ -278,6 +283,10 @@
         <app-instrument-select inputId="edit-instrument" formControlName="instrumentId" [showClear]="true" />
         <label for="edit-instrument">{{ 'ensembles.members.form.instrument' | translate }}</label>
       </p-floatlabel>
+
+      @if (playsParts(editForm.getRawValue())) {
+        <app-preferred-parts-field fieldId="edit-preferred-parts" [control]="editForm.controls.preferredParts" />
+      }
 
       <p-floatlabel variant="on" class="block">
         <p-select

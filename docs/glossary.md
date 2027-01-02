@@ -77,6 +77,7 @@ from this page; a new term gets a row here first.
 | Person | person | `PersonEntity` | Anyone credited on a piece (composer, arranger), and every member |
 | Ensemble | ensemble | `EnsembleEntity` | A group that plays together, with its voices and members |
 | Platz (im Ensemble) | seat | `EnsembleMembershipEntity` | A member's place in an ensemble, as member, guest, substitute or conductor |
+| Bevorzugte Stimme | preferred part | `EnsembleMembershipEntity.preferredParts` | Which of their instrument's parts a member plays, by number and best first: "2., sonst 3." / "2., else 3." |
 | Aushilfe | substitute | `EnsembleRole.SUBSTITUTE` | Plays in when someone is missing |
 | Gast | guest | `EnsembleRole.GUEST` | Plays along for a while |
 | Ganzes Archiv sehen | Sees whole archive | `MemberEntity.fullArchiveAccess` | A member who sees every piece, not only the released ones (board, section leaders) |
