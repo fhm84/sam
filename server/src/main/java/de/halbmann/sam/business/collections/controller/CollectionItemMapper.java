@@ -48,6 +48,7 @@ public interface CollectionItemMapper {
     @Mapping(target = "addedAt", source = "created")
     @Mapping(target = "recentlyAdded", expression = "java(CollectionItemMapper.isRecent(entity.getCreated()))")
     @Mapping(target = "myInstrumentations", ignore = true)
+    @Mapping(target = "preferredPartIds", ignore = true)
     @Mapping(target = "standInInstrumentations", ignore = true)
     CollectionItem toSheetItemDto(SheetCollectionItemEntity entity);
 
@@ -61,6 +62,7 @@ public interface CollectionItemMapper {
     @Mapping(target = "addedAt", source = "created")
     @Mapping(target = "recentlyAdded", expression = "java(CollectionItemMapper.isRecent(entity.getCreated()))")
     @Mapping(target = "myInstrumentations", ignore = true)
+    @Mapping(target = "preferredPartIds", ignore = true)
     @Mapping(target = "standInInstrumentations", ignore = true)
     CollectionItem toTextItemDto(TextCollectionItemEntity entity);
 

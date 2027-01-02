@@ -43,7 +43,7 @@ public class EnsembleMembershipRepository implements UuidRepository<EnsembleMemb
     public List<Seat> activeSeatsOf(final String userId, final LocalDate today) {
         return getEntityManager()
                 .createQuery(
-                        "select new de.halbmann.sam.security.Seat(em.ensemble.id, em.role, i.id)"
+                        "select new de.halbmann.sam.security.Seat(em.ensemble.id, em.role, i.id, em.preferredParts)"
                                 + " from EnsembleMembershipEntity em left join em.instrument i"
                                 + " where em.member.userId = :userId and em.member.membershipStatus = :active"
                                 + " and (em.activeUntil is null or em.activeUntil >= :today)",
@@ -75,19 +75,21 @@ public class EnsembleMembershipRepository implements UuidRepository<EnsembleMemb
     }
 
     /**
-     * The {@code PRIMARY} instruments of the voices of this login's active seats that have no
-     * instrument of their own (same rules as {@link #activeSeatsOf}), each once: such a seat plays
-     * its voice's primary instruments.
+     * This login's active seats without an instrument (same rules as {@link #activeSeatsOf}), once for
+     * each {@code PRIMARY} instrument of their voice, with that instrument: such a seat plays its
+     * voice's primary instruments.
      */
-    public List<String> primaryInstrumentIdsOfSeatsWithoutInstrument(final String userId, final LocalDate today) {
+    public List<Seat> activeSeatsByPrimaryInstrument(final String userId, final LocalDate today) {
         return getEntityManager()
                 .createQuery(
-                        "select distinct o.instrument.id from VoiceOptionEntity o, EnsembleMembershipEntity em"
+                        "select new de.halbmann.sam.security.Seat("
+                                + "em.ensemble.id, em.role, o.instrument.id, em.preferredParts)"
+                                + " from VoiceOptionEntity o, EnsembleMembershipEntity em"
                                 + " where o.voice = em.voice and o.instrument is not null and o.type = :primary"
                                 + " and em.instrument is null"
                                 + " and em.member.userId = :userId and em.member.membershipStatus = :active"
                                 + " and (em.activeUntil is null or em.activeUntil >= :today)",
-                        String.class)
+                        Seat.class)
                 .setParameter("primary", VoiceOptionType.PRIMARY)
                 .setParameter("userId", userId)
                 .setParameter("active", MembershipStatus.ACTIVE)

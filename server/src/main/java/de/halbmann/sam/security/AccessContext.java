@@ -3,10 +3,11 @@ package de.halbmann.sam.security;
 import de.halbmann.sam.api.entity.ensembles.EnsembleRole;
 import de.halbmann.sam.business.ensembles.boundary.EnsembleMembershipRepository;
 import de.halbmann.sam.business.members.boundary.MemberRepository;
+import de.halbmann.sam.business.sheets.controller.PreferredParts;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import java.time.LocalDate;
-import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -39,6 +40,8 @@ public class AccessContext {
     private List<Seat> seats;
 
     private Boolean fullArchiveAccess;
+
+    private List<Seat> playedSeats;
 
     private Set<String> ownInstrumentIds;
 
@@ -138,16 +141,43 @@ public class AccessContext {
      */
     public Set<String> ownInstrumentIds() {
         if (ownInstrumentIds == null) {
-            // No seats without a user, so no seat without an instrument either
-            if (seats().stream().noneMatch(seat -> seat.instrumentId() == null)) {
-                ownInstrumentIds = seatInstrumentIds();
-            } else {
-                Set<String> own = new HashSet<>(seatInstrumentIds());
-                own.addAll(membershipRepository.primaryInstrumentIdsOfSeatsWithoutInstrument(userId(), today()));
-                ownInstrumentIds = Set.copyOf(own);
-            }
+            ownInstrumentIds = playedSeats().stream().map(Seat::instrumentId).collect(Collectors.toUnmodifiableSet());
         }
         return ownInstrumentIds;
+    }
+
+    /**
+     * Which of the parts for their {@link #ownInstrumentIds() own instruments} the caller's active
+     * seats prefer. For a collection of an ensemble, its seats decide about the instruments they play;
+     * the other instruments, and music without an ensemble, go by all seats.
+     *
+     * @param ensembleId the ensemble the music is for, or {@code null}
+     */
+    public List<PreferredParts.Preference> partPreferences(final UUID ensembleId) {
+        Set<String> playedThere = playedSeats().stream()
+                .filter(seat -> seat.ensembleId().equals(ensembleId))
+                .map(Seat::instrumentId)
+                .collect(Collectors.toUnmodifiableSet());
+        return playedSeats().stream()
+                .filter(seat -> seat.ensembleId().equals(ensembleId) || !playedThere.contains(seat.instrumentId()))
+                .map(seat -> new PreferredParts.Preference(seat.instrumentId(), seat.preferredParts()))
+                .toList();
+    }
+
+    /**
+     * The active seats with the instrument they play; a seat without one stands here once for each
+     * {@code PRIMARY} option of its voice.
+     */
+    private List<Seat> playedSeats() {
+        if (playedSeats == null) {
+            List<Seat> played = new ArrayList<>(seats());
+            // No seats without a user, so no seat without an instrument either
+            if (played.removeIf(seat -> seat.instrumentId() == null)) {
+                played.addAll(membershipRepository.activeSeatsByPrimaryInstrument(userId(), today()));
+            }
+            playedSeats = List.copyOf(played);
+        }
+        return playedSeats;
     }
 
     /**

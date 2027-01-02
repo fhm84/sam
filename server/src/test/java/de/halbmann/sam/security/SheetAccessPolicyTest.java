@@ -183,7 +183,7 @@ class SheetAccessPolicyTest {
         UUID otherBand = sheetIn(otherEnsemble, CollectionVisibility.WHOLE_ENSEMBLE);
         UUID inNoCollection = sheet();
 
-        assertEquals(List.of(new Seat(ownEnsemble, EnsembleRole.MEMBER, null)), access.seats());
+        assertEquals(List.of(new Seat(ownEnsemble, EnsembleRole.MEMBER, null, List.of())), access.seats());
         assertFalse(access.readsWholeArchive());
         SheetReader reader = releasedOnly().reader();
         assertEquals(SheetReader.releasedTo(Set.of(ownEnsemble), LocalDate.now()), reader);

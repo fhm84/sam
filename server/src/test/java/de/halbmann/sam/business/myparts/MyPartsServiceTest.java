@@ -21,6 +21,7 @@ import de.halbmann.sam.business.sheets.controller.SheetMusicMapper;
 import de.halbmann.sam.business.sheets.controller.SheetService;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
+import de.halbmann.sam.security.AccessContext;
 import de.halbmann.sam.security.SheetAccessPolicy;
 import java.util.List;
 import java.util.Optional;
@@ -54,6 +55,9 @@ class MyPartsServiceTest {
 
     @Mock
     SheetAccessPolicy sheetAccessPolicy;
+
+    @Mock
+    AccessContext access;
 
     @InjectMocks
     MyPartsService service;

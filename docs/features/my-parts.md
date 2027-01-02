@@ -13,6 +13,24 @@ A personalised, read-only view for members with a login showing only the sheets 
 
 **Matching is instrument-based, not voice-based.** A doubling musician (Bb Trumpet + Flugelhorn memberships) sees all Bb Trumpet and Flugelhorn instrumentations for every sheet. This is intentional for small ensembles where part assignment is flexible.
 
+## Preferred part
+
+A seat can name the parts it plays by number, best first: "2, 3, 1" is the 2nd, else the 3rd, else the
+1st (`preferredParts` of the [seat](ensembles-coverage.md)). In each piece, the first number the piece has is the
+member's preferred part. `preferredPartIds` next to `myInstrumentations` names it, here and on a
+collection's items; `myInstrumentations` keeps all own parts.
+
+- The number is read from the part label: "2.", "2nd Trumpet" and "Trumpet 2" are the 2nd part, "1./2."
+  is both. Several parts with the same number are all preferred.
+- If no number fits, or the seat has no list, all parts of the instrument count alike and
+  `preferredPartIds` is empty.
+- **Several seats:** in a collection, the seats in its ensemble decide about the instruments they play.
+  Other instruments, a collection without an ensemble and My Parts go by all active seats; if they
+  choose different parts, each of these is preferred.
+- "Download my parts" has the preferred parts, `allOwnParts=true` adds the others. Files play no role
+  in the choice: a preferred part without a file is listed as such, not swapped for another.
+- It only chooses among the parts the member reads; who may read what doesn't change.
+
 ## Empty-state cases
 
 | Situation | Response |
