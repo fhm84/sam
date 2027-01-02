@@ -29,3 +29,11 @@ export function repeatsPart(part: PartName, other: PartName): boolean {
     (!part.clef || part.clef === other.clef)
   );
 }
+
+/**
+ * A seat's preferred parts in words, best first: "2., else 3., else 1." with {@code otherwise} = "else".
+ * Empty without a preference.
+ */
+export function preferredPartsLabel(numbers: number[] | null | undefined, otherwise: string): string {
+  return (numbers ?? []).map((number) => `${number}.`).join(`, ${otherwise} `);
+}

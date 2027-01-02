@@ -47,6 +47,8 @@ const instrumentForRole: ValidatorFn = (group: AbstractControl): ValidationError
 import { FETCH_ALL_SIZE } from '../../shared/constants';
 import { InstrumentSelect } from '../../shared/components/instrument-select/instrument-select';
 import { fromLocalDateString, toLocalDateString, todayLocalDateString, formatDate } from '../../shared/utils/date.utils';
+import { preferredPartsLabel } from '../../shared/utils/part.utils';
+import { PreferredPartsField } from './preferred-parts-field';
 import { RowActions } from '../../shared/components/row-actions/row-actions';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -67,6 +69,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     InputText,
     FloatLabel,
     DatePicker,
+    PreferredPartsField,
     TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -109,6 +112,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
     voiceId: new FormControl<string | null>(null),
     instrumentId: new FormControl<string | null>(null),
     role: new FormControl<EnsembleRole>('MEMBER', { nonNullable: true }),
+    preferredParts: new FormControl<number[]>([], { nonNullable: true }),
     activeUntil: new FormControl<Date | null>(null),
   }, { validators: instrumentForRole });
 
@@ -120,6 +124,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
     voiceId: new FormControl<string | null>(null),
     instrumentId: new FormControl<string | null>(null),
     role: new FormControl<EnsembleRole>('MEMBER', { nonNullable: true }),
+    preferredParts: new FormControl<number[]>([], { nonNullable: true }),
     activeUntil: new FormControl<Date | null>(null),
   }, { validators: instrumentForRole });
 
@@ -226,7 +231,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
     this.filteredMembers.set(this.allMembers());
     this.memberFilterQuery.set('');
     this.personCandidates.set([]);
-    this.addForm.reset({ voiceId: null, instrumentId: null, role: 'MEMBER', activeUntil: null });
+    this.addForm.reset({ voiceId: null, instrumentId: null, role: 'MEMBER', preferredParts: [], activeUntil: null });
     this.addDialogVisible.set(true);
   }
 
@@ -238,6 +243,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
       voiceId: raw.voiceId ?? undefined,
       instrumentId: raw.instrumentId ?? undefined,
       role: raw.role,
+      preferredParts: this.playsParts(raw) ? raw.preferredParts : [],
       activeUntil: this.untilPayload(raw.activeUntil),
     };
     this.saving.set(true);
@@ -266,6 +272,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
       voiceId: member.voiceId ?? null,
       instrumentId: member.instrumentId ?? null,
       role: member.role ?? 'MEMBER',
+      preferredParts: member.preferredParts ?? [],
       activeUntil: fromLocalDateString(member.activeUntil),
     });
     this.editDialogVisible.set(true);
@@ -280,6 +287,7 @@ export class EnsembleMemberships implements OnChanges, OnInit {
       voiceId: raw.voiceId ?? undefined,
       instrumentId: raw.instrumentId ?? undefined,
       role: raw.role,
+      preferredParts: this.playsParts(raw) ? raw.preferredParts : [],
       activeUntil: this.untilPayload(raw.activeUntil),
     };
     this.saving.set(true);
@@ -333,6 +341,16 @@ export class EnsembleMemberships implements OnChanges, OnInit {
   }
 
   // ── Helpers ───────────────────────────────────────────
+  /** Only a seat with a voice or an instrument has parts to choose from, unlike a conductor's. */
+  protected playsParts(seat: { voiceId?: string | null; instrumentId?: string | null }): boolean {
+    return !!seat.voiceId || !!seat.instrumentId;
+  }
+
+  /** "2., else 3.", or empty without a preference. */
+  protected preferredLabel(member: EnsembleMembership): string {
+    return preferredPartsLabel(member.preferredParts, this.t.t('ensembles.members.preferredPartElse'));
+  }
+
   /** The model types `LocalDate` as `Date`; on the wire it is the `2027-03-31` string. */
   private untilPayload(date: Date | null): Date | undefined {
     // eslint-disable-next-line no-restricted-syntax -- the model types LocalDate as Date, the wire carries a 2027-03-31 string

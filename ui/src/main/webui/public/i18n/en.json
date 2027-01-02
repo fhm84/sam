@@ -1321,6 +1321,7 @@
         "member": "Member",
         "voice": "Voice",
         "instrument": "Instrument",
+        "preferredPart": "Preferred part",
         "role": "Role",
         "actions": "Actions"
       },
@@ -1331,6 +1332,10 @@
         "voice": "Voice",
         "instrument": "Instrument",
         "role": "Role",
+        "preferredParts": "Preferred part (optional)",
+        "preferredPartsTooltip": "Click in the order you want: first “2.”, then “3.” means the member plays the 2nd part, or the 3rd if a piece has no 2nd.",
+        "preferredPartsNone": "No choice: all parts of the instrument",
+        "preferredPartsOrder": "{order}, else all parts",
         "activeUntil": "Until (optional)",
         "activeUntilTooltip": "Last day the seat counts, e.g. for a substitute. After that, this seat no longer gives the member access to the music.",
         "instrumentRequired": "Substitutes and guests see only their instrument's parts: choose an instrument."
@@ -1356,6 +1361,7 @@
         "existingPersons": "Already in the people catalogue:",
         "makeMember": "Make \"{name}\" a member"
       },
+      "preferredPartElse": "else",
       "empty": "No members yet",
       "until": "until {date}",
       "ended": "ended {date}"

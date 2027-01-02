@@ -643,6 +643,7 @@ export interface OwnSeat {
     ensembleId?: string;
     ensembleName?: string;
     instrumentName?: string;
+    preferredParts?: number[];
     role?: EnsembleRole;
     voiceLabel?: string;
 }

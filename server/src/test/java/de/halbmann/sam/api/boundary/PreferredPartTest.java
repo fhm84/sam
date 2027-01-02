@@ -267,6 +267,18 @@ class PreferredPartTest {
         assertEquals(List.of("3.", "3."), downloaded(bigBandConcert, ""));
     }
 
+    @Test
+    void myData_showsThePreferredPartsOfEachSeat() {
+        seat(bigBand, TRUMPET, List.of(2, 3));
+        seat(youthBand, TRUMPET, List.of());
+
+        given().get("/api/me/member")
+                .then()
+                .statusCode(200)
+                .body("seats.find { it.ensembleId == '" + bigBand + "' }.preferredParts", contains(2, 3))
+                .body("seats.find { it.ensembleId == '" + youthBand + "' }.preferredParts", empty());
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────
 
     private static ValidatableResponse myParts() {

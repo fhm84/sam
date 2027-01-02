@@ -137,6 +137,9 @@ when a piece was last played.
 1. **“Members” → “New member”**: name, instruments, contact.
 2. **“Admin → Ensembles”**, open the ensemble, **“Add member”**: choose voice and instrument. This
    **seat** decides which music someone sees.
+   Someone always plays 2nd trumpet? Under **“Preferred part”**, click the numbers in the order you
+   want, for example first **“2.”**, then **“3.”**. Without a choice, all parts of the instrument
+   count.
 3. `<admin>` creates the login, links it to the member and sends the login link. Without the link to
    the member, “My parts” stays empty.
 

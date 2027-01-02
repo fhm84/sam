@@ -113,6 +113,7 @@ public class MemberService {
                     own.setVoiceLabel(seat.getVoice() != null ? seat.getVoice().getLabel() : null);
                     own.setInstrumentName(
                             seat.getInstrument() != null ? seat.getInstrument().label() : null);
+                    own.setPreferredParts(List.copyOf(seat.getPreferredParts()));
                     own.setRole(seat.getRole());
                     return own;
                 })

@@ -61,7 +61,14 @@
           <tr>
             <td class="font-medium">{{ seat.ensembleName }}</td>
             <td>{{ seat.voiceLabel || '—' }}</td>
-            <td>{{ seat.instrumentName || '—' }}</td>
+            <td>
+              {{ seat.instrumentName || '—' }}
+              @if (preferredLabel(seat); as preferred) {
+                <div class="text-sm text-[var(--sam-text-secondary)]">
+                  {{ 'ensembles.members.columns.preferredPart' | translate }}: {{ preferred }}
+                </div>
+              }
+            </td>
             <td>{{ 'ensembles.members.role.' + seat.role | translate }}</td>
           </tr>
         </ng-template>

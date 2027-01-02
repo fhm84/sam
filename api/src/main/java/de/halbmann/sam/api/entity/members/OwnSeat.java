@@ -1,6 +1,7 @@
 package de.halbmann.sam.api.entity.members;
 
 import de.halbmann.sam.api.entity.ensembles.EnsembleRole;
+import java.util.List;
 import java.util.UUID;
 import lombok.Data;
 
@@ -16,6 +17,9 @@ public class OwnSeat {
     String voiceLabel;
 
     String instrumentName;
+
+    /** The part numbers the seat plays, best first; empty without a preference. */
+    List<Integer> preferredParts;
 
     EnsembleRole role;
 }
