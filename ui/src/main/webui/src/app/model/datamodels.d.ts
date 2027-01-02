@@ -168,6 +168,7 @@ export interface CollectionItem {
     identifier: string;
     myInstrumentations?: Instrumentation[];
     orderNumber?: number;
+    preferredPartIds?: string[];
     recentlyAdded?: boolean;
     sheetId?: string;
     standInInstrumentations?: Instrumentation[];
@@ -931,6 +932,7 @@ export interface SheetMusicSearchResult extends SheetMusic {
 
 export interface SheetWithMyParts extends SheetMusicSearchResult {
     myInstrumentations?: Instrumentation[];
+    preferredPartIds?: string[];
 }
 
 export interface TagCount {

@@ -183,10 +183,13 @@ public interface SheetCollectionsResource {
 
     /**
      * The caller's parts across the collection's pieces, in setlist order: the files of their own
-     * instruments' parts, with {@code standIn} also the parts that can stand in for theirs. Only
-     * what the caller reads (ADR-0021).
+     * instruments' parts, with {@code standIn} also the parts that can stand in for theirs. Where a
+     * piece has several parts for an instrument, those the caller's seat prefers, if it prefers any.
+     * Only what the caller reads (ADR-0021).
      *
      * @param collectionId the collection ID; 404 when the caller can't see it
+     * @param allOwnParts  whether to include all parts of the caller's own instruments, not only the
+     *                     preferred ones; defaults to {@code false}
      * @param standIn      whether to include the stand-in parts (alternate and fallback instruments
      *                     of the caller's voices); defaults to {@code false}
      * @param format       the id of one of the {@link #partsFormats() formats}, {@code ZIP} by default;
@@ -198,6 +201,7 @@ public interface SheetCollectionsResource {
     @Produces(MediaType.WILDCARD)
     Response downloadMyParts(
             @PathParam("collectionId") String collectionId,
+            @QueryParam("allOwnParts") @DefaultValue("false") boolean allOwnParts,
             @QueryParam("standIn") @DefaultValue("false") boolean standIn,
             @QueryParam("format") @DefaultValue("ZIP") String format);
 

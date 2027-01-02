@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -50,6 +51,18 @@ public final class PreferredParts {
                 .filter(part -> !decided.contains(part.instrumentId())
                         || chosen.stream().anyMatch(wanted -> wanted.matches(part)))
                 .toList();
+    }
+
+    /**
+     * The IDs of the {@link #choose chosen} parts when they are only some of {@code parts}; empty when
+     * all are chosen, so that there is nothing to prefer.
+     */
+    public static List<UUID> preferredIds(
+            final Collection<InstrumentationEntity> parts, final Collection<Preference> preferences) {
+        final List<InstrumentationEntity> chosen = choose(parts, preferences);
+        return chosen.size() == parts.size()
+                ? List.of()
+                : chosen.stream().map(InstrumentationEntity::getId).toList();
     }
 
     /** The part numbers in a part label: 1 and 2 for "1./2.", none for "Solo" or an empty label. */

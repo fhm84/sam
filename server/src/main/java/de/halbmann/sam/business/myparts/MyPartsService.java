@@ -12,10 +12,12 @@ import de.halbmann.sam.business.shared.boundary.PaginatedEntities;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.controller.InstrumentationMapper;
+import de.halbmann.sam.business.sheets.controller.PreferredParts;
 import de.halbmann.sam.business.sheets.controller.SheetMusicMapper;
 import de.halbmann.sam.business.sheets.controller.SheetService;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
+import de.halbmann.sam.security.AccessContext;
 import de.halbmann.sam.security.SheetAccessPolicy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -39,6 +41,9 @@ public class MyPartsService {
 
     @Inject
     SheetAccessPolicy sheetAccessPolicy;
+
+    @Inject
+    AccessContext access;
 
     @Inject
     SheetMusicMapper sheetMusicMapper;
@@ -73,18 +78,23 @@ public class MyPartsService {
         PaginatedEntities<SheetMusicEntity> result = sheetRepository.findSheetsForInstruments(
                 List.copyOf(instrumentIdSet), reader, filter.getPage(), filter.getSize());
 
+        // The list isn't one ensemble's, so every active seat has a say
+        List<PreferredParts.Preference> preferences = access.partPreferences(null);
+
         List<SheetWithMyParts> items = result.data().stream()
                 .map(sheet -> {
                     SheetMusic sheetDto = sheetMusicMapper.toDto(sheet);
-                    List<Instrumentation> myInstrs = sheet.getInstrumentations().stream()
+                    List<InstrumentationEntity> myParts = sheet.getInstrumentations().stream()
                             .filter(i -> instrumentIdSet.contains(i.instrumentId()))
                             // 1st, 2nd, 3rd part, as everywhere else, not in the order they were added
                             .sorted(InstrumentationEntity.ORDER)
+                            .toList();
+                    List<Instrumentation> myInstrs = myParts.stream()
                             .map(instrumentationMapper::toDto)
                             // Only the documents the caller reads (no full score for substitutes)
                             .map(reader::limit)
                             .toList();
-                    return new SheetWithMyParts(sheetDto, myInstrs);
+                    return new SheetWithMyParts(sheetDto, myInstrs, PreferredParts.preferredIds(myParts, preferences));
                 })
                 .toList();
         sheetService.forCaller(items);

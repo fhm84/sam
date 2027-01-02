@@ -57,9 +57,9 @@ The list is needed, rather than a single number: where an instrument has several
   preferred part stays the preferred part, and the contents page lists it as "without a file", as
   today. A silently swapped part would only be noticed at the rehearsal.
 - **Each seat has its own list**, as somebody may play 2nd trumpet in one ensemble and 1st in
-  another. In a collection with an ensemble, the seats in that ensemble count. In My Parts and in a
-  collection without one, all active seats of the instrument count; if their lists choose different
-  parts, each of these is preferred.
+  another. In a collection with an ensemble, the seats in that ensemble decide about the instruments
+  they play. Other instruments, My Parts and a collection without one go by all active seats; if
+  their lists choose different parts, each of these is preferred.
 - **Stand-in parts** stay as they are.
 
 ### API

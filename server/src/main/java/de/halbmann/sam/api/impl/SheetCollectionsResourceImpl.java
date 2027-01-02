@@ -201,10 +201,11 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
     }
 
     @Override
-    public Response downloadMyParts(final String collectionId, final boolean standIn, final String format) {
+    public Response downloadMyParts(
+            final String collectionId, final boolean allOwnParts, final boolean standIn, final String format) {
         service.requireVisible(collectionId);
         Optional<MyCollectionPartsService.PartsDownload> download = myCollectionPartsService.download(
-                collectionId, standIn, format, DownloadNames.locale(headers.getAcceptableLanguages()));
+                collectionId, allOwnParts, standIn, format, DownloadNames.locale(headers.getAcceptableLanguages()));
         if (download.isEmpty()) {
             return Response.noContent().build();
         }
@@ -212,7 +213,7 @@ public class SheetCollectionsResourceImpl implements SheetCollectionsResource {
                 EventType.DOCUMENT_BATCH_DOWNLOAD,
                 "collection",
                 UUID.fromString(collectionId),
-                Map.of("format", format, "myParts", true, "standIn", standIn));
+                Map.of("format", format, "myParts", true, "allOwnParts", allOwnParts, "standIn", standIn));
         return Response.fromResponse(Downloads.attachment(download.get().result()))
                 .header("Parts-Format", download.get().format())
                 .build();

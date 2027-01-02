@@ -42,6 +42,7 @@ import de.halbmann.sam.business.shared.exception.ValidationException;
 import de.halbmann.sam.business.sheets.boundary.SheetReader;
 import de.halbmann.sam.business.sheets.boundary.SheetRepository;
 import de.halbmann.sam.business.sheets.controller.InstrumentationMapper;
+import de.halbmann.sam.business.sheets.controller.PreferredParts;
 import de.halbmann.sam.business.sheets.entity.InstrumentationEntity;
 import de.halbmann.sam.business.sheets.entity.SheetMusicEntity;
 import de.halbmann.sam.security.AccessContext;
@@ -373,6 +374,7 @@ public class SheetCollectionService {
         SheetReader reader = sheetAccessPolicy.reader();
         Set<String> ownInstrumentIds = access.ownInstrumentIds();
         Set<String> standInInstrumentIds = access.standInInstrumentIds();
+        List<PreferredParts.Preference> preferences = access.partPreferences(collection.getEnsembleId());
 
         List<CollectionItem> items = new ArrayList<>();
         for (int i = 0; i < source.size(); i++) {
@@ -380,8 +382,10 @@ public class SheetCollectionService {
             CollectionItem dto = collectionItemMapper.toDto(entity);
             dto.setOrderNumber(i);
             if (entity instanceof SheetCollectionItemEntity sheetItem && sheetItem.getSheet() != null) {
-                dto.setMyInstrumentations(partsFor(sheetItem, ownInstrumentIds, reader));
-                dto.setStandInInstrumentations(partsFor(sheetItem, standInInstrumentIds, reader));
+                List<InstrumentationEntity> ownParts = partsFor(sheetItem, ownInstrumentIds, reader);
+                dto.setMyInstrumentations(toDtos(ownParts, reader));
+                dto.setPreferredPartIds(PreferredParts.preferredIds(ownParts, preferences));
+                dto.setStandInInstrumentations(toDtos(partsFor(sheetItem, standInInstrumentIds, reader), reader));
             }
             boolean matchesFilter = !myPartsOnly
                     || !dto.getMyInstrumentations().isEmpty()
@@ -394,15 +398,20 @@ public class SheetCollectionService {
     }
 
     /** The piece's parts the caller reads for these instruments, by instrument name and part label. */
-    private List<Instrumentation> partsFor(
+    private static List<InstrumentationEntity> partsFor(
             final SheetCollectionItemEntity item, final Set<String> instrumentIds, final SheetReader reader) {
         if (instrumentIds.isEmpty()) {
-            return new ArrayList<>();
+            return List.of();
         }
         return item.getSheet().getInstrumentations().stream()
                 .filter(part -> instrumentIds.contains(part.instrumentId()))
                 .filter(reader::readsPart)
                 .sorted(InstrumentationEntity.ORDER)
+                .toList();
+    }
+
+    private List<Instrumentation> toDtos(final List<InstrumentationEntity> parts, final SheetReader reader) {
+        return parts.stream()
                 .map(instrumentationMapper::toDto)
                 // Only the documents the caller reads, as on the sheet (no full score for substitutes)
                 .map(reader::limit)

@@ -61,6 +61,12 @@ public class CollectionItem {
     /** Read-only: the piece's parts for the caller's own instruments (empty without a seat). */
     List<Instrumentation> myInstrumentations = new ArrayList<>();
 
+    /**
+     * Read-only: which of {@link #myInstrumentations} the caller's seat prefers ("the 2nd, else the
+     * 3rd"). Empty when that is all of them, also without a preference.
+     */
+    List<UUID> preferredPartIds = new ArrayList<>();
+
     /** Read-only: the piece's parts that can stand in for the caller's own, highlighted more weakly. */
     List<Instrumentation> standInInstrumentations = new ArrayList<>();
 
